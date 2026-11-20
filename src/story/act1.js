@@ -64,7 +64,7 @@ export async function ch1(s) {
   await N('Shaam tak aa jayenge. Zyada late nahi hoga.', 'Back by evening. Won\'t be late.')
   await say('Mummy', 'Helmet pehenna, dhyaan se chalana. Aur phone charged rakhna.', 'Wear your helmets, ride carefully. And keep your phone charged.')
   G.hasTiffin = true; ui.toast('Mummy ne biscuit ka tiffin diya [ic:tiffin] (I — inventory)', 3.4)
-  await N('Theek hai.', 'Okay.')
+  await N('(tiffin jeb mein rakhkar) Theek hai mummy, sambhal ke rakhunga.', '(pocketing the tiffin) Okay, Mom, I\'ll keep it safe.')
   G.preload(['village', 'night', 'escort'])
   mom.look(null); mom.face(null)
   // 2a. the phone lies on the kitchen table, the scooter key hangs on a nail by the wall (E at either; E at any table or hook leaves them again)
@@ -177,6 +177,7 @@ export async function ch1(s) {
     try {
       await G.shot({ from: V3(L.refs.temple.x - 1.5, 1.7, L.refs.temple.z + 2.0), to: V3(L.refs.temple.x + 0.2, 1.5, L.refs.temple.z + 0.7), lookFrom: V3(L.refs.temple.x, 1.2, L.refs.temple.z), lookTo: V3(L.refs.temple.x, 2.1, L.refs.temple.z), dur: 2.2, fov: 48, fov1: 56 })
     } finally { G.endShot() }
+    L.refs.ringTempleBell && L.refs.ringTempleBell()
     audio.clang && audio.clang(L.refs.temple, 1.4); audio.diyaChime && audio.diyaChime(L.refs.temple); caption('[the bell, tied in red cloth, rings out over the fields]', 3)
     await N('(haath jodkar) Bhagwan, sab theek rakhna.', '(folding his hands) Keep us safe.', { dur: 2.6 })
     await T('Arre itna serious kyun? Hum bas ghoomne ja rahe hain.', 'Why so serious? We are only going for a ride.', { dur: 3 })

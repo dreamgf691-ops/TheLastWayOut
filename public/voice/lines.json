@@ -23,13 +23,13 @@
   "d_hi": 1.91,
   "d_en": 2.22
  },
- "2vmj64wqls": {
+ "d2u2jgzkq4": {
   "who": "Nishan",
-  "hi": "Theek hai.",
-  "en": "Okay.",
+  "hi": "(tiffin jeb mein rakhkar) Theek hai mummy, sambhal ke rakhunga.",
+  "en": "(pocketing the tiffin) Okay, Mom, I'll keep it safe.",
   "src": "act1.js",
-  "d_hi": 0.55,
-  "d_en": 0.47
+  "d_hi": 2.14,
+  "d_en": 1.52
  },
  "2asyiqqkjho": {
   "who": "Nishant",
@@ -1436,7 +1436,7 @@
  "1kst11hoinp": {
   "who": "Nishant",
   "hi": "Chup. Awaaz mat kar.",
-  "en": "Shh. Not a sound.",
+  "en": "Quiet. Don't make a sound.",
   "src": "act4.js",
   "d_hi": 1.78,
   "d_en": 2.17
@@ -1448,6 +1448,14 @@
   "src": "act4.js",
   "d_hi": 1.18,
   "d_en": 0.94
+ },
+ "12xevepo3wl": {
+  "who": "Nishant",
+  "hi": "(fusfusakar) Bilkal chup. Kuch mat bolo.",
+  "en": "(whispering) Not a single word.",
+  "src": "act4.js",
+  "d_hi": 1.7,
+  "d_en": 1.52
  },
  "85fbstcx8n": {
   "who": "Nishan",
@@ -1655,13 +1663,13 @@
   "d_hi": 3.03,
   "d_en": 4.23
  },
- "142t2p9wq1u": {
+ "eem4e3hppi": {
   "who": "Nishan",
-  "hi": "Haan, do chai.",
-  "en": "Yes, two teas.",
+  "hi": "Haan bhaiya, do chai — ek Nishant ke liye bhi.",
+  "en": "Yes, two teas — one for Nishant too.",
   "src": "act4.js",
-  "d_hi": 1.02,
-  "d_en": 1.25
+  "d_hi": 2.72,
+  "d_en": 2.95
  },
  "1fi6utpng63": {
   "who": "Nishan",
@@ -1903,13 +1911,13 @@
   "d_hi": 6.43,
   "d_en": 8.59
  },
- "3ly87sszmb": {
+ "93y92az0ly": {
   "who": "Ajnabi",
-  "hi": "Utho bhai... utho. Paani chhidak raha hoon. Aankhein kholo.",
-  "en": "Get up, brother... wake up. I'm sprinkling water. Open your eyes.",
+  "hi": "Utho bhai, utho! Paani chhidak raha hoon — aankhein kholo, dekho main kaun hoon.",
+  "en": "Come on, brother, wake up! Water on your face — open your eyes, take a look at me.",
   "src": "act4.js",
-  "d_hi": 4.65,
-  "d_en": 4.83
+  "d_hi": 6.74,
+  "d_en": 6.06
  },
  "aq6ma4nk6b": {
   "who": "Ajnabi",
@@ -2437,13 +2445,13 @@
   "d_hi": 2.43,
   "d_en": 2.04
  },
- "fpqlxfl49z": {
+ "23oru458j49": {
   "who": "Nishan",
-  "hi": "Haan.",
-  "en": "Yes.",
+  "hi": "Haan... raasta yahin tha, ab kahan gaya?",
+  "en": "Yeah... the track was right here. Where did it go?",
   "src": "lost.js",
-  "d_hi": 0.47,
-  "d_en": 0.55
+  "d_hi": 2.3,
+  "d_en": 2.53
  },
  "968i1azhtn": {
   "who": "Nishant",
@@ -2868,6 +2876,14 @@
   "src": "lost.js",
   "d_hi": 2.25,
   "d_en": 1.7
+ },
+ "29gpf48lo27": {
+  "who": "Nishan",
+  "hi": "Haan... bilkal koi nahi aa raha.",
+  "en": "Yeah... nobody is coming at all.",
+  "src": "lost.js",
+  "d_hi": 1.83,
+  "d_en": 1.25
  },
  "1axhurmt96h": {
   "who": "Nishant",

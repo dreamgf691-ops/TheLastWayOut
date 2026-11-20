@@ -402,7 +402,7 @@ export async function ch12b(s) {
   G.lookLimit = { c: Math.atan2(R.target.x - p.pos.x, R.target.z - p.pos.z), w: 0.9 }
   await T('Chup. Awaaz mat kar.', 'Quiet. Don\'t make a sound.', { dur: 2 })
   await N('Tu kahan chala gaya tha?', 'Where did you go?', { dur: 2 })
-  await T('Chup. Awaaz mat kar.', 'Shh. Not a sound.', { dur: 1.8 })
+  await T('(fusfusakar) Bilkal chup. Kuch mat bolo.', '(whispering) Not a single word.', { dur: 1.8 })
   await N('Woh kaun hai?', 'Who is that?', { dur: 1.6 })
   await T('Pata nahi. Bahut der se ek hi jagah maar raha hai.', 'No idea. He\'s been hitting one spot for ages.', { dur: 3 })
   await N('Samadhi toot kyun nahi rahi?', 'Why isn\'t the samadhi breaking?', { dur: 2.2 })
@@ -522,7 +522,7 @@ export async function ch13b(s) {
   await startScene(2.4)
   ui.titleCard('ENDING B', 'Ajnabi', '5:20 AM', 3.2)
   audio.thud(null, 0.2)
-  await say('Ajnabi', 'Utho bhai... utho. Paani chhidak raha hoon. Aankhein kholo.', 'Get up, brother... wake up. I\'m sprinkling water. Open your eyes.', { pos: st.pos, dur: 4 })
+  await say('Ajnabi', 'Utho bhai, utho! Paani chhidak raha hoon — aankhein kholo, dekho main kaun hoon.', 'Come on, brother, wake up! Water on your face — open your eyes, take a look at me.', { pos: st.pos, dur: 4.4 })
   await wait(0.6)
   await N('...kaun?', '...who?', { dur: 1.6 })
   await say('Ajnabi', 'Pehle ye batao - kahan se aaye ho? Shamshan mein raat ko kya kar rahe the?', 'First tell me - where have you come from? What were you doing in the cremation ground at night?', { pos: st.pos, dur: 4.4 })
@@ -585,7 +585,7 @@ export async function ch14b(s) {
   const cw = spawn('chaiwala', 5.9, 180.2, -Math.PI / 2); cw.pose('stand')
   await wait(1)
   await say('Chaiwala', 'Aao bhaiya, baitho. Do chai?', 'Come, sit, brothers. Two teas?', { pos: cw.pos, dur: 2.8 })
-  await N('Haan, do chai.', 'Yes, two teas.', { dur: 1.6 })
+  await N('Haan bhaiya, do chai — ek Nishant ke liye bhi.', 'Yes, two teas — one for Nishant too.', { dur: 2.2 })
   p.canMove = false; p.pos.set(R.sit1.x, 0, R.sit1.z); p.yaw = Math.PI / 2
   c.place(R.sit2.x, R.sit2.z, Math.PI / 2); c.pose('sit'); c.mode = 'hold'; c.holdPos = null
   await wait(3)

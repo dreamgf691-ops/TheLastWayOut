@@ -11,6 +11,7 @@ import { tex } from '../world/textures.js'
 import { building, tree as varietyTree, terrainPatch } from '../world/variety.js'
 import { R, nearestOnPoly } from '../core/util.js'
 import { populateHome } from './home.js'
+import { makeChai, makeThali, makeLassi } from '../world/props.js'
 
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, ...o })
 
@@ -23,11 +24,13 @@ export function build(G, opts = {}) {
   const len = polyLen(pts)
   L.roadLen = len; L.pts = pts
   L.ground(1300, 760, 'grass', 7, 380, 40, 0xe0e8d0)
-  // the carriageway: a 2-lane lane by the house, a 4-lane city road through town, then back down to 2 lanes into the forest
+  // The carriageway: four lanes from the house through town, narrowing to two
+  // lanes only on the forest approach.
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z))
   // Four lanes out of the busy home city, narrowing to two, then a single
   // forest lane — the width change is gradual, not a sudden step.
-  const hwAt = (d) => d < 120 ? 7.4 : d < 220 ? 7.4 - (d - 120) / 100 * 3.4 : d < 520 ? 4.0 : d < 620 ? 4.0 - (d - 520) / 100 * 1.0 : 3.0
+  const HW4 = 14 // half-width of the four-lane carriageway (2 x 14 m = 4 lanes)
+  const hwAt = (d) => d < 540 ? HW4 : d < 640 ? HW4 - (d - 540) / 100 * 6 : 8
   L.hwAt = hwAt
   L.ribbon(pts, (i) => hwAt(cum[i]), 'road', 6, 0.012, 0xffffff, false)
   L.ribbon(pts.map(p => ({ x: p.x, z: p.z - 0.02 })), (i) => hwAt(cum[i]) + 1.5, 'mud', 4, 0.006, 0xffffff, false)
@@ -41,14 +44,15 @@ export function build(G, opts = {}) {
     for (let d = d0; d < d1 && c < n; d += step) { const a2 = ptAt(pts, d), off = offFn(d); e4.set(0, a2.yaw, 0); q4.setFromEuler(e4); p4.set(a2.x - Math.cos(a2.yaw) * off, 0.014, a2.z + Math.sin(a2.yaw) * off); im.setMatrixAt(c++, m4.compose(p4, q4, s4)) }
     im.count = c; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); L.add(im)
   }
-  mark(() => 0, 130, 520, 7, 2.4, '#e8e2c8'); mark(() => 0, 630, len - 3, 8, 2.6, '#e8e2c8')          // dashed centre, 2-lane stretches
-  mark(() => 0.14, 4, 120, 3.2, 3.2, '#d8b020'); mark(() => -0.14, 4, 120, 3.2, 3.2, '#d8b020')       // double yellow, 4-lane city stretch
-  mark(() => 3.5, 4, 120, 9, 3, '#e8e2c8'); mark(() => -3.5, 4, 120, 9, 3, '#e8e2c8')                 // lane dashes
+  mark(() => 0, 545, len - 3, 8, 2.6, '#e8e2c8')                                                      // dashed centre, forest
+  mark(() => 0.14, 4, 540, 3.2, 3.2, '#d8b020'); mark(() => -0.14, 4, 540, 3.2, 3.2, '#d8b020')       // double yellow, four-lane stretch
+  mark(() => 3.5, 4, 540, 9, 3, '#e8e2c8'); mark(() => -3.5, 4, 540, 9, 3, '#e8e2c8')                 // inner lane dashes
+  mark(() => 10.5, 4, 540, 9, 3, '#e8e2c8'); mark(() => -10.5, 4, 540, 9, 3, '#e8e2c8')               // outer lane dashes
   mark((d) => hwAt(d) - 0.4, 3, len - 3, 3.2, 3.2, '#e8e2c8', 0.14); mark((d) => -(hwAt(d) - 0.4), 3, len - 3, 3.2, 3.2, '#e8e2c8', 0.14)   // edge lines
   const la = pts[pts.length - 1], lb = pts[pts.length - 2], ll = Math.hypot(la.x - lb.x, la.z - lb.z) || 1
   const ext = [...pts, { x: la.x + (la.x - lb.x) / ll * 45, z: la.z + (la.z - lb.z) / ll * 45 }]
-  L.rideCorr = { pts: ext, hw: 8.0 }
-  L.walk.corridor(ext, 8.0, 'road')
+  L.rideCorr = { pts: ext, hw: HW4 }
+  L.walk.corridor(ext, HW4, 'road')
   L.walk.bound = { x0: -110, z0: -140, x1: 940, z1: 240 }
   L.walk.free = true; L.core = [ext]; L.roam = { stray: 62, pits: 10, seed: 17 }
   L.noPit = { x: 60, z: 15, r: 170 }                // no pits in the neighbourhood
@@ -77,13 +81,13 @@ export function build(G, opts = {}) {
   const segs = [[45, 180, 0.010], [180, 320, 0.014], [320, 450, 0.018], [450, 600, 0.024], [600, 880, 0.034]]
   for (const [a, b, d] of segs) {
     const A = side(a, 0), B = side(Math.min(len, b), 0)
-    L.add(scatterForest(G, { bounds: [Math.min(A.x, B.x) - 95, Math.min(A.z, B.z) - 95, Math.max(A.x, B.x) + 95, Math.max(A.z, B.z) + 95], trails: [{ pts, hw: 7.4 }], density: d * 0.95, seed: Math.floor(a) + 5, walk: L.walk, allTrees: true, avoid: NO_TREES, mode: 'natural', level: L }))
+    L.add(scatterForest(G, { bounds: [Math.min(A.x, B.x) - 95, Math.min(A.z, B.z) - 95, Math.max(A.x, B.x) + 95, Math.max(A.z, B.z) + 95], trails: [{ pts, hw: HW4 }], density: d * 0.95, seed: Math.floor(a) + 5, walk: L.walk, allTrees: true, avoid: NO_TREES, mode: 'natural', level: L }))
   }
   // ---- vivid countryside: pavements, lanes into the fields, crops, orchards and homes ----
   {
     for (const sgn of [1, -1]) {
       const walk = []
-      for (let d = 150; d < 450; d += 10) { const s = side(d, sgn * (hwAt(d) + 1.1)); walk.push({ x: s.x, z: s.z }) }
+      for (let d = 20; d < 545; d += 10) { const s = side(d, sgn * (hwAt(d) + 1.3)); walk.push({ x: s.x, z: s.z }) }
       if (walk.length > 1) L.ribbon(walk, () => 0.85, 'cement', 2, 0.014, 0xffffff, false)
     }
     for (let d = 200, n = 0; d < 840; d += 95, n++) {
@@ -111,7 +115,7 @@ export function build(G, opts = {}) {
       }
       // homes only along the low-density town stretch, well inside the tree line
       if (d < 440 && k % 3 === 0) {
-        const hp = side(d + R.range(-8, 8), sgn * R.range(16, 26))
+        const hp = side(d + R.range(-8, 8), sgn * (hwAt(d) + R.range(7, 15)))
         buildHouse(L, { x: hp.x, z: hp.z, w: 6 + R.next() * 2.5, d: 5 + R.next(), h: 2.8 + R.next() * 0.6, rot: hp.yaw, col: ['#e2cfa8', '#cbb9a0', '#d8c2a8'][k % 3], roof: ['tile', 'flat', 'tin'][k % 3], interior: false, windows: [{ side: 's', x: -1.5, y: 1.2, w: 0.9, h: 0.9, lit: true }] })
       }
       k++
@@ -122,7 +126,7 @@ export function build(G, opts = {}) {
     const shopSigns = ['Kirana General Store', 'Tea & Snacks', 'Bike Repair', 'Medical Store', 'Chai Stall']
     let n = 0
     for (let d = 210; d < 440; d += 46, n++) {
-      const sgn = n % 2 ? 1 : -1, off = sgn * R.range(9.5, 14), p = side(d, off)
+      const sgn = n % 2 ? 1 : -1, off = sgn * (hwAt(d) + R.range(3.2, 6)), p = side(d, off)
       building(L, {
         x: p.x, z: p.z, w: 5.2, d: 5, h: 2.7,
         rot: p.yaw + (off > 0 ? Math.PI / 2 : -Math.PI / 2),
@@ -130,7 +134,7 @@ export function build(G, opts = {}) {
         interior: false, name: shopSigns[n % shopSigns.length],
         signBg: n % 3 === 2 ? '#2a5a7a' : '#8a3a2a', awning: true
       })
-      const q = side(d + 2, sgn * R.range(7.5, 9))
+      const q = side(d + 2, sgn * (hwAt(d) + 1.9))
       const npc = G.addActor(n % 2 ? 'chaiwala' : 'farmer')
       npc.place(q.x, q.z, sgn > 0 ? Math.PI : 0); npc.sfx = false; npc.pose('stand')
       G.addInteract({
@@ -141,7 +145,7 @@ export function build(G, opts = {}) {
     }
     // open-air gym on the left
     {
-      const p = side(330, -13), g = new THREE.Group()
+      const p = side(330, -(hwAt(330) + 2)), g = new THREE.Group()
       bx(g, 8, 0.12, 6, M('#7a7468'), 0, 0, 0)
       for (const x of [-2.5, 0, 2.5]) { bx(g, 0.08, 1.6, 0.08, M('#4a4a4a'), x, 0.8, -1.5); bx(g, 1.2, 0.1, 0.1, M('#333'), x, 1.6, -1.5) }
       bx(g, 2, 0.3, 0.6, M('#55443a'), 0, 0.45, 1.4)
@@ -152,7 +156,7 @@ export function build(G, opts = {}) {
       L.refs.gym = new THREE.Vector3(p.x, 1, p.z)
     }
     // a second dhaba and a second fuel stop
-    for (const [d, off, label] of [[410, 11, 'DHABA · MEALS'], [250, -12, 'FUEL STOP · OPEN']]) {
+    for (const [d, off, label] of [[410, hwAt(410) + 3, 'DHABA · MEALS'], [250, -(hwAt(250) + 3), 'FUEL STOP · OPEN']]) {
       const p = side(d, off), g = new THREE.Group()
       bx(g, 6, 2.4, 0.2, M('#c9a882'), 0, 0, -1.5)
       const sg = signboard(label, '#8a3a2a', '#fff', 2.8, 1.0); sg.position.set(0, 0, 2); g.add(sg)
@@ -161,11 +165,11 @@ export function build(G, opts = {}) {
       const npc = G.addActor('chaiwala'); npc.place(q.x, q.z, 0); npc.sfx = false
     }
   }
-  const sb = signboard('जंगल क्षेत्र · वन विभाग\nTiger / Leopard Zone', '#1f5a34', '#f2f0e0', 3, 1.2); put(sb, 560, 7.2)
-  const sb2 = signboard('Petrol Pump 1 km →', '#1c3a6a', '#f4f0e0', 2.6, 1.0); put(sb2, 245, -9.8)
-  for (let d = 170; d < 450; d += 24) { const s = side(d, -9.6); pole(L, s.x, s.z, 8) }
-  for (let d = 170; d < 426; d += 24) { const a = side(d, -9.6), b = side(d + 24, -9.6); wires(L, { x: a.x, y: 7.6, z: a.z }, { x: b.x, y: 7.6, z: b.z }, 0.8) }
-  for (let i = 0; i < 9; i++) { const s = side(R.range(170, 420), R.range(14, 26) * (R.next() < 0.5 ? 1 : -1)); const p = makePalm(R.range(7, 10)); p.position.set(s.x, 0, s.z); L.add(p) }
+  const sb = signboard('जंगल क्षेत्र · वन विभाग\nTiger / Leopard Zone', '#1f5a34', '#f2f0e0', 3, 1.2); put(sb, 560, hwAt(560) + 2.5)
+  const sb2 = signboard('Petrol Pump 1 km →', '#1c3a6a', '#f4f0e0', 2.6, 1.0); put(sb2, 245, hwAt(245) + 3)
+  for (let d = 170; d < 545; d += 24) { const s = side(d, -(hwAt(d) + 1.5)); pole(L, s.x, s.z, 8) }
+  for (let d = 170; d < 521; d += 24) { const a = side(d, -(hwAt(d) + 1.5)), b = side(d + 24, -(hwAt(d + 24) + 1.5)); wires(L, { x: a.x, y: 7.6, z: a.z }, { x: b.x, y: 7.6, z: b.z }, 0.8) }
+  for (let i = 0; i < 9; i++) { const d = R.range(170, 420); const s = side(d, (hwAt(d) + R.range(5, 15)) * (R.next() < 0.5 ? 1 : -1)); const p = makePalm(R.range(7, 10)); p.position.set(s.x, 0, s.z); L.add(p) }
 
 
   // ---- the city stretch (d 190-440): multi-storey blocks with shopfronts, awnings, signs and parked bikes ----
@@ -202,17 +206,22 @@ export function build(G, opts = {}) {
   // ---- POI: the traffic jam (a stuck truck, a constable whistling at nobody, a vegetable cart, school kids) ----
   { const t = truck(); const ls = []; t.traverse(o => { if (o.isLight) ls.push(o) }); ls.forEach(l => l.parent.remove(l)); const s = side(215, 2.2); t.position.set(s.x, 0, s.z); t.rotation.y = s.yaw + Math.PI; L.add(t); L.walk.circle(s.x, s.z, 1.6); L.walk.circle(s.x - Math.sin(s.yaw) * 3, s.z - Math.cos(s.yaw) * 3, 1.6)
     const c = G.addActor('father'); const sc = side(224, -0.3); c.place(sc.x, sc.z, s.yaw + Math.PI); c.sfx = false; c.pose('point'); L.refs.jam = new THREE.Vector3(s.x, 1.2, s.z)
-    for (let i = 0; i < 2; i++) { const k = G.addActor('kid'); const q = side(205 + i * 2, 5.6); k.place(q.x, q.z, q.yaw); k.sfx = false; k.face(q.yaw - Math.PI / 2) }
-    const vc = new THREE.Group(); bx(vc, 1.7, 0.1, 0.9, M('#6a4a2a'), 0, 0.7, 0); for (const sg of [-1, 1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.04, 6, 14), M('#1a1a1a')); w.position.set(0, 0.36, sg * 0.5); w.rotation.y = Math.PI / 2; vc.add(w) } for (let i = 0; i < 7; i++) sph(vc, 0.16, M(['#c83', '#6a4', '#b33'][i % 3]), -0.6 + i * 0.2, 0.9, 0); put(vc, 195, 5.6); L.walk.circle(vc.position.x, vc.position.z, 1.1) }
+    for (let i = 0; i < 2; i++) { const k = G.addActor('kid'); const q = side(205 + i * 2, hwAt(205 + i * 2) + 1.2); k.place(q.x, q.z, q.yaw); k.sfx = false; k.face(q.yaw - Math.PI / 2) }
+    const vc = new THREE.Group(); bx(vc, 1.7, 0.1, 0.9, M('#6a4a2a'), 0, 0.7, 0); for (const sg of [-1, 1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.04, 6, 14), M('#1a1a1a')); w.position.set(0, 0.36, sg * 0.5); w.rotation.y = Math.PI / 2; vc.add(w) } for (let i = 0; i < 7; i++) sph(vc, 0.16, M(['#c83', '#6a4', '#b33'][i % 3]), -0.6 + i * 0.2, 0.9, 0); put(vc, 195, hwAt(195) + 1.2); L.walk.circle(vc.position.x, vc.position.z, 1.1) }
 
   // ---- POI: petrol pump (d = 270, right side) ----
   { const g = new THREE.Group(), red = M('#b3261e'), white = M('#e8e6dc')
     bx(g, 8, 0.3, 5, white, 0, 4.2, 0); for (const [x, z] of [[-3.6, -2.2], [3.6, -2.2], [-3.6, 2.2], [3.6, 2.2]]) cyl(g, 0.12, 0.12, 4.3, M('#9a9890'), x, 0, z, 8)
     bx(g, 8, 0.1, 5, red, 0, 4.0, 0)
     bx(g, 5, 0.18, 1.1, M('#8a877e'), 0, 0, 0)
-    for (const x of [-1.6, 1.6]) { bx(g, 0.8, 1.7, 0.6, red, x, 0.18, 0); bx(g, 0.6, 0.5, 0.05, M('#111c26'), x, 1.1, 0.32); cyl(g, 0.03, 0.03, 0.9, M('#222'), x + 0.45, 0.4, 0.2, 6) }
+    for (const x of [-1.6, 1.6]) {
+      bx(g, 0.8, 1.7, 0.6, red, x, 0.18, 0); bx(g, 0.6, 0.5, 0.05, M('#111c26'), x, 1.1, 0.32)
+      cyl(g, 0.03, 0.03, 0.9, M('#222'), x + 0.45, 0.4, 0.2, 6)
+      const hose = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.025, 6, 14, Math.PI * 1.25), M('#1c1c1c', { roughness: 0.85 }))
+      hose.position.set(x + 0.3, 0.95, 0.45); hose.rotation.set(0, Math.PI / 2, -0.35); g.add(hose)
+    }
     const board = signboard('PETROL PUMP\nOPEN 24 HOURS', '#b3261e', '#f4f0e0', 3.2, 1.2); board.position.set(0, 0, 3.4); g.add(board)
-    const s = put(g, 270, 12); L.refs.pump = world(g, 0, 0.9, 1.9); for (const [x, z] of [[-3.6, -2.2], [3.6, -2.2], [-3.6, 2.2], [3.6, 2.2]]) { const w = world(g, x, 0, z); L.walk.circle(w.x, w.z, 0.2) }
+    const s = put(g, 270, hwAt(270) + 3); L.refs.pump = world(g, 0, 0.9, 1.9); for (const [x, z] of [[-3.6, -2.2], [3.6, -2.2], [-3.6, 2.2], [3.6, 2.2]]) { const w = world(g, x, 0, z); L.walk.circle(w.x, w.z, 0.2) }
     const at = G.addActor('chaiwala'); const w = world(g, 0, 0, 1.4); at.place(w.x, w.z, g.rotation.y + Math.PI); at.sfx = false; L.refs.pumpMan = at }
 
   // ---- POI: puncture / tyre shop (d = 380, left side) ----
@@ -223,7 +232,7 @@ export function build(G, opts = {}) {
     for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.12, 8, 14), M('#151515')); t.position.set(1.0 + i * 0.5, 0.4, 0.5 + i * 0.2); t.rotation.y = i; g.add(t) }
     bx(g, 0.9, 0.7, 0.6, M('#3a5a8a'), 1.8, 0, -1.0)    // air compressor
     const board = signboard('PUNCTURE · TYRE REPAIR\nAIR FREE', '#d8b020', '#1a1a1a', 3, 1.0); board.position.set(0, 0, 2.5); g.add(board)
-    put(g, 380, -12); L.refs.tyre = world(g, 0, 0.8, 1.3)
+    put(g, 380, -(hwAt(380) + 3)); L.refs.tyre = world(g, 0, 0.8, 1.3)
     const o = G.addActor('farmer'); const w = world(g, 0.6, 0, -0.6); o.place(w.x, w.z, g.rotation.y); o.sfx = false; o.pose('sit'); L.refs.tyreMan = o }
 
   // ---- POI: roadside temple with a bell (d = 480, right side) ----
@@ -235,7 +244,14 @@ export function build(G, opts = {}) {
     const bell = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.34, 10), M('#b8942a', { metalness: 0.7, roughness: 0.4 })); bell.position.set(0, 2.0, 0.6); g.add(bell); bx(g, 0.5, 0.06, 0.06, M('#4a3a2a'), 0, 2.32, 0.6)
     const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.5), M('#c8321e', { side: THREE.DoubleSide })); cloth.position.set(0, 1.7, 0.6); g.add(cloth)
     for (let i = 0; i < 3; i++) sph(g, 0.12, M('#e6a020'), -0.5 + i * 0.5, 0.78, 0.2, 1, 0.6, 1)   // marigolds
-    put(g, 480, 11); L.refs.temple = world(g, 0, 1.2, 1.4); L.walk.circle(world(g, 0, 0, -0.6).x, world(g, 0, 0, -0.6).z, 1.4) }
+    put(g, 480, hwAt(480) + 3)
+    L.refs.temple = world(g, 0, 2.0, 0.6) // the bell, not empty air in front of it
+    const bellPivot = new THREE.Group(); bellPivot.position.set(0, 2.32, 0.6)
+    bell.position.set(0, -0.32, 0); bellPivot.add(bell); cloth.position.set(0, -0.62, 0); bellPivot.add(cloth); g.add(bellPivot)
+    let ring = 0
+    L.refs.ringTempleBell = () => { ring = 1 }
+    L.updaters.push((dt) => { ring = Math.max(0, ring - dt * 0.7); bellPivot.rotation.z = Math.sin(performance.now() * 0.013) * ring * 0.28 })
+    L.walk.circle(world(g, 0, 0, -0.6).x, world(g, 0, 0, -0.6).z, 1.4) }
 
   // ---- POI: the dhaba (d = 580, left side): blue tarpaulin, a fan on a pole, tables, charpais, a transistor radio ----
   { const g = new THREE.Group()
@@ -244,13 +260,20 @@ export function build(G, opts = {}) {
     fan(L, g, 0, 2.9, 0)
     bx(g, 5, 1.0, 0.7, M('#6a4a2a'), 0, 0, -2.6)                // the counter
     bx(g, 0.3, 0.2, 0.15, M('#222'), -1.8, 1.0, -2.6)          // transistor radio
-    for (const [x, z] of [[-3, 0.4], [0.2, 0.9], [3.2, 0.2]]) { const t = table(1.3, 0.8, 0.75); t.position.set(x, 0, z); g.add(t); const c1 = charpai(); c1.scale.setScalar(0.62); c1.rotation.y = Math.PI / 2; c1.position.set(x - 0.95, 0, z); g.add(c1) }
+    for (const [x, z] of [[-3, 0.4], [0.2, 0.9], [3.2, 0.2]]) {
+      const t = table(1.3, 0.8, 0.75); t.position.set(x, 0, z); g.add(t)
+      const c1 = charpai(); c1.scale.setScalar(0.62); c1.rotation.y = Math.PI / 2; c1.position.set(x - 0.95, 0, z); g.add(c1)
+      const thali = makeThali(); thali.position.set(x - 0.3, 0.78, z); g.add(thali)
+      const cup = makeChai(); cup.position.set(x + 0.32, 0.78, z - 0.1); cup.scale.setScalar(0.8); g.add(cup)
+    }
+    for (const x of [-1.4, 0, 1.4]) { const cup = makeChai(); cup.position.set(x, 1.02, -2.6); cup.scale.setScalar(0.8); g.add(cup) }
+    const lassi = makeLassi(); lassi.position.set(-2.1, 0.78, 0.6); g.add(lassi)
     const board = signboard('DHABA\nParatha · Lassi · Chai', '#a33a1a', '#f6edd0', 3.4, 1.2); board.position.set(0, 0, 4.2); g.add(board)
-    put(g, 580, -13); L.refs.dhabaTable = world(g, 0.2, 0.8, 0.9); L.refs.dhaba = world(g, 0, 0, 2.6); L.refs.dhabaPark = world(g, 0, 0, 6.5)
+    put(g, 580, -(hwAt(580) + 3)); L.refs.dhabaTable = world(g, 0.2, 0.8, 0.9); L.refs.dhaba = world(g, 0, 0, 2.6); L.refs.dhabaPark = world(g, 0, 0, 6.5)
     const o = G.addActor('chaiwala'); const w = world(g, 0, 0, -2.0); o.place(w.x, w.z, g.rotation.y); o.sfx = false; L.refs.dhabaMan = o }
 
   // ---- the forest edge: the mossy board (d = len - 75) ----
-  { const sg = signboard('JUNGLE RESERVE\nENTRY ALLOWED TILL 5:00 PM', '#3a5a34', '#f2f0e0', 3.2, 1.3); const s = put(sg, len - 75, 7.0); sg.rotation.z = 0.04; L.refs.edge = new THREE.Vector3(s.x, 1.2, s.z) }
+  { const sg = signboard('JUNGLE RESERVE\nENTRY ALLOWED TILL 5:00 PM', '#3a5a34', '#f2f0e0', 3.2, 1.3); const s = put(sg, len - 75, hwAt(len - 75) + 2); sg.rotation.z = 0.04; L.refs.edge = new THREE.Vector3(s.x, 1.2, s.z) }
 
   // ---- yellow kaccha spur on the right, toward the forest camp ----
   {
@@ -278,7 +301,7 @@ export function build(G, opts = {}) {
     }
   }
 
-  makeTraffic(L, G, ext, { count: 14, lanesAt: (d) => hwAt(Math.max(0, d)) > 5.2 ? [1.8, 5.3] : [1.8], obstacles: [{ d: 215, lat: 2.2, len: 7.5 }] })
+  makeTraffic(L, G, ext, { count: 14, lanesAt: (d) => hwAt(Math.max(0, d)) > 9 ? [2.2, 6.8] : [2.0], obstacles: [{ d: 215, lat: 2.2, len: 7.5 }] })
   placePits(L, G)
   // surfaces + sound
   L.surface = (x, z) => { if (house.inside(x, z)) return 'tile'; const n = nearestOnPoly(pts, x, z); return n.d < hwAt(cum[Math.min(pts.length - 1, Math.floor(n.t))]) + 0.4 ? 'road' : (Math.hypot(x - 20, z - 6) < 30 ? 'dirt' : 'grass') }

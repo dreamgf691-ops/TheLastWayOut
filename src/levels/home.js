@@ -9,10 +9,13 @@ import { R } from '../core/util.js'
 import { makeTraffic } from '../world/traffic.js'
 import { teaStall, wires as wiresFn } from '../world/build.js'
 
+const ROAD_HW = 14 // four-lane carriageway half-width
+
 // everything that makes the house and its lane: reusable inside the long road level (o.inRoad)
 export function populateHome(G, L, night, o = {}) {
   L.walk.rect(-7, 3.5, 7, 6.6, 'yard')
-  L.walk.rect(-9, 8.6, 12, 21.4, 'street2')
+  L.walk.rect(-9, 29.6, 12, 42.4, 'street2')
+  L.walk.rect(-9, -12, 12, 0.4, 'street1')
   const woodM = withPBR(new THREE.MeshStandardMaterial({ map: tex.wood('#6b4a30') }))
   const metalM = withPBR(new THREE.MeshStandardMaterial({ color: '#b8bcc0', metalness: 0.7, roughness: 0.3 }))
   // our house
@@ -36,7 +39,7 @@ export function populateHome(G, L, night, o = {}) {
     const c = house.local(lx, 0, lz)
     L.walk.box(c.x - hx, c.z - hz, c.x + hx, c.z + hz)
   }
-  L.surface = (x, z) => (house.inside(x, z) ? 'tile' : (z > 8.6 && z < 21.4 ? 'road' : (z < 3.4 ? 'tile' : 'dirt')))
+  L.surface = (x, z) => (house.inside(x, z) ? 'tile' : (Math.abs(z - 15) < ROAD_HW ? 'road' : (z < 0.4 ? 'tile' : 'dirt')))
   house.addLight(0, 2.5, 0, night ? '#ffe2b0' : '#ffeccb', night ? 14 : 9, 14)
   house.addLight(-3, 2.5, -1.5, '#ffe2b0', 6, 8)
   tubeLight(L, house.group, 0, 3.05, 0)
@@ -158,7 +161,7 @@ export function populateHome(G, L, night, o = {}) {
   const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), withPBR(new THREE.MeshStandardMaterial({ color: '#8a5a3a', roughness: 1 })))
   rug.rotation.x = -Math.PI / 2; rug.position.set(-3.2, 0.02, 3.2); house.group.add(rug)
   house.place(matka(), 8.8, 5.8, 0, 0)
-  house.place(makeSteelGlass(), 6.6, 6.85, 0, 0)
+  house.place(makeSteelGlass(), 8.6, 5.6, 1.82) // on the cabinet, not the floor
   tubeLight(L, house.group, -7.5, 3.05, -4.5)
   // ---- kitchen and bathroom are their own small buildings behind the house ----
   buildHouse(L, { x: 14, z: -10, w: 5, d: 5, h: 2.8, roof: 'flat', interior: false, col: '#d0bb92', name: 'kitchen' })
@@ -185,29 +188,29 @@ export function populateHome(G, L, night, o = {}) {
       G.ui.toast('Fresh · refreshed', 2.4)
     } })
   // yard
-  const ch = charpai(); ch.position.set(-4.5, 0, 4.5); ch.rotation.y = 0.2; L.add(ch)
-  const tul = bush(0.6); tul.position.set(4.6, 0, 5.2); L.add(tul)
-  cyl(L.group, 0.28, 0.22, 0.4, withPBR(new THREE.MeshStandardMaterial({ map: tex.mudwall() })), 4.6, 0, 5.2, 10)
+  const ch = charpai(); ch.position.set(-4.5, 0, -3.5); ch.rotation.y = 0.2; L.add(ch)
+  const tul = bush(0.6); tul.position.set(4.6, 0, -3.5); L.add(tul)
+  cyl(L.group, 0.28, 0.22, 0.4, withPBR(new THREE.MeshStandardMaterial({ map: tex.mudwall() })), 4.6, 0, -3.5, 10)
   const mt2 = matka(); mt2.position.set(-5.5, 0, 5); L.add(mt2)
   // gate wall
   const wall = withPBR(new THREE.MeshStandardMaterial({ map: tex.plaster('#cdbd96') }))
-  bx(L.group, 17.1, 1.2, 0.2, wall, -8.95, 0, 6.5); bx(L.group, 14.7, 1.2, 0.2, wall, 10.15, 0, 6.5); L.solid(-17.5, 6.4, -0.4, 6.65, 1.2); L.solid(2.8, 6.4, 17.5, 6.65, 1.2)
-  bx(L.group, 0.3, 1.5, 0.3, wall, -0.4, 0, 6.5); bx(L.group, 0.3, 1.5, 0.3, wall, 2.8, 0, 6.5)
+  bx(L.group, 17.1, 1.2, 0.2, wall, -8.95, 0, -0.5); bx(L.group, 14.7, 1.2, 0.2, wall, 10.15, 0, -0.5); L.solid(-17.5, -0.6, -0.4, -0.35, 1.2); L.solid(2.8, -0.6, 17.5, -0.35, 1.2)
+  bx(L.group, 0.3, 1.5, 0.3, wall, -0.4, 0, -0.5); bx(L.group, 0.3, 1.5, 0.3, wall, 2.8, 0, -0.5)
   // compound boundary: low walls round the yard, with a clear gap at the front door
   {
     const bwl = withPBR(new THREE.MeshStandardMaterial({ map: tex.plaster('#cbb994') }))
     bx(L.group, 0.22, 1.05, 23.5, bwl, -17.5, 0, -5.25)
     bx(L.group, 0.22, 1.05, 23.5, bwl, 17.5, 0, -5.25)
-    L.solid(-17.6, -17, -17.4, 6.5, 1.05); L.solid(17.4, -17, 17.6, 6.5, 1.05)
+    L.solid(-17.6, -17, -17.4, -0.5, 1.05); L.solid(17.4, -17, 17.6, -0.5, 1.05)
   }
   // the front gate (on the road side): two iron leaves that swing open towards the street when anyone gets near
   { const iron = new THREE.MeshStandardMaterial({ color: '#2f3a34', roughness: 0.6, metalness: 0.6 })
-    const leaf = (hx, dir) => { const piv = new THREE.Group(); piv.position.set(hx, 0, 6.5); const lf = new THREE.Group(); lf.position.x = dir * 0.8; lf.add(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.05), iron)); lf.children[0].position.y = 1.15; const b2 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.05), iron); b2.position.y = 0.25; lf.add(b2); for (let i = 0; i < 8; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.0, 0.04), iron); bar.position.set(-0.65 + i * 0.185, 0.7, 0); lf.add(bar) } piv.add(lf); L.add(piv); return piv }
+    const leaf = (hx, dir) => { const piv = new THREE.Group(); piv.position.set(hx, 0, -0.5); const lf = new THREE.Group(); lf.position.x = dir * 0.8; lf.add(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.05), iron)); lf.children[0].position.y = 1.15; const b2 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.05), iron); b2.position.y = 0.25; lf.add(b2); for (let i = 0; i < 8; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.0, 0.04), iron); bar.position.set(-0.65 + i * 0.185, 0.7, 0); lf.add(bar) } piv.add(lf); L.add(piv); return piv }
     const a = leaf(-0.2, 1), b = leaf(2.6, -1)
-    const gb = L.walk.box(-0.4, 6.35, 2.8, 6.65); let open = 0
-    L.refs.gatePos = new THREE.Vector3(1.2, 1, 6.5)
+    const gb = L.walk.box(-0.4, -0.65, 2.8, -0.35); let open = 0
+    L.refs.gatePos = new THREE.Vector3(1.2, 1, -0.5)
     L.updaters.push((dt) => {
-      const sc = G.scooter, pl = G.player, near = (x, z) => Math.hypot(x - 1.2, z - 6.5) < 5.2
+      const sc = G.scooter, pl = G.player, near = (x, z) => Math.hypot(x - 1.2, z + 0.5) < 5.2
       const want = near(pl.pos.x, pl.pos.z) || (sc && near(sc.chassis.position.x, sc.chassis.position.z)) ? 1 : 0
       const was = open; open += (want - open) * Math.min(1, dt * 2.6)
       a.rotation.y = -1.5 * open; b.rotation.y = 1.5 * open
@@ -217,17 +220,17 @@ export function populateHome(G, L, night, o = {}) {
   // a covered veranda in front of the door: the scooter is parked here
   { const rf = bx(L.group, 9.6, 0.14, 3.2, wall, 0, 2.7, -1.4); for (const [x, z] of [[-4.6, 0], [4.6, 0]]) cyl(L.group, 0.1, 0.1, 2.7, wall, x, 0, z, 8); L.walk.circle(-4.6, 0, 0.15); L.walk.circle(4.6, 0, 0.15) }
   // neighbours across the street
-  buildHouse(L, { x: -14, z: 25, w: 8, d: 6, h: 3.4, rot: Math.PI, col: '#b8d0c2', roof: 'flat', interior: false, windows: [{ side: 's', x: -2, y: 1.3, w: 1, h: 1, lit: true }, { side: 's', x: 2, y: 1.3, w: 1, h: 1 }] })
-  buildHouse(L, { x: 5, z: 26, w: 9, d: 6, h: 3.4, rot: Math.PI, col: '#d8b8a0', roof: 'tile', interior: false, windows: [{ side: 's', x: -2.5, y: 1.3, w: 1, h: 1 }] })
-  buildHouse(L, { x: 24, z: 25, w: 7, d: 6, h: 3.2, rot: Math.PI, col: '#c8c0e0', roof: 'flat', interior: false, windows: [{ side: 's', x: 0, y: 1.3, w: 1.2, h: 1 }] })
+  buildHouse(L, { x: -14, z: 36, w: 8, d: 6, h: 3.4, rot: Math.PI, col: '#b8d0c2', roof: 'flat', interior: false, windows: [{ side: 's', x: -2, y: 1.3, w: 1, h: 1, lit: true }, { side: 's', x: 2, y: 1.3, w: 1, h: 1 }] })
+  buildHouse(L, { x: 5, z: 37, w: 9, d: 6, h: 3.4, rot: Math.PI, col: '#d8b8a0', roof: 'tile', interior: false, windows: [{ side: 's', x: -2.5, y: 1.3, w: 1, h: 1 }] })
+  buildHouse(L, { x: 24, z: 36, w: 7, d: 6, h: 3.2, rot: Math.PI, col: '#c8c0e0', roof: 'flat', interior: false, windows: [{ side: 's', x: 0, y: 1.3, w: 1.2, h: 1 }] })
   buildHouse(L, { x: -24, z: -4, w: 8, d: 7, h: 3.2, rot: 0, col: '#e8d0a0', roof: 'tile', interior: false })
   buildHouse(L, { x: 17, z: -2, w: 8, d: 7, h: 3.2, rot: 0, col: '#cfd8c0', roof: 'flat', interior: false })
-  for (let x = -20; x <= 80; x += 22) { pole(L, x, 8.2, 8); }
-  for (let x = -20; x < 80; x += 22) wires(L, { x, y: 7.6, z: 8.2 }, { x: x + 22, y: 7.6, z: 8.2 }, 0.8)
-  streetLight(L, 12, 6.5, false)
-  const auto = autoRickshaw(); auto.position.set(-12, 0, 16); auto.rotation.y = Math.PI / 2; L.add(auto); L.walk.circle(-12, 16, 1.1); L.walk.circle(-12.7, 16, 1)
-  const cw = cow(); cw.position.set(18, 0, 16.4); cw.rotation.y = 1.4; L.add(cw); L.walk.circle(18, 16.4, 0.9)
-  const dg = dogModel(); dg.position.set(2, 0, 17.3); dg.rotation.y = 2; L.add(dg)
+  for (let x = -20; x <= 80; x += 22) { pole(L, x, 31, 8); }
+  for (let x = -20; x < 80; x += 22) wires(L, { x, y: 7.6, z: 31 }, { x: x + 22, y: 7.6, z: 31 }, 0.8)
+  streetLight(L, 12, 31, false)
+  const auto = autoRickshaw(); auto.position.set(-12, 0, 32); auto.rotation.y = Math.PI / 2; L.add(auto); L.walk.circle(-12, 32, 1.1); L.walk.circle(-12.7, 32, 1)
+  const cw = cow(); cw.position.set(18, 0, 32); cw.rotation.y = 1.4; L.add(cw); L.walk.circle(18, 32, 0.9)
+  const dg = dogModel(); dg.position.set(2, 0, 32); dg.rotation.y = 2; L.add(dg)
   // trees
   const tr = (x, z, s = 1) => { const g = new THREE.Group(); const t = cyl(g, 0.22 * s, 0.32 * s, 4 * s, withPBR(new THREE.MeshStandardMaterial({ map: tex.bark() })), 0, 0, 0, 8); for (let i = 0; i < 3; i++) sph(g, 1.8 * s, new THREE.MeshStandardMaterial({ map: tex.leaf(), color: '#7aa860' }), R.range(-0.8, 0.8), 4.4 * s + i * 0.5, R.range(-0.8, 0.8)); g.position.set(x, 0, z); L.add(g); L.walk.circle(x, z, 0.35 * s) }
   // Keep the view from the gate to the front door and the bed completely clear.
@@ -235,15 +238,21 @@ export function populateHome(G, L, night, o = {}) {
   if (!night) {
     // Chacha works on his bike on the covered veranda — inside the compound,
     // not out on the tarmac by the gate (the old z=7.6 spot was the road edge).
-    const bk = motorbike('#a31d1d'); bk.position.set(3.4, 0, -0.9); bk.rotation.y = Math.PI / 2; L.add(bk)
-    L.walk.circle(2.8, -0.9, 0.55); L.walk.circle(4.0, -0.9, 0.55)
+    const bk = motorbike('#a31d1d'); bk.position.set(3.4, 0, -3.5); bk.rotation.y = Math.PI / 2; L.add(bk)
+    L.walk.circle(2.8, -3.5, 0.55); L.walk.circle(4.0, -3.5, 0.55)
     const tb = new THREE.Group()
     bx(tb, 0.44, 0.18, 0.26, woodM, 0, 0, 0); bx(tb, 0.46, 0.03, 0.28, metalM, 0, 0.19, 0)
-    tb.position.set(3.1, 0, -1.6); L.add(tb)
-    const ch = G.addActor('chacha'); ch.place(4.3, -0.9, Math.PI); ch.sfx = false
-    ch.P.setPose('rub'); ch.P.crouch = 0.55; L.walk.circle(4.3, -0.9, 0.45)
-    L.refs.chacha = ch; L.refs.chachaPos = new THREE.Vector3(4.3, 1.1, -0.9)
-    L.refs.toolboxPos = new THREE.Vector3(3.1, 0.3, -1.6)
+    for (const sx of [-0.12, 0.06]) cyl(tb, 0.012, 0.012, 0.22, metalM, sx, 0.21, -0.04, 6).rotation.z = Math.PI / 2
+    const plug = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.07, 8), metalM); plug.position.set(0.14, 0.24, 0.05); tb.add(plug)
+    tb.position.set(3.1, 0, -4.4); L.add(tb)
+    const ch = G.addActor('chacha'); ch.place(4.3, -3.5, Math.PI); ch.sfx = false
+    ch.P.setPose('rub'); ch.P.crouch = 0.55; L.walk.circle(4.3, -3.5, 0.45)
+    const spanner = new THREE.Group()
+    bx(spanner, 0.03, 0.008, 0.28, metalM, 0, 0, 0)
+    for (const sz of [-0.14, 0.14]) { const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.008, 5, 10, Math.PI * 1.4), metalM); jaw.position.set(0, 0, sz); jaw.rotation.y = Math.PI / 2; spanner.add(jaw) }
+    ch.P.hold(spanner, 1, [0, -0.24, 0.1])
+    L.refs.chacha = ch; L.refs.chachaPos = new THREE.Vector3(4.3, 1.1, -3.5)
+    L.refs.toolboxPos = new THREE.Vector3(3.1, 0.3, -4.4)
     if (!o.inRoad) makeTraffic(L, G, [{ x: -30, z: 15 }, { x: 150, z: 15 }], { count: 6, lane: 3.5 })
   }
   // ---- the neighbourhood is open to roam: you can walk or ride off the road, anywhere that is not a wall ----
@@ -252,37 +261,37 @@ export function populateHome(G, L, night, o = {}) {
   if (!night) {
     // a run-down, crowded lane: more houses, rough walls and patched roofs
     const wallKinds = ['plaster', 'mud', 'brick'], dull = ['#c9b99a', '#b9a98a', '#a8a090', '#c4aa88', '#9fa89a', '#b8a08a'], roofs = ['tile', 'tin', 'thatch', 'flat']
-    const extra = [[-40, -4, 0], [36, -3, 0], [54, -3, 0], [72, -3, 0], [92, -3, 0], [112, -3, 0], [44, 26, Math.PI], [64, 25, Math.PI], [84, 26, Math.PI], [104, 26, Math.PI], [-40, 25, Math.PI], [-58, 12, Math.PI / 2], [-58, -4, Math.PI / 2]]
+    const extra = [[-40, -8, 0], [36, -8, 0], [54, -8, 0], [72, -8, 0], [92, -8, 0], [112, -8, 0], [44, 37, Math.PI], [64, 36, Math.PI], [84, 37, Math.PI], [104, 36, Math.PI], [-40, 36, Math.PI], [-58, -8, Math.PI / 2], [-58, -8, Math.PI / 2]]
     extra.forEach(([x, z, rot], i) => buildHouse(L, { x, z, w: 5.2 + R.next() * 3.4, d: 4.6 + R.next() * 1.2, h: 2.6 + R.next() * 0.6, rot, col: dull[i % dull.length], roof: roofs[i % 4], wall: wallKinds[i % 3], interior: false, windows: [{ side: 's', x: -1.4, y: 1.2, w: 0.8, h: 0.9, lit: R.next() < 0.35 }, { side: 's', x: 1.6, y: 1.2, w: 0.7, h: 0.8 }] }))
     // street litter, rubbish heaps, broken things
     const heap = (x, z, s = 1) => { const g = new THREE.Group(), cols = ['#2a2620', '#4a3a2a', '#5a5a52', '#6a4a3a', '#1e2a22']; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16 + R.next() * 0.2, 0), new THREE.MeshStandardMaterial({ color: cols[i % cols.length], roughness: 1 })); m.position.set(R.range(-0.6, 0.6) * s, 0.1 + R.next() * 0.2, R.range(-0.5, 0.5) * s); m.rotation.set(R.next() * 3, R.next() * 3, R.next() * 3); g.add(m) } g.position.set(x, 0, z); L.add(g); L.walk.circle(x, z, 0.75 * s) }
-    for (const [x, z] of [[-18, 20.2], [8, 10.2], [26, 20.3], [41, 10.1], [58, 20.1], [78, 10.2], [96, 20.2], [-26, 10.3], [112, 10.4]]) heap(x, z, 0.9 + R.next() * 0.5)
-    const cart = new THREE.Group(); bx(cart, 1.6, 0.12, 0.9, new THREE.MeshStandardMaterial({ color: '#6a4a2a', roughness: 1 }), 0, 0.6, 0); for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 6, 14), new THREE.MeshStandardMaterial({ color: '#1a1a1a' })); w.position.set(0, 0.34, s * 0.5); w.rotation.y = Math.PI / 2; cart.add(w) } bx(cart, 0.08, 0.5, 0.08, new THREE.MeshStandardMaterial({ color: '#3a2a1a' }), 0.85, 0.6, 0); cart.position.set(31, 0, 20.4); cart.rotation.y = 0.4; L.add(cart); L.walk.circle(31, 20.4, 1)
+    for (const [x, z] of [[-18, 31], [8, -1.5], [26, 31], [41, -1.5], [58, 31], [78, -1.5], [96, 31], [-26, -1.5], [112, 31]]) heap(x, z, 0.9 + R.next() * 0.5)
+    const cart = new THREE.Group(); bx(cart, 1.6, 0.12, 0.9, new THREE.MeshStandardMaterial({ color: '#6a4a2a', roughness: 1 }), 0, 0.6, 0); for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 6, 14), new THREE.MeshStandardMaterial({ color: '#1a1a1a' })); w.position.set(0, 0.34, s * 0.5); w.rotation.y = Math.PI / 2; cart.add(w) } bx(cart, 0.08, 0.5, 0.08, new THREE.MeshStandardMaterial({ color: '#3a2a1a' }), 0.85, 0.6, 0); cart.position.set(31, 0, 31); cart.rotation.y = 0.4; L.add(cart); L.walk.circle(31, 31, 1)
     // a tin-sheet shack, a tea stall, a broken bike
-    const shack = new THREE.Group(); bx(shack, 3.2, 2.2, 2.6, new THREE.MeshStandardMaterial({ map: tex.tin(), roughness: 0.8, metalness: 0.4 }), 0, 0, 0); const tilt = bx(shack, 3.6, 0.08, 3.0, new THREE.MeshStandardMaterial({ color: '#5a5a58', roughness: 0.8, metalness: 0.5 }), 0, 2.2, 0); tilt.rotation.z = 0.1; shack.position.set(-34, 0, 8.4); L.add(shack); L.solid(-35.6, 7.1, -32.4, 9.7, 2.3)
-    const stall = teaStall(); stall.position.set(48, 0, 8.6); stall.rotation.y = Math.PI; L.add(stall); L.walk.circle(48, 8.6, 1.6)
-    const wreck = motorbike('#5a5248'); wreck.position.set(20.5, 0, 9.4); wreck.rotation.y = 0.8; wreck.userData.lean.rotation.z = 0.9; L.add(wreck); L.walk.circle(20.5, 9.4, 0.7)
+    const shack = new THREE.Group(); bx(shack, 3.2, 2.2, 2.6, new THREE.MeshStandardMaterial({ map: tex.tin(), roughness: 0.8, metalness: 0.4 }), 0, 0, 0); const tilt = bx(shack, 3.6, 0.08, 3.0, new THREE.MeshStandardMaterial({ color: '#5a5a58', roughness: 0.8, metalness: 0.5 }), 0, 2.2, 0); tilt.rotation.z = 0.1; shack.position.set(-34, 0, 32); L.add(shack); L.solid(-35.6, 30.7, -32.4, 33.3, 2.3)
+    const stall = teaStall(); stall.position.set(48, 0, 32); stall.rotation.y = Math.PI; L.add(stall); L.walk.circle(48, 32, 1.6)
+    const wreck = motorbike('#5a5248'); wreck.position.set(20.5, 0, 32); wreck.rotation.y = 0.8; wreck.userData.lean.rotation.z = 0.9; L.add(wreck); L.walk.circle(20.5, 32, 0.7)
     // torn banner, laundry line, broken fence
     wiresFn(L, { x: 60, y: 2.3, z: 5 }, { x: 68, y: 2.3, z: 5 }, 0.3)
     for (let i = 0; i < 5; i++) { const cl = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.7), new THREE.MeshStandardMaterial({ color: ['#a33', '#37a', '#ddc', '#7a5', '#c93'][i], side: THREE.DoubleSide, roughness: 1 })); cl.position.set(60.8 + i * 1.5, 1.9, 5); L.add(cl) }
-    for (let i = 0; i < 7; i++) { const pk = bx(L.group, 0.1, 1.0 - (i % 3) * 0.25, 0.06, new THREE.MeshStandardMaterial({ color: '#6a5a44', roughness: 1 }), 62 + i * 0.7, 0, 9.4); pk.rotation.z = (R.next() - 0.5) * 0.7 }
+    for (let i = 0; i < 7; i++) { const pk = bx(L.group, 0.1, 1.0 - (i % 3) * 0.25, 0.06, new THREE.MeshStandardMaterial({ color: '#6a5a44', roughness: 1 }), 62 + i * 0.7, 0, 31); pk.rotation.z = (R.next() - 0.5) * 0.7 }
     // a drain, potholes, puddles
-    const drain = new THREE.Mesh(new THREE.PlaneGeometry(190, 0.5), new THREE.MeshStandardMaterial({ color: '#12170f', roughness: 0.2, metalness: 0.4 })); drain.rotation.x = -Math.PI / 2; drain.position.set(40, 0.02, 10.0); L.add(drain)
-    for (const [x, z, r] of [[10, 13.4, 0.8], [27, 16.6, 0.6], [43, 14.2, 0.9], [60, 17.1, 0.7], [79, 13.2, 0.8], [96, 16.4, 0.6]]) { const ph = new THREE.Mesh(new THREE.CircleGeometry(r, 12), new THREE.MeshStandardMaterial({ color: '#16130f', roughness: 0.3, metalness: 0.3 })); ph.rotation.x = -Math.PI / 2; ph.position.set(x, 0.03, z); ph.scale.y = 0.7; L.add(ph); L.puddle(x + 0.3, z - 0.2, r * 0.6) }
-    for (const [x, z] of [[-6, 12.2], [14, 11.5], [34, 18.4]]) { const dg2 = dogModel(); dg2.position.set(x, 0, z); dg2.rotation.y = R.next() * 6; L.add(dg2) }
+    const drain = new THREE.Mesh(new THREE.PlaneGeometry(190, 0.5), new THREE.MeshStandardMaterial({ color: '#12170f', roughness: 0.2, metalness: 0.4 })); drain.rotation.x = -Math.PI / 2; drain.position.set(40, 0.02, 1.2); L.add(drain)
+    for (const [x, z, r] of [[10, 4, 0.8], [27, 8, 0.6], [43, 12, 0.9], [60, 20, 0.7], [79, 24, 0.8], [96, 27, 0.6]]) { const ph = new THREE.Mesh(new THREE.CircleGeometry(r, 12), new THREE.MeshStandardMaterial({ color: '#16130f', roughness: 0.3, metalness: 0.3 })); ph.rotation.x = -Math.PI / 2; ph.position.set(x, 0.03, z); ph.scale.y = 0.7; L.add(ph); L.puddle(x + 0.3, z - 0.2, r * 0.6) }
+    for (const [x, z] of [[-6, 31], [14, -1.5], [34, 31]]) { const dg2 = dogModel(); dg2.position.set(x, 0, z); dg2.rotation.y = R.next() * 6; L.add(dg2) }
     for (const x of [-32, 22, 66, 96, 126]) tr(x + 4, R.range(-12, -6), 1.1), tr(x, R.range(24, 34), 1.2)
   }
   // scooter parked on the street, facing +x (east: the way out of town)
-  L.spawn = night ? { x: 2, z: 5, yaw: Math.PI } : { x: -2.5, z: -14.5, yaw: Math.PI / 2 } // wake up beside the bed, clear of its collider
+  L.spawn = night ? { x: 2, z: -3, yaw: Math.PI } : { x: -2.5, z: -14.5, yaw: Math.PI / 2 } // wake up beside the bed, clear of its collider
   if (!night) {
     // A proper bike shed in the yard — never inside the house.
     {
       const sm = withPBR(new THREE.MeshStandardMaterial({ map: tex.tin(), side: THREE.DoubleSide, roughness: 0.8, metalness: 0.3 }))
-      const roof = bx(L.group, 4.8, 0.1, 3.4, sm, 6, 2.4, 3.5); roof.rotation.x = 0.08
-      for (const [x, z] of [[3.8, 4.8], [8.2, 4.8], [3.8, 2.2], [8.2, 2.2]]) cyl(L.group, 0.08, 0.08, 2.4, wall, x, 0, z, 6)
-      bx(L.group, 4.8, 0.12, 0.12, wall, 6, 0.2, 4.9)
+      const roof = bx(L.group, 4.8, 0.1, 3.4, sm, 6, 2.4, -3.5); roof.rotation.x = 0.08
+      for (const [x, z] of [[3.8, -1.8], [8.2, -1.8], [3.8, -5.2], [8.2, -5.2]]) cyl(L.group, 0.08, 0.08, 2.4, wall, x, 0, z, 6)
+      bx(L.group, 4.8, 0.12, 0.12, wall, 6, 0.2, -1.9)
     }
-    G.addScooter(L, 6, 3.4, 0)   // parked under the shed, facing the gate
+    G.addScooter(L, 6, -3.5, 0)   // parked under the shed, facing the gate
   }
   return house
 }
@@ -293,13 +302,13 @@ export function build(G, opts = {}) {
   G.env.set(night ? 'night' : 'homeDay', true)
   L.ground(300, 300, 'grass', 8, 0, 0, night ? 0xb0b8c0 : 0xffffff)
   // road along x at z=14
-  const road = L.ground(260, 12, 'road', 6, 20, 15); road.position.y = 0.012
+  const road = L.ground(260, ROAD_HW * 2, 'road', 6, 20, 15); road.position.y = 0.012
   // footpaths on both sides, then a muddy verge
-  const fp1 = L.ground(260, 1.6, 'cement', 2, 20, 8.2); fp1.position.y = 0.016
-  const fp2 = L.ground(260, 1.6, 'cement', 2, 20, 21.8); fp2.position.y = 0.016
-  const verge = L.ground(260, 1.4, 'mud', 3, 20, 7.0); verge.position.y = 0.008
-  const verge2 = L.ground(260, 1.4, 'mud', 3, 20, 23.0); verge2.position.y = 0.008
-  L.walk.corridor([[-30, 15], [90, 15]], 6, 'road')
+  const fp1 = L.ground(260, 1.6, 'cement', 2, 20, 1); fp1.position.y = 0.016
+  const fp2 = L.ground(260, 1.6, 'cement', 2, 20, 29); fp2.position.y = 0.016
+  const verge = L.ground(260, 1.4, 'mud', 3, 20, -0.6); verge.position.y = 0.008
+  const verge2 = L.ground(260, 1.4, 'mud', 3, 20, 30.6); verge2.position.y = 0.008
+  L.walk.corridor([[-30, 15], [90, 15]], ROAD_HW, 'road')
   L.walk.bound = { x0: -70, z0: -40, x1: 150, z1: 60 }
   const house = populateHome(G, L, night)
   // ambience

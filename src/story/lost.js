@@ -37,7 +37,7 @@ export async function ch5(s) {
   if (!G.auto && G.distToPlayer(0, -4) < 36) {
     caption('[behind you, where the track plainly was thirty seconds ago, there is only a solid wall of trees and undisturbed mud. No tyre marks]', 6)
     await T('Wo raasta... abhi yahin tha.', 'That track... was right here.', { dur: 2.4 })
-    await N('Haan.', 'Yes.', { dur: 1 })
+    await N('Haan... raasta yahin tha, ab kahan gaya?', 'Yeah... the track was right here. Where did it go?', { dur: 2 })
     await T('Matlab wapas jaane ka option hi nahi hai?', 'So there is no going back?', { dur: 2.4 })
     await N('Aage hi jaana hai.', 'Only forward.', { dur: 1.8 })
   }
@@ -225,7 +225,7 @@ export async function ch6(s) {
   bg(async () => { for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; audio.footstep('mud', 0.9, { x: pos[0] + Math.sin(a) * 6.5, y: 0.1, z: pos[1] + Math.cos(a) * 6.5 }); await wait(0.7) } })
   await wait(7.5)
   await T('Bhai, aag ke paas koi nahi aa raha.', 'Nobody is coming near the fire.', { dur: 2.4 })
-  await N('Haan.', 'Yes.', { dur: 1 })
+  await N('Haan... bilkal koi nahi aa raha.', 'Yeah... nobody is coming at all.', { dur: 2 })
   await T('Matlab... aag se darta hai?', 'Meaning... it is afraid of the fire?', { dur: 2 })
   await N('Ya shayad intezaar kar raha hai.', 'Or maybe it is waiting.', { dur: 2.2 })
   await T('Bhai, aisa mat bol.', 'Do not say that.', { dur: 1.8 })
@@ -242,7 +242,7 @@ export async function ch6(s) {
   await T('Hawa kahan hai bhai?', 'Where is the wind, brother?', { dur: 2 }); caption('[when he sits back down, the branch lies across his own shoe]', 3.4); await N('...Haan.', '...Yes.', { dur: 1.4 })
   await wait(3)
   G.horrorTurn(V(pos[0] - 8, 1.4, pos[1] - 6), 3.5, 1.1, 0.15)
-  await say('Mummy', 'Nishaan... aag se door aaja beta... thand lag jayegi...', 'Nishan... come away from the fire, beta... you will catch a chill...', { pos: V(pos[0] - 8, 1.4, pos[1] - 6), id: 'awaaz_1', dur: 4.4 })
+  await say('Mummy', 'Nishaan... aag se door aaja beta... thand lag jayegi...', 'Nishan... come away from the fire, beta... you will catch a chill...', { pos: V(pos[0] - 8, 1.4, pos[1] - 6), dur: 4.4 })
   await N('Mummy?', 'Mummy?', { dur: 1.4 })
   await T('Bhai, hilna mat. Ye mummy nahi hai. Hum unhe bata ke aaye the.', 'Do not move. That is not Mummy. We told her we would be back.', { dur: 3.6 })
   await wait(3)
