@@ -4,11 +4,11 @@ import * as CANNON from 'cannon-es'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { tex, withPBR, worldUV } from './textures.js'
 import { Walk } from './walk.js'
-import { RNG, nearestOnPoly, R } from '../core/util.js'
+import { R } from '../core/util.js'
 
 const S = (o) => withPBR(new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, ...o }))
 // scale a box's UVs to world metres so photo textures keep their real-world size
-export function boxUV(geo, w, h, d, m) {
+function boxUV(geo, w, h, d, m) {
   const uv = geo.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]
   for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * dims[f][0] / m, uv.getY(k) * dims[f][1] / m) }
   uv.needsUpdate = true; return geo
@@ -356,7 +356,7 @@ export function teaStall() {
   const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.4), new THREE.MeshBasicMaterial({ map: tex.sign('चाय', '#d8c07a', '#7a1010', 256, 96, '700 58px "Noto Sans Devanagari", sans-serif') })); sg.position.set(0, 2.1, 1.18); g.add(sg)
   return g
 }
-export function marigoldGarland(len = 1) { const g = new THREE.Group(); for (let i = 0; i < 14; i++) sph(g, 0.045, S({ color: i % 3 ? '#e8921a' : '#f2b82a' }), (i / 13 - 0.5) * len, -Math.sin((i / 13) * Math.PI) * 0.08, 0); return g }
+function marigoldGarland(len = 1) { const g = new THREE.Group(); for (let i = 0; i < 14; i++) sph(g, 0.045, S({ color: i % 3 ? '#e8921a' : '#f2b82a' }), (i / 13 - 0.5) * len, -Math.sin((i / 13) * Math.PI) * 0.08, 0); return g }
 export function diya(L, x, y, z, parent) { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.025, 0.02, 10), S({ color: '#a8552e' })); g.add(b); const f = new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 6), new THREE.MeshBasicMaterial({ color: '#ffb040' })); f.position.y = 0.025; f.scale.y = 1.8; g.add(f); g.position.set(x, y, z); (parent || L.group).add(g); const l = new THREE.PointLight('#ff9a40', 0, 6, 1.8); l.position.set(x, y + 0.1, z); (parent || L.group).add(l); L.flick.push({ light: l, base: 1.6, sp: 9, ph: R.range(0, 6) }); return g }
 
 // shamshan pieces
@@ -383,8 +383,6 @@ export function waterTank() { const g = new THREE.Group(); cyl(g, 0.6, 0.6, 1.0,
 export function stoneMarker() { const g = new THREE.Group(); bx(g, 0.3, 0.7, 0.2, S({ map: tex.stone('#8c8a80') }), 0, 0, 0); return g }
 export function signboard(text, bg = '#1f5a34', fg = '#f2f0e0', w = 2.2, h = 1.0) { const g = new THREE.Group(); cyl(g, 0.04, 0.04, 2.2, S({ color: '#555' }), -w / 2 + 0.2, 0, 0, 6); cyl(g, 0.04, 0.04, 2.2, S({ color: '#555' }), w / 2 - 0.2, 0, 0, 6); const s = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex.sign(text, bg, fg, 512, Math.round(512 * h / w), '700 44px "Noto Sans Devanagari", Inter, sans-serif'), roughness: 0.8 })); s.position.set(0, 1.9, 0.05); g.add(s); return g }
 export function bush(s = 1) { const g = new THREE.Group(), m = S({ map: tex.leaf() }); for (let i = 0; i < 4; i++) sph(g, 0.4 * s, m, R.range(-0.4, 0.4) * s, 0.35 * s, R.range(-0.4, 0.4) * s, 1, 0.8, 1); return g }
-export function can() { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.12, 12), new THREE.MeshStandardMaterial({ color: '#c0161c', metalness: 0.8, roughness: 0.3 })); g.add(m); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.033, 0.01, 12), new THREE.MeshStandardMaterial({ color: '#ccc', metalness: 0.9, roughness: 0.3 })); t.position.y = 0.06; g.add(t); return g }
-export function ball() { const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), new THREE.MeshStandardMaterial({ map: tex.cloth('#e8e8e0', '#2a60b0', 'print'), roughness: 0.6 })); m.castShadow = true; return m }
 // A full-face riding helmet with a hinged clear visor — the shape of a real
 // men's/unisex road helmet: oval crown, cheek guards, projecting chin bar,
 // top/side vents, neck roll and a shield that pivots up at the side hinges.
@@ -435,7 +433,6 @@ export function helmetRack() {
   }
   return g
 }
-export function ropeBridgeless() { return new THREE.Group() }
 
 // ---------- vehicles (forward = +z) ----------
 export function motorbike(color = '#a31d1d', riding = false) {

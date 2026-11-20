@@ -2,7 +2,7 @@
 import { items } from '../core/items.js'
 import { makeThali, makeLassi, makeCamera } from '../world/props.js'
 
-import { baseGoal, G, caption, choose, ui, audio, THREE, N, T, say, wait, load, startScene, endScene, setTime, compHold, compFollow, reveal, reach, fear, use, gate, snapTo, go, trailLen } from './helpers.js'
+import { baseGoal, G, caption, choose, ui, audio, THREE, N, T, say, wait, load, startScene, setTime, use, gate, snapTo, go, trailLen } from './helpers.js'
 
 export async function ch1(s) {
   G.clockRate = 0

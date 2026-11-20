@@ -1,7 +1,7 @@
 // Chapter 5-6: dark forest trail -> peepal clearing -> the lantern light (seen again from the other side).
 import * as THREE from 'three'
-import { forestLevel, clearing, nightTick, farLight, shakyBush, makeSnake, ptAt, sideAt } from '../world/common.js'
-import { makePeepal, makeRock, makeLog, makeSiris } from '../world/nature.js'
+import { forestLevel, clearing, nightTick, farLight, shakyBush, sideAt } from '../world/common.js'
+import { makePeepal, makeSiris } from '../world/nature.js'
 import { bush } from '../world/build.js'
 import { R } from '../core/util.js'
 import { makeMirage } from '../world/mirage.js'

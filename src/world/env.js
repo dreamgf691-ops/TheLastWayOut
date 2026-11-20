@@ -6,7 +6,7 @@ const C = (h) => new THREE.Color(h)
 // module-scope scratch objects — avoid per-frame allocations in update()
 const _sd = new THREE.Vector3(), _sunN = new THREE.Vector3()
 const _cTop = new THREE.Color(), _cHor = new THREE.Color(), _cSunC = new THREE.Color(), _cHemiS = new THREE.Color(), _cHemiG = new THREE.Color()
-export const MOODS = {
+const MOODS = {
   day:      { top: '#5f93c9', hor: '#cfe0e8', fog: 0.0035, amb: 0.9, hemiS: '#c8d8ee', hemiG: '#6b6a50', sun: 2.6, sunC: '#fff2d8', sunDir: [60, 80, 40], rain: 0, wind: 0.08, exposure: 1.0 },
   evening:  { top: '#4c6f9b', hor: '#f0a468', fog: 0.0065, amb: 0.65, hemiS: '#b9a690', hemiG: '#5a4b32', sun: 2.0, sunC: '#ffb067', sunDir: [-80, 22, 40], rain: 0, wind: 0.1, exposure: 1.0 },
   dusk:     { top: '#1d2a48', hor: '#8a5a6a', fog: 0.014, amb: 0.35, hemiS: '#6b6a8a', hemiG: '#2a2a28', sun: 0.35, sunC: '#cc7a6a', sunDir: [-80, 8, 40], rain: 0, wind: 0.15, exposure: 1.3 },

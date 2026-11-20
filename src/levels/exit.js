@@ -1,8 +1,8 @@
 // Ending A: forest path (the direction the uncle pointed) -> a proper road. Dawn begins.
 import * as THREE from 'three'
-import { forestLevel, nightTick, shakyBush, makeSnake, sideAt, ptAt } from '../world/common.js'
-import { makeRock, makeLog } from '../world/nature.js'
-import { bush, streetLight, pole, signboard } from '../world/build.js'
+import { forestLevel, nightTick, shakyBush, makeSnake, sideAt } from '../world/common.js'
+
+import { bush, streetLight, signboard } from '../world/build.js'
 
 export function build(G, opts = {}) {
   G.env.set('deep', true)

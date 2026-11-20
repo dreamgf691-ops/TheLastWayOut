@@ -1,8 +1,8 @@
 // Chapter 11 + Ending B: the cremation ground beside the forest. Respectful, realistic: trees, wet ground, a shed, samadhi markers.
 import * as THREE from 'three'
-import { forestLevel, clearing, nightTick, ptAt } from '../world/common.js'
-import { makeBanyan, makeRock, makePeepal } from '../world/nature.js'
-import { samadhi, cremationShed, gateway, waterTank, stoneMarker, diya, bush } from '../world/build.js'
+import { forestLevel, clearing, nightTick } from '../world/common.js'
+import { makeBanyan } from '../world/nature.js'
+import { samadhi, cremationShed, gateway, waterTank, stoneMarker, diya } from '../world/build.js'
 import { R } from '../core/util.js'
 
 export function build(G, opts = {}) {

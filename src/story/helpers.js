@@ -10,7 +10,6 @@ import { horror } from '../core/horror.js'
 export { G, ui, audio, THREE }
 // Horror beat hooks for story scripts (the director also runs itself by level).
 export const dread = (v = 0.3) => horror.kick(v)
-export const scare = (kind = 'sting', intensity = 1) => horror.scare(kind, intensity)
 export const apparition = (kind = 'shadow', opts = {}) => horror.apparition(kind, opts)
 export const wait = (s) => G.wait(s)
 export const N = (hi, en, o) => ui.say('Nishan', hi, en, o)
@@ -19,7 +18,6 @@ export const U = (hi, en, o) => ui.say('Uncle', hi, en, o)
 export const say = (who, hi, en, o) => ui.say(who, hi, en, o)
 // reality unlocks are silent: shown in the report after the story
 export const reveal = (...ids) => ids.forEach(id => unlock(id))
-export const P = () => G.player
 
 export async function load(name, opts = {}, comp = { x: 0, z: 0, outfit: 'nishant' }) {
   ui.show('hud', true)
@@ -49,16 +47,11 @@ export async function startScene(fadeSec = 1.6) {
 export async function endScene(fadeSec = 1.4) { if (G._walkthroughT > 0) return; await ui.fade(1, fadeSec) }
 
 // wait for the player to press E on something at pos
-export function useAt(pos, label, o) { return G.interact(pos, label, o) }
 // wait until the player is within r of (x,z)
 export const reach = (x, z, r = 2.2) => G.until(() => G.distToPlayer(x, z) < r)
-export const reachZone = (zn) => G.until(() => G.distToPlayer(zn.x, zn.z) < zn.r)
 // wait until progress along polyline >= d
-export function alongTrail(L, pts, d, proj) { return G.until(() => proj(pts, G.player.pos.x, G.player.pos.z) >= d) }
 
 // glance helpers
-export function lookAtMe(pos, cos = 0.9) { return G.playerLookingAt3(pos, cos) }
-export const heard = async (hi, en, pos, who = 'Awaaz') => { await ui.say(who, hi, en, { pos }) }
 
 // make companion stand still and look at something
 export function compHold(x, z) { const c = G.comp; if (!c) return; c.mode = 'hold'; c.holdPos = { x, z } }
@@ -75,7 +68,6 @@ export function around(r, ang0 = 0, spread = Math.PI * 2) {
   return { x: p.x + Math.sin(a) * r, y: 1.2, z: p.z + Math.cos(a) * r }
 }
 // camera shake relaxed by setting
-export const shake = (a) => G.camShake(a)
 export const caption = (t, d = 2.4) => ui.caption(t, d)
 
 // ---- movement goals (with a debug autopilot used by headless tests: ?auto=1) ----
@@ -114,12 +106,6 @@ export async function use(pos, label, o) {
   try { return await pr } finally { endGoal(g) }
 }
 // race two interactions; returns 0 or 1
-export async function either(a, b) {
-  const ia = G.interact(a.pos, a.label, { r: a.r || 3.2, cone: -1, once: true }), ib = G.interact(b.pos, b.label, { r: b.r || 3.2, cone: -1, once: true })
-  if (auto()) { await wait(0.6); G.interacts.forEach(i => i.res && i.res()) }
-  const r = await Promise.race([ia.then(() => 0), ib.then(() => 1)])
-  G.clearInteracts(); return auto() ? (G.autoPick ?? 0) : r
-}
 // freeze movement, turn the camera to a point, run fn, release
 export async function focus(pos, fn, dur = 0.9) { const p = G.player; p.canMove = false; await G.turnTo(pos, dur); try { await fn() } finally { p.canMove = true } }
 // wait while the player is looking toward pos (3D cone) for sec seconds
@@ -130,7 +116,6 @@ export async function lookFor(pos, sec = 1.2, cos = 0.93) {
 export const lookedAway = (pos, cos = 0.35) => auto() || !G.playerLookingAt3(pos, cos)
 export function pushOn() { G.startPush(); G.noRun = true }
 export function pushOff() { G.stopPush(); G.noRun = false }
-export function envSet(n) { G.env.set(n) }
 
 // enable/disable a named trail (walkable corridor + its visible ribbon)
 export function enableTrail(L, name, on = true) { L.walk.set(name, on); const t = (L.trails || []).find(t => t.name === name); if (t && t.mesh) t.mesh.visible = on }

@@ -1,7 +1,7 @@
 // Indian-forest kit: instanced trees, peepal, banyan, bamboo, undergrowth, rocks
 import * as THREE from 'three'
 import { tex, withPBR } from './textures.js'
-import { RNG, nearestOnPoly, clamp, noise2 } from '../core/util.js'
+import { RNG, nearestOnPoly, noise2 } from '../core/util.js'
 
 const mat = (o) => withPBR(new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, ...o }))
 let _geo
@@ -17,7 +17,7 @@ function geos() {
   return (_geo = { trunk, blob, card, rock })
 }
 
-export function makeInstances(group, geo, material, mats, colors, shadow = false) {
+function makeInstances(group, geo, material, mats, colors, shadow = false) {
   const m = new THREE.InstancedMesh(geo, material, mats.length)
   mats.forEach((mm, i) => { m.setMatrixAt(i, mm); if (colors) m.setColorAt(i, colors[i]) })
   m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true
@@ -163,7 +163,7 @@ export function makeBanyan(scale = 1) {
   g.scale.setScalar(scale); return g
 }
 
-export function makeBambooClump(G, opts = {}) {
+function makeBambooClump(G, opts = {}) {
   const r = new RNG(opts.seed || 8), n = opts.n || 55, rad = opts.radius || 3.2, h0 = opts.h || 11
   const group = new THREE.Group(), culmM = mat({ map: tex.bamboo(), roughness: 0.55 }), leafM = new THREE.MeshStandardMaterial({ map: tex.bambooLeaf(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.9 })
   const sway = new THREE.Group(); group.add(sway)
@@ -213,7 +213,7 @@ export function scatterBamboo(G, opts = {}) {
   return group
 }
 
-export function makeSplitTree() {
+function makeSplitTree() {
   const g = new THREE.Group(), bark = mat({ map: tex.bark(), color: 0xd6cdbc }), leaf = mat({ map: tex.leaf(), color: 0xc0e098 })
   const a = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.55, 3.6, 8), bark); a.position.y = 1.8; g.add(a)
   const mk = (s) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.3, 6.5, 7), bark); b.position.set(s * 1.1, 6, 0); b.rotation.z = -s * 0.32; g.add(b); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(2.6, 1), leaf); c.position.set(s * 2.5, 9, 0); c.scale.y = 0.75; g.add(c); return b }

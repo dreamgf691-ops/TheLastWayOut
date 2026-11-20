@@ -1,5 +1,5 @@
 // Chapters 5-8: deeper into the forest, the peepal + the light, the village, inside the house.
-import { G, ui, audio, THREE, N, T, U, say, wait, load, startScene, endScene, setTime, compHold, compFollow, reveal, fear, tired, use, gate, snapTo, go, goTrail, trailD, trailLen, lookFor, lookedAway, focus, around, stepsAt, spawn, caption, enableTrail, pushOff, pushOn, apparition, dread } from './helpers.js'
+import { G, ui, audio, THREE, N, T, U, say, wait, load, startScene, endScene, setTime, reveal, fear, tired, use, gate, snapTo, go, trailD, spawn, caption, pushOff, apparition, dread } from './helpers.js'
 import { makeSharbat } from '../world/props.js'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z)

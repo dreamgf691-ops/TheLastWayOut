@@ -55,8 +55,6 @@ export function forestLevel(G, o) {
   if (o.freeRoam !== false) { const fr = o.freeRoam || {}; L.walk.free = true; L.core = trails.map(t => t.pts); L.roam = { stray: fr.stray || 48, pits: fr.pits ?? 8, seed: o.seed || 3 } }
   return L
 }
-export const V3 = (x, y, z) => new THREE.Vector3(x, y, z)
-
 // point at distance d along polyline, offset sideways by off (positive = left of travel direction)
 export function sideAt(pts, d, off = 0) {
   const p = ptAt(pts, d), nx = Math.cos(p.yaw), nz = -Math.sin(p.yaw)
@@ -109,4 +107,3 @@ export function nightTick(L, G, o = {}) {
     }
   }
 }
-export function trailOf(L, name) { return L.trails.find(t => t.name === name) }

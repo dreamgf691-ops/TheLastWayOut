@@ -1,12 +1,11 @@
 // Chapters 9-11 (escort, shadow, cremation ground + branch) and both endings.
-import { G, ui, audio, THREE, N, T, U, say, wait, load, startScene, endScene, setTime, compHold, compFollow, reveal, fear, tired, use, gate, snapTo, go, goTrail, trailD, trailLen, lookFor, lookedAway, focus, around, stepsAt, spawn, caption, followAlong, stopFollow, pushOn, pushOff, choose, enableTrail } from './helpers.js'
+import { G, ui, audio, THREE, N, T, U, say, wait, load, startScene, endScene, setTime, compHold, reveal, fear, tired, use, gate, snapTo, go, goTrail, trailLen, lookFor, lookedAway, around, stepsAt, spawn, caption, followAlong, stopFollow, pushOff, choose } from './helpers.js'
 import { ptAt, sideAt } from '../world/common.js'
 import { makePickaxe, makeSteelGlass } from '../world/people.js'
 import { makeChai } from '../world/props.js'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
 const P = () => G.player
-const D2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 
 // a snake-like shape slides across the ground from a to b
 async function slither(snake, a, b, secs = 3.2) {

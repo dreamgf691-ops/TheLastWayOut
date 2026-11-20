@@ -1,5 +1,5 @@
 // Chapters 5-7 of the final script: riding into the lost forest, THE FIRE (twigs, petrol, plug, spark) and the village that returns.
-import { G, ui, audio, THREE, N, T, say, wait, load, startScene, endScene, setTime, reveal, fear, tired, use, gate, snapTo, go, goTrail, trailD, trailLen, lookFor, lookedAway, around, stepsAt, spawn, caption, choose, compHold, compFollow, pushOff, dread } from './helpers.js'
+import { G, ui, audio, THREE, N, T, say, wait, load, startScene, endScene, setTime, reveal, fear, tired, use, gate, snapTo, go, goTrail, trailD, trailLen, lookedAway, around, stepsAt, spawn, caption, choose, dread } from './helpers.js'
 import { fire } from '../core/fire.js'
 import { makeTorch, makeSparkPlug, makePetrolCan } from '../world/props.js'
 

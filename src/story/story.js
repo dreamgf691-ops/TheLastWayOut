@@ -1,5 +1,5 @@
 // Story state machine: chapters run in order; chapter 11 decides branch A or B.
-import { G, ui } from './helpers.js'
+import { G } from './helpers.js'
 import { ch1, ch1b } from './act1.js'
 import { ch2 as campCh, } from './camp.js'
 import { ch5 as lostCh, ch6 as fireCh } from './lost.js'

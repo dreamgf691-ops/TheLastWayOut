@@ -3,9 +3,9 @@
 import * as THREE from 'three'
 import { forestLevel, clearing, nightTick } from '../world/common.js'
 import { scatterBamboo, makeSiris, makeLog } from '../world/nature.js'
-import { signboard, bx, cyl, motorbike } from '../world/build.js'
+import { signboard, bx, motorbike } from '../world/build.js'
 import { tex } from '../world/textures.js'
-import { R } from '../core/util.js'
+
 
 export function build(G, opts = {}) {
   G.env.set(opts.env || 'day', true)

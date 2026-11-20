@@ -1,9 +1,9 @@
 // Ending B: the road in early morning with a tea stall.
 import * as THREE from 'three'
-import { Level, teaStall, table, stool, pole, wires, signboard, bx } from '../world/build.js'
+import { Level, teaStall, table, stool, pole, wires } from '../world/build.js'
 import { scatterForest } from '../world/nature.js'
-import { makeSteelGlass } from '../world/people.js'
-import { tex } from '../world/textures.js'
+
+
 import { smoothPts } from '../world/common.js'
 
 export function build(G, opts = {}) {

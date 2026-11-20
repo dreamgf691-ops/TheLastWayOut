@@ -1,7 +1,7 @@
 // Chapter 9-10: the forest path out of the village, with hiding spot and the shadow crossing.
 import * as THREE from 'three'
-import { forestLevel, clearing, nightTick, shakyBush, makeSnake, ptAt, sideAt } from '../world/common.js'
-import { makeRock, makeLog } from '../world/nature.js'
+import { forestLevel, nightTick, shakyBush, makeSnake, sideAt } from '../world/common.js'
+
 import { bush } from '../world/build.js'
 
 export function build(G, opts = {}) {

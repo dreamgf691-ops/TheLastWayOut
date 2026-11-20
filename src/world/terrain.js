@@ -3,7 +3,7 @@
 // that the bike's raycast wheels and 2D walk collision still behave.
 import { fbm } from '../core/util.js'
 
-export function makeHeight(seed = 0, amp = 1.5) {
+function makeHeight(seed = 0, amp = 1.5) {
   const s = seed * 13.71
   return (x, z) => {
     const broad = fbm(x * 0.010 + s, z * 0.010 - s, 4)

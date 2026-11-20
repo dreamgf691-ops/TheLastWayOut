@@ -83,7 +83,7 @@ G.init = function (canvas) {
   G.world.addContactMaterial(new CANNON.ContactMaterial(G.mat.ground, G.mat.prop, { friction: 0.6, restitution: 0.25 }))
   G.world.addContactMaterial(new CANNON.ContactMaterial(G.mat.prop, G.mat.prop, { friction: 0.35, restitution: 0.2 }))
   G.world.addContactMaterial(new CANNON.ContactMaterial(G.mat.vehicle, G.mat.prop, { friction: 0.35, restitution: 0.15 }))
-  const gb = (G.groundBody = new CANNON.Body({ mass: 0, material: G.mat.ground }))
+  const gb = new CANNON.Body({ mass: 0, material: G.mat.ground })
   gb.addShape(new CANNON.Plane()); gb.quaternion.setFromEuler(-Math.PI / 2, 0, 0)
   gb.collisionFilterGroup = G.groups.GROUND; gb.collisionFilterMask = -1
   G.world.addBody(gb)
@@ -387,9 +387,6 @@ function companionUpdate(dt) {
     c.look(c.alertT > 0 ? c.alertPos : { x: p.pos.x, y: 1.5, z: p.pos.z })
   }
 }
-G.alertComp = function (pos, dur = 2.2) { const c = G.comp; if (!c) return; c.alertT = dur; c.alertPos = pos.isVector3 ? pos : { x: pos.x, y: pos.y ?? 1.4, z: pos.z } }
-G.compSay = (hi, en, o) => ui.say('Nishant', hi, en, o)
-G.nishanSay = (hi, en, o) => ui.say('Nishan', hi, en, o)
 
 // ---------------- scooter helpers ----------------
 G.addScooter = function (L, x, z, yaw = 0, color = '#a31d1d') {
@@ -557,9 +554,6 @@ G.addInteract = function (it) { G.interacts.push(it); return it }
 G.clearInteracts = function () { G.interacts = [] }
 
 // ---------------- helpers for story ----------------
-G.fx = {
-  fear(v) { G.fearT = v }, tired(v) { G.tiredT = v }
-}
 // the phone torch is only "really" on if the bike headlight is not doing the job (pushing the bike)
 G.torchActive = () => !!G.torchOn && !(G.player.push && G.scooter && G.scooter.lightOn)
 // F: while pushing the scooter this switches the BIKE HEADLIGHT, otherwise the phone flashlight
@@ -569,12 +563,9 @@ G.toggleLight = function () {
   G.setTorch(!G.torchOn)
 }
 G.setTorch = function (on) { if (on && G.hasPhone === false) { ui.reason('Torch phone ka hai — phone table par hai, pehle uthao (E)'); return } G.torchOn = on; audio.click() }
-G.lockMove = (m = true) => { G.player.canMove = !m }
 G.teleportPlayer = function (x, z, yaw) { const p = G.player; p.pos.set(x, G.level && G.level.groundY ? G.level.groundY(x, z) : 0, z); if (yaw !== undefined) p.yaw = yaw }
 G.blink = async function (dur = 0.5) { await ui.fade(1, dur * 0.4, true); await G.wait(dur * 0.2) }
-G.unblink = async function (dur = 0.8) { await ui.fade(0, dur, true) }
 G.distToPlayer = (x, z) => Math.hypot(x - G.player.pos.x, z - G.player.pos.z)
-G.playerLookingAt = function (pos, cos = 0.8) { const p = G.player, d = new THREE.Vector3(pos.x - p.pos.x, 0, pos.z - p.pos.z).normalize(); const f = new THREE.Vector3(Math.sin(p.yaw), 0, Math.cos(p.yaw)); return d.dot(f) > cos }
 G.playerLookingAt3 = function (pos, cos = 0.9) { const d = new THREE.Vector3(pos.x, pos.y ?? 1.5, pos.z).sub(G.camera.position).normalize(); const f = new THREE.Vector3(); G.camera.getWorldDirection(f); return d.dot(f) > cos }
 G.turnTo = async function (pos, dur = 0.9) {
   const p = G.player, tgt = Math.atan2(pos.x - p.pos.x, pos.z - p.pos.z), ty = Math.atan2((pos.y ?? 1.4) - 1.6, Math.hypot(pos.x - p.pos.x, pos.z - p.pos.z))
@@ -970,9 +961,6 @@ function updateAudioState(dt) {
   audio.update(dt, G.camera.position, f, _up)
   // clock label visible only when allowed
 }
-
-// story beats call this to show the phone on its own (opens the HUD phone briefly)
-G.checkPhone = function () { if (G.hasPhone === false) return; phone.toggle(true); clearTimeout(G._phT); G._phT = setTimeout(() => phone.close(), 3500) }
 
 // pointer events for debug in tests
 window.__G = G

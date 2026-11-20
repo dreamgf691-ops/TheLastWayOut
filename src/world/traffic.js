@@ -1,7 +1,7 @@
 // Road traffic with simple vehicle physics: lanes, car-following (acceleration limits, braking distance), overtaking,
 // horns, and real crashes with the player. Vehicles keep to the left of their own heading (Indian traffic).
 import * as THREE from 'three'
-import { carModel, motorbike, truck } from './build.js'
+import { truck } from './build.js'
 import { ptAt, projDist } from './common.js'
 import { R } from '../core/util.js'
 import { vehicle, human } from './variety.js'

@@ -1,9 +1,9 @@
 // Chapter 7-8: the "village". Looks ordinary: mud + brick houses, lantern light, no wires, no poles. The uncle's house is at the end of the lane.
 import * as THREE from 'three'
-import { Level, buildHouse, charpai, table, matka, brassVessel, chulha, garlandedPhoto, cyl, bx, sph, wires, cow } from '../world/build.js'
+import { Level, buildHouse, charpai, table, matka, brassVessel, chulha, garlandedPhoto, cyl, bx, wires, cow } from '../world/build.js'
 import { vehicle } from '../world/variety.js'
 import { makeSteelGlass, makeGlass } from '../world/people.js'
-import { smoothPts, nightTick } from '../world/common.js'
+import { smoothPts } from '../world/common.js'
 import { scatterForest, makeBanyan } from '../world/nature.js'
 import { tex } from '../world/textures.js'
 import { rolling } from '../world/terrain.js'

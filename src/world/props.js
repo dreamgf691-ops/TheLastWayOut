@@ -13,23 +13,6 @@ const add = (g, mesh, x = 0, y = 0, z = 0) => { mesh.position.set(x, y, z); g.ad
 
 // ---- food & drink --------------------------------------------------------
 
-export function makeTiffin(open = false) {
-  const g = new THREE.Group()
-  add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.125, 0.105, 28), STEEL), 0, 0.052, 0)
-  add(g, new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.008, 6, 28), STEEL_D), 0, 0.104, 0).rotation.x = Math.PI / 2
-  const lid = new THREE.Group()
-  add(lid, new THREE.Mesh(new THREE.CylinderGeometry(0.138, 0.138, 0.022, 28), STEEL), 0, 0.112, 0)
-  add(lid, new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), STEEL_D), 0, 0.126, 0)
-  if (open) lid.position.set(0.04, 0.16, -0.19), lid.rotation.x = -0.6
-  g.add(lid)
-  add(g, new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.03, 0.012), STEEL_D), 0, 0.09, 0.135)
-  for (let i = 0; i < 3; i++) {
-    const b = makeBiscuit(); b.scale.setScalar(0.62)
-    b.position.set((i - 1) * 0.055, 0.112 + (open ? 0.002 : 0), (i % 2) * 0.02)
-    if (open) g.add(b)
-  }
-  return g
-}
 
 export function makeBiscuit() {
   const g = new THREE.Group()

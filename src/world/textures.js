@@ -298,8 +298,6 @@ export const tex = {
     return new THREE.CanvasTexture(c)
   })
 }
-export const wrapRepeat = (t, x, y) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(x, y); return c }
-
 // ================= Poly Haven CC0 PBR layer =================
 // Real photographic PBR sets (public/tex/*). If they fail to load, the procedural textures above stay in use.
 const SETS = {
@@ -318,7 +316,7 @@ const SETS = {
   mud:        { slug: 'gravel_road',          m: 2.0 },
   road:       { slug: 'asphalt_02',           m: 2.0 },
 }
-const imgs = {}, pbrTex = {}
+const pbrTex = {}
 const loadImg = (url) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url })
 let _pbrP = null
 export function preloadPBR() {
@@ -357,13 +355,11 @@ function plain(slug, m, rep) {
   return (plainCache[key] = t)
 }
 function installPBR() {
-  const proc = { ...tex }
   for (const [k, s] of Object.entries(SETS)) {
     if (!pbrTex[s.slug]) continue
     if (s.tint) tex[k] = (col) => col ? tinted(s.slug, col, s.m) : plain(s.slug, s.m, s.rep)
     else tex[k] = () => plain(s.slug, s.m, s.rep)
   }
-  tex.__proc = proc
 }
 // give a material the normal + roughness maps matching its colour map (same UV transform)
 // Clones are keyed by source texture + UV transform: many materials share the

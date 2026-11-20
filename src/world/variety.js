@@ -2,8 +2,8 @@
 // Everything is lightweight geometry + shared materials, safe for software WebGL.
 import * as THREE from 'three'
 import { bx, cyl, sph, buildHouse, signboard, motorbike, carModel } from './build.js'
-import { tex, withPBR } from './textures.js'
-import { R } from '../core/util.js'
+import { withPBR } from './textures.js'
+
 import { buildHuman } from './humanRig.js'
 
 const mat = (c, o = {}) => withPBR(new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o }))

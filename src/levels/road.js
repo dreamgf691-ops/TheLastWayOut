@@ -1,7 +1,7 @@
 // One continuous world: our house and lane (opts.home) flow straight into the long road to the forest.
 // Along the road: town traffic, a stuck truck, a petrol pump, a puncture shop, a roadside temple, the dhaba, the forest-edge board.
 import * as THREE from 'three'
-import { Level, pole, wires, teaStall, signboard, buildHouse, streetLight, truck, table, charpai, fan, bush, bx, cyl, sph, motorbike } from '../world/build.js'
+import { Level, pole, wires, teaStall, signboard, buildHouse, truck, table, charpai, fan, bush, bx, cyl, sph, motorbike } from '../world/build.js'
 import { scatterForest, makePalm } from '../world/nature.js'
 import { makeTraffic } from '../world/traffic.js'
 import { placePits } from '../core/roam.js'

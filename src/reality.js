@@ -86,7 +86,7 @@ export const REALITY = [
     hi: 'Is sawaal ka jawab yeh report nahi deti. Humein pata nahi woh kya tha. Aur isi liye yeh abhi bhi yahan hai.',
     en: 'This report does not answer that. We do not know what it was — which is why it is still here.' }
 ]
-export const byId = Object.fromEntries(REALITY.map(r => [r.id, r]))
+const byId = Object.fromEntries(REALITY.map(r => [r.id, r]))
 const KEY = 'tlwo_reality_v1'
 export function getUnlocked() {
   try {

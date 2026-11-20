@@ -1,5 +1,5 @@
 // Chapter 3-4 of the final script: the campsite (warm, funny, ordinary) and then THE LOOP (the bike is in plain sight and unreachable).
-import { G, ui, audio, THREE, N, T, say, wait, load, startScene, setTime, reveal, fear, tired, gate, snapTo, go, use, caption, spawn, choose, compHold, compFollow, apparition, dread } from './helpers.js'
+import { G, ui, audio, THREE, N, T, say, wait, load, startScene, setTime, reveal, fear, gate, snapTo, go, use, caption, spawn, choose, compHold, apparition, dread } from './helpers.js'
 import { fire } from '../core/fire.js'
 import { makeBiscuit, makeChai, makeMatchbox } from '../world/props.js'
 
