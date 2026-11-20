@@ -21,7 +21,8 @@ body.right-look #c{cursor:crosshair}
 /* Horror director: cold tunnel-vision vignette + jump-scare flash */
 #dread{background:radial-gradient(ellipse at center,transparent 26%,rgba(1,3,7,.9) 100%);opacity:0;transition:opacity .3s;z-index:2;mix-blend-mode:multiply}
 /* helmet: peripheral vision narrows while worn; V slides the visor down */
-#helmetvision{background:radial-gradient(ellipse at center,transparent 36%,rgba(3,5,8,.86) 100%);opacity:0;transition:opacity .45s;z-index:3;pointer-events:none}
+#helmetvision{background:radial-gradient(ellipse 46% 66% at center,transparent 28%,rgba(3,5,8,.92) 100%);opacity:0;transition:opacity .45s,background .45s;z-index:3;pointer-events:none}
+#helmetvision.visor-down{background:radial-gradient(ellipse 34% 48% at center,transparent 24%,rgba(2,4,7,.97) 100%)}
 #visor{position:fixed;inset:0;z-index:4;pointer-events:none;transform:translateY(-103%);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
 #visor.down{transform:translateY(0)}
 /* a lowered full-face shield leaves a central sight strip, darker at the rim */

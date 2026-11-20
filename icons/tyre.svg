@@ -1,6 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="24" cy="24" r="16" fill="#14140f" stroke="#d9a441" stroke-width="2.6"/>
-  <circle cx="24" cy="24" r="8" stroke="#9a9486" stroke-width="2"/>
-  <circle cx="24" cy="24" r="2.5" fill="#d9a441"/>
-  <path d="M24 8v5M24 35v5M8 24h5M35 24h5M12.7 12.7l3.5 3.5M31.8 31.8l3.5 3.5M35.3 12.7l-3.5 3.5M16.2 31.8l-3.5 3.5" stroke="#9a9486" stroke-width="1.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<defs><radialGradient id="tr"><stop offset=".55" stop-color="#16191c"/><stop offset=".8" stop-color="#2a2f33"/><stop offset="1" stop-color="#0a0c0e"/></radialGradient></defs>
+<circle cx="24" cy="24" r="17" fill="url(#tr)" stroke="#050708" stroke-width="1.4"/>
+<g stroke="#3d4348" stroke-width="2.4">
+ <path d="M24 7v5M24 36v5M7 24h5M36 24h5M12 12l3.5 3.5M32.5 32.5 36 36M36 12l-3.5 3.5M15.5 32.5 12 36"/>
+</g>
+<circle cx="24" cy="24" r="9" fill="#a8b0b5" stroke="#3c4348" stroke-width="1.4"/>
+<circle cx="24" cy="24" r="6" fill="#2a3035" stroke="#5b646a" stroke-width="1"/>
+<circle cx="24" cy="24" r="2.4" fill="#d9a441" stroke="#6d5220" stroke-width=".8"/>
+<path d="M24 18v12M18 24h12" stroke="#757e84" stroke-width="1.4"/>
 </svg>

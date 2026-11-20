@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M6 16h9l2-3h14l2 3h9v22a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="#14140f" stroke="#d9a441" stroke-width="2"/>
-  <circle cx="24" cy="27" r="8" fill="#14140f" stroke="#d9a441" stroke-width="2"/>
-  <circle cx="24" cy="27" r="4" fill="#16222c" stroke="#9a9486" stroke-width="1.4"/>
-  <circle cx="22.2" cy="25.2" r="1.1" fill="#e9e4d8" opacity=".75"/>
-  <rect x="10" y="19" width="5" height="3" rx="1" fill="#d9a441"/>
-  <rect x="33" y="19" width="5" height="3" rx="1" fill="#9a9486"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<defs><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4c5259"/><stop offset=".5" stop-color="#22272d"/><stop offset="1" stop-color="#0b0e12"/></linearGradient></defs>
+<path d="M6 16h9l2-3h14l2 3h9v22a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="url(#cb)" stroke="#05070a" stroke-width="1.2"/>
+<circle cx="24" cy="27" r="9" fill="#0d1116" stroke="#5b636b" stroke-width="1.4"/>
+<circle cx="24" cy="27" r="6.2" fill="#13283a" stroke="#2f4658" stroke-width="1"/>
+<circle cx="24" cy="27" r="3" fill="#0a1620" stroke="#67a3c4" stroke-width=".9"/>
+<circle cx="21.5" cy="24" r="1.3" fill="#d8f0ff" opacity=".8"/>
+<rect x="9" y="19" width="6" height="3" rx="1" fill="#12161b" stroke="#4b535a" stroke-width=".8"/>
+<path d="M8 17h31" stroke="#7d858c" stroke-width=".9" opacity=".6"/>
 </svg>

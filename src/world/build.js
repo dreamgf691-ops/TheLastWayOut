@@ -410,33 +410,47 @@ export function bush(s = 1) { const g = new THREE.Group(), m = S({ map: tex.leaf
 // Reused on the rack, on the player's head and on the bike.
 export function ridingHelmet(color = '#c02020') {
   const g = new THREE.Group()
-  const shell = S({ color, roughness: 0.28, metalness: 0.14 })
+  const shell = S({ color, roughness: 0.24, metalness: 0.16 })
+  const darker = S({ color: new THREE.Color(color).multiplyScalar(0.7), roughness: 0.32, metalness: 0.12 })
   const trim = S({ color: '#14181c', roughness: 0.35, metalness: 0.45 })
   const vent = S({ color: '#0b0e12', roughness: 0.55 })
-  const dome = (rx, ry, rz, x, y, z, seg = 20) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.15, seg, 14), shell)
+  const dome = (rx, ry, rz, x, y, z, mat = shell, seg = 24) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.15, seg, 16), mat)
     m.scale.set(rx, ry, rz); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m
   }
-  dome(1.0, 0.98, 1.12, 0, 0.055, -0.005)        // crown
-  dome(0.86, 0.8, 0.95, 0, 0.015, -0.07, 16)     // tapered nape
-  for (const s of [-1, 1]) dome(0.62, 0.78, 0.82, s * 0.093, -0.02, 0.03, 16) // cheek guards
-  dome(0.85, 0.56, 0.62, 0, -0.072, 0.085, 16)   // chin bar, projecting forward
-  bx(g, 0.052, 0.014, 0.075, vent, 0, 0.203, -0.01)            // top intake
-  for (const s of [-1, 1]) bx(g, 0.012, 0.032, 0.055, vent, s * 0.146, 0.045, -0.02)
-  const roll = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.018, 6, 18), trim)
-  roll.rotation.x = Math.PI / 2; roll.position.y = -0.095; g.add(roll) // neck roll
-  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.005, 5, 18), trim)
-  strap.rotation.x = Math.PI / 2; strap.position.y = -0.06; g.add(strap)
-  // visor: a curved shield on a side-hinged pivot (0 = down, -0.95 = up)
-  const visor = new THREE.Group(); visor.position.set(0, 0.108, 0.028); g.add(visor)
+  // Crown: a little narrower than before, longer front-to-back, slightly taller.
+  dome(0.9, 1.04, 1.2, 0, 0.06, -0.01)
+  // Tapered nape and a subtle rear spoiler for a road-helmet silhouette.
+  dome(0.76, 0.74, 0.92, 0, 0.005, -0.075, darker, 18)
+  const spoiler = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.014, 0.05), darker)
+  spoiler.position.set(0, 0.125, -0.17); spoiler.rotation.x = -0.32; g.add(spoiler)
+  // Cheek guards hug the sides of the face.
+  for (const s of [-1, 1]) dome(0.55, 0.72, 0.78, s * 0.087, -0.025, 0.022, shell, 16)
+  // Chin bar: a flat-fronted block rather than a sphere, projecting over the jaw.
+  const chin = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.082, 0.105), shell)
+  chin.position.set(0, -0.082, 0.105); chin.castShadow = true; g.add(chin)
+  bx(g, 0.085, 0.018, 0.012, vent, 0, -0.072, 0.161)   // chin intake
+  bx(g, 0.05, 0.012, 0.07, vent, 0, 0.205, 0.005)      // top intake
+  for (const s of [-1, 1]) bx(g, 0.01, 0.026, 0.05, vent, s * 0.132, 0.05, -0.02) // side vents
+  // Neck roll and retention strap.
+  const roll = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.017, 6, 18), trim)
+  roll.rotation.x = Math.PI / 2; roll.position.y = -0.098; g.add(roll)
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.005, 5, 18), trim)
+  strap.rotation.x = Math.PI / 2; strap.position.y = -0.062; g.add(strap)
+  // Hinged clear visor. 0 = down, -0.95 = up.
+  const visor = new THREE.Group(); visor.position.set(0, 0.104, 0.028); g.add(visor)
   const shield = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.157, 0.157, 0.12, 22, 1, true, -Math.PI * 0.44, Math.PI * 0.88),
-    new THREE.MeshStandardMaterial({ color: '#101821', roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.66, side: THREE.DoubleSide, depthWrite: false })
+    new THREE.CylinderGeometry(0.15, 0.15, 0.115, 26, 1, true, -Math.PI * 0.46, Math.PI * 0.92),
+    new THREE.MeshStandardMaterial({ color: '#101821', roughness: 0.1, metalness: 0.35, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false })
   )
-  shield.position.set(0, -0.062, 0); visor.add(shield)
+  shield.position.set(0, -0.06, 0); visor.add(shield)
+  const rim = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.152, 0.152, 0.008, 26, 1, true, -Math.PI * 0.46, Math.PI * 0.92), trim
+  )
+  rim.position.set(0, -0.002, 0); visor.add(rim)
   for (const s of [-1, 1]) {
-    const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 8), trim)
-    hinge.rotation.z = Math.PI / 2; hinge.position.set(s * 0.145, 0, 0.008); visor.add(hinge)
+    const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.01, 10), trim)
+    hinge.rotation.z = Math.PI / 2; hinge.position.set(s * 0.138, 0, 0.008); visor.add(hinge)
   }
   g.userData.visor = visor
   g.userData.shield = shield

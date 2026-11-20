@@ -1,7 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <rect x="8" y="26" width="27" height="14" rx="1.5" fill="#14140f" stroke="#d9a441" stroke-width="2"/>
-  <path d="M11 32h21" stroke="#9a9486" stroke-width="1.2" stroke-dasharray="2 2"/>
-  <path d="M12 29h10" stroke="#d9a441" stroke-width="1.6"/>
-  <path d="M31 13 23 31" stroke="#e9e4d8" stroke-width="2.4"/>
-  <path d="M31 13c-3.2-2.4-2.2-7.5 0-9.5 2.2 2 3.2 7.1 0 9.5z" fill="#b3261e" stroke="#d9a441" stroke-width="1.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<defs><linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a8562e"/><stop offset="1" stop-color="#5e2c17"/></linearGradient></defs>
+<rect x="7" y="25" width="29" height="16" rx="2" fill="url(#bx)" stroke="#351709" stroke-width="1.2"/>
+<rect x="9.5" y="28" width="24" height="9" rx="1" fill="#e8d7b0" stroke="#8f7448" stroke-width=".9"/>
+<path d="M12 31h19" stroke="#b0492a" stroke-width="1.6"/>
+<path d="M12 34h13" stroke="#7a5f38" stroke-width="1"/>
+<path d="M25 25l9-9" stroke="#c9a16a" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M34 16l3-3" stroke="#c8341e" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M8 26h27" stroke="#e7a678" stroke-width="1" opacity=".5"/>
 </svg>

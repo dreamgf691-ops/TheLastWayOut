@@ -883,7 +883,8 @@ function updateInteract(dt) {
 
 function updateCameraBase(dt) {
   // helmet narrows peripheral vision; the dropped visor narrows it further
-  setOpacity('helmetvision', G.hasHelmet ? (G.visorDown ? '0.94' : '0.62') : '0')
+  setOpacity('helmetvision', G.hasHelmet ? (G.visorDown ? '0.96' : '0.68') : '0')
+  setClass('helmetvision', 'visor-down', !!(G.hasHelmet && G.visorDown))
   setOpacity('helmetbrow', G.hasHelmet ? (G.visorDown ? '0.18' : '0.95') : '0') // the shield replaces the shell rim when lowered
   setClass('visor', 'down', !!(G.hasHelmet && G.visorDown))
   if (!G.player || G.player.mode !== 'ride' || G.camOverride) setOpacity('speedfx', '0')
@@ -901,7 +902,7 @@ function updateCameraBase(dt) {
     p.rideYaw = e.y; p.yaw = e.y + (p.lookOff || 0)
     cam.rotation.order = 'YXZ'; cam.position.set(v.x, v.y + bump, v.z); cam.rotation.set(p.pitch, p.yaw + Math.PI, -sc.lean * 0.5)
     { const px = sc.chassis.position.x, pz = sc.chassis.position.z; p.pos.set(px, G.level && G.level.groundY ? G.level.groundY(px, pz) : 0, pz) }
-    const helmFov = G.hasHelmet ? (G.visorDown ? -16 : -9) : 0
+    const helmFov = G.hasHelmet ? (G.visorDown ? -19 : -11) : 0
     cam.fov = lerp(cam.fov, ((G.cfg.fov || 70) + helmFov + fast * (G.visorDown ? 5 : 10)) * horror.fovFactor(), 0.05); cam.updateProjectionMatrix(); return
   }
   const eye = p.eyeH - p.crouch * 0.75 - p.headDip - (G._sit ? 0.42 : 0)
@@ -910,7 +911,7 @@ function updateCameraBase(dt) {
   const sh = G.shake; G.shake = Math.max(0, G.shake - dt * 1.2)
   cam.position.set(ex + Math.cos(p.yaw) * sway, ey + (Math.random() - 0.5) * sh * 0.05, ez - Math.sin(p.yaw) * sway)
   cam.rotation.order = 'YXZ'; cam.rotation.set(p.pitch + (Math.random() - 0.5) * sh * 0.02, p.yaw + Math.PI + (Math.random() - 0.5) * sh * 0.02, p.roll + Math.sin(p.bobT * 0.5) * 0.004 * (1 + p.tired))
-  const helmFov = G.hasHelmet ? (G.visorDown ? -16 : -9) : 0
+  const helmFov = G.hasHelmet ? (G.visorDown ? -19 : -11) : 0
   cam.fov = lerp(cam.fov, ((G.cfg.fov || 70) + helmFov - p.crouch * 4 + (input.down('Shift') && p.vel > 2.5 ? 4 : 0)) * horror.fovFactor(), 0.08); cam.updateProjectionMatrix()
 }
 
