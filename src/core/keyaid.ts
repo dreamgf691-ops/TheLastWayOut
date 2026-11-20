@@ -7,19 +7,30 @@
 import { items } from './items.js'
 import { fire } from './fire.js'
 
-const CARD = [
+type CardGroup = [string, Array<[string, string]>]
+const CARD: CardGroup[] = [
   ['Chalna · Move', [['W A S D', 'walk / ride'], ['Mouse', 'look'], ['⇧ W', 'run']]],
   ['Duniya · World', [['E', 'interact'], ['⇧ E', 'put item back'], ['C', 'crouch'], ['X', 'camera'], ['F', 'torch / bike light']]],
   ['Bike', [['B', 'ride / get off'], ['G', 'push'], ['⇧ B', 'helmet'], ['E', 'engine'], ['Click', 'horn']]],
   ['Bachav · Survive', [['T', 'build fire (3 twigs)'], ['P', 'phone'], ['I', 'inventory'], ['M', 'map'], ['H', 'hint · twice = hop'], ['Esc', 'pause']]]
 ]
 
-const $ = (id) => document.getElementById(id)
+const $ = (id: string): HTMLElement | null => document.getElementById(id)
+
+// `G` is the shared game bus; its full shape is still defined in game.js.
+type Game = any
+type Hint = [string, string]
+type NearItem = { hook?: unknown; helmet?: unknown }
 
 export const keyaid = {
-  el: null, card: null, sig: '', showT: 0, peek: false, poll: 0,
+  el: null as HTMLElement | null,
+  card: null as HTMLElement | null,
+  sig: '',
+  showT: 0,
+  peek: false,
+  poll: 0,
 
-  init() {
+  init(): void {
     this.el = $('keyaid'); this.card = $('keycard')
     if (!this.el) return
     if (this.card) {
@@ -27,19 +38,20 @@ export const keyaid = {
         `<div class="kc-group"><h5>${title}</h5>${rows.map(([k, v]) => `<div class="kc-row"><kbd>${k}</kbd><span>${v}</span></div>`).join('')}</div>`
       ).join('')
     }
-    addEventListener('keydown', (e) => {
-      if (e.code !== 'Tab' || e.repeat || !document.getElementById('hud') || document.getElementById('hud').classList.contains('hidden')) return
+    addEventListener('keydown', (e: KeyboardEvent) => {
+      const hud = document.getElementById('hud')
+      if (e.code !== 'Tab' || e.repeat || !hud || hud.classList.contains('hidden')) return
       e.preventDefault(); this.peek = true; this.card && this.card.classList.add('show')
     })
-    addEventListener('keyup', (e) => {
+    addEventListener('keyup', (e: KeyboardEvent) => {
       if (e.code !== 'Tab') return
       this.peek = false; this.card && this.card.classList.remove('show')
     })
     addEventListener('blur', () => { this.peek = false; this.card && this.card.classList.remove('show') })
   },
 
-  hints(G) {
-    const out = [], p = G.player
+  hints(G: Game): Hint[] {
+    const out: Hint[] = [], p = G.player
     if (p.mode === 'ride') {
       out.push(['E', 'engine'], ['B', 'get off'], ['F', 'headlight'], ['Click', 'horn'])
     } else {
@@ -48,7 +60,7 @@ export const keyaid = {
       } else if (G.scooter) {
         out.push(['B', 'ride'], ['G', 'push'], ['⇧B', 'helmet'])
       }
-      const it = items.near(G)
+      const it = items.near(G) as unknown as NearItem | null
       if (it) out.push([items.isReturn(G, it) ? '⇧E' : 'E', it.hook ? 'key' : it.helmet ? 'helmet' : 'phone'])
       const fa = fire.near(G)
       if (fa) out.push(['E', fa.kind === 'twig' ? 'twigs' : 'fire'])
@@ -60,7 +72,7 @@ export const keyaid = {
     return out
   },
 
-  update(dt, G) {
+  update(dt: number, G: Game): void {
     if (!this.el) return
     const mode = (G.cfg && G.cfg.keyaid) || 'context'
     if (mode === 'off' || G.paused) { this.el.classList.remove('show'); return }

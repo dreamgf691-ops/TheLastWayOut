@@ -2,8 +2,19 @@
 // keyboard uses, so every action keeps one implementation and one set of guards.
 import { input } from './input.js'
 
-const $ = (id) => document.getElementById(id)
-const ACTIONS = [
+// input.js is still JS; describe the parts the action bar touches explicitly.
+const keys = input.keys as Record<string, boolean>
+const ctl = input as typeof input & { _mouseShiftUntil?: number }
+
+const $ = (id: string): HTMLElement | null => document.getElementById(id)
+interface Action {
+  code: string
+  label: string
+  key: string
+  shift?: boolean
+  hold?: boolean
+}
+const ACTIONS: Action[] = [
   { code: 'KeyE', label: 'USE', key: 'E' },
   { code: 'KeyE', label: 'BACK', key: '⇧E', shift: true },
   { code: 'KeyF', label: 'LIGHT', key: 'F' },
@@ -18,32 +29,35 @@ const ACTIONS = [
 ]
 
 export const mouseCtl = {
-  init() {
+  init(): void {
     const bar = $('actionbar'); if (!bar) return
     bar.innerHTML = ACTIONS.map(a =>
       `<button type="button" data-code="${a.code}" data-key="${a.key}"${a.shift ? ' data-shift="1"' : ''}${a.hold ? ' data-hold="1"' : ''} title="${a.key}">${a.label}<kbd>${a.key}</kbd></button>`
     ).join('')
-    bar.addEventListener('pointerdown', (e) => {
-      const b = e.target.closest('button[data-code]'); if (!b) return
+    bar.addEventListener('pointerdown', (ev: Event) => {
+      const e = ev as PointerEvent
+      const target = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-code]')
+      const b = target; if (!b) return
       e.preventDefault(); e.stopPropagation()
       if (!input.enabled) return
-      const code = b.dataset.code, hold = b.dataset.hold === '1'
+      const code = b.dataset.code; if (!code) return
+      const hold = b.dataset.hold === '1'
       if (b.dataset.shift === '1') {
-        input._mouseShiftUntil = performance.now() + 220
-        input.keys.Shift = true
+        ctl._mouseShiftUntil = performance.now() + 220
+        keys.Shift = true
       }
-      input.keys[code] = true
+      keys[code] = true
       input.pressed.add(code)
       b.classList.add('down')
       const release = () => {
         b.classList.remove('down')
-        if (!hold) { input.keys[code] = false; if (b.dataset.shift === '1') input.keys.Shift = false }
+        if (!hold) { keys[code] = false; if (b.dataset.shift === '1') keys.Shift = false }
       }
       if (hold) {
         // Crouch is a hold key: toggle it on click, click again to release.
         b.dataset.on = b.dataset.on === '1' ? '0' : '1'
-        if (b.dataset.on === '1') { input.keys[code] = true; b.classList.add('on') }
-        else { input.keys[code] = false; b.classList.remove('on') }
+        if (b.dataset.on === '1') { keys[code] = true; b.classList.add('on') }
+        else { keys[code] = false; b.classList.remove('on') }
         setTimeout(() => b.classList.remove('down'), 120)
       } else setTimeout(release, 90)
     })
