@@ -40,6 +40,7 @@ export async function ch1(s) {
     if (wb) { wb.style.transition = 'none'; wb.style.opacity = '1'; void wb.offsetWidth; wb.style.transition = 'opacity 1.6s ease-out'; wb.style.opacity = '0' }
     await wait(1.7)
     caption('[morning light through the thin curtain. You wake up on the bed — phone face-up at 74%. From the doorway, Mummy calls]', 5)
+    await N('(neend se aankhein kholkar) Hmm... kya time hua hai?', '(waking up, eyes half open) Hmm... what time is it?', { dur: 2.6 })
     await say('Mummy', 'Nishan? Uth ja. Chai thandi ho jayegi.', 'Nishan? Wake up. Your tea will get cold.', { pos: H.local(2.4, 1.5, 4.6), dur: 4.2 })
     await N('(aankhein malte hue) Haan, aa raha hoon.', '(rubbing my eyes) Yes, coming.', { dur: 2.8 })
     // sit up and stand beside the bed before control is handed back
