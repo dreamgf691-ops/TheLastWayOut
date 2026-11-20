@@ -1,5 +1,6 @@
 // Navigation aid: minimap (heading-up), compass strip with waypoint, full map (north-up) and a walkable-grid A* router.
 // World convention: forward at yaw 0 is +z = NORTH; the player's right at yaw 0 is -x = EAST.
+import { el, setOpacity, setText } from './dom.js'
 const $ = (id) => document.getElementById(id)
 const TAU = Math.PI * 2
 const norm = (a) => { a %= 360; if (a > 180) a -= 360; if (a <= -180) a += 360; return a }
@@ -160,22 +161,24 @@ export const nav = {
       const la = this.lookAhead(pose, 9) || { x: goal.x, z: goal.z }
       const tb = Math.atan2(-(la.x - pose.x), la.z - pose.z) * 180 / Math.PI, hb = -pose.yaw * 180 / Math.PI
       info = { rel: norm(tb - hb), dist: routeLen(this.route), la }
-      const e = $('objective-d'); e.textContent = `▸ ${Math.round(info.dist)} m · ${this.dirWord(info.rel)}`; e.style.opacity = want ? 1 : 0
-    } else $('objective-d').style.opacity = 0
+      setText('objective-d', `▸ ${Math.round(info.dist)} m · ${this.dirWord(info.rel)}`); setOpacity('objective-d', want ? 1 : 0)
+    } else setOpacity('objective-d', 0)
     this.info = info
     if (this.mode !== 'off') this.drawCompass(pose, info)
     if (this.mode === 'full') this.drawMini(pose, goal, info)
   },
   // on-screen waypoint diamond (projected from the 3D goal position)
   wp(pose, goal) {
-    const G = this.G, el = $('wp'); if (!el) return
-    if (!goal || this.mode === 'off' || G.paused || !G.camera) { el.style.opacity = 0; return }
+    const G = this.G, wp = el('wp'); if (!wp) return
+    if (!goal || this.mode === 'off' || G.paused || !G.camera) { setOpacity('wp', 0); return }
     const cam = G.camera; cam.updateMatrixWorld()
     const v = (_wpv || (_wpv = new G.THREE.Vector3())).set(goal.x, (goal.y ?? 0) + 1.6, goal.z).project(cam)
-    if (v.z > 1 || Math.abs(v.x) > 0.96 || Math.abs(v.y) > 0.92) { el.style.opacity = 0; return }
-    el.style.left = ((v.x * 0.5 + 0.5) * innerWidth).toFixed(0) + 'px'; el.style.top = ((-v.y * 0.5 + 0.5) * innerHeight).toFixed(0) + 'px'
-    const d = Math.hypot(goal.x - pose.x, goal.z - pose.z); $('wp-d').textContent = Math.round(d) + ' m'
-    el.style.opacity = d < 3.5 ? 0 : 0.95
+    if (v.z > 1 || Math.abs(v.x) > 0.96 || Math.abs(v.y) > 0.92) { setOpacity('wp', 0); return }
+    const left = ((v.x * 0.5 + 0.5) * innerWidth).toFixed(0) + 'px', top = ((-v.y * 0.5 + 0.5) * innerHeight).toFixed(0) + 'px'
+    if (wp.style.left !== left) wp.style.left = left
+    if (wp.style.top !== top) wp.style.top = top
+    const d = Math.hypot(goal.x - pose.x, goal.z - pose.z); setText('wp-d', Math.round(d) + ' m')
+    setOpacity('wp', d < 3.5 ? 0 : 0.95)
   },
   // no progress for a long time -> gentle nudge toward the H key
   stuckCheck(pose, goal, dt) {

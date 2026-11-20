@@ -366,13 +366,26 @@ function installPBR() {
   tex.__proc = proc
 }
 // give a material the normal + roughness maps matching its colour map (same UV transform)
+// Clones are keyed by source texture + UV transform: many materials share the
+// same map/tiling, so without this, every material uploads a duplicate 512²
+// normal + roughness pair to the GPU.
+const _pbrClones = new Map()
+function cloneUV(t, map) {
+  const key = `${t.uuid}|${map.repeat.x},${map.repeat.y}|${map.offset.x},${map.offset.y}|${map.wrapS},${map.wrapT}`
+  let c = _pbrClones.get(key)
+  if (!c) {
+    c = t.clone(); c.needsUpdate = true
+    c.repeat.copy(map.repeat); c.offset.copy(map.offset); c.wrapS = map.wrapS; c.wrapT = map.wrapT
+    _pbrClones.set(key, c)
+  }
+  return c
+}
 export function withPBR(m) {
   const map = m && m.map, u = map && map.userData
   if (!u || !u.slug || !pbrTex[u.slug]) return m
   const P = pbrTex[u.slug]
-  const cp = (t) => { const c = t.clone(); c.needsUpdate = true; c.repeat.copy(map.repeat); c.offset.copy(map.offset); c.wrapS = map.wrapS; c.wrapT = map.wrapT; return c }
-  if (P.nrm) { m.normalMap = cp(P.nrm); m.normalScale.set(1.1, 1.1) }
-  if (P.rgh) { m.roughnessMap = cp(P.rgh); m.roughness = 1 }
+  if (P.nrm) { m.normalMap = cloneUV(P.nrm, map); m.normalScale.set(1.1, 1.1) }
+  if (P.rgh) { m.roughnessMap = cloneUV(P.rgh, map); m.roughness = 1 }
   m.needsUpdate = true
   return m
 }

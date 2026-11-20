@@ -38,7 +38,7 @@ export function build(G, opts = {}) {
     const im = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, depthWrite: false }), n)
     const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), p4 = new THREE.Vector3(), s4 = new THREE.Vector3(1, 1, 1); let c = 0
     for (let d = d0; d < d1 && c < n; d += step) { const a2 = ptAt(pts, d), off = offFn(d); e4.set(0, a2.yaw, 0); q4.setFromEuler(e4); p4.set(a2.x - Math.cos(a2.yaw) * off, 0.014, a2.z + Math.sin(a2.yaw) * off); im.setMatrixAt(c++, m4.compose(p4, q4, s4)) }
-    im.count = c; im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; L.add(im)
+    im.count = c; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); L.add(im)
   }
   mark(() => 0, 130, 520, 7, 2.4, '#e8e2c8'); mark(() => 0, 630, len - 3, 8, 2.6, '#e8e2c8')          // dashed centre, 2-lane stretches
   mark(() => 0.14, 4, 120, 3.2, 3.2, '#d8b020'); mark(() => -0.14, 4, 120, 3.2, 3.2, '#d8b020')       // double yellow, 4-lane city stretch

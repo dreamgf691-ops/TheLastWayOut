@@ -5,6 +5,7 @@ import { damp, lerp, R, noise2 } from '../core/util.js'
 const C = (h) => new THREE.Color(h)
 // module-scope scratch objects — avoid per-frame allocations in update()
 const _sd = new THREE.Vector3(), _sunN = new THREE.Vector3()
+const _cTop = new THREE.Color(), _cHor = new THREE.Color(), _cSunC = new THREE.Color(), _cHemiS = new THREE.Color(), _cHemiG = new THREE.Color()
 export const MOODS = {
   day:      { top: '#5f93c9', hor: '#cfe0e8', fog: 0.0035, amb: 0.9, hemiS: '#c8d8ee', hemiG: '#6b6a50', sun: 2.6, sunC: '#fff2d8', sunDir: [60, 80, 40], rain: 0, wind: 0.08, exposure: 1.0 },
   evening:  { top: '#4c6f9b', hor: '#f0a468', fog: 0.0065, amb: 0.65, hemiS: '#b9a690', hemiG: '#5a4b32', sun: 2.0, sunC: '#ffb067', sunDir: [-80, 22, 40], rain: 0, wind: 0.1, exposure: 1.0 },
@@ -101,7 +102,7 @@ export class Env {
   update(dt, camPos) {
     const m = this.mood, c = this.cur, k = this._snap ? 1 : 1 - Math.exp(-dt * 0.55)
     this._snap = false
-    c.topC.lerp(C(m.top), k); c.horC.lerp(C(m.hor), k); c.sunCc.lerp(C(m.sunC), k); c.hemiSc.lerp(C(m.hemiS), k); c.hemiGc.lerp(C(m.hemiG), k)
+    c.topC.lerp(_cTop.set(m.top), k); c.horC.lerp(_cHor.set(m.hor), k); c.sunCc.lerp(_cSunC.set(m.sunC), k); c.hemiSc.lerp(_cHemiS.set(m.hemiS), k); c.hemiGc.lerp(_cHemiG.set(m.hemiG), k)
     c.exposure = lerp(c.exposure ?? 1, m.exposure ?? 1, k); this.G.renderer.toneMappingExposure = 1.05 * c.exposure; c.fog = lerp(c.fog, m.fog, k); c.amb = lerp(c.amb, m.amb, k); c.sun = lerp(c.sun, m.sun, k); c.rain = lerp(c.rain, m.rain, k); c.wind = lerp(c.wind, m.wind, k)
     _sd.set(m.sunDir[0], m.sunDir[1], m.sunDir[2]); c.sunDirV.lerp(_sd, k)
     this.hemi.color.copy(c.hemiSc); this.hemi.groundColor.copy(c.hemiGc); this.hemi.intensity = c.amb * (this.G.cfg.ambBoost || 1)

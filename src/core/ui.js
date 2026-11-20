@@ -1,6 +1,7 @@
 import { audio } from './audio.js'
 import { lineId } from './hash.js'
 import { inlineIcons } from './icons.js'
+import { setOpacity, setText, setClass, setChildWidth } from './dom.js'
 const $ = (id) => document.getElementById(id)
 const sleep = (ms) => new Promise(r => setTimeout(r, ms))
 const F0 = { Nishan: 118, Nishant: 132, Uncle: 98, Beti: 250, Mummy: 215, Chacha: 105, Papa: 100, Stranger: 112, Aadmi: 108, Chaiwala: 115, Awaaz: 135 }
@@ -62,13 +63,13 @@ class UI {
     p.classList.add('show')
   }
   objective(t) { this.objText = t || null }
-  hold(v) { const h = $('holdbar'); h.style.opacity = v > 0 ? 1 : 0; h.firstElementChild.style.width = (v * 100) + '%' }
-  clock(txt, frozen = false, show = true) { const c = $('clock'); $('clock-t').textContent = txt; c.classList.toggle('show', show); c.classList.toggle('frozen', frozen) }
+  hold(v) { setOpacity('holdbar', v > 0 ? 1 : 0); setChildWidth('holdbar', (v * 100).toFixed(0)) }
+  clock(txt, frozen = false, show = true) { setText('clock-t', txt); setClass('clock', 'show', show); setClass('clock', 'frozen', frozen) }
   // No black screens. Scene changes are plain hard cuts; a crane move is used only where asked for (cine = true).
   fade(to = 1, sec = 1.2, cine = false) { if (cine) { sec = Math.min(sec, 2.4); this.G.cineTo(to >= 0.5 ? 1 : 0, sec); return sleep(sec * 1000 + 30) } return sleep(Math.min(sec, 0.35) * 1000) }
   fadeInstant() {}
   flash(a = 0.8) { if (this.reduceFlash) a *= 0.2; const f = $('flash'); f.style.transition = 'none'; f.style.opacity = a; void f.offsetWidth; f.style.transition = 'opacity .5s ease-out'; f.style.opacity = 0 }
-  fear(v) { $('fear').style.opacity = Math.min(1, v) }
+  fear(v) { setOpacity('fear', Math.min(1, v)) }
   async titleCard(ch, title, time, sec = 3.2) {
     // A streamed chapter has no cut to announce — the world just continued.
     if (this.G && this.G._streamedChapter) { this.G._streamedChapter = false; return }

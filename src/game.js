@@ -21,11 +21,13 @@ import { roamUpdate, placePits } from './core/roam.js'
 import { horror } from './core/horror.js'
 import { companionAI } from './core/companion-ai.js'
 import { keyaid } from './core/keyaid.js'
+import { el, setOpacity, setText, setClass, setChildWidth } from './core/dom.js'
 
 const LEVELS = import.meta.glob('./levels/*.js')
 // reusable scratch objects for the per-frame hot path (no per-frame allocation)
 const _va = new THREE.Vector3(), _vb = new THREE.Vector3(), _vc = new THREE.Vector3()
 const _vq = new THREE.Quaternion(), _ve = new THREE.Euler(), _up = new THREE.Vector3(0, 1, 0)
+let _lipFor = null, _lipWho = null // cached lip-sync target (see G.step)
 
 export const G = {
   cfg: { density: 1, rain: 1, shadows: false, ambBoost: 1, reduceShake: false, reduceFlash: false, engineSign: -1, gfx: 'med' },
@@ -688,7 +690,7 @@ G.step = function (dt) {
     const want = (G.engineOn === false || G.keyBusy) ? 0 : ax.y
     G.rideThrottle = damp(G.rideThrottle || 0, want, want > (G.rideThrottle || 0) ? 1.6 : 3.4, dt)
     sc.drive(dt, G.rideThrottle, ax.x, input.down('Space') || !!G.keyBusy, Math.min(G.rideMax || 42, G.surfaceCap(sc.chassis.position))); sc.uprightCheck(dt); rideBound(sc)
-  } else if (p.push) pushScooter(dt); else sc.park(); sc.sync(dt); audio.st.rpm = clamp(Math.abs(sc.speed) / 42, 0, 1); ui.show('speedo', p.mode === 'ride'); if (p.mode === 'ride') document.getElementById('speedo-v').textContent = Math.round(Math.abs(sc.speed) * 3.6) }
+  } else if (p.push) pushScooter(dt); else sc.park(); sc.sync(dt); audio.st.rpm = clamp(Math.abs(sc.speed) / 42, 0, 1); setClass('speedo', 'hidden', !(p.mode === 'ride')); if (p.mode === 'ride') setText('speedo-v', Math.round(Math.abs(sc.speed) * 3.6)) }
   // Retired (already streamed-through) levels stay visible until the player is
   // well away from them, so the handoff reads as one continuous world.
   if (G.retired && G.retired.length) {
@@ -703,7 +705,20 @@ G.step = function (dt) {
   lod.update(G.camera.position, p.pos, dt)
   { // lip-sync: open the mouth of the speaking actor from the clip level
     const sp = G.speaking; let who = null, lv = 0
-    if (sp && sp.h && sp.h.level) { lv = sp.h.level(); who = sp.who === 'Nishant' ? G.comp : sp.who === 'Nishan' ? null : G.actors.filter(a => a !== G.comp && !a.hidden && a.P.mouthM).sort((a, b) => Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z) - Math.hypot(b.pos.x - p.pos.x, b.pos.z - p.pos.z))[0] }
+    if (sp && sp.h && sp.h.level) {
+      lv = sp.h.level()
+      if (sp.who === 'Nishant') who = G.comp
+      else if (sp.who !== 'Nishan') {
+        // The nearest eligible actor only changes when the speaker or the cast
+        // changes — no need to re-filter and re-sort all actors every frame.
+        if (_lipFor !== sp.who || !_lipWho || !G.actors.includes(_lipWho)) {
+          _lipFor = sp.who
+          _lipWho = G.actors.filter(a => a !== G.comp && !a.hidden && a.P.mouthM)
+            .sort((a, b) => Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z) - Math.hypot(b.pos.x - p.pos.x, b.pos.z - p.pos.z))[0] || null
+        }
+        who = _lipWho
+      }
+    }
     lod.focus = (who && who.P) ? who.P : null // the speaker always renders at full detail
     for (const a of G.actors) a.P.mouth = a === who ? lv : a.P.mouth * 0.7
   }
@@ -779,7 +794,7 @@ function playerUpdate(dt) {
   }
   const canRun = run && !p.winded && !p.push && ax.y > 0.3 && !G.noRun
   if (canRun) { sp = 3.5 * tiredF; p.stamina = Math.max(0, p.stamina - dt * (0.07 + p.tired * 0.05)) } else p.stamina = Math.min(1, p.stamina + dt * (0.22 - p.tired * 0.08) * (ax.x || ax.y ? 0.6 : 1.5))
-  { const sb = document.getElementById('stam'); if (sb) { sb.style.opacity = (p.stamina < 0.98 || canRun) ? 0.85 : 0; sb.firstElementChild.style.width = (p.stamina * 100).toFixed(0) + '%'; sb.classList.toggle('winded', !!p.winded) } }
+  { const sb = el('stam'); if (sb) { setOpacity('stam', (p.stamina < 0.98 || canRun) ? 0.85 : 0); setChildWidth('stam', (p.stamina * 100).toFixed(0)); setClass('stam', 'winded', !!p.winded) } }
   // Shift+W while pushing the scooter: the friend joins in and helps push (faster)
   { const assist = p.push && run && ax.y > 0.3 && !!G.comp && !G.comp.attach; if (assist && !(G.assistT > 0)) ui.toast('Shift+W — Nishant peeche se dhakka laga raha hai, bike tez ho gayi', 2.5); G.assistT = assist ? 0.5 : Math.max(0, (G.assistT || 0) - dt) }
   if (p.push) {
@@ -876,14 +891,10 @@ function updateInteract(dt) {
 
 function updateCameraBase(dt) {
   // helmet narrows peripheral vision; the dropped visor narrows it further
-  const hv = document.getElementById('helmetvision')
-  if (hv) hv.style.opacity = G.hasHelmet ? (G.visorDown ? '0.72' : '0.34') : '0'
-  const brow = document.getElementById('helmetbrow')
-  if (brow) brow.style.opacity = G.hasHelmet ? (G.visorDown ? '0.18' : '0.95') : '0' // the shield replaces the shell rim when lowered
-  const vv = document.getElementById('visor')
-  if (vv) vv.classList.toggle('down', !!(G.hasHelmet && G.visorDown))
-  const fx = document.getElementById('speedfx')
-  if (fx && (!G.player || G.player.mode !== 'ride' || G.camOverride)) fx.style.opacity = '0'
+  setOpacity('helmetvision', G.hasHelmet ? (G.visorDown ? '0.72' : '0.34') : '0')
+  setOpacity('helmetbrow', G.hasHelmet ? (G.visorDown ? '0.18' : '0.95') : '0') // the shield replaces the shell rim when lowered
+  setClass('visor', 'down', !!(G.hasHelmet && G.visorDown))
+  if (!G.player || G.player.mode !== 'ride' || G.camOverride) setOpacity('speedfx', '0')
   const p = G.player, cam = G.camera
   if (G.camOverride) { const o = G.camOverride; if (o.snap) cam.position.copy(o.pos); else cam.position.lerp(o.pos, Math.min(1, dt * 4)); cam.lookAt(o.look); cam.fov = lerp(cam.fov, o.fov || 62, 0.1); cam.updateProjectionMatrix(); return }
   let ex, ey, ez, yaw = p.yaw, pitch = p.pitch, roll = 0
@@ -894,8 +905,7 @@ function updateCameraBase(dt) {
     // A lowered visor is a physical windshield: less buffeting and less blur.
     const wind = G.visorDown ? 0.35 : 1
     const bump = Math.sin(performance.now() * 0.021) * 0.007 * fast * wind
-    const fx = document.getElementById('speedfx')
-    if (fx) fx.style.opacity = String(+(fast * 0.85 * wind).toFixed(3))
+    setOpacity('speedfx', +(fast * 0.85 * wind).toFixed(3))
     p.rideYaw = e.y; p.yaw = e.y + (p.lookOff || 0)
     cam.rotation.order = 'YXZ'; cam.position.set(v.x, v.y + bump, v.z); cam.rotation.set(p.pitch, p.yaw + Math.PI, -sc.lean * 0.5)
     { const px = sc.chassis.position.x, pz = sc.chassis.position.z; p.pos.set(px, G.level && G.level.groundY ? G.level.groundY(px, pz) : 0, pz) }

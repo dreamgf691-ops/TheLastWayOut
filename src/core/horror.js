@@ -274,7 +274,7 @@ class Horror {
     this.kickV = Math.max(0, this.kickV - dt * 0.32)
     this.value += (this.target - this.value) * (1 - Math.exp(-dt * 1.3))
 
-    if (this.dreadEl) this.dreadEl.style.opacity = (this.value * 0.82).toFixed(3)
+    if (this.dreadEl) { const o = (this.value * 0.82).toFixed(3); if (this.dreadEl.style.opacity !== o) this.dreadEl.style.opacity = o }
     // Publish the director's tension to CSS at 2-decimal granularity (max ~100
     // writes over a full ramp) so the HUD itself can show the story's dread.
     if (typeof document !== 'undefined') {
