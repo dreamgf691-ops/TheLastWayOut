@@ -1,6 +1,6 @@
 // Extracts every spoken line from src/story/*.js into public/voice/lines.json
 import fs from 'fs'
-import { lineId } from '../src/core/hash.js'
+import { lineId } from '../src/core/hash.ts'
 const str = String.raw`(?:'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")`
 const ev = (s) => new Function('return ' + s)()
 const lines = {}

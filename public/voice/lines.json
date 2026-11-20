@@ -1,4 +1,12 @@
 {
+ "g8nqkjmy6e": {
+  "who": "Nishan",
+  "hi": "(aankhein malte hue) Haan, aa raha hoon.",
+  "en": "(rubbing my eyes) Yes, coming.",
+  "src": "act1.js",
+  "d_hi": 0.94,
+  "d_en": 1.02
+ },
  "1lxzu3p06dl": {
   "who": "Nishan",
   "hi": "Mummy, hum Nishant ke saath thoda ghoomne ja rahe hain.",
@@ -172,8 +180,8 @@
   "hi": "(paratha khaakar) Garam hai.",
   "en": "(biting into a paratha) It's hot.",
   "src": "act1.js",
-  "d_en": 0.71,
-  "d_hi": 0.63
+  "d_hi": 0.63,
+  "d_en": 0.71
  },
  "244tma24l2i": {
   "who": "Nishant",
@@ -227,8 +235,7 @@
   "who": "Nishant",
   "hi": "(gaata hai, besura)",
   "en": "(sings, off-key)",
-  "src": "act1.js",
-  "d_en": 0.12
+  "src": "act1.js"
  },
  "17avwc2rqrk": {
   "who": "Nishan",
@@ -310,6 +317,30 @@
   "d_hi": 1.78,
   "d_en": 1.85
  },
+ "hj2zu0os4h": {
+  "who": "Nishant",
+  "hi": "Ruko, gatekeeper kuch keh raha hai.",
+  "en": "Stop — the gatekeeper is saying something.",
+  "src": "act1.js",
+  "d_hi": 2.12,
+  "d_en": 1.93
+ },
+ "4s58qm2agw": {
+  "who": "Nishan",
+  "hi": "Bike peeche reh gayi. Wapas isi raaste se milna hoga.",
+  "en": "The bike is behind us. We will have to find it by this same track.",
+  "src": "act1.js",
+  "d_hi": 2.95,
+  "d_en": 4.86
+ },
+ "14vyd6pkawt": {
+  "who": "Mummy",
+  "hi": "Nishan? Uth ja. Chai thandi ho jayegi.",
+  "en": "Nishan? Wake up. Your tea will get cold.",
+  "src": "act1.js",
+  "d_hi": 3.24,
+  "d_en": 2.82
+ },
  "lxmdrj1wx0": {
   "who": "Mummy",
   "hi": "Jao, lekin shaam hone se pehle aa jaana. Zyada der mat karna.",
@@ -389,6 +420,14 @@
   "src": "act1.js",
   "d_hi": 3.5,
   "d_en": 3.74
+ },
+ "kxwrq56owq": {
+  "who": "Gatekeeper",
+  "hi": "Bike yahin chhod do. Kaccha raasta right mein hai, usi se andar jao.",
+  "en": "Leave the bike here. The dirt track is on the right — take that in.",
+  "src": "act1.js",
+  "d_hi": 3.89,
+  "d_en": 3.81
  },
  "jw3zhsitwh": {
   "who": "Nishant",
@@ -1997,16 +2036,16 @@
   "hi": "Sun raha hai? Koi hai.",
   "en": "Can you hear that? Someone is here.",
   "src": "camp.js",
-  "d_en": 2.06,
-  "d_hi": 0.78
+  "d_hi": 0.78,
+  "d_en": 2.06
  },
  "1lquqxhkh1d": {
   "who": "Nishant",
   "hi": "Wahi camp hai. Log bhi hain, bikes bhi.",
   "en": "That is the camp. People and bikes, both.",
   "src": "camp.js",
-  "d_en": 3.89,
-  "d_hi": 2.59
+  "d_hi": 2.59,
+  "d_en": 3.89
  },
  "t3436z0i3t": {
   "who": "Nishan",
@@ -2108,8 +2147,7 @@
   "who": "Nishant",
   "hi": "(gaata hai, galat gaana)",
   "en": "(sings, wrong song)",
-  "src": "camp.js",
-  "d_en": 0.12
+  "src": "camp.js"
  },
  "7zmj8gldr0": {
   "who": "Nishant",
@@ -3044,16 +3082,16 @@
   "hi": "Beta? Tum dono yahan kya kar rahe ho? Itna andhera ho gaya.",
   "en": "Son? What are you two doing out here? It is so late.",
   "src": "lost.js",
-  "d_en": 4.49,
-  "d_hi": 5.36
+  "d_hi": 5.36,
+  "d_en": 4.49
  },
  "18bu15hd4o7": {
   "who": "Uncle",
   "hi": "Chalo, andar chalte hain. Raat baarish se pehle nikalna padega.",
   "en": "Come. Let us go inside. We must be in before the rain.",
   "src": "lost.js",
-  "d_en": 4.83,
-  "d_hi": 5.96
+  "d_hi": 5.96,
+  "d_en": 4.83
  },
  "awaaz_1": {
   "who": "Awaaz",

@@ -9,8 +9,10 @@ export async function ch1(s) {
   setTime(10.25, 0, false, true); G.sparePlug = false; G.tankFull = false; G.money = 0; G.hasTiffin = false; G.petrol = false; G.brand = false; G.photos = 0; G.batteryOverride = 0; G.matches = 0; G.photos = 0
   const L = await load('road', { home: true }, { dx: 1.4, dz: 1.2 })
   const H = L.house, c = G.comp
-  // seat Nishant properly on the sofa (house-local 2.4, -2.2), facing the TV
-  c.place(...H.local(2.4, 0, -2.2).toArray().filter((v, i) => i !== 1), -1.8)
+  // Seat Nishant on the sofa against the back wall (2.4, -6.45), facing the TV.
+  // He used to sit at the old sofa spot (2.4, -2.2) and hover in mid-air after
+  // the furniture was moved to the walls.
+  c.place(...H.local(2.4, 0, -6.45).toArray().filter((v, i) => i !== 1), 0.23)
   c.pose('sit'); c.mode = 'hold'; c.holdPos = null
   if (c.P) { c.P.crouch = 0; c.root.position.y = 0 }
   const mom = G.addActor('mother'); const mp = H.local(2.4, 0, 4.6); mom.place(mp.x, mp.z, -0.4); mom.sfx = false
