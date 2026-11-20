@@ -2,11 +2,10 @@
 // The hand lives on the camera. Poses are damped; the key sequences are keyframed.
 import * as THREE from 'three'
 import { phone } from '../core/phone.js'
-import { damp } from '../core/util.js'
+import { damp, smoothstep as smooth } from '../core/util.js'
 import { ridingHelmet } from './build.js'
 
 const SKIN = '#9a6544', SLEEVE = '#27424a'
-const smooth = (t) => t * t * (3 - 2 * t)
 const mat = (c, o = {}) => { const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, emissive: new THREE.Color(c).multiplyScalar(0.3), depthTest: false, ...o }); return m }
 
 export function makeKeyMesh() {

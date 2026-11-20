@@ -27,22 +27,25 @@ const TIPS = [
   'In the pause menu, <k>Esc</k> resumes and <k>M</k> returns to the main menu.',
   'The clicking in the walls of the old village is not the wind.',
   'The horizon at the cremation ground stays the wrong colour. Stay a moment and let your eyes adjust.'
-]
+] as const
 
-const render = (t) => t.replace(/<k>(.*?)<\/k>/g, '<kbd>$1</kbd>')
+const render = (t: string): string => t.replace(/<k>(.*?)<\/k>/g, '<kbd>$1</kbd>')
 
 export const tips = {
-  el: [], order: [], i: 0, timer: null,
-  init(interval = 6000) {
-    this.el = Array.from(document.querySelectorAll('.rot-tip'))
+  el: [] as HTMLElement[],
+  order: [] as number[],
+  i: 0,
+  timer: null as ReturnType<typeof setInterval> | null,
+  init(interval = 6000): void {
+    this.el = Array.from(document.querySelectorAll<HTMLElement>('.rot-tip'))
     if (!this.el.length) return
     this.next()
-    clearInterval(this.timer)
+    if (this.timer) clearInterval(this.timer)
     this.timer = setInterval(() => this.next(), interval)
   },
-  next() {
+  next(): void {
     if (!this.order.length || this.i >= this.order.length) {
-      this.order = TIPS.map((_, i) => i)
+      this.order = TIPS.map((_, i) => i) as number[]
       for (let i = this.order.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1))
         const t = this.order[i]; this.order[i] = this.order[j]; this.order[j] = t
@@ -50,14 +53,14 @@ export const tips = {
       this.i = 0
     }
     const html = render(TIPS[this.order[this.i++]])
-    for (const el of this.el) {
-      if (el.dataset.fading) continue
-      el.dataset.fading = '1'
-      el.style.opacity = '0'
+    for (const e of this.el) {
+      if (e.dataset.fading) continue
+      e.dataset.fading = '1'
+      e.style.opacity = '0'
       setTimeout(() => {
-        el.innerHTML = html
-        el.style.opacity = '1'
-        delete el.dataset.fading
+        e.innerHTML = html
+        e.style.opacity = '1'
+        delete e.dataset.fading
       }, 280)
     }
   }

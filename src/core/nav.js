@@ -1,6 +1,7 @@
 // Navigation aid: minimap (heading-up), compass strip with waypoint, full map (north-up) and a walkable-grid A* router.
 // World convention: forward at yaw 0 is +z = NORTH; the player's right at yaw 0 is -x = EAST.
 import { el, setOpacity, setText } from './dom.js'
+import { polyLen as routeLen } from './util.js'
 const $ = (id) => document.getElementById(id)
 const TAU = Math.PI * 2
 const norm = (a) => { a %= 360; if (a > 180) a -= 360; if (a <= -180) a += 360; return a }
@@ -103,7 +104,6 @@ function sliceRoute(pts, d0, d1) {
   }
   return out
 }
-const routeLen = (r) => { let l = 0; for (let i = 1; i < r.length; i++) l += Math.hypot(r[i].x - r[i - 1].x, r[i].z - r[i - 1].z); return l }
 
 export const nav = {
   G: null, mode: 'full', t: 0, mmT: 0, route: null, routeFor: null, routeT: 0, routeAt: null, grid: null, gridKey: '', gridSigT: 0, mmZoom: 40, fullK: 1,

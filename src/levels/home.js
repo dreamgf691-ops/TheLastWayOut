@@ -1,9 +1,10 @@
 // Home + street. opts.night: Ending A homecoming (family is up, tiffin on the table)
 import * as THREE from 'three'
+import { withPBR } from '../world/pbr.js'
 import { Level, buildHouse, sofa, table, chair, stool, charpai, tvSet, shelf, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph } from '../world/build.js'
 import { makeTiffin, makeSteelGlass } from '../world/people.js'
 import { makePhone } from '../world/props.js'
-import { tex, withPBR } from '../world/textures.js'
+import { tex } from '../world/textures.js'
 import { R } from '../core/util.js'
 import { makeTraffic } from '../world/traffic.js'
 import { teaStall, wires as wiresFn } from '../world/build.js'

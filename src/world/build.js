@@ -1,8 +1,9 @@
 // Level base class + building / prop kit
 import * as THREE from 'three'
+import { withPBR } from './pbr.js'
 import * as CANNON from 'cannon-es'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { tex, withPBR, worldUV } from './textures.js'
+import { tex, worldUV } from './textures.js'
 import { Walk } from './walk.js'
 import { R } from '../core/util.js'
 

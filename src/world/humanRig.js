@@ -8,8 +8,9 @@
 //   0 FAR   — a 3-mesh silhouette proxy, no skeletal animation at all
 // The world LOD manager switches tiers by distance; only near rigs cost draw calls.
 import * as THREE from 'three'
+import { withPBR, fabricNormal } from './pbr.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { tex, withPBR, fabricNormal } from './textures.js'
+import { tex } from './textures.js'
 import { OUTFITS } from './people.js'
 
 // Adapt an old OUTFITS preset (used by the actor/character-select layers) to the new rig.

@@ -1,8 +1,9 @@
 // Parameterized procedural models — variety from arguments, not one-off art.
 // Everything is lightweight geometry + shared materials, safe for software WebGL.
 import * as THREE from 'three'
+import { withPBR } from './pbr.js'
 import { bx, cyl, sph, buildHouse, signboard, motorbike, carModel } from './build.js'
-import { withPBR } from './textures.js'
+
 
 import { buildHuman } from './humanRig.js'
 

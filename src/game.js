@@ -1,5 +1,6 @@
 // Game core: renderer, physics, player, companion, interaction, timing, level switching
 import * as THREE from 'three'
+import { preloadPBR } from './world/pbr.js'
 import * as CANNON from 'cannon-es'
 import { audio } from './core/audio.js'
 import { input } from './core/input.js'
@@ -7,10 +8,10 @@ import { ui } from './core/ui.js'
 import { Env } from './world/env.js'
 import { Actor } from './world/actors.js'
 import { lod } from './world/lod.js'
-import { clamp, damp, lerp, angDiff, fmtClock, R, nearestOnPoly } from './core/util.js'
+import { clamp, damp, lerp, angDiff, fmtClock, R, nearestOnPoly, smoothstep } from './core/util.js'
 import { Scooter } from './world/scooter.js'
 import { motorbike, mergeStaticMeshes } from './world/build.js'
-import { preloadPBR, tex } from './world/textures.js'
+import { tex } from './world/textures.js'
 import { nav } from './core/nav.js'
 import { phone } from './core/phone.js'
 import { vm } from './world/viewmodel.js'
@@ -570,7 +571,7 @@ G.playerLookingAt3 = function (pos, cos = 0.9) { const d = new THREE.Vector3(pos
 G.turnTo = async function (pos, dur = 0.9) {
   const p = G.player, tgt = Math.atan2(pos.x - p.pos.x, pos.z - p.pos.z), ty = Math.atan2((pos.y ?? 1.4) - 1.6, Math.hypot(pos.x - p.pos.x, pos.z - p.pos.z))
   const y0 = p.yaw, d = angDiff(y0, tgt), pi0 = p.pitch; let el = 0
-  await G.until(() => { el += G.lastDt; const k = Math.min(1, el / dur), e = k * k * (3 - 2 * k); p.yaw = y0 + d * e; p.pitch = lerp(pi0, ty, e); return k >= 1 })
+  await G.until(() => { el += G.lastDt; const k = Math.min(1, el / dur), e = smoothstep(k); p.yaw = y0 + d * e; p.pitch = lerp(pi0, ty, e); return k >= 1 })
 }
 // A scripted camera move (dolly / crane / pan) for opening shots and key beats. Space / Enter skips it.
 // sh: { from, to, lookFrom, lookTo, dur, fov, fov1, arc?, handheld?, ease? }
@@ -585,7 +586,7 @@ G.shot = async function (sh) {
   const fov0 = sh.fov || 62, fov1 = sh.fov1 || fov0; let el = 0
   const from = sh.from.clone(), to = sh.to.clone()
   const ctrl = sh.arc ? from.clone().add(to).multiplyScalar(0.5).add(new THREE.Vector3(sh.arc.x || 0, sh.arc.y || 0, sh.arc.z || 0)) : null
-  const ease = (k) => sh.ease === 'linear' ? k : sh.ease === 'in' ? k * k : sh.ease === 'out' ? 1 - (1 - k) * (1 - k) : k * k * (3 - 2 * k)
+  const ease = (k) => sh.ease === 'linear' ? k : sh.ease === 'in' ? k * k : sh.ease === 'out' ? 1 - (1 - k) * (1 - k) : smoothstep(k)
   await G.until(() => {
     el += G.lastDt
     if (el > 0.8 && (input.hit('Space') || input.hit('Enter'))) el = sh.dur

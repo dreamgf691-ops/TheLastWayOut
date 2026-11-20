@@ -1,12 +1,13 @@
 // One continuous world: our house and lane (opts.home) flow straight into the long road to the forest.
 // Along the road: town traffic, a stuck truck, a petrol pump, a puncture shop, a roadside temple, the dhaba, the forest-edge board.
 import * as THREE from 'three'
+import { withPBR } from '../world/pbr.js'
 import { Level, pole, wires, teaStall, signboard, buildHouse, truck, table, charpai, fan, bush, bx, cyl, sph, motorbike } from '../world/build.js'
 import { scatterForest, makePalm } from '../world/nature.js'
 import { makeTraffic } from '../world/traffic.js'
 import { placePits } from '../core/roam.js'
 import { smoothPts, polyLen, projDist, ptAt } from '../world/common.js'
-import { tex, withPBR } from '../world/textures.js'
+import { tex } from '../world/textures.js'
 import { building, tree as varietyTree, terrainPatch } from '../world/variety.js'
 import { R, nearestOnPoly } from '../core/util.js'
 import { populateHome } from './home.js'

@@ -1,10 +1,11 @@
 // shared helpers for level modules
 import * as THREE from 'three'
+import { withPBR } from './pbr.js'
 import { Level } from './build.js'
 import { scatterForest } from './nature.js'
 import { rolling } from './terrain.js'
 import { nearestOnPoly } from '../core/util.js'
-import { tex, withPBR } from './textures.js'
+import { tex } from './textures.js'
 
 // Catmull-Rom smoothing of a polyline -> dense points
 export function smoothPts(pts, per = 6) {
@@ -19,7 +20,7 @@ export function smoothPts(pts, per = 6) {
   }
   out.push(P[P.length - 1]); return out
 }
-export const polyLen = (pts) => { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z); return l }
+export { polyLen } from '../core/util.js'
 export function ptAt(pts, d) { // point at distance d along polyline
   let acc = 0
   for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z); if (acc + l >= d) { const k = (d - acc) / l; return { x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * k, z: pts[i - 1].z + (pts[i].z - pts[i - 1].z) * k, yaw: Math.atan2(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z) } } acc += l }

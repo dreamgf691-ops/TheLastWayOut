@@ -1,6 +1,18 @@
 // "Asli Sach" — the reality report. Each card: what you saw -> what is actually going on.
 // type: sci (science), myth (folk belief vs fact), unk (honestly unexplained), tip (real-life safety)
-export const REALITY = [
+
+export type RealityType = 'sci' | 'myth' | 'unk' | 'tip'
+export interface RealityCard {
+  id: string
+  type: RealityType
+  title: string
+  title_en: string
+  saw: string
+  hi: string
+  en: string
+}
+
+export const REALITY: RealityCard[] = [
   { id: 'loop', type: 'sci', title: 'Hum gol-gol ghoom rahe the', title_en: 'Walking in circles',
     saw: 'Same split tree, again and again.',
     hi: 'Jab aasmaan, sooraj ya door ka koi landmark nahi dikhta, insaan seedha chal hi nahi paata. Germany ke Max Planck institute (Souman et al., 2009) mein logon ko jungle aur registan mein chalaya gaya: badal chhaye the toh sab ne bar-bar gol chakkar kaate, aur kayi ne 20 min mein hi apne hi nishaan paar kar liye. Dono pairon ki length aur taakat mein tiny difference kuch nahi karta — asli wajah hai "drift" jo jama hota jata hai.',
@@ -86,17 +98,21 @@ export const REALITY = [
     hi: 'Is sawaal ka jawab yeh report nahi deti. Humein pata nahi woh kya tha. Aur isi liye yeh abhi bhi yahan hai.',
     en: 'This report does not answer that. We do not know what it was — which is why it is still here.' }
 ]
-const byId = Object.fromEntries(REALITY.map(r => [r.id, r]))
+
+const byId = Object.fromEntries(REALITY.map(r => [r.id, r])) as Record<string, RealityCard>
 const KEY = 'tlwo_reality_v1'
-export function getUnlocked() {
+
+export function getUnlocked(): string[] {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) || '[]')
-    return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []
-  } catch (e) { return [] }
+    const v: unknown = JSON.parse(localStorage.getItem(KEY) || '[]')
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+  } catch { return [] }
 }
-export function unlock(id) {
+
+export function unlock(id: string): boolean {
   if (!byId[id]) return false
   const u = getUnlocked(); if (u.includes(id)) return false
-  u.push(id); try { localStorage.setItem(KEY, JSON.stringify(u)) } catch (e) {}
+  u.push(id)
+  try { localStorage.setItem(KEY, JSON.stringify(u)) } catch { /* storage unavailable */ }
   return true
 }

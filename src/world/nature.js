@@ -1,6 +1,7 @@
 // Indian-forest kit: instanced trees, peepal, banyan, bamboo, undergrowth, rocks
 import * as THREE from 'three'
-import { tex, withPBR } from './textures.js'
+import { withPBR } from './pbr.js'
+import { tex } from './textures.js'
 import { RNG, nearestOnPoly, noise2 } from '../core/util.js'
 
 const mat = (o) => withPBR(new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, ...o }))

@@ -5,6 +5,7 @@ import { ui } from '../core/ui.js'
 import { audio } from '../core/audio.js'
 import { unlock } from '../reality.js'
 import { ptAt, projDist } from '../world/common.js'
+import { polyLen } from '../core/util.js'
 import { horror } from '../core/horror.js'
 
 export { G, ui, audio, THREE }
@@ -97,7 +98,7 @@ export async function goTrail(pts, d, back = 0, label) {
   try { await G.until(() => projDist(pts, G.player.pos.x, G.player.pos.z) >= d) } finally { endGoal(g) }
 }
 export const trailD = (pts) => projDist(pts, G.player.pos.x, G.player.pos.z)
-export const trailLen = (pts) => { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z); return l }
+export const trailLen = polyLen
 // interact with auto-press
 export async function use(pos, label, o) {
   const pr = G.interact(pos, label, o)
