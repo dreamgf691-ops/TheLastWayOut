@@ -29,6 +29,7 @@ _STARTERS = (r'(Haan|Ha|Nahi|Na|Bas|Theek hai|Achha|Arre|Oye|Bhai|Chal|Dekh|Sun|
              r'Yes|Yeah|No|Okay|Alright|Look|Listen|Come on|Wait|Well|So|But|And|Now)')
 def act(t):
     t = re.sub(r'\s+', ' ', t.strip()).replace('’', "'").replace('...', '…')
+    t = re.sub(r'\s*,\s*', ', ', t)
     # a short opening acknowledgement gets a breath, not a clipped stop
     t = re.sub(r'^' + _STARTERS + r'\.\s+', r'\1… ', t)
     t = re.sub(r'^' + _STARTERS + r'\s+', r'\1, ', t)
@@ -43,23 +44,27 @@ def act(t):
 def tune(text, rate, pitch):
     r = int(rate.replace('%', '')); q = int(pitch.replace('Hz', ''))
     if '!' in text: q += 8; r += 4
-    if '…' in text: r -= 7; q -= 3
+    if '…' in text: r -= 5; q -= 2
     if '?' in text: r -= 3; q += 5
     if len(text) < 22: r -= 4
+    if len(text) > 90: r -= 3          # let long lines breathe
     return f'{r:+d}%', f'{q:+d}Hz'
 # who -> (hindi voice, hi rate, hi pitch, english voice, en rate, en pitch)
 V = {
- 'Nishan':   ('hi-IN-MadhurNeural',            '+0%',  '+0Hz',  'en-IN-PrabhatNeural',   '+0%',  '+0Hz'),
- 'Nishant':  ('en-US-BrianMultilingualNeural', '+0%',  '+0Hz',  'en-US-BrianNeural',     '+2%',  '+0Hz'),
- 'Uncle':    ('en-AU-WilliamMultilingualNeural','-12%','-14Hz', 'en-IN-PrabhatNeural',   '-14%', '-22Hz'),
- 'Mummy':    ('hi-IN-SwaraNeural',             '-4%',  '+0Hz',  'en-IN-NeerjaNeural',    '-4%',  '+0Hz'),
- 'Padosi':   ('en-AU-WilliamMultilingualNeural','-4%', '-6Hz',  'en-GB-ThomasNeural',    '-4%',  '-6Hz'),
- 'Awaaz':    ('hi-IN-MadhurNeural',            '-18%', '-26Hz', 'en-GB-RyanNeural',      '-18%', '-24Hz'),
- 'Dost':     ('en-US-BrianMultilingualNeural', '-6%',  '-8Hz',  'en-US-GuyNeural',       '-4%',  '-6Hz'),
- 'Ghar waala':('en-AU-WilliamMultilingualNeural','-8%','-10Hz', 'en-IN-PrabhatNeural',   '-8%',  '-14Hz'),
- 'Chacha':   ('en-AU-WilliamMultilingualNeural','-10%','-14Hz', 'en-IN-PrabhatNeural',   '-10%', '-16Hz'),
- 'Ajnabi':   ('en-US-BrianMultilingualNeural', '-8%',  '-12Hz', 'en-US-ChristopherNeural','-6%',  '-8Hz'),
- 'Chaiwala': ('hi-IN-MadhurNeural',            '-2%',  '-8Hz',  'en-IN-PrabhatNeural',   '-2%',  '-6Hz'),
+ # Native hi-IN neural voices for every Hindi line: the old English-multilingual
+ # voices were the main reason the Hinglish delivery sounded flat and robotic.
+ # Small rate/pitch offsets still give each character a distinct delivery.
+ 'Nishan':   ('hi-IN-MadhurNeural', '-2%',  '+0Hz',  'en-IN-PrabhatNeural',   '+0%',  '+0Hz'),
+ 'Nishant':  ('hi-IN-MadhurNeural', '+1%',  '+5Hz',  'en-US-BrianNeural',     '+2%',  '+0Hz'),
+ 'Uncle':    ('hi-IN-MadhurNeural', '-10%', '-12Hz', 'en-IN-PrabhatNeural',   '-14%', '-22Hz'),
+ 'Mummy':    ('hi-IN-SwaraNeural',  '-4%',  '+0Hz',  'en-IN-NeerjaNeural',    '-4%',  '+0Hz'),
+ 'Padosi':   ('hi-IN-MadhurNeural', '-6%',  '-6Hz',  'en-GB-ThomasNeural',    '-4%',  '-6Hz'),
+ 'Awaaz':    ('hi-IN-MadhurNeural', '-16%', '-22Hz', 'en-GB-RyanNeural',      '-18%', '-24Hz'),
+ 'Dost':     ('hi-IN-MadhurNeural', '-4%',  '-4Hz',  'en-US-GuyNeural',       '-4%',  '-6Hz'),
+ 'Ghar waala':('hi-IN-MadhurNeural','-8%',  '-10Hz', 'en-IN-PrabhatNeural',   '-8%',  '-14Hz'),
+ 'Chacha':   ('hi-IN-MadhurNeural', '-9%',  '-10Hz', 'en-IN-PrabhatNeural',   '-10%', '-16Hz'),
+ 'Ajnabi':   ('hi-IN-MadhurNeural', '-10%', '-14Hz', 'en-US-ChristopherNeural','-6%', '-8Hz'),
+ 'Chaiwala': ('hi-IN-MadhurNeural', '-3%',  '-6Hz',  'en-IN-PrabhatNeural',   '-2%',  '-6Hz'),
 }
 DEF = V['Nishant']
 os.makedirs('public/voice/hi', exist_ok=True); os.makedirs('public/voice/en', exist_ok=True); os.makedirs('/tmp/vo', exist_ok=True)
