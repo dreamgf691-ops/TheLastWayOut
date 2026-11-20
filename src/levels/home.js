@@ -1,7 +1,7 @@
 // Home + street. opts.night: Ending A homecoming (family is up, tiffin on the table)
 import * as THREE from 'three'
 import { withPBR } from '../world/pbr.js'
-import { Level, buildHouse, sofa, table, chair, stool, charpai, tvSet, shelf, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph } from '../world/build.js'
+import { Level, buildHouse, sofa, table, chair, stool, charpai, tvSet, shelf, rack as bookRack, cupboard, laptop, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph } from '../world/build.js'
 import { makeTiffin, makeSteelGlass } from '../world/people.js'
 import { makePhone } from '../world/props.js'
 import { tex } from '../world/textures.js'
@@ -19,22 +19,41 @@ export function populateHome(G, L, night, o = {}) {
   const house = buildHouse(L, { x: 0, z: -10, w: 20, d: 14, h: 3.2, col: '#e3d3a8', roof: 'flat', floor: 'tile', doorX: 2.4, doorW: 1.3, closedDoor: false, name: 'home',
     windows: [{ side: 's', x: -2.6, y: 1.2, w: 1.1, h: 1.0, lit: true }, { side: 's', x: 3.0, y: 1.2, w: 1.1, h: 1.0, lit: true }, { side: 'n', x: 0, y: 1.2, w: 1.2, h: 1.0, lit: true }] })
   L.house = house
+  // Place a prop in house-local space AND give it a walk collision footprint.
+  // house.place() takes (lx, lz, ly, ry); hx/hz are the footprint half-extents.
+  // 90°-rotated props swap their extents so the blocker matches what you see.
+  const furnish = (obj, lx, lz, ly = 0, ry = 0, hx = 0, hz = 0) => {
+    house.place(obj, lx, lz, ly, ry)
+    if (hx > 0 && hz > 0) {
+      const c = house.local(lx, 0, lz), turned = Math.abs(Math.sin(ry)) > 0.7
+      const ex = turned ? hz : hx, ez = turned ? hx : hz
+      L.walk.box(c.x - ex, c.z - ez, c.x + ex, c.z + ez)
+    }
+    return obj
+  }
+  // Collision for furniture built directly into house.group (wardrobes, drawers).
+  const solidAt = (lx, lz, hx, hz) => {
+    const c = house.local(lx, 0, lz)
+    L.walk.box(c.x - hx, c.z - hz, c.x + hx, c.z + hz)
+  }
   L.surface = (x, z) => (house.inside(x, z) ? 'tile' : (z > 8.6 && z < 21.4 ? 'road' : (z < 3.4 ? 'tile' : 'dirt')))
   house.addLight(0, 2.5, 0, night ? '#ffe2b0' : '#ffeccb', night ? 14 : 9, 14)
   house.addLight(-3, 2.5, -1.5, '#ffe2b0', 6, 8)
   tubeLight(L, house.group, 0, 3.05, 0)
   fan(L, house.group, 0, 2.95, 0.5)
   // furniture (house-local x lateral, z depth; +z = door side)
-  house.place(sofa(), 2.4, -2.2, 0, 0)
-  const tv = tvSet(!night); house.place(tv, -0.4, -2.8, 0.55, 0)
-  const tvStand = table(1.2, 0.45, 0.55); house.place(tvStand, -0.4, -2.75, 0, 0)
-  house.place(table(1.2, 0.7, 0.45), 2.4, -0.8, 0, 0)
-  house.place(shelf(), 4.1, 0.2, 0, -Math.PI / 2)
-  house.place(garlandedPhoto(), -4.2, -1.0, 1.55, Math.PI / 2)
+  // Family room: big pieces against the walls, not stranded in the middle.
+  furnish(sofa(), 2.4, -6.45, 0, 0, 0.95, 0.45)                       // back wall
+  const tvStand = table(1.2, 0.45, 0.55); furnish(tvStand, 3.8, -0.42, 0, Math.PI, 0.6, 0.25)
+  const tv = tvSet(!night); house.place(tv, 3.8, -0.42, 0.55, Math.PI) // cross wall, facing the sofa
+  furnish(table(1.1, 0.7, 0.45), 2.2, -4.2, 0, 0, 0.55, 0.35)         // low coffee table
+  furnish(shelf(), 4.85, -3.8, 0, -Math.PI / 2, 0.55, 0.2)            // partition x=5
+  // Mounted on the solid part of the x=-5 partition (z=-2 is NOT the door gap).
+  house.place(garlandedPhoto(), -4.91, -2.0, 1.55, Math.PI / 2)
   // the bed you wake up in (final script: phone face-up on the bed, helmets by the door)
   // Bed flush against the left and back walls; phone face-up beside the pillow.
-  const bedObj = bed(); house.place(bedObj, -4.0, -4.5, 0, 0); L.refs.bedPos = house.local(-3.4, 0.7, -4.5)
-  const phoneOnBed = makePhone(); house.place(phoneOnBed, -3.7, 0.72, -4.5)
+  const bedObj = bed(); furnish(bedObj, -4.0, -4.5, 0, 0, 1.0, 1.15); L.refs.bedPos = house.local(-3.4, 0.7, -4.5)
+  const phoneOnBed = makePhone(); house.place(phoneOnBed, -3.7, -4.5, 0.72)
   // The opening beat, from the script: "sunlight through a thin curtain" and
   // the phone face-up on the bed. Helmets live in ONE place — the rack by the
   // door (below) — not duplicated on a chair.
@@ -53,27 +72,28 @@ export function populateHome(G, L, night, o = {}) {
   // A soft patch of morning sun on the floor, under the window.
   const patch = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.1), new THREE.MeshBasicMaterial({ color: '#ffe0a0', transparent: true, opacity: 0.16, depthWrite: false }))
   patch.rotation.x = -Math.PI / 2; patch.position.set(-4.0, 0.02, -4.6); house.group.add(patch)
-  const bedChair = chair(); bedChair.scale.setScalar(1.15); house.place(bedChair, -2.3, -3.3, 0, 0.3)
-  const sideTable = table(0.5, 0.4, 0.5); house.place(sideTable, -2.7, -5.6, 0, 0)
+  const bedChair = chair(); bedChair.scale.setScalar(1.15); furnish(bedChair, -2.3, -6.1, 0, 0, 0.26, 0.26)
+  const sideTable = table(0.5, 0.4, 0.5); furnish(sideTable, -2.7, -5.6, 0, 0, 0.28, 0.23)
   // a wall socket and charging cable by the bedside table
   bx(house.group, 0.22, 0.16, 0.04, metalM, -5.0, 0.5, -5.6).rotation.y = Math.PI / 2
   const cable = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.008, 5, 14, Math.PI), metalM)
   cable.position.set(-4.85, 0.54, -5.6); cable.rotation.set(Math.PI / 2, 0, 0); house.group.add(cable)
   // kitchen corner
-  house.place(chulha(), -4.0, 0.1, 0, 0)
-  house.place(table(1.3, 0.7, 0.8), -2.9, 0.4, 0, 0)
-  const tiffin = makeTiffin(); house.place(tiffin, -2.9, 0.4, 0.8, 0.3)     // left on the table. Never mentioned.
-  const gl1 = makeSteelGlass(); house.place(gl1, -2.5, 0.5, 0.8)
-  house.place(stool(), -3.7, 1.0, 0, 0.5); house.place(stool(), -2.1, 1.1, 0, 0.2)
-  const mt = matka(); house.place(mt, -4.0, 2.4, 0, 0)
-  const rack = helmetRack()
-  for (const x of [-0.24, 0.24]) bx(rack, 0.08, 1.4, 0.08, woodM, x, 0, 0) // grounded stand
-  house.place(rack, 3.9, 2.6, 0, 0)
+  // Kitchen corner: stove tight to the partition, work table beside it.
+  furnish(chulha(), -4.55, 1.2, 0, Math.PI / 2, 0.3, 0.4)
+  furnish(table(1.3, 0.7, 0.8), -2.9, 0.5, 0, 0, 0.65, 0.38)
+  const tiffin = makeTiffin(); house.place(tiffin, -2.9, 0.5, 0.8, 0.3)     // left on the table. Never mentioned.
+  const gl1 = makeSteelGlass(); house.place(gl1, -2.5, 0.6, 0.8)
+  furnish(stool(), -3.7, 1.7, 0, 0.5, 0.2, 0.2); furnish(stool(), -2.1, 1.6, 0, 0.2, 0.2, 0.2)
+  const mt = matka(); furnish(mt, -4.4, 3.2, 0, 0, 0.24, 0.24)
+  const helmetStand = helmetRack()
+  for (const x of [-0.24, 0.24]) bx(helmetStand, 0.08, 1.4, 0.08, woodM, x, 0, 0) // grounded stand
+  furnish(helmetStand, 4.55, 2.6, 0, 0, 0.35, 0.25)
   const hook = keyHook(); house.place(hook, 4.38, 1.1, 1.45, -Math.PI / 2); L.refs.keyHook = house.local(4.3, 1.45, 1.1)
-  L.refs.helmetPos = house.local(3.9, 1.3, 2.4); L.refs.rack = rack
+  L.refs.helmetPos = house.local(4.55, 1.3, 2.4); L.refs.rack = helmetStand
   // phone now starts on the low coffee table by the sofa, not the kitchen table
-  L.refs.homeTable = house.local(2.4, 0.75, -0.8)
-  L.refs.tiffinPos = house.local(-2.9, 0.9, 0.4)
+  L.refs.homeTable = house.local(2.2, 0.75, -4.2)
+  L.refs.tiffinPos = house.local(-2.9, 0.9, 0.5)
   L.refs.tiffin = tiffin
   // ---- five rooms with FULL-HEIGHT walls that start at the floor ----
   // Local plan: back-left boys' room (bed), back-middle family room (sofa,
@@ -93,27 +113,37 @@ export function populateHome(G, L, night, o = {}) {
     house.group.add(g)
   }
   roomDoor(-5, -1.15, Math.PI / 2); roomDoor(5, -1.15, -Math.PI / 2)
-  // Room furniture, so each space reads as lived in.
-  house.place(bed(), 8.8, -4.5, 0, 0)                       // parents' bed against the right wall
-  house.place(charpai(), -7.6, 3.4, 0, 0)                   // Chacha's cot
-  house.place(table(1.1, 0.7, 0.6), 7.4, 3.4, 0, 0)         // spare room
-  house.place(stool(), 8.6, 3.6, 0, 0)
-  // ---- furniture that makes each room feel lived in ----
-  house.place(table(1.0, 0.6, 0.72), -7.4, -5.0, 0, 0)      // boys' study table
-  house.place(chair(), -7.4, -4.0, 0, 0)
+  // Room furniture — every large piece sits against a wall and blocks movement.
+  furnish(bed(), 8.8, -4.5, 0, 0, 1.0, 1.15)                // parents' bed, right wall
+  furnish(charpai(), -9.2, 3.4, 0, 0, 0.55, 0.95)           // Chacha's cot, left wall
+  furnish(table(1.1, 0.7, 0.6), 9.1, 3.4, 0, -Math.PI / 2, 0.32, 0.55) // spare-room table
+  house.place(laptop(), 9.1, 3.4, 0.62, -Math.PI / 2)
+  furnish(stool(), 8.6, 4.6, 0, 0, 0.2, 0.2)
+  furnish(bed(), 7.2, 1.4, 0, 0, 1.0, 1.15)                 // spare-room bed
+  furnish(bookRack(), 9.4, 1.2, 0, -Math.PI / 2, 0.2, 0.55)  // right wall of the spare room
+  // ---- boys' room ----
+  furnish(table(1.0, 0.6, 0.72), -7.4, -6.2, 0, 0, 0.5, 0.32) // study table, back wall
+  house.place(laptop(), -7.4, -6.2, 0.74)
+  furnish(chair(), -7.4, -5.05, 0, Math.PI, 0.25, 0.25)
+  furnish(bookRack(), -4.85, -1.9, 0, Math.PI / 2, 0.2, 0.55) // solid part of partition x=-5
   // wardrobes sit flush against the walls — no more intersecting shelves
-  bx(house.group, 0.55, 2.0, 1.6, woodM, -9.72, 0, -4.8)
-  bx(house.group, 0.55, 2.0, 1.6, woodM, 9.72, 0, -5.0)
+  bx(house.group, 0.55, 2.0, 1.6, woodM, -9.72, 0, -4.8); solidAt(-9.72, -4.8, 0.28, 0.8)
+  bx(house.group, 0.55, 2.0, 1.6, woodM, 9.72, 0, -5.0); solidAt(9.72, -5.0, 0.28, 0.8)
   // chest of drawers by the bed
-  bx(house.group, 0.85, 0.8, 0.45, woodM, -2.4, 0, -6.5)
+  bx(house.group, 0.85, 0.8, 0.45, woodM, -2.4, 0, -6.5); solidAt(-2.4, -6.5, 0.43, 0.23)
   for (let i = 0; i < 3; i++) bx(house.group, 0.7, 0.2, 0.02, woodM, -2.4, 0.1 + i * 0.24, -6.26)
-  house.place(table(0.9, 0.5, 0.7), 6.2, -6.5, 0, 0)        // parents' dressing table
-  house.place(table(1.8, 1.0, 0.75), -1.0, 3.0, 0, 0)       // hall dining table
-  for (const [x, z] of [[-2.3, 2.0], [0.3, 2.0], [-2.3, 4.0], [0.3, 4.0]]) house.place(chair(), x, z, 0, 0)
-  house.place(matka(), -8.2, 5.8, 0, 0)                     // water in Chacha's room
-  bx(house.group, 0.35, 1.8, 1.2, woodM, 8.6, 0, 5.6)      // flush wall cabinet, no intersection
-  house.place(matka(), 6.6, 5.8, 0, 0)
-  house.place(stool(), -7.0, -1.6, 0, 0)                    // side stool by the boys' bed
+  // ---- parents' room ----
+  furnish(table(0.9, 0.5, 0.7), 6.2, -6.5, 0, 0, 0.48, 0.28) // dressing table
+  house.place(laptop(), 6.2, -6.5, 0.72)
+  furnish(cupboard(), 8.0, -6.55, 0, 0, 0.32, 0.65)         // steel almirah, back wall
+  // ---- hall: dining set pulled up to the front wall, not marooned in the middle ----
+  furnish(table(1.8, 1.0, 0.75), -1.0, 5.6, 0, 0, 0.9, 0.5)
+  for (const [x, z] of [[-2.1, 5.6], [0.1, 5.6], [-1.0, 4.6], [-1.0, 6.6]]) furnish(chair(), x, z, 0, 0, 0.24, 0.24)
+  house.place(laptop(), -1.0, 5.6, 0.77)
+  furnish(matka(), -9.2, 5.8, 0, 0, 0.24, 0.24)            // water in Chacha's room
+  bx(house.group, 0.35, 1.8, 1.2, woodM, 8.6, 0, 5.6); solidAt(8.6, 5.6, 0.19, 0.6) // wall cabinet
+  furnish(matka(), 6.6, 5.8, 0, 0, 0.24, 0.24)
+  furnish(stool(), -5.6, -1.7, 0, 0, 0.2, 0.2)              // stool beside the boys' door
   // ---- smaller household props, kept against walls and in corners ----
   const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.2, 16), withPBR(new THREE.MeshStandardMaterial({ color: '#f2ead6' })))
   clockFace.position.set(0, 2.4, -6.94); house.group.add(clockFace)
@@ -203,9 +233,17 @@ export function populateHome(G, L, night, o = {}) {
   // Keep the view from the gate to the front door and the bed completely clear.
   tr(-22, 10, 1.1); tr(24, 8.4, 1.2); tr(30, 19, 1.3); tr(-30, 19, 1.2); tr(40, 10, 1.1); tr(55, 18.5, 1.3); tr(65, 10, 1.2)
   if (!night) {
-    // chacha on the veranda, working on his bike
-    const bk = motorbike('#a31d1d'); bk.position.set(2.6, 0, 6.4); bk.rotation.y = Math.PI / 2; L.add(bk); L.walk.circle(2.0, 6.4, 0.55); L.walk.circle(3.2, 6.4, 0.55)
-    const ch = G.addActor('chacha'); ch.place(2.6, 7.6, Math.PI); ch.sfx = false; ch.P.setPose('rub'); ch.P.crouch = 0.55; L.walk.circle(2.6, 7.6, 0.45); L.refs.chacha = ch; L.refs.chachaPos = new THREE.Vector3(2.6, 1.1, 7.4)
+    // Chacha works on his bike on the covered veranda — inside the compound,
+    // not out on the tarmac by the gate (the old z=7.6 spot was the road edge).
+    const bk = motorbike('#a31d1d'); bk.position.set(3.4, 0, -0.9); bk.rotation.y = Math.PI / 2; L.add(bk)
+    L.walk.circle(2.8, -0.9, 0.55); L.walk.circle(4.0, -0.9, 0.55)
+    const tb = new THREE.Group()
+    bx(tb, 0.44, 0.18, 0.26, woodM, 0, 0, 0); bx(tb, 0.46, 0.03, 0.28, metalM, 0, 0.19, 0)
+    tb.position.set(3.1, 0, -1.6); L.add(tb)
+    const ch = G.addActor('chacha'); ch.place(4.3, -0.9, Math.PI); ch.sfx = false
+    ch.P.setPose('rub'); ch.P.crouch = 0.55; L.walk.circle(4.3, -0.9, 0.45)
+    L.refs.chacha = ch; L.refs.chachaPos = new THREE.Vector3(4.3, 1.1, -0.9)
+    L.refs.toolboxPos = new THREE.Vector3(3.1, 0.3, -1.6)
     if (!o.inRoad) makeTraffic(L, G, [{ x: -30, z: 15 }, { x: 150, z: 15 }], { count: 6, lane: 3.5 })
   }
   // ---- the neighbourhood is open to roam: you can walk or ride off the road, anywhere that is not a wall ----
@@ -235,7 +273,7 @@ export function populateHome(G, L, night, o = {}) {
     for (const x of [-32, 22, 66, 96, 126]) tr(x + 4, R.range(-12, -6), 1.1), tr(x, R.range(24, 34), 1.2)
   }
   // scooter parked on the street, facing +x (east: the way out of town)
-  L.spawn = night ? { x: 2, z: 5, yaw: Math.PI } : { x: -3.2, z: -14.5, yaw: Math.PI / 2 } // wake up beside the bed
+  L.spawn = night ? { x: 2, z: 5, yaw: Math.PI } : { x: -2.5, z: -14.5, yaw: Math.PI / 2 } // wake up beside the bed, clear of its collider
   if (!night) {
     // A proper bike shed in the yard — never inside the house.
     {

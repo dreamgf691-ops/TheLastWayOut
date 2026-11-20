@@ -289,6 +289,26 @@ export function fan(L, parent, x, y, z) { const g = new THREE.Group(); g.positio
 export function tubeLight(L, parent, x, y, z, ry = 0) { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.03, 0.06), new THREE.MeshBasicMaterial({ color: '#f4f7ff' })); g.add(m); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); return g }
 export function tvSet(on = false) { const g = new THREE.Group(); bx(g, 1.3, 0.55, 0.06, S({ color: '#111' }), 0, 0.0, 0); const scr = bx(g, 1.22, 0.47, 0.01, new THREE.MeshBasicMaterial({ color: on ? '#587a96' : '#080a0c' }), 0, 0.04, 0.035); g.userData.screen = scr; return g }
 export function shelf() { const g = new THREE.Group(), m = wood(); bx(g, 1.1, 1.7, 0.35, m, 0, 0, 0); for (let i = 0; i < 4; i++) bx(g, 1.0, 0.03, 0.3, S({ color: '#2a1a10' }), 0, 0.28 + i * 0.4, 0.03); const cols = ['#9a3a2a', '#2a5a7a', '#c0a030', '#3a6a3a']; for (let i = 0; i < 12; i++) bx(g, 0.07, 0.25, 0.2, S({ color: cols[i % 4] }), -0.42 + (i % 6) * 0.14, 0.31 + Math.floor(i / 6) * 0.4, 0.14); return g }
+// Open book rack — reads as furniture, not a solid slab, and fits along a wall.
+export function rack() { const g = new THREE.Group(), m = wood(); for (const sx of [-1, 1]) bx(g, 0.05, 1.5, 0.34, m, sx * 0.52, 0, 0); for (let i = 0; i < 4; i++) bx(g, 1.1, 0.04, 0.34, m, 0, 0.06 + i * 0.42, 0); const cols = ['#8a3a2a', '#2a5a7a', '#c0a030', '#3a6a3a', '#6a4a7a']; for (let i = 0; i < 10; i++) bx(g, 0.09, 0.3, 0.24, S({ color: cols[i % cols.length] }), -0.44 + (i % 5) * 0.22, 0.08 + Math.floor(i / 5) * 0.84, 0.02); return g }
+// Steel almirah / cupboard with two doors and handles.
+export function cupboard() {
+  const g = new THREE.Group(), m = S({ color: '#8d9aa0', metalness: 0.55, roughness: 0.5 })
+  bx(g, 0.62, 2.0, 1.25, m, 0, 0, 0)
+  for (const sz of [-1, 1]) { bx(g, 0.02, 1.86, 0.6, S({ color: '#77858b', metalness: 0.6, roughness: 0.45 }), 0.32, 0.07, sz * 0.31); cyl(g, 0.018, 0.018, 0.1, S({ color: '#d6dade', metalness: 0.9, roughness: 0.25 }), 0.34, 0.95, sz * 0.09, 8).rotation.x = Math.PI / 2 }
+  return g
+}
+// Small open laptop. Sits on study/dining tables; the screen faces -z.
+export function laptop() {
+  const g = new THREE.Group(), shell = S({ color: '#3a3f45', metalness: 0.5, roughness: 0.45 })
+  bx(g, 0.34, 0.018, 0.24, shell, 0, 0, 0)
+  bx(g, 0.29, 0.003, 0.11, S({ color: '#15181b' }), 0, 0.019, 0.025)
+  const lid = new THREE.Group(); lid.position.set(0, 0.018, -0.12)
+  bx(lid, 0.34, 0.23, 0.014, shell, 0, 0.115, 0)
+  bx(lid, 0.3, 0.19, 0.003, new THREE.MeshBasicMaterial({ color: '#5b7fa0' }), 0, 0.118, 0.009)
+  lid.rotation.x = -0.3; g.add(lid); g.userData.lid = lid
+  return g
+}
 export function matka() { const g = new THREE.Group(), m = S({ color: '#a8552e', roughness: 1 }); sph(g, 0.22, m, 0, 0.24, 0, 1, 1.05, 1); cyl(g, 0.12, 0.17, 0.12, m, 0, 0.42, 0); return g }
 export function brassVessel(s = 1) { const g = new THREE.Group(), m = S({ color: '#c8a038', metalness: 0.85, roughness: 0.3 }); cyl(g, 0.1 * s, 0.14 * s, 0.2 * s, m, 0, 0, 0); cyl(g, 0.12 * s, 0.1 * s, 0.05 * s, m, 0, 0.2 * s, 0); return g }
 export function chulha() {

@@ -108,7 +108,7 @@ export async function ch1(s) {
   await N('Ji chacha, shaam tak aa jayenge.', 'Yes uncle, we\'ll be back by evening.')
   ch.look(null); ch.face(null); ch.P.setPose('rub'); ch.P.crouch = 0.55
   // optional: Chacha's open toolbox has a spare, dry spark plug (matters on the cold night in the forest)
-  G.addInteract({ pos: new THREE.Vector3(1.6, 0.3, 7.2), label: 'Chacha ka toolbox dekho', r: 2.6, cone: -1, key: 'E', once: true, onUse: () => { (async () => {
+  G.addInteract({ pos: L.refs.toolboxPos || new THREE.Vector3(3.1, 0.3, -1.6), label: 'Chacha ka toolbox dekho', r: 2.6, cone: -1, key: 'E', once: true, onUse: () => { (async () => {
     ch.P.setPose('stand'); ch.P.crouch = 0; ch.face(G.player.pos)
     await say('Chacha', 'Ye? Spare plug hai, bike ka. Kabhi kabhi plug hi dhokha de deta hai beech raaste mein.', 'This? A spare spark plug for the bike. Sometimes the plug itself lets you down halfway.', { pos: ch.pos })
     await N('Chacha, wo de do na. Rakh lete hain.', 'Chacha, give it to us. We will keep it.')
