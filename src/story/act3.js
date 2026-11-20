@@ -109,10 +109,10 @@ export async function ch7(s) {
   p.canMove = false
   // The companion actually lifts the tumbler, sips, and the level drops.
   await wait(0.5); audio.gulp(3)
-  c.hold(g1, 1, [0, -0.34, 0.11]); g1.visible = true
+  c.P.hold(g1, 1, [0, -0.34, 0.11]); g1.visible = true
   c.pose('sip'); await wait(2.4)
   if (g1.userData.liquid) g1.userData.liquid.scale.y = 0.42
-  c.pose('stand'); c.hold(null); g2.visible = true
+  c.pose('stand'); c.P.hold(null); g2.visible = true
   g1.position.set(L.refs.tray.x - 0.08, L.refs.tray.y, L.refs.tray.z); L.group.add(g1)
   await T('Accha laga. Garm sa.', 'That was good. Warming.', { dur: 2.2 })
   await N('Shukriya uncle.', 'Thank you, uncle.', { dur: 1.8 })

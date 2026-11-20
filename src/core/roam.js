@@ -16,9 +16,9 @@ export function placePits(L, G) {
   const rim = new THREE.MeshStandardMaterial({ color: '#3a2c1e', roughness: 1 })
   for (let tries = 0, n = 0; n < L.roam.pits && tries < 200; tries++) {
     const pl = core[Math.floor(rnd.next() * core.length)], i = 1 + Math.floor(rnd.next() * (pl.length - 2))
-    const a = pl[i - 1], b = pl[i + 1], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, off = (14 + rnd.next() * 26) * (rnd.next() < 0.5 ? 1 : -1)
+    const a = pl[i - 1], b = pl[i + 1], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, off = (20 + rnd.next() * 26) * (rnd.next() < 0.5 ? 1 : -1)
     const x = pl[i].x - dz / l * off, z = pl[i].z + dx / l * off
-    if (core.some(c => nearestOnPoly(c, x, z).d < 13) || pits.some(q => Math.hypot(q.x - x, q.z - z) < 16) || (L.noPit && Math.hypot(x - L.noPit.x, z - L.noPit.z) < L.noPit.r)) continue
+    if (core.some(c => nearestOnPoly(c, x, z).d < 19) || pits.some(q => Math.hypot(q.x - x, q.z - z) < 16) || (L.noPit && Math.hypot(x - L.noPit.x, z - L.noPit.z) < L.noPit.r)) continue
     const r = 2.0 + rnd.next() * 1.5
     const m = new THREE.Mesh(new THREE.CircleGeometry(r, 18), dark); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.04, z); m.renderOrder = 2; L.add(m)
     const h = new THREE.Mesh(new THREE.CircleGeometry(r * 2.4, 18), halo); h.rotation.x = -Math.PI / 2; h.position.set(x, 0.03, z); L.add(h)

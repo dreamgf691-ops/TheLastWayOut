@@ -285,7 +285,7 @@ export async function ch12a(s) {
   await T('Mummy ko bol, hum safe hain. Bas aa rahe hain.', 'Tell Mom we\'re safe. We\'re just coming.', { dur: 3 })
   await wait(1)
   audio.phoneRing(); await wait(1.2)
-  await say('Ghar waala', 'Tum dono kahan the? Pata hai kitni chinta ho rahi thi?', 'Where were you two? Do you know how worried we were?', { voice: true, dur: 4 })
+  await say('Ghar waala', 'Tum dono kahan the? Pata hai kitni chinta ho rahi thi?', 'Where were you two? Do you know how worried we were?', { dur: 4 })
   await N('Ghar aake sab batate hain.', 'We\'ll tell everything when we get home.', { dur: 2.8 })
   await T('Scooter ko yahin kinare laga dete hain. Kal aake le jaayenge.', 'Let\'s leave the scooter by the roadside. We\'ll fetch it tomorrow.', { dur: 3.6 })
   reveal('lost')
@@ -301,7 +301,7 @@ export async function ch13a(s) {
   G.env.set('predawn'); G.hasSignal = true; G.torchOn = false; fear(0); tired(0.8)
   c.place(...H.local(1.8, 0, 1.0).toArray().filter((v, i) => i !== 1), 0); c.mode = 'hold'; c.holdPos = null
   const mom = G.addActor('mother'); mom.sfx = false; { const m = H.local(-1.4, 0, -0.8); mom.place(m.x, m.z, 0.3) }
-  const dad = G.addActor('chacha'); dad.sfx = false; { const m = H.local(2.4, 0, -1.4); dad.place(m.x, m.z, Math.PI) } dad.pose('sit')
+  const dad = G.addActor('chacha'); dad.sfx = false; { const m = H.local(2.4, 0, -6.45); dad.place(m.x, m.z, Math.PI) } dad.pose('sit')
   G.clockRate = 0
   await startScene(2)
   ui.titleCard('ENDING A', 'Ghar', '', 3)
@@ -312,7 +312,7 @@ export async function ch13a(s) {
   await ui.fade(1, 1.2)
   ui.toast('Nahaye, kapde badle, pattee karwayi, aur bhookh se bhara khaana khaaya.', 5)
   await wait(3.4)
-  c.place(...H.local(-2.1, 0, 1.6).toArray().filter((v, i) => i !== 1), 0.6); c.pose('sit')
+  c.place(...H.local(-2.1, 0, 5.6).toArray().filter((v, i) => i !== 1), 0.6); c.pose('sit')
   p.pos.set(...H.local(-2.1, 0, -0.2).toArray()); p.pos.y = 0
   p.yaw = Math.atan2(-2.9 + 2.1, 0.4 + 0.2) // look at the table
   mom.place(...H.local(-1.0, 0, -1.2).toArray().filter((v, i) => i !== 1), 0)
@@ -353,7 +353,7 @@ export async function ch12b(s) {
   G.hasSignal = false; G.torchOn = true
   const R = L.refs
   p.pos.set(R.rest.x + 0.2, 0, R.rest.z - 0.3); p.yaw = -0.4; p.canMove = false
-  c.place(R.rest.x + 0.6, R.rest.z + 1.2, -0.6); c.pose('sit'); c.mode = 'hold'; c.holdPos = null
+  c.place(R.rest.x, R.rest.z, -0.6); c.pose('sit'); c.mode = 'hold'; c.holdPos = null
   G.scooter || G.addScooter(L, R.rest.x + 2, R.rest.z - 2.6, 0.9); G.stopPush && G.stopPush()
   // dim light near the samadhi being struck (so it is visible at distance)
   const wl = new THREE.PointLight('#ffa860', 7, 16, 1.6); wl.position.set(29, 2.4, 59); L.group.add(wl)
@@ -478,10 +478,10 @@ export async function ch12b(s) {
   await N('Gayab...', 'Gone...', { dur: 1.8 })
   fear(0.7)
   await wait(2.2)
-  await say('Awaaz', 'Bhai... rasta kho gaya hoon. Tum dono ko rasta pata hai kya?', 'Brother... I\'ve lost my way. Do you two know the way?', { pos: behind, id: 'awaaz_3', dur: 4.2 })
+  await say('Awaaz', 'Bhai... rasta kho gaya hoon. Tum dono ko rasta pata hai kya?', 'Brother... I\'ve lost my way. Do you two know the way?', { pos: behind, dur: 4.2 })
   await T('(fusfusakar) Mat mudna.', '(whispering) Don\'t turn.', { dur: 1.8 })
   await wait(2.4)
-  await say('Awaaz', 'Bhai, sun rahe ho? Main rasta kho gaya hoon. Help kar do. Poochna hai toh muro.', 'Brother, are you listening? I\'ve lost my way. Help me. If you want to ask, turn around.', { pos: behind, voice: false, dur: 5 })
+  await say('Awaaz', 'Bhai, sun rahe ho? Main rasta kho gaya hoon. Help kar do. Poochna hai toh muro.', 'Brother, are you listening? I\'ve lost my way. Help me. If you want to ask, turn around.', { pos: behind, dur: 5 })
   await N('Insaan jaisa lag raha hai... par...', 'He sounds like a person... but...', { dur: 2.6 })
   await wait(1.6)
   // the hands
@@ -515,7 +515,7 @@ export async function ch13b(s) {
   const c = G.comp, p = P(), R = L.refs
   G.hasSignal = false; G.torchOn = false; fear(0.2); tired(1)
   p.pos.set(R.rest.x + 0.2, 0, R.rest.z - 0.3); p.yaw = Math.PI * 0.5; p.canMove = false
-  c.place(R.rest.x + 0.6, R.rest.z + 1.4, -0.6); c.pose('sit'); c.mode = 'hold'; c.holdPos = null
+  c.place(R.rest.x, R.rest.z, -0.6); c.pose('sit'); c.mode = 'hold'; c.holdPos = null
   const st = spawn('stranger', R.rest.x + 2.0, R.rest.z - 0.2, Math.PI / 2 + 0.3); st.face(p.pos)
   const lota = makeSteelGlass(); st.P.hold(lota, 1)
   G.clockRate = 20
@@ -544,6 +544,14 @@ export async function ch13b(s) {
     ['Uncle ne jo disha batayi thi?', 'Agar tum us taraf chalte, toh ho sakta hai jungle mein aur andar chale jaate, road se door. Pakka nahi keh sakta. Itna zaroor kahunga - bhatakte rehne se bach gaye, ye tumhari kismat hai.', 'If you had gone that way you might have moved deeper in, away from the road. I can\'t be sure. But you were lucky not to keep wandering blindly.'],
     ['Itna sab ek saath kyun lag raha tha?', 'Raat, baarish, thakaan, bhookh aur dar milkar cheezon ko waisa dikhate hain jaisa wo hoti nahi. Dimaag alag-alag baaton ko jod kar ek daravni kahani bana leta hai. Aur ek jaise dikhte raaste mein log ghoom-ghoom kar wahin aa jaate hain.', 'Night, rain, exhaustion, hunger and fear make things look unlike what they are. The mind joins separate events into one frightening story. And people walking among similar paths do come back to the same place.']
   ]
+  const QEN = {
+    'Aawazein: payal, fusfusahat, qadam, mummy-papa ki awaaz?': 'Sounds: anklets, whispers, footsteps, a parent\'s voice?',
+    'Wo lamba aadmi aur safed aankhein?': 'That tall man and the white eyes?',
+    'Wo gaon aur uncle?': 'That village and the uncle?',
+    'Samadhi tod raha aadmi?': 'The man breaking the samadhi?',
+    'Uncle ne jo disha batayi thi?': 'The direction the uncle gave?',
+    'Itna sab ek saath kyun lag raha tha?': 'Why did it all feel like that together?'
+  }
   const asked = new Set()
   for (;;) {
     const opts = []; const idx = []
@@ -553,7 +561,7 @@ export async function ch13b(s) {
     const k = await choose('Ajnabi se kya poochhein?', opts, need > 0 ? 0 : opts.length - 1)
     if (k === opts.length - 1) break
     const t = topics[idx[k]]; asked.add(idx[k])
-    await N(t[0], t[0].replace(/\?$/, '?'), { dur: 2.4, voice: false })
+    await N(t[0], QEN[t[0]] || t[0], { dur: 2.4, voice: false })
     await say('Ajnabi', t[1], t[2], { pos: st.pos, dur: 8.5 })
     if (asked.size === topics.length) break
   }
@@ -579,7 +587,7 @@ export async function ch14b(s) {
   await T('Network aa gaya! Ghar pe phone kar.', 'Network is back! Call home.', { dur: 2.4 })
   await wait(1)
   await N('Mummy, hum theek hain. Bas aa rahe hain. Aake sab batayenge.', 'Mom, we\'re fine. We\'re on our way. We\'ll explain everything when we arrive.', { dur: 4.2 })
-  await say('Mummy', 'Kahan the tum log?! Seedhe ghar aao!', 'Where were you?! Come straight home!', { voice: true, dur: 3 })
+  await say('Mummy', 'Kahan the tum log?! Seedhe ghar aao!', 'Where were you?! Come straight home!', { dur: 3 })
   reveal('lost')
   await go(3.2, 176.6, 5)
   const cw = spawn('chaiwala', 5.9, 180.2, -Math.PI / 2); cw.pose('stand')

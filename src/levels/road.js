@@ -2,7 +2,7 @@
 // Along the road: town traffic, a stuck truck, a petrol pump, a puncture shop, a roadside temple, the dhaba, the forest-edge board.
 import * as THREE from 'three'
 import { withPBR } from '../world/pbr.js'
-import { Level, pole, wires, teaStall, signboard, buildHouse, truck, table, charpai, fan, bush, bx, cyl, sph, motorbike } from '../world/build.js'
+import { Level, pole, wires, teaStall, signboard, buildHouse, truck, table, charpai, stool, fan, bush, bx, cyl, sph, motorbike } from '../world/build.js'
 import { scatterForest, makePalm } from '../world/nature.js'
 import { makeTraffic } from '../world/traffic.js'
 import { placePits } from '../core/roam.js'
@@ -46,8 +46,7 @@ export function build(G, opts = {}) {
   }
   mark(() => 0, 545, len - 3, 8, 2.6, '#e8e2c8')                                                      // dashed centre, forest
   mark(() => 0.14, 4, 540, 3.2, 3.2, '#d8b020'); mark(() => -0.14, 4, 540, 3.2, 3.2, '#d8b020')       // double yellow, four-lane stretch
-  mark(() => 3.5, 4, 540, 9, 3, '#e8e2c8'); mark(() => -3.5, 4, 540, 9, 3, '#e8e2c8')                 // inner lane dashes
-  mark(() => 10.5, 4, 540, 9, 3, '#e8e2c8'); mark(() => -10.5, 4, 540, 9, 3, '#e8e2c8')               // outer lane dashes
+  mark(() => 7, 4, 540, 9, 3, '#e8e2c8'); mark(() => -7, 4, 540, 9, 3, '#e8e2c8')                   // lane divider, 2 lanes each way
   mark((d) => hwAt(d) - 0.4, 3, len - 3, 3.2, 3.2, '#e8e2c8', 0.14); mark((d) => -(hwAt(d) - 0.4), 3, len - 3, 3.2, 3.2, '#e8e2c8', 0.14)   // edge lines
   const la = pts[pts.length - 1], lb = pts[pts.length - 2], ll = Math.hypot(la.x - lb.x, la.z - lb.z) || 1
   const ext = [...pts, { x: la.x + (la.x - lb.x) / ll * 45, z: la.z + (la.z - lb.z) / ll * 45 }]
@@ -205,7 +204,7 @@ export function build(G, opts = {}) {
 
   // ---- POI: the traffic jam (a stuck truck, a constable whistling at nobody, a vegetable cart, school kids) ----
   { const t = truck(); const ls = []; t.traverse(o => { if (o.isLight) ls.push(o) }); ls.forEach(l => l.parent.remove(l)); const s = side(215, 2.2); t.position.set(s.x, 0, s.z); t.rotation.y = s.yaw + Math.PI; L.add(t); L.walk.circle(s.x, s.z, 1.6); L.walk.circle(s.x - Math.sin(s.yaw) * 3, s.z - Math.cos(s.yaw) * 3, 1.6)
-    const c = G.addActor('father'); const sc = side(224, -0.3); c.place(sc.x, sc.z, s.yaw + Math.PI); c.sfx = false; c.pose('point'); L.refs.jam = new THREE.Vector3(s.x, 1.2, s.z)
+    const c = G.addActor('father'); const sc = side(224, -(hwAt(224) + 1.2)); c.place(sc.x, sc.z, s.yaw + Math.PI); c.sfx = false; c.pose('point'); L.refs.jam = new THREE.Vector3(s.x, 1.2, s.z)
     for (let i = 0; i < 2; i++) { const k = G.addActor('kid'); const q = side(205 + i * 2, hwAt(205 + i * 2) + 1.2); k.place(q.x, q.z, q.yaw); k.sfx = false; k.face(q.yaw - Math.PI / 2) }
     const vc = new THREE.Group(); bx(vc, 1.7, 0.1, 0.9, M('#6a4a2a'), 0, 0.7, 0); for (const sg of [-1, 1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.04, 6, 14), M('#1a1a1a')); w.position.set(0, 0.36, sg * 0.5); w.rotation.y = Math.PI / 2; vc.add(w) } for (let i = 0; i < 7; i++) sph(vc, 0.16, M(['#c83', '#6a4', '#b33'][i % 3]), -0.6 + i * 0.2, 0.9, 0); put(vc, 195, hwAt(195) + 1.2); L.walk.circle(vc.position.x, vc.position.z, 1.1) }
 
@@ -233,6 +232,7 @@ export function build(G, opts = {}) {
     bx(g, 0.9, 0.7, 0.6, M('#3a5a8a'), 1.8, 0, -1.0)    // air compressor
     const board = signboard('PUNCTURE · TYRE REPAIR\nAIR FREE', '#d8b020', '#1a1a1a', 3, 1.0); board.position.set(0, 0, 2.5); g.add(board)
     put(g, 380, -(hwAt(380) + 3)); L.refs.tyre = world(g, 0, 0.8, 1.3)
+    const seat = stool(); seat.position.set(0.6, 0, -0.6); g.add(seat)
     const o = G.addActor('farmer'); const w = world(g, 0.6, 0, -0.6); o.place(w.x, w.z, g.rotation.y); o.sfx = false; o.pose('sit'); L.refs.tyreMan = o }
 
   // ---- POI: roadside temple with a bell (d = 480, right side) ----
@@ -301,7 +301,7 @@ export function build(G, opts = {}) {
     }
   }
 
-  makeTraffic(L, G, ext, { count: 14, lanesAt: (d) => hwAt(Math.max(0, d)) > 9 ? [2.2, 6.8] : [2.0], obstacles: [{ d: 215, lat: 2.2, len: 7.5 }] })
+  makeTraffic(L, G, ext, { count: 14, lanesAt: (d) => hwAt(Math.max(0, d)) > 9 ? [3.5, 10.5] : [2.0], obstacles: [{ d: 215, lat: 2.2, len: 7.5 }] })
   placePits(L, G)
   // surfaces + sound
   L.surface = (x, z) => { if (house.inside(x, z)) return 'tile'; const n = nearestOnPoly(pts, x, z); return n.d < hwAt(cum[Math.min(pts.length - 1, Math.floor(n.t))]) + 0.4 ? 'road' : (Math.hypot(x - 20, z - 6) < 30 ? 'dirt' : 'grass') }

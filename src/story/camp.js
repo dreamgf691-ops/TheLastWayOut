@@ -24,7 +24,7 @@ export async function ch2(s) {
   // two visitors wait by their bikes on the approach — the camp is already
   // occupied before the player takes the last few steps into the clearing
   const biker1 = spawn('farmer', -7.6, 46, 1.1), biker2 = spawn('chaiwala', 7.2, 50, -0.7)
-  biker1.pose('stand'); biker2.pose('sit')
+  biker1.pose('stand'); biker2.pose('stand')
   G.addInteract({ pos: biker1.pos, label: 'Bike wale se baat karo · Talk to the biker', r: 2.8, cone: -1, once: false,
     onUse: () => ui.say('Biker', 'Camp thoda aage hai. Shaam se pehle wapas aa jaana.', 'The camp is just ahead. Get back before evening.', { pos: biker1.pos }) })
   compHold(-3, 8); c.mode = 'follow'

@@ -14,7 +14,18 @@ for (const f of files) {
   while ((m = re2.exec(src))) { const who = NAMES[m[1]], hi = ev(m[2]), en = ev(m[3]); lines[lineId(who, hi)] = { who, hi, en, src: f } }
   while ((m = re3.exec(src))) { const who = ev(m[1]), hi = ev(m[2]), en = ev(m[3]); lines[lineId(who, hi)] = { who, hi, en, src: f } }
 }
+// Re-running the extractor must not wipe generated metadata or the hand-added
+// `awaaz_*` ids (which are keyed by opts.id, not by a story literal).
+const file = 'public/voice/lines.json'
+const prev = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
+for (const [id, v] of Object.entries(lines)) {
+  if (prev[id] && prev[id].d_hi !== undefined) v.d_hi = prev[id].d_hi
+  if (prev[id] && prev[id].d_en !== undefined) v.d_en = prev[id].d_en
+}
+for (const [id, v] of Object.entries(prev)) {
+  if (id.startsWith('awaaz_') && !lines[id]) lines[id] = v
+}
 fs.mkdirSync('public/voice', { recursive: true })
-fs.writeFileSync('public/voice/lines.json', JSON.stringify(lines, null, 1))
+fs.writeFileSync(file, JSON.stringify(lines, null, 1))
 const by = {}; Object.values(lines).forEach(l => by[l.who] = (by[l.who] || 0) + 1)
 console.log(Object.keys(lines).length, 'lines', by)

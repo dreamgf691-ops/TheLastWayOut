@@ -191,7 +191,7 @@ export function populateHome(G, L, night, o = {}) {
   const ch = charpai(); ch.position.set(-4.5, 0, -3.5); ch.rotation.y = 0.2; L.add(ch)
   const tul = bush(0.6); tul.position.set(4.6, 0, -3.5); L.add(tul)
   cyl(L.group, 0.28, 0.22, 0.4, withPBR(new THREE.MeshStandardMaterial({ map: tex.mudwall() })), 4.6, 0, -3.5, 10)
-  const mt2 = matka(); mt2.position.set(-5.5, 0, 5); L.add(mt2)
+  const mt2 = matka(); mt2.position.set(-5.5, 0, -3); L.add(mt2)
   // gate wall
   const wall = withPBR(new THREE.MeshStandardMaterial({ map: tex.plaster('#cdbd96') }))
   bx(L.group, 17.1, 1.2, 0.2, wall, -8.95, 0, -0.5); bx(L.group, 14.7, 1.2, 0.2, wall, 10.15, 0, -0.5); L.solid(-17.5, -0.6, -0.4, -0.35, 1.2); L.solid(2.8, -0.6, 17.5, -0.35, 1.2)
@@ -199,8 +199,8 @@ export function populateHome(G, L, night, o = {}) {
   // compound boundary: low walls round the yard, with a clear gap at the front door
   {
     const bwl = withPBR(new THREE.MeshStandardMaterial({ map: tex.plaster('#cbb994') }))
-    bx(L.group, 0.22, 1.05, 23.5, bwl, -17.5, 0, -5.25)
-    bx(L.group, 0.22, 1.05, 23.5, bwl, 17.5, 0, -5.25)
+    bx(L.group, 0.22, 1.05, 16.5, bwl, -17.5, 0, -8.5)
+    bx(L.group, 0.22, 1.05, 16.5, bwl, 17.5, 0, -8.5)
     L.solid(-17.6, -17, -17.4, -0.5, 1.05); L.solid(17.4, -17, 17.6, -0.5, 1.05)
   }
   // the front gate (on the road side): two iron leaves that swing open towards the street when anyone gets near
@@ -234,7 +234,7 @@ export function populateHome(G, L, night, o = {}) {
   // trees
   const tr = (x, z, s = 1) => { const g = new THREE.Group(); const t = cyl(g, 0.22 * s, 0.32 * s, 4 * s, withPBR(new THREE.MeshStandardMaterial({ map: tex.bark() })), 0, 0, 0, 8); for (let i = 0; i < 3; i++) sph(g, 1.8 * s, new THREE.MeshStandardMaterial({ map: tex.leaf(), color: '#7aa860' }), R.range(-0.8, 0.8), 4.4 * s + i * 0.5, R.range(-0.8, 0.8)); g.position.set(x, 0, z); L.add(g); L.walk.circle(x, z, 0.35 * s) }
   // Keep the view from the gate to the front door and the bed completely clear.
-  tr(-22, 10, 1.1); tr(24, 8.4, 1.2); tr(30, 19, 1.3); tr(-30, 19, 1.2); tr(40, 10, 1.1); tr(55, 18.5, 1.3); tr(65, 10, 1.2)
+  tr(-22, -2, 1.1); tr(24, -2.5, 1.2); tr(30, 32, 1.3); tr(-30, 32, 1.2); tr(40, -2, 1.1); tr(55, 33, 1.3); tr(65, 32, 1.2)
   if (!night) {
     // Chacha works on his bike on the covered veranda — inside the compound,
     // not out on the tarmac by the gate (the old z=7.6 spot was the road edge).
@@ -272,14 +272,14 @@ export function populateHome(G, L, night, o = {}) {
     const stall = teaStall(); stall.position.set(48, 0, 32); stall.rotation.y = Math.PI; L.add(stall); L.walk.circle(48, 32, 1.6)
     const wreck = motorbike('#5a5248'); wreck.position.set(20.5, 0, 32); wreck.rotation.y = 0.8; wreck.userData.lean.rotation.z = 0.9; L.add(wreck); L.walk.circle(20.5, 32, 0.7)
     // torn banner, laundry line, broken fence
-    wiresFn(L, { x: 60, y: 2.3, z: 5 }, { x: 68, y: 2.3, z: 5 }, 0.3)
-    for (let i = 0; i < 5; i++) { const cl = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.7), new THREE.MeshStandardMaterial({ color: ['#a33', '#37a', '#ddc', '#7a5', '#c93'][i], side: THREE.DoubleSide, roughness: 1 })); cl.position.set(60.8 + i * 1.5, 1.9, 5); L.add(cl) }
+    wiresFn(L, { x: 60, y: 2.3, z: 31 }, { x: 68, y: 2.3, z: 31 }, 0.3)
+    for (let i = 0; i < 5; i++) { const cl = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.7), new THREE.MeshStandardMaterial({ color: ['#a33', '#37a', '#ddc', '#7a5', '#c93'][i], side: THREE.DoubleSide, roughness: 1 })); cl.position.set(60.8 + i * 1.5, 1.9, 31); L.add(cl) }
     for (let i = 0; i < 7; i++) { const pk = bx(L.group, 0.1, 1.0 - (i % 3) * 0.25, 0.06, new THREE.MeshStandardMaterial({ color: '#6a5a44', roughness: 1 }), 62 + i * 0.7, 0, 31); pk.rotation.z = (R.next() - 0.5) * 0.7 }
     // a drain, potholes, puddles
     const drain = new THREE.Mesh(new THREE.PlaneGeometry(190, 0.5), new THREE.MeshStandardMaterial({ color: '#12170f', roughness: 0.2, metalness: 0.4 })); drain.rotation.x = -Math.PI / 2; drain.position.set(40, 0.02, 1.2); L.add(drain)
     for (const [x, z, r] of [[10, 4, 0.8], [27, 8, 0.6], [43, 12, 0.9], [60, 20, 0.7], [79, 24, 0.8], [96, 27, 0.6]]) { const ph = new THREE.Mesh(new THREE.CircleGeometry(r, 12), new THREE.MeshStandardMaterial({ color: '#16130f', roughness: 0.3, metalness: 0.3 })); ph.rotation.x = -Math.PI / 2; ph.position.set(x, 0.03, z); ph.scale.y = 0.7; L.add(ph); L.puddle(x + 0.3, z - 0.2, r * 0.6) }
     for (const [x, z] of [[-6, 31], [14, -1.5], [34, 31]]) { const dg2 = dogModel(); dg2.position.set(x, 0, z); dg2.rotation.y = R.next() * 6; L.add(dg2) }
-    for (const x of [-32, 22, 66, 96, 126]) tr(x + 4, R.range(-12, -6), 1.1), tr(x, R.range(24, 34), 1.2)
+    for (const x of [-32, 22, 66, 96, 126]) tr(x + 4, R.range(-12, -6), 1.1), tr(x, R.range(32, 38), 1.2)
   }
   // scooter parked on the street, facing +x (east: the way out of town)
   L.spawn = night ? { x: 2, z: -3, yaw: Math.PI } : { x: -2.5, z: -14.5, yaw: Math.PI / 2 } // wake up beside the bed, clear of its collider

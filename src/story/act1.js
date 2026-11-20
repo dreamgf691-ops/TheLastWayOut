@@ -202,7 +202,7 @@ export async function ch1(s) {
     L.group.add(thali, l1, l2)
     await wait(2.4); audio.click()
     // the simple, unhurried business of eating — the last fully ordinary beat
-    await N('(paratha khaakar) Garam hai.', '(biting into a paratha) It\'s hot.', { voice: false, dur: 2.4 })
+    await N('(paratha khaakar) Garam hai.', '(biting into a paratha) It\'s hot.', { dur: 2.4 })
     c.pose('eat'); await wait(2.2); c.pose('stand')
     await T('Mere cousin ne ek spot bataya tha. Camp site, jungle ke andar. Chhota jharna bhi hai, aur ek bamboo ka jhund.', 'My cousin told me about a spot. A campsite deep in the forest. A small stream, and a bamboo grove.', { dur: 5.4 })
     await N('Wo jo drone chalata hai?', 'The one who flies the drone?', { dur: 1.8 })

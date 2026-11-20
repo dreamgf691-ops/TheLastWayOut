@@ -252,7 +252,7 @@ export async function ch6(s) {
   await wait(3.4)
   caption('[a whisper rides inside the crackle of the fire itself: "Mat jao."]', 4); await wait(3.4)
   pit.fuel = Math.min(pit.fuel, 55); caption('[the fire dims on its own. The wood you pick up to feed it feels faintly damp now, though it was dry a minute ago]', 5); await wait(4)
-  await T('Hum bhi yahin the.', 'We were here too.', { voice: false, dur: 2.4 })
+  await T('Hum bhi yahin the.', 'We were here too.', { dur: 2.4 })
   await N('...Nishant? Tune kuch bola?', '...Nishant? Did you say something?', { dur: 2 })
   await T('Maine kuch bola?', 'Did I say something?', { dur: 1.6 })
   await N('...Nahi.', '...No.', { dur: 1.4 })
@@ -281,7 +281,7 @@ export async function ch6(s) {
   c.mode = 'follow'; p.canMove = true; G.hasSignal = false
   // ---------------- CHAPTER 7: THE VILLAGE THAT RETURNS (same ground, no cut) ----------------
   await wait(1.6)
-  ui.titleCard('CHAPTER 7', 'The village that returns', '9:15 PM', 3.2)
+  ui.titleCard('CHAPTER 6', 'The village that returns', '9:15 PM', 3.2)
   setTime(21.25, 0, false, true); G.clockRate = 3; G.env.set('rain')
   if (!L.mirage.group.visible) L.setLight(true)
   const OUT = L.trails.find(t => t.name === 'out').pts
