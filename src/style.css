@@ -430,7 +430,7 @@ body #objective.show{opacity:calc(1 - var(--dread)*.5)}
 /* Hidden by default — keyboard is the primary control. Only shown when the
    player picks a cursor-based mouse-look mode (right/drag), where clicking a
    button actually makes sense. */
-#actionbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:5px;max-width:94vw;pointer-events:auto;z-index:7;opacity:.72;transition:opacity .2s}
+#actionbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:5px;max-width:94vw;pointer-events:auto;touch-action:none;z-index:7;opacity:.72;transition:opacity .2s}
 body.show-actionbar #actionbar{display:flex}
 #actionbar:hover,#actionbar:focus-within{opacity:1}
 #actionbar button{display:inline-flex;align-items:center;gap:4px;margin:0;padding:4px 7px;min-width:0;background:rgba(8,10,9,.82);border:1px solid #44403a;border-radius:3px;color:#cfc9b8;font:600 10px Inter,sans-serif;letter-spacing:.06em;cursor:pointer;transition:border-color var(--ease),background var(--ease),transform var(--ease)}

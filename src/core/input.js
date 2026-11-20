@@ -17,6 +17,10 @@ export const input = {
   consumeLook() { const r = { x: this.dx, y: this.dy }; this.dx = 0; this.dy = 0; return r },
   consumeClick() { const v = this.clicked; this.clicked = false; return v },
   endFrame() { this.pressed.clear() },
+  // A drag can outlive its mouseup (pointer lock exit, blurred window, release
+  // outside the window, or a UI button swallowing the event). Clear it so the
+  // camera never keeps rotating after the button is released.
+  clearDrag() { this.drag = false; this._lx = this._ly = undefined },
   init(canvas, hooks) {
     this.canvas = canvas; this.hooks = hooks
     // Shift state straight from the event (immune to lost keyup / focus changes)
@@ -36,18 +40,23 @@ export const input = {
     document.addEventListener('pointerlockchange', () => {
       const was = this.locked
       this.locked = document.pointerLockElement === canvas
+      if (!this.locked) this.clearDrag()
       if (was && !this.locked && this.enabled && hooks.onPause) hooks.onPause()
     })
     document.addEventListener('pointerlockerror', () => { this.noLock = true })
     addEventListener('mousemove', e => {
       if (!this.enabled) return
       if (this.locked) { this.dx += e.movementX; this.dy += e.movementY; return }
+      if (!this.drag) return
+      // Only rotate while the LOOK button is still physically held. This is the
+      // real guard against "tap/hold then the screen keeps moving": a missed
+      // mouseup or a swallowed event must never leave the camera dragging.
+      const lookMask = this.mouseMode === 'right' ? 2 : 1
+      if ((e.buttons & lookMask) === 0) { this.clearDrag(); return }
       // Pointer lock unavailable / drag mode: movementX is unreliable here, so
       // use real cursor deltas. This makes click-and-hold look work anywhere.
-      if (this.drag) {
-        if (this._lx !== undefined) { this.dx += (e.clientX - this._lx) * 1.5; this.dy += (e.clientY - this._ly) * 1.5 }
-        this._lx = e.clientX; this._ly = e.clientY
-      }
+      if (this._lx !== undefined) { this.dx += (e.clientX - this._lx) * 1.5; this.dy += (e.clientY - this._ly) * 1.5 }
+      this._lx = e.clientX; this._ly = e.clientY
     })
     // Look button depends on the mode. In 'right' mode the RIGHT button drags
     // the camera and the cursor stays visible; left click remains "interact".
@@ -61,8 +70,11 @@ export const input = {
       }
     })
     canvas.addEventListener('contextmenu', e => e.preventDefault())
-    addEventListener('mouseup', () => { this.drag = false; this._lx = this._ly = undefined })
-    addEventListener('blur', () => { this.drag = false; this._lx = this._ly = undefined })
+    addEventListener('mouseup', () => this.clearDrag())
+    addEventListener('pointerup', () => this.clearDrag())
+    addEventListener('pointercancel', () => this.clearDrag())
+    addEventListener('mouseleave', () => this.clearDrag())
+    addEventListener('blur', () => this.clearDrag())
     this.setupTouch()
   },
   lock() {

@@ -39,6 +39,10 @@ export const mouseCtl = {
       const target = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-code]')
       const b = target; if (!b) return
       e.preventDefault(); e.stopPropagation()
+      // A UI press must never leave the camera look-drag active, and only the
+      // primary button triggers an action (right button is camera look).
+      if (e.button !== 0) return // right/middle button is camera look, not an action
+      input.clearDrag()
       if (!input.enabled) return
       const code = b.dataset.code; if (!code) return
       const hold = b.dataset.hold === '1'
