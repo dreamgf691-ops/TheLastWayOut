@@ -89,7 +89,7 @@ export const items = {
       return G.hasKey ? 'Chabi hook par tang do · Hang the key back' + back : null
     }
     if (this.placed && this.placed.table === t) return 'Phone utha lo · Pick up the phone'
-    if (G.hasPhone && !this.placed) return 'Phone mez par rakh do · Put the phone down' + back
+    if (G.hasPhone && !this.placed) return 'Phone yahin rakh do · Put the phone down' + back
     return null
   },
   _mesh(G, kind, t, i) {

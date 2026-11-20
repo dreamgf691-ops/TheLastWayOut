@@ -9,6 +9,7 @@ export async function ch1(s) {
   setTime(10.25, 0, false, true); G.sparePlug = false; G.tankFull = false; G.money = 0; G.hasTiffin = false; G.petrol = false; G.brand = false; G.photos = 0; G.batteryOverride = 0; G.matches = 0; G.photos = 0
   const L = await load('road', { home: true }, { dx: 1.4, dz: 1.2 })
   const H = L.house, c = G.comp
+  items.stageHome(G, L.refs.bedPos.x, L.refs.bedPos.z) // phone starts face-up on the bed
   // Seat Nishant on the sofa against the back wall (2.4, -6.45), facing the TV.
   // He used to sit at the old sofa spot (2.4, -2.2) and hover in mid-air after
   // the furniture was moved to the walls.
@@ -69,8 +70,7 @@ export async function ch1(s) {
   G.preload(['village', 'night', 'escort'])
   mom.look(null); mom.face(null)
   // 2a. the phone lies on the kitchen table, the scooter key hangs on a nail by the wall (E at either; E at any table or hook leaves them again)
-  items.stageHome(G, L.refs.homeTable.x, L.refs.homeTable.z)
-  ui.objective('Phone (mez par) aur scooter ki chabi (deewar ke hook par) jeb mein rakh lo · Take your phone (table) and key (wall hook)')
+  ui.objective('Phone (bistar/mez par) aur scooter ki chabi (deewar ke hook par) jeb mein rakh lo · Take your phone (bed/table) and key (wall hook)')
   ui.toast('E — mez se phone, deewar ke hook se chabi', 5)
   ui.toast('P — phone nikalo, F — torch · B — scooter start/band', 5)
   // 2. helmets: the rack is a two-way station (items.js) — they can be taken and put back.

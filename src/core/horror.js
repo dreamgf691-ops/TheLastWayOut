@@ -122,7 +122,14 @@ class Horror {
     } else if (name === 'exit') {
       at(12, () => this.apparition('shadow', { dist: 16 }))
       at(27, () => audio.cough(P(5, 8, 1.6), 2))
-    } else if (name === 'road' || name === 'home' || name === 'tea' || name === 'hospital') {
+    } else if (name === 'home') {
+      // The house is not empty. Small, close sounds with no visible source.
+      at(11, () => { audio.creak(P(-3, 2.4, 2.4)); this.kick(0.08) })
+      at(24, () => { audio.whisper(null, 3); this.kick(0.12) })
+      at(37, () => audio.thud(P(4, -5, 0.2), 0.5))
+      at(52, () => { audio.drip(0.7); this.kick(0.06) })
+      at(68, () => this.apparition('shadow', { dist: 9, life: 3.2 }))
+    } else if (name === 'road' || name === 'tea' || name === 'hospital') {
       at(20, () => audio.cough(P(-6, 8, 1.6), 1))
     }
   }

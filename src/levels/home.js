@@ -13,13 +13,13 @@ const ROAD_HW = 14 // four-lane carriageway half-width
 
 // everything that makes the house and its lane: reusable inside the long road level (o.inRoad)
 export function populateHome(G, L, night, o = {}) {
-  L.walk.rect(-7, 3.5, 7, 6.6, 'yard')
+  L.walk.rect(-9, -11, 9, -0.5, 'yard')
   L.walk.rect(-9, 29.6, 12, 42.4, 'street2')
-  L.walk.rect(-9, -12, 12, 0.4, 'street1')
+  L.walk.rect(-9, -21, 12, -0.5, 'street1')
   const woodM = withPBR(new THREE.MeshStandardMaterial({ map: tex.wood('#6b4a30') }))
   const metalM = withPBR(new THREE.MeshStandardMaterial({ color: '#b8bcc0', metalness: 0.7, roughness: 0.3 }))
   // our house
-  const house = buildHouse(L, { x: 0, z: -10, w: 20, d: 14, h: 3.2, col: '#e3d3a8', roof: 'flat', floor: 'tile', doorX: 2.4, doorW: 1.3, closedDoor: false, name: 'home',
+  const house = buildHouse(L, { x: 0, z: -18, w: 20, d: 14, h: 3.2, col: '#e3d3a8', roof: 'flat', floor: 'tile', doorX: 2.4, doorW: 1.3, closedDoor: false, name: 'home',
     windows: [{ side: 's', x: -2.6, y: 1.2, w: 1.1, h: 1.0, lit: true }, { side: 's', x: 3.0, y: 1.2, w: 1.1, h: 1.0, lit: true }, { side: 'n', x: 0, y: 1.2, w: 1.2, h: 1.0, lit: true }] })
   L.house = house
   // Place a prop in house-local space AND give it a walk collision footprint.
@@ -55,8 +55,9 @@ export function populateHome(G, L, night, o = {}) {
   house.place(garlandedPhoto(), -4.91, -2.0, 1.55, Math.PI / 2)
   // the bed you wake up in (final script: phone face-up on the bed, helmets by the door)
   // Bed flush against the left and back walls; phone face-up beside the pillow.
-  const bedObj = bed(); furnish(bedObj, -4.0, -4.5, 0, 0, 1.0, 1.15); L.refs.bedPos = house.local(-3.4, 0.7, -4.5)
-  const phoneOnBed = makePhone(); house.place(phoneOnBed, -3.7, -4.5, 0.72)
+  const bedObj = bed(); furnish(bedObj, -4.0, -4.5, 0, 0, 1.0, 1.15)
+  bedObj.userData.table = { w: 2.0, d: 2.3, h: 0.46 } // the bed is a phone station too
+  L.refs.bedPos = house.local(-3.4, 0.7, -4.5)
   // The opening beat, from the script: "sunlight through a thin curtain" and
   // the phone face-up on the bed. Helmets live in ONE place — the rack by the
   // door (below) — not duplicated on a chair.
@@ -90,10 +91,9 @@ export function populateHome(G, L, night, o = {}) {
   furnish(stool(), -3.7, 1.7, 0, 0.5, 0.2, 0.2); furnish(stool(), -2.1, 1.6, 0, 0.2, 0.2, 0.2)
   const mt = matka(); furnish(mt, -4.4, 3.2, 0, 0, 0.24, 0.24)
   const helmetStand = helmetRack()
-  for (const x of [-0.24, 0.24]) bx(helmetStand, 0.08, 1.4, 0.08, woodM, x, 0, 0) // grounded stand
-  furnish(helmetStand, 4.55, 2.6, 0, 0, 0.35, 0.25)
+  furnish(helmetStand, 4.85, 2.6, 0, -Math.PI / 2, 0.3, 0.14) // wall-mounted shelf, no legs
   const hook = keyHook(); house.place(hook, 4.38, 1.1, 1.45, -Math.PI / 2); L.refs.keyHook = house.local(4.3, 1.45, 1.1)
-  L.refs.helmetPos = house.local(4.55, 1.3, 2.4); L.refs.rack = helmetStand
+  L.refs.helmetPos = house.local(4.7, 1.45, 2.6); L.refs.rack = helmetStand
   // phone now starts on the low coffee table by the sofa, not the kitchen table
   L.refs.homeTable = house.local(2.2, 0.75, -4.2)
   L.refs.tiffinPos = house.local(-2.9, 0.9, 0.5)
@@ -188,29 +188,29 @@ export function populateHome(G, L, night, o = {}) {
       G.ui.toast('Fresh · refreshed', 2.4)
     } })
   // yard
-  const ch = charpai(); ch.position.set(-4.5, 0, -3.5); ch.rotation.y = 0.2; L.add(ch)
-  const tul = bush(0.6); tul.position.set(4.6, 0, -3.5); L.add(tul)
-  cyl(L.group, 0.28, 0.22, 0.4, withPBR(new THREE.MeshStandardMaterial({ map: tex.mudwall() })), 4.6, 0, -3.5, 10)
-  const mt2 = matka(); mt2.position.set(-5.5, 0, -3); L.add(mt2)
+  const ch = charpai(); ch.position.set(-4.5, 0, -7.5); ch.rotation.y = 0.2; L.add(ch)
+  const tul = bush(0.6); tul.position.set(4.6, 0, -8.5); L.add(tul)
+  cyl(L.group, 0.28, 0.22, 0.4, withPBR(new THREE.MeshStandardMaterial({ map: tex.mudwall() })), 4.6, 0, -8.5, 10)
+  const mt2 = matka(); mt2.position.set(-5.5, 0, -8); L.add(mt2)
   // gate wall
   const wall = withPBR(new THREE.MeshStandardMaterial({ map: tex.plaster('#cdbd96') }))
-  bx(L.group, 17.1, 1.2, 0.2, wall, -8.95, 0, -0.5); bx(L.group, 14.7, 1.2, 0.2, wall, 10.15, 0, -0.5); L.solid(-17.5, -0.6, -0.4, -0.35, 1.2); L.solid(2.8, -0.6, 17.5, -0.35, 1.2)
-  bx(L.group, 0.3, 1.5, 0.3, wall, -0.4, 0, -0.5); bx(L.group, 0.3, 1.5, 0.3, wall, 2.8, 0, -0.5)
+  bx(L.group, 17.1, 1.2, 0.2, wall, -8.95, 0, -2); bx(L.group, 14.7, 1.2, 0.2, wall, 10.15, 0, -2); L.solid(-17.5, -2.1, -0.4, -1.85, 1.2); L.solid(2.8, -2.1, 17.5, -1.85, 1.2)
+  bx(L.group, 0.3, 1.5, 0.3, wall, -0.4, 0, -2); bx(L.group, 0.3, 1.5, 0.3, wall, 2.8, 0, -2)
   // compound boundary: low walls round the yard, with a clear gap at the front door
   {
     const bwl = withPBR(new THREE.MeshStandardMaterial({ map: tex.plaster('#cbb994') }))
-    bx(L.group, 0.22, 1.05, 16.5, bwl, -17.5, 0, -8.5)
-    bx(L.group, 0.22, 1.05, 16.5, bwl, 17.5, 0, -8.5)
-    L.solid(-17.6, -17, -17.4, -0.5, 1.05); L.solid(17.4, -17, 17.6, -0.5, 1.05)
+    bx(L.group, 0.22, 1.05, 23, bwl, -17.5, 0, -13.5)
+    bx(L.group, 0.22, 1.05, 23, bwl, 17.5, 0, -13.5)
+    L.solid(-17.6, -25, -17.4, -2, 1.05); L.solid(17.4, -25, 17.6, -2, 1.05)
   }
   // the front gate (on the road side): two iron leaves that swing open towards the street when anyone gets near
   { const iron = new THREE.MeshStandardMaterial({ color: '#2f3a34', roughness: 0.6, metalness: 0.6 })
-    const leaf = (hx, dir) => { const piv = new THREE.Group(); piv.position.set(hx, 0, -0.5); const lf = new THREE.Group(); lf.position.x = dir * 0.8; lf.add(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.05), iron)); lf.children[0].position.y = 1.15; const b2 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.05), iron); b2.position.y = 0.25; lf.add(b2); for (let i = 0; i < 8; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.0, 0.04), iron); bar.position.set(-0.65 + i * 0.185, 0.7, 0); lf.add(bar) } piv.add(lf); L.add(piv); return piv }
+    const leaf = (hx, dir) => { const piv = new THREE.Group(); piv.position.set(hx, 0, -2); const lf = new THREE.Group(); lf.position.x = dir * 0.8; lf.add(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.05), iron)); lf.children[0].position.y = 1.15; const b2 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.05), iron); b2.position.y = 0.25; lf.add(b2); for (let i = 0; i < 8; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.0, 0.04), iron); bar.position.set(-0.65 + i * 0.185, 0.7, 0); lf.add(bar) } piv.add(lf); L.add(piv); return piv }
     const a = leaf(-0.2, 1), b = leaf(2.6, -1)
-    const gb = L.walk.box(-0.4, -0.65, 2.8, -0.35); let open = 0
-    L.refs.gatePos = new THREE.Vector3(1.2, 1, -0.5)
+    const gb = L.walk.box(-0.4, -2.15, 2.8, -1.85); let open = 0
+    L.refs.gatePos = new THREE.Vector3(1.2, 1, -2)
     L.updaters.push((dt) => {
-      const sc = G.scooter, pl = G.player, near = (x, z) => Math.hypot(x - 1.2, z + 0.5) < 5.2
+      const sc = G.scooter, pl = G.player, near = (x, z) => Math.hypot(x - 1.2, z + 2) < 5.2
       const want = near(pl.pos.x, pl.pos.z) || (sc && near(sc.chassis.position.x, sc.chassis.position.z)) ? 1 : 0
       const was = open; open += (want - open) * Math.min(1, dt * 2.6)
       a.rotation.y = -1.5 * open; b.rotation.y = 1.5 * open
@@ -218,7 +218,7 @@ export function populateHome(G, L, night, o = {}) {
       if (was >= 0.5 && open < 0.5) { if (!L.walk.boxes.includes(gb)) L.walk.boxes.push(gb); if (G.audio.ctx) G.audio.door(L.refs.gatePos, false) }
     }) }
   // a covered veranda in front of the door: the scooter is parked here
-  { const rf = bx(L.group, 9.6, 0.14, 3.2, wall, 0, 2.7, -1.4); for (const [x, z] of [[-4.6, 0], [4.6, 0]]) cyl(L.group, 0.1, 0.1, 2.7, wall, x, 0, z, 8); L.walk.circle(-4.6, 0, 0.15); L.walk.circle(4.6, 0, 0.15) }
+  { const rf = bx(L.group, 9.6, 0.14, 3.2, wall, 0, 2.7, -8); for (const [x, z] of [[-4.6, -6.5], [4.6, -6.5]]) cyl(L.group, 0.1, 0.1, 2.7, wall, x, 0, z, 8); L.walk.circle(-4.6, -6.5, 0.15); L.walk.circle(4.6, -6.5, 0.15) }
   // neighbours across the street
   buildHouse(L, { x: -14, z: 36, w: 8, d: 6, h: 3.4, rot: Math.PI, col: '#b8d0c2', roof: 'flat', interior: false, windows: [{ side: 's', x: -2, y: 1.3, w: 1, h: 1, lit: true }, { side: 's', x: 2, y: 1.3, w: 1, h: 1 }] })
   buildHouse(L, { x: 5, z: 37, w: 9, d: 6, h: 3.4, rot: Math.PI, col: '#d8b8a0', roof: 'tile', interior: false, windows: [{ side: 's', x: -2.5, y: 1.3, w: 1, h: 1 }] })
@@ -238,21 +238,21 @@ export function populateHome(G, L, night, o = {}) {
   if (!night) {
     // Chacha works on his bike on the covered veranda — inside the compound,
     // not out on the tarmac by the gate (the old z=7.6 spot was the road edge).
-    const bk = motorbike('#a31d1d'); bk.position.set(3.4, 0, -3.5); bk.rotation.y = Math.PI / 2; L.add(bk)
-    L.walk.circle(2.8, -3.5, 0.55); L.walk.circle(4.0, -3.5, 0.55)
+    const bk = motorbike('#a31d1d'); bk.position.set(3.4, 0, -7); bk.rotation.y = Math.PI / 2; L.add(bk)
+    L.walk.circle(2.8, -7, 0.55); L.walk.circle(4.0, -7, 0.55)
     const tb = new THREE.Group()
     bx(tb, 0.44, 0.18, 0.26, woodM, 0, 0, 0); bx(tb, 0.46, 0.03, 0.28, metalM, 0, 0.19, 0)
     for (const sx of [-0.12, 0.06]) cyl(tb, 0.012, 0.012, 0.22, metalM, sx, 0.21, -0.04, 6).rotation.z = Math.PI / 2
     const plug = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.07, 8), metalM); plug.position.set(0.14, 0.24, 0.05); tb.add(plug)
-    tb.position.set(3.1, 0, -4.4); L.add(tb)
-    const ch = G.addActor('chacha'); ch.place(4.3, -3.5, Math.PI); ch.sfx = false
-    ch.P.setPose('rub'); ch.P.crouch = 0.55; L.walk.circle(4.3, -3.5, 0.45)
+    tb.position.set(3.1, 0, -7.8); L.add(tb)
+    const ch = G.addActor('chacha'); ch.place(4.3, -7, Math.PI); ch.sfx = false
+    ch.P.setPose('rub'); ch.P.crouch = 0.55; L.walk.circle(4.3, -7, 0.45)
     const spanner = new THREE.Group()
     bx(spanner, 0.03, 0.008, 0.28, metalM, 0, 0, 0)
     for (const sz of [-0.14, 0.14]) { const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.008, 5, 10, Math.PI * 1.4), metalM); jaw.position.set(0, 0, sz); jaw.rotation.y = Math.PI / 2; spanner.add(jaw) }
     ch.P.hold(spanner, 1, [0, -0.24, 0.1])
-    L.refs.chacha = ch; L.refs.chachaPos = new THREE.Vector3(4.3, 1.1, -3.5)
-    L.refs.toolboxPos = new THREE.Vector3(3.1, 0.3, -4.4)
+    L.refs.chacha = ch; L.refs.chachaPos = new THREE.Vector3(4.3, 1.1, -7)
+    L.refs.toolboxPos = new THREE.Vector3(3.1, 0.3, -7.8)
     if (!o.inRoad) makeTraffic(L, G, [{ x: -30, z: 15 }, { x: 150, z: 15 }], { count: 6, lane: 3.5 })
   }
   // ---- the neighbourhood is open to roam: you can walk or ride off the road, anywhere that is not a wall ----
@@ -282,16 +282,16 @@ export function populateHome(G, L, night, o = {}) {
     for (const x of [-32, 22, 66, 96, 126]) tr(x + 4, R.range(-12, -6), 1.1), tr(x, R.range(32, 38), 1.2)
   }
   // scooter parked on the street, facing +x (east: the way out of town)
-  L.spawn = night ? { x: 2, z: -3, yaw: Math.PI } : { x: -2.5, z: -14.5, yaw: Math.PI / 2 } // wake up beside the bed, clear of its collider
+  L.spawn = night ? { x: 2, z: -5, yaw: Math.PI } : { x: -2.5, z: -14.5, yaw: Math.PI / 2 } // wake up beside the bed, clear of its collider
   if (!night) {
     // A proper bike shed in the yard — never inside the house.
     {
       const sm = withPBR(new THREE.MeshStandardMaterial({ map: tex.tin(), side: THREE.DoubleSide, roughness: 0.8, metalness: 0.3 }))
-      const roof = bx(L.group, 4.8, 0.1, 3.4, sm, 6, 2.4, -3.5); roof.rotation.x = 0.08
-      for (const [x, z] of [[3.8, -1.8], [8.2, -1.8], [3.8, -5.2], [8.2, -5.2]]) cyl(L.group, 0.08, 0.08, 2.4, wall, x, 0, z, 6)
-      bx(L.group, 4.8, 0.12, 0.12, wall, 6, 0.2, -1.9)
+      const roof = bx(L.group, 4.8, 0.1, 3.4, sm, 6, 2.4, -5); roof.rotation.x = 0.08
+      for (const [x, z] of [[3.8, -3.3], [8.2, -3.3], [3.8, -6.7], [8.2, -6.7]]) cyl(L.group, 0.08, 0.08, 2.4, wall, x, 0, z, 6)
+      bx(L.group, 4.8, 0.12, 0.12, wall, 6, 0.2, -3.4)
     }
-    G.addScooter(L, 6, -3.5, 0)   // parked under the shed, facing the gate
+    G.addScooter(L, 6, -5, 0)   // parked under the shed, facing the gate
   }
   return house
 }

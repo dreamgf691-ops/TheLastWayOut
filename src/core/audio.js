@@ -151,8 +151,8 @@ class AudioEngine {
     if (!this.ctx) return; const t = this.ctx.currentTime, o = this._out(pos, this.busSfx), v = vol * (0.85 + Math.random() * 0.3)
     const pitch = 0.85 + Math.random() * 0.3
     switch (type) {
-      case 'tile': this._burst(this.nWhite, 'highpass', 1800, 1, 0.04, 0.22 * v, o, t, 0.001); this._tone(260 * pitch, 120, 0.09, 'sine', 0.2 * v, o, t); break
-      case 'indoor': this._burst(this.nWhite, 'bandpass', 1500 * pitch, 1.2, 0.05, 0.16 * v, o, t, 0.001); this._tone(180, 90, 0.08, 'sine', 0.13 * v, o, t); break
+      case 'tile': this._burst(this.nWhite, 'bandpass', 1700 * pitch, 0.9, 0.045, 0.14 * v, o, t, 0.002); this._burst(this.nBrown, 'lowpass', 420, 1, 0.07, 0.3 * v, o, t); break
+      case 'indoor': this._burst(this.nPink, 'bandpass', 1100 * pitch, 0.9, 0.055, 0.12 * v, o, t, 0.003); this._burst(this.nBrown, 'lowpass', 360, 1, 0.08, 0.26 * v, o, t); break
       case 'mud': this._burst(this.nBrown, 'lowpass', 520 * pitch, 1, 0.16, 0.9 * v, o, t, 0.01); this._burst(this.nPink, 'bandpass', 300 * pitch, 3, 0.22, 0.3 * v, o, t + 0.05); break
       case 'grass': this._burst(this.nPink, 'bandpass', 2400 * pitch, 0.8, 0.12, 0.18 * v, o, t, 0.012); this._burst(this.nBrown, 'lowpass', 700, 1, 0.07, 0.4 * v, o, t); break
       case 'road': this._burst(this.nWhite, 'bandpass', 1900 * pitch, 1, 0.06, 0.2 * v, o, t, 0.002); this._burst(this.nBrown, 'lowpass', 600, 1, 0.07, 0.4 * v, o, t); break
@@ -253,6 +253,7 @@ class AudioEngine {
     this._burst(this.nPink, 'bandpass', 3200, 0.9, 0.55, 0.28, p, t, 0.12); this._burst(this.nWhite, 'highpass', 5000, 1, 0.35, 0.06, p, t + 0.05, 0.1)
   }
   rustle(pos, vol = 1) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this._out(pos, this.busSfx); this.caption('[leaves rustle]', 1.6); for (let i = 0; i < 5; i++) this._burst(this.nWhite, 'bandpass', 2500 + Math.random() * 2500, 0.8, 0.08, 0.1 * vol, o, t + i * 0.05 + Math.random() * 0.05, 0.01) }
+  creak(pos, vol = 1) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this._out(pos, this.busSfx, 0.3); const osc = this.ctx.createOscillator(); osc.type = 'sawtooth'; const g = this._g(0), f = this._f('bandpass', 520, 7); osc.frequency.setValueAtTime(180, t); osc.frequency.linearRampToValueAtTime(95, t + 0.7); this._env(g, t, 0.12, 0.6, 0.05 * vol); this._chain(osc, f, g, o); osc.start(t); osc.stop(t + 0.9); this.caption('[a floorboard settles]', 1.6) }
   crack(pos, vol = 1) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this._out(pos, this.busSfx, 0.4); this.caption('[a branch cracks]', 1.8); this._burst(this.nWhite, 'bandpass', 1500, 1.2, 0.05, 0.7 * vol, o, t, 0.0008); this._tone(700, 200, 0.06, 'square', 0.15 * vol, o, t) }
   strike(pos, vol = 1) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this._out(pos, this.busSfx, 0.5); this._burst(this.nWhite, 'bandpass', 1200, 1.5, 0.05, 0.9 * vol, o, t, 0.0008); this._tone(160, 60, 0.18, 'sine', 0.5 * vol, o, t); this._tone(2200, 1400, 0.1, 'triangle', 0.1 * vol, o, t) }
   knock(pos, n = 3, vol = 1) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this._out(pos, this.busSfx, 0.15); for (let i = 0; i < n; i++) { const tt = t + i * 0.24; this._tone(220, 90, 0.12, 'sine', 0.9 * vol, o, tt); this._burst(this.nWhite, 'lowpass', 900, 1, 0.07, 0.6 * vol, o, tt, 0.001) } }

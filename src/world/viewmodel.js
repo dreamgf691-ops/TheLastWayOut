@@ -55,7 +55,7 @@ export const vm = {
     const lens = this.lens = new THREE.Mesh(new THREE.CircleGeometry(0.011, 12), new THREE.MeshBasicMaterial({ color: '#fff6d0', depthTest: false })); lens.position.set(-0.02, 0.06, -0.0047); lens.rotation.y = Math.PI; ph.add(lens)
     const key = this.keyM = makeKeyMesh(); key.position.set(0, 0.0, -0.05); key.visible = false; hand.add(key)
     // a helmet in the hands for the take-off / put-on sequence
-    const hm = this.helmetM = ridingHelmet('#c02020'); hm.scale.setScalar(0.62)
+    const hm = this.helmetM = ridingHelmet('#c02020'); hm.scale.setScalar(0.58)
     hm.position.set(0, 0.16, -0.06); hm.visible = false; hand.add(hm)
     root.traverse(o => { if (o.isMesh) o.renderOrder = 999 })
     this.pos = new THREE.Vector3(...POCKET.slice(0, 3)); this.rot = new THREE.Vector3(...POCKET.slice(3))
