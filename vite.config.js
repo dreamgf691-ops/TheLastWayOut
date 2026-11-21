@@ -1,6 +1,25 @@
 import { defineConfig } from 'vite'
 
+// Strict CSP, injected for production builds only so the dev server (HMR over
+// websocket / inline preamble) keeps working. The game ships one module script,
+// no inline scripts, and loads everything from its own origin.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'", // the UI sets style attributes
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob: data:",
+  "font-src 'self' data:",
+  "connect-src 'self' blob: data:",
+  "object-src 'none'", "base-uri 'none'", "form-action 'none'"
+].join('; ')
+const cspPlugin = () => ({
+  name: 'tlwo-csp', apply: 'build',
+  transformIndexHtml: (html) => html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n<meta http-equiv="Content-Security-Policy" content="${CSP}" />`)
+})
+
 export default defineConfig({
+  plugins: [cspPlugin()],
   base: './',
   build: {
     outDir: 'dist',

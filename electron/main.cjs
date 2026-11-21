@@ -1,6 +1,6 @@
 // Electron shell for "The Last Way Out" (Ubuntu / Linux desktop).
 // Serves the Vite build from a privileged app:// scheme so ES modules, dynamic imports and WebAudio work without file:// restrictions.
-const { app, BrowserWindow, protocol, net, ipcMain, Menu } = require('electron')
+const { app, BrowserWindow, protocol, net, ipcMain, Menu, session } = require('electron')
 const path = require('path')
 const fs = require('fs')
 const { pathToFileURL } = require('url')
@@ -41,6 +41,10 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
   })
   Menu.setApplicationMenu(null)
+  // Hardening: the game never opens windows or leaves its own app:// origin.
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://game/')) e.preventDefault() })
+  win.webContents.on('will-attach-webview', (e) => e.preventDefault())
   win.loadURL('app://game/index.html')
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type !== 'keyDown') return
@@ -50,6 +54,10 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  // Deny every permission request except what gameplay needs (mouse look, F11).
+  const ALLOWED = new Set(['pointerLock', 'fullscreen'])
+  session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => cb(ALLOWED.has(permission)))
+  session.defaultSession.setPermissionCheckHandler((wc, permission) => ALLOWED.has(permission))
   protocol.handle('app', (req) => {
     const u = new URL(req.url)
     let p = decodeURIComponent(u.pathname)
