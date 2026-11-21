@@ -287,36 +287,62 @@ export function build(G, opts = {}) {
   // ---- the forest edge: the mossy board (d = len - 75) ----
   { const sg = signboard('JUNGLE RESERVE\nENTRY ALLOWED TILL 5:00 PM', '#3a5a34', '#f2f0e0', 3.2, 1.3); const s = put(sg, len - 75, hwAt(len - 75) + 2); sg.rotation.z = 0.04; L.refs.edge = new THREE.Vector3(s.x, 1.2, s.z) }
 
-  // ---- yellow kaccha spur on the right, toward the forest camp ----
+  // ---- the reserve board and the dirt track that runs deep into the forest ----
   {
-    const s0 = side(len - 96, hwAt(len - 96) + 0.6)
-    const spur = smoothPts([[s0.x, s0.z], [s0.x + 9, s0.z + 7], [s0.x + 19, s0.z + 19], [s0.x + 27, s0.z + 36]], 6)
-    L.ribbon(spur, () => 2.9, 'mud', 5, 0.013, 0xd8b060, false)
-    L.walk.corridor(spur, 2.9, 'kaccha')
+    // Start just past the reserve board so the player turns right without
+    // backtracking; the board itself sits at d = len - 75.
+    const s0 = side(len - 60, hwAt(len - 60) + 0.6)
+    // A long, gently bending soil road. The player stays on the bike from the
+    // board all the way to the camp; the next level streams onto its far end.
+    const spur = smoothPts([
+      [s0.x, s0.z], [s0.x + 9, s0.z + 8], [s0.x + 20, s0.z + 24], [s0.x + 14, s0.z + 48],
+      [s0.x + 30, s0.z + 72], [s0.x + 44, s0.z + 96], [s0.x + 36, s0.z + 124],
+      [s0.x + 54, s0.z + 152], [s0.x + 62, s0.z + 176]
+    ], 6)
+    L.ribbon(spur, () => 6.4, 'earthFloor', 5, 0.010, 0xb9a071, false) // packed soil shoulders
+    L.ribbon(spur, () => 3.4, 'mud', 5, 0.013, 0xd8b060, false)        // the track itself
+    L.walk.corridor(spur, 3.6, 'kaccha')
     L.kaccha = spur
-    for (const q of [spur[6], spur[14]]) {
+    L.refs.kacchaStart = new THREE.Vector3(s0.x, 1, s0.z)
+    const kEnd = spur[spur.length - 1]
+    L.refs.kacchaEnd = new THREE.Vector3(kEnd.x, 1, kEnd.z)
+    // Trees close in around the track but keep the riding corridor clear.
+    L.add(scatterForest(G, {
+      bounds: [Math.min(s0.x, kEnd.x) - 90, Math.min(s0.z, kEnd.z) - 90, Math.max(s0.x, kEnd.x) + 90, Math.max(s0.z, kEnd.z) + 90],
+      trails: [{ pts: spur, hw: 3.6 }], density: 0.045, seed: 913,
+      avoid: [{ x: s0.x, z: s0.z, r: 16 }], walk: L.walk, allTrees: true, mode: 'natural', level: L
+    }))
+    for (const [q, label] of [[spur[18], 'CAMP SITE →'], [spur[38], 'JUNGLE RESERVE\nNO ENTRY AFTER 5 PM']]) {
       if (!q) continue
-      const st = teaStall(); st.position.set(q.x + 3.6, 0, q.z); st.rotation.y = -0.5; L.add(st)
+      const sg = signboard(label, '#7a5a2a', '#f4eed8', 2.6, 0.9); sg.position.set(q.x + 4.8, 0, q.z); sg.rotation.y = -0.6; L.add(sg)
+    }
+    for (const q of [spur[6], spur[14], spur[30], spur[46]]) {
+      if (!q) continue
+      const st = teaStall(); st.position.set(q.x + 5.2, 0, q.z); st.rotation.y = -0.5; L.add(st)
     }
     const gate = G.addActor('chaiwala'); gate.place(s0.x + 2.4, s0.z + 2, Math.PI); gate.sfx = false
     const guard1 = G.addActor('farmer'); guard1.place(s0.x + 6, s0.z + 6, -0.8); guard1.sfx = false
     const guard2 = G.addActor('farmer'); guard2.place(s0.x - 2, s0.z + 8, 0.6); guard2.sfx = false
     G.addInteract({ pos: new THREE.Vector3(s0.x + 2.4, 1, s0.z + 2), label: 'Gatekeeper se baat karo · Talk to the gatekeeper', r: 3, cone: -1, once: false,
-      onUse: () => G.ui.say('Gatekeeper', 'Andar jaana hai toh isi kacche raaste se jao. Bike yahin chhod do.', 'Take this dirt track to go in. Leave the bike here.', { pos: gate.pos }) })
+      onUse: () => G.ui.say('Gatekeeper', 'Bike le kar jao. Kaccha raasta seedha camp tak hai, dhyaan se chalana.', 'Take the bike in. The dirt track goes straight to the camp — ride carefully.', { pos: gate.pos }) })
     // Dry twigs on the track — visible markers for the way back.
     for (let i = 0; i < 24; i++) {
       const q = spur[Math.floor(R.range(1, spur.length - 1))]
       if (!q) continue
       const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.022, R.range(0.3, 0.7), 5), new THREE.MeshStandardMaterial({ color: '#8a6a42', roughness: 1 }))
       tw.rotation.set(Math.PI / 2, R.range(0, 6.28), 0)
-      tw.position.set(q.x + R.range(-2.4, 2.4), 0.05, q.z + R.range(-2.4, 2.4)); L.add(tw)
+      tw.position.set(q.x + R.range(-3.4, 3.4), 0.05, q.z + R.range(-3.4, 3.4)); L.add(tw)
     }
   }
 
   makeTraffic(L, G, ext, { count: 14, lanesAt: (d) => hwAt(Math.max(0, d)) > 9 ? [3.5, 10.5] : [2.0], obstacles: [{ d: 215, lat: 2.2, len: 7.5 }] })
   placePits(L, G)
   // surfaces + sound
-  L.surface = (x, z) => { if (house.inside(x, z)) return 'tile'; const n = nearestOnPoly(pts, x, z); return n.d < hwAt(cum[Math.min(pts.length - 1, Math.floor(n.t))]) + 0.4 ? 'road' : (Math.hypot(x - 20, z - 6) < 30 ? 'dirt' : 'grass') }
+  L.surface = (x, z) => {
+    if (house.inside(x, z)) return 'tile'
+    if (L.kaccha && nearestOnPoly(L.kaccha, x, z).d < 3.6) return 'dirt' // soil riding track
+    const n = nearestOnPoly(pts, x, z); return n.d < hwAt(cum[Math.min(pts.length - 1, Math.floor(n.t))]) + 0.4 ? 'road' : (Math.hypot(x - 20, z - 6) < 30 ? 'dirt' : 'grass')
+  }
   L.isIndoors = (x, z) => (house.inside(x, z) ? 1 : 0)
   let passed = false
   L.updaters.push(() => {

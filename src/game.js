@@ -323,6 +323,18 @@ G.streamLevel = async function (name, opts = {}) {
     // lights must not keep costing per-fragment work in the forward pass.
     old.group.traverse(o => { if (o.isLight) { o.visible = false; lightRegistry.untrack(o) } })
     retired.push({ level: old, t: 0 })
+    // Carry the player's scooter into the new level: it is the same bike the
+    // player is riding, not a replacement spawned by the next chapter.
+    if (G.scooter && old) {
+      const sc = G.scooter
+      if (sc.root.parent) sc.root.parent.remove(sc.root)
+      if (old.disposers) old.disposers = old.disposers.filter(f => f !== sc._dispose)
+      // Keep the bike in world space: L.place() below shifts the new level's
+      // group, and parenting the scooter to it would teleport the player's ride.
+      G.scene.add(sc.root)
+      sc._dispose = () => sc.dispose(); L.disposers.push(sc._dispose)
+      L.scooter = sc
+    }
   }
   // Replace the old crowd but keep the companion walking with the player.
   for (const a of oldActors) if (a !== keep) a.dispose()
@@ -432,7 +444,9 @@ function companionUpdate(dt) {
 
 // ---------------- scooter helpers ----------------
 G.addScooter = function (L, x, z, yaw = 0, color = '#a31d1d') {
-  const sc = new Scooter(G, color); sc.place(x, z, yaw); L.group.add(sc.root); L.disposers.push(() => sc.dispose()); G.scooter = sc; L.scooter = sc
+  const sc = new Scooter(G, color); sc.place(x, z, yaw); L.group.add(sc.root)
+  sc._dispose = () => sc.dispose(); L.disposers.push(sc._dispose)
+  G.scooter = sc; L.scooter = sc
   for (let i = 0; i < 80; i++) { G.world.step(1 / 120); sc.sync(0.008) }
   sc.park(); return sc
 }

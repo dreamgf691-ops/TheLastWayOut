@@ -13,9 +13,17 @@ export function build(G, opts = {}) {
   // open field — the board should feel like a threshold into the forest.
   const entry = [[0, -34], [2, -18], [-3, -2], [4, 18], [-2, 38], [0, 60]]
   const toBamboo = [[0, 60], [-22, 80], [-46, 104]]
-  const L = forestLevel(G, { name: 'camp', trails: [{ pts: entry, hw: 2.2, name: 'entry' }, { pts: toBamboo, hw: 1.8, name: 'toBamboo' }], bounds: [-110, -40, 110, 160], density: 0.032, seed: 71, groundSize: [320, 320, 0, 60], avoid: [{ x: 0, z: 62, r: 17 }, { x: 36, z: 92, r: 8 }, { x: -30, z: 100, r: 14 }], freeRoam: { stray: 60, pits: 8 } })
+  const L = forestLevel(G, { name: 'camp', trails: [{ pts: entry, hw: 3.4, tex: 'mud', color: 0xb9a071, name: 'entry' }, { pts: toBamboo, hw: 1.8, name: 'toBamboo' }], bounds: [-110, -40, 110, 160], density: 0.032, seed: 71, groundSize: [320, 320, 0, 60], avoid: [{ x: 0, z: 62, r: 17 }, { x: 3, z: 22, r: 9 }, { x: 36, z: 92, r: 8 }, { x: -30, z: 100, r: 14 }], freeRoam: { stray: 60, pits: 8 } })
   L.entryPts = L.trails[0].pts
   clearing(L, 0, 62, 16, 'camp', 'mud', 5)
+  // The ride ends in a small parking clearing outside the camp. From here the
+  // player dismounts and walks the last stretch to the fire.
+  clearing(L, 3, 22, 7, 'park', 'mud', 4)
+  {
+    const sg = signboard('BIKE PARKING →', '#7a5a2a', '#f4eed8', 2.2, 0.8)
+    sg.position.set(7.4, 0, 23); sg.rotation.y = -0.7; L.add(sg)
+  }
+  L.refs.park = { x: 3, z: 22, yaw: 0 }
   // entry signboards
   const sb = signboard('JUNGLE RESERVE\nENTRY ALLOWED TILL 5:00 PM', '#3a5a34', '#f2f0e0', 3, 1.2); sb.position.set(4.2, 0, -18); sb.rotation.y = Math.PI + 0.1; L.add(sb)
   const sb2 = signboard('CAMP SITE →', '#7a5a2a', '#f4eed8', 2, 0.8); sb2.position.set(-3.6, 0, 6); sb2.rotation.y = Math.PI - 0.15; L.add(sb2)
@@ -47,8 +55,11 @@ export function build(G, opts = {}) {
     const bk = motorbike(cols[i % cols.length]); bk.position.set(x, 0, z); bk.rotation.y = ry
     L.add(bk); L.walk.circle(x, z, 0.7); L.refs.visitorBikes.push(bk)
   })
-  L.refs.bikePos = new THREE.Vector3(36.5, 0.8, 92.5)
-  G.addScooter(L, 36.5, 92.5, 2.1); G.scooter.park()
+  // When streamed in from the road the player is still riding; the scooter is
+  // carried in world space and the story parks it at this spot. Only a direct
+  // chapter-2 start needs a bike created here.
+  L.refs.bikePos = new THREE.Vector3(3, 0.8, 22)
+  if (!G.scooter) G.addScooter(L, 3, 22, 0)
   L.spawn = { x: 0, z: -20, yaw: 0 }
   L.surface = (x, z) => (Math.hypot(x, z - 62) < 15 ? 'dirt' : 'grass')
   L.ambient = (S) => { const d = G.env.name === 'day' || G.env.name === 'evening'; S.birds = d ? 0.8 : 0; S.insects = d ? 0.3 : 0.9 }

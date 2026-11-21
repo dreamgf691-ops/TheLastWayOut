@@ -251,22 +251,23 @@ export async function ch1(s) {
   await T('Board likha hai — paanch baje tak entry. Uske baad andar nahi jaate.', 'The board says entry till five. After that they do not let anyone in.', { dur: 3 })
   await N('Hum chaar tak wapas nikal jayenge. Aaram se. Yahi rasta camp site tak jata hai.', 'We will be out by four. Easily. This road leads to the campsite.', { dur: 3.2 })
   await T('Haan haan, chaar se pehle. Chalo.', 'Yes yes, before four. Come on.', { dur: 2 })
-  // Both stop at the board. The gatekeeper points them right onto the yellow
-  // kaccha track — that, not the tarmac, is the way to the camp.
-  await gate(() => G.player.mode !== 'ride' || Math.abs(G.scooter.speed) < 1.5, () => {
-    if (G.player.mode === 'ride' && G.scooter) G.scooter.chassis.velocity.set(0, 0, 0)
+  // Both slow at the board. The gatekeeper waves them down the dirt track —
+  // this time they stay on the bike and ride it all the way to the camp.
+  await gate(() => G.player.mode !== 'ride' || Math.abs(G.scooter.speed) < 4, () => {
+    if (G.player.mode === 'ride' && G.scooter) G.scooter.chassis.velocity.scale(0.4, G.scooter.chassis.velocity)
     G.player.vel = 0
   }, 0)
   await T('Ruko, gatekeeper kuch keh raha hai.', 'Stop — the gatekeeper is saying something.', { dur: 2.6 })
-  await say('Gatekeeper', 'Bike yahin chhod do. Kaccha raasta right mein hai, usi se andar jao.', 'Leave the bike here. The dirt track is on the right — take that in.', { pos: L.refs.edge, dur: 5 })
+  await say('Gatekeeper', 'Bike le kar jao. Kaccha raasta seedha camp tak hai, bas dhyaan se chalana.', 'Take the bike in. The dirt track goes straight to the camp — ride carefully.', { pos: L.refs.edge, dur: 5 })
   if (L.kaccha && L.kaccha.length) {
     const k0 = L.kaccha[0], kEnd = L.kaccha[L.kaccha.length - 1]
-    baseGoal(kEnd.x, kEnd.z, 'Kacche raaste se andar · Take the dirt track', L.kaccha, trailLen(L.kaccha))
-    ui.toast('Right turn — yellow kaccha road. Bike yahin safe hai.', 4)
-    caption('[a yellow dirt track turns right. Stalls, a gatekeeper and two guards. Dry twigs lie across the mud.]', 6)
-    await gate(() => G.distToPlayer(k0.x, k0.z) < 5, () => snapTo(k0.x, k0.z), 0, [k0.x, k0.z, 'Kaccha raasta · Dirt track'])
-    await gate(() => G.distToPlayer(kEnd.x, kEnd.z) < 8, () => snapTo(kEnd.x, kEnd.z), 0, [kEnd.x, kEnd.z, 'Andar · Into the forest'])
-    await N('Bike peeche reh gayi. Wapas isi raaste se milna hoga.', 'The bike is behind us. We will have to find it by this same track.', { dur: 3.4 })
+    baseGoal(kEnd.x, kEnd.z, 'Kacche raaste se camp tak · Ride the dirt track to the camp', L.kaccha, trailLen(L.kaccha))
+    ui.toast('Right turn — kaccha road. Bike ke saath andar jao.', 4)
+    caption('[A yellow dirt track turns right between the trees. Branches scrape overhead. The tarmac noise is gone.]', 6)
+    await gate(() => G.distToPlayer(k0.x, k0.z) < 9, () => snapTo(k0.x, k0.z), 0, [k0.x, k0.z, 'Kaccha raasta · Dirt track'])
+    caption('[Soil under the wheels, a sign for the camp, then more trees. The track bends but does not end.]', 5)
+    await gate(() => G.distToPlayer(kEnd.x, kEnd.z) < 14, () => snapTo(kEnd.x, kEnd.z), 0, [kEnd.x, kEnd.z, 'Camp ki taraf · Toward the camp'])
+    await N('Thoda aur. Camp yahin aage hoga.', 'A little further. The camp should be just ahead.', { dur: 3 })
   }
   while (busy) await wait(0.3)
   G.rideHint = null; ui.objective(null); G.goal = null

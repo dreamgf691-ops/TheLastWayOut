@@ -31,7 +31,10 @@ export async function load(name, opts = {}, comp = { x: 0, z: 0, outfit: 'nishan
     G.spawnCompanion(sp.x - f.z * -1.1 + (comp.dx || 0), sp.z - f.x * 1.1 + (comp.dz || 0), sp.yaw, comp.outfit || 'nishant')
   }
   G.torchOn = false; G.fearT = 0; G.tiredT = opts.tired ?? G.tiredT
-  G.player.canMove = true; G.player.canLook = true; G.player.mode = 'walk'; G.player.push = false
+  G.player.canMove = true; G.player.canLook = true
+  // A streamed handoff continues the current activity — in particular the
+  // player can stay on the bike and ride straight into the next chapter.
+  if (!stream) { G.player.mode = 'walk'; G.player.push = false }
   G.camOverride = null; G.clearInteracts(); G.lookLimit = null; G.noRun = false; G.goal = null; G.skipFn = null
   if (opts.scooter && !G.scooter) {
     const sp = L.spawn, f = { x: Math.sin(sp.yaw), z: Math.cos(sp.yaw) }
