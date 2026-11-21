@@ -1,5 +1,6 @@
 {
   "name": "the-last-way-out",
+  "desktopName": "The Last Way Out",
   "version": "1.0.0",
   "description": "The Last Way Out - a grounded psychological horror game (Ubuntu / desktop)",
   "type": "module",
@@ -39,6 +40,7 @@
   "build": {
     "appId": "com.nishan.thelastwayout",
     "productName": "The Last Way Out",
+    "icon": "build-assets/icon.png",
     "files": [
       "dist/**",
       "electron/**",
@@ -53,7 +55,9 @@
         "deb"
       ],
       "category": "Game",
-      "maintainer": "Nishan <nishan@example.com>"
+      "maintainer": "Nishan <nishan@example.com>",
+      "syncDesktopName": true,
+      "icon": "build-assets/icon.png"
     }
   }
 }
