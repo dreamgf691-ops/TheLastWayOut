@@ -60,7 +60,9 @@ export async function ch1(s) {
   ui.toast('WASD — chalo · Mouse — dekho · E — baat / use', 5)
   // 1. talk to Mummy
   ui.objective('Mummy se baat karo · Talk to Mummy')
-  const t1 = use(H.local(2.4, 1.2, 4.6), 'Mummy se baat karo', { r: 3.2, cone: 0.1 })
+  // Any facing direction: a 0.1 cone made Mummy effectively untalkable unless
+  // the camera was aimed perfectly at her before the prompt appeared.
+  const t1 = use(H.local(2.4, 1.2, 4.6), 'Mummy se baat karo', { r: 3.4, cone: -1 })
   await t1
   mom.face(G.player.pos); mom.look(G.camera.position)
   await N('Mummy, hum Nishant ke saath thoda ghoomne ja rahe hain.', 'Mom, Nishant and I are going out for a ride.')

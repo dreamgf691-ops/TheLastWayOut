@@ -991,6 +991,9 @@ function updateInteract(dt) {
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw)
     for (const it of G.interacts) {
       if (it.enabled && !it.enabled()) continue
+      // An ambient chat station must never steal E from a story interaction
+      // at the same NPC (the story beat can be narrower/locked to a moment).
+      if (it.ambient && G.interacts.some(o => !o.ambient && Math.hypot(o.pos.x - it.pos.x, o.pos.z - it.pos.z) < 2)) continue
       const dx = it.pos.x - p.pos.x, dz = it.pos.z - p.pos.z, d = Math.hypot(dx, dz)
       if (d > it.r) continue
       const dot = (dx * fx + dz * fz) / (d || 1); if (dot < it.cone && d > 0.9) continue

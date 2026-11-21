@@ -68,7 +68,7 @@ export const chat = {
       a._ambientChat = true
       let n = Math.floor(Math.random() * pool.length)
       G.addInteract({
-        pos: a.pos, label: `${name} se baat karo · E`, r: 2.8, cone: -1, once: false,
+        pos: a.pos, label: `${name} se baat karo · E`, r: 2.8, cone: -1, once: false, ambient: true,
         onUse: () => { const line = pool[n % pool.length]; n++; ui.say(name, line[0], line[1], { pos: a.pos }) }
       })
     }
