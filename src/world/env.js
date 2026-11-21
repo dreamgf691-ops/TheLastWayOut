@@ -106,7 +106,18 @@ export class Env {
     c.exposure = lerp(c.exposure ?? 1, m.exposure ?? 1, k); this.G.renderer.toneMappingExposure = 1.05 * c.exposure; c.fog = lerp(c.fog, m.fog, k); c.amb = lerp(c.amb, m.amb, k); c.sun = lerp(c.sun, m.sun, k); c.rain = lerp(c.rain, m.rain, k); c.wind = lerp(c.wind, m.wind, k)
     _sd.set(m.sunDir[0], m.sunDir[1], m.sunDir[2]); c.sunDirV.lerp(_sd, k)
     this.hemi.color.copy(c.hemiSc); this.hemi.groundColor.copy(c.hemiGc); this.hemi.intensity = c.amb * (this.G.cfg.ambBoost || 1)
-    this.sun.color.copy(c.sunCc); this.sun.intensity = c.sun + this.flashV * 3; this.sun.position.copy(camPos).addScaledVector(_sunN.copy(c.sunDirV).normalize(), 80); this.sun.target.position.copy(camPos)
+    this.sun.color.copy(c.sunCc); this.sun.intensity = c.sun + this.flashV * 3
+    // Snap the shadow camera to a texel grid so the sun (which follows the
+    // camera) does not shimmer sub-texel every frame.
+    _sunN.copy(c.sunDirV).normalize()
+    const size = this.sun.shadow.mapSize.x || 1024
+    const q = Math.max(0.25, (44 / size) * 2)
+    const tx = Math.round(camPos.x / q) * q, ty = Math.round(camPos.y / q) * q, tz = Math.round(camPos.z / q) * q
+    const key = tx + '|' + ty + '|' + tz
+    const cellChanged = key !== this._shadowKey
+    if (cellChanged) this._shadowKey = key
+    this.sun.position.set(tx + _sunN.x * 80, ty + _sunN.y * 80, tz + _sunN.z * 80)
+    this.sun.target.position.set(tx, ty, tz)
     this.fog.color.copy(c.horC).multiplyScalar(0.9); this.fog.density = c.fog * (this.fogMul || 1)
     this.skyMat.uniforms.top.value.copy(c.topC); this.skyMat.uniforms.hor.value.copy(c.horC); this.skyMat.uniforms.sunDir.value.copy(c.sunDirV); this.skyMat.uniforms.sunC.value.copy(c.sunCc); this.skyMat.uniforms.sunI.value = c.sun > 0.2 ? 1 : 0
     this.skyMat.uniforms.stars.value = this.name === 'day' || this.name === 'evening' || this.name === 'homeDay' || this.name === 'dawn' ? 0 : (c.rain > 0.3 ? 0.1 : 1)
@@ -118,6 +129,17 @@ export class Env {
     // lightning during storm
     if (this.name === 'storm') { this.nextBolt -= dt; if (this.nextBolt <= 0) { this.nextBolt = R.range(14, 34); this.strike(R.range(0.8, 2.2), camPos) } } else this.nextBolt = Math.min(this.nextBolt, 12)
     this.flashV = Math.max(0, this.flashV - dt * 3); this.skyMat.uniforms.flash.value = this.flashV * (this.G.cfg.reduceFlash ? 0.25 : 1)
+    // Shadow pass is the most expensive full-scene re-render. When nothing is
+    // moving we refresh it every 4th frame; any motion or a moved shadow cell
+    // forces an immediate update so moving casters never lag.
+    const rr = this.G.renderer
+    if (rr && rr.shadowMap.enabled && this.sun.castShadow) {
+      rr.shadowMap.autoUpdate = false
+      const G = this.G
+      const moving = (G.player && Math.abs(G.player.vel || 0) > 0.05) || (G.scooter && Math.abs(G.scooter.speed || 0) > 0.2) || (G.actors || []).some(a => a.speed > 0.1)
+      this._shadowTick = (this._shadowTick || 0) + 1
+      if (cellChanged || moving || this.flashV > 0 || this._shadowTick >= 4) { rr.shadowMap.needsUpdate = true; this._shadowTick = 0 }
+    }
     // rain geometry
     const on = c.rain > 0.04 && !this.indoors; this.rain.visible = on
     if (on) {

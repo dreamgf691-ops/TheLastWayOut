@@ -24,6 +24,7 @@ import { companionAI } from './core/companion-ai.js'
 import { keyaid } from './core/keyaid.js'
 import { el, setOpacity, setText, setClass, setChildWidth } from './core/dom.js'
 import { PRESETS, detectCapabilities } from './core/quality.js'
+import * as lightRegistry from './core/lights.js'
 
 const LEVELS = import.meta.glob('./levels/*.js')
 // reusable scratch objects for the per-frame hot path (no per-frame allocation)
@@ -126,6 +127,26 @@ G.dropQuality = function () {
   })
 }
 G.resize = function () { const w = innerWidth, h = innerHeight; G.renderer.setSize(w, h, false); G.camera.aspect = w / h; G.camera.updateProjectionMatrix() }
+// Collect per-chunk vegetation groups created by scatterForest so the frame
+// loop can cull them by distance without traversing the whole level.
+function collectVegChunks(L) {
+  L.vegChunks = []
+  L.group.traverse(o => { if (o.userData && o.userData.vegChunks) L.vegChunks.push(...o.userData.vegChunks) })
+}
+function updateVegChunks(cam) {
+  // Retired levels are still rendered during a handoff; their chunks must be
+  // culled too, or all of their vegetation stays visible and doubles draw calls.
+  const levels = G.level ? [G.level, ...((G.retired || []).map(r => r.level))] : []
+  for (const L of levels) {
+    const list = L && L.vegChunks
+    if (!list) continue
+    for (const c of list) {
+      const d = Math.hypot(c.x - cam.x, c.z - cam.z)
+      c.group.visible = c.group.visible ? d < 270 : d < 240 // hysteresis
+    }
+  }
+}
+
 // The single quality application point. `q` may be 'auto' or a preset key;
 // `overrides` carries independent advanced settings (render scale, shadows...).
 G.setGfx = function (q = 'med', overrides = {}) {
@@ -147,6 +168,7 @@ G.setGfx = function (q = 'med', overrides = {}) {
   const shChanged = G.renderer.shadowMap.enabled !== sh
   G.renderer.shadowMap.enabled = sh; G.renderer.shadowMap.type = THREE.PCFSoftShadowMap
   if (G.env) {
+    G.env._shadowKey = null // force a fresh shadow cell after a size/enable change
     G.env.sun.castShadow = sh
     const m = o.shadowSize || 512
     if (G.env.sun.shadow.mapSize.x !== m) { G.env.sun.shadow.mapSize.set(m, m); if (G.env.sun.shadow.map) { G.env.sun.shadow.map.dispose(); G.env.sun.shadow.map = null } }
@@ -233,6 +255,7 @@ G.loadLevel = async function (name, opts = {}) {
     const L = mod.build(G, opts); G.level = L; G.scene.add(L.group)
     if (L.core && L.roam && !L.pits) placePits(L, G); items.scan(G, L); fire.populate(G, L)
     mergeStaticMeshes(L.group, Object.values(L.refs || {}))
+    collectVegChunks(L)
     // Keep interactions the level builder registered (gatekeepers, shopkeepers)
     // Rolling levels provide groundY; flat levels (road, home, tea, hospital)
     // do not — fall back to y=0 instead of throwing.
@@ -267,6 +290,7 @@ G.streamLevel = async function (name, opts = {}) {
   if (old) for (const b of old.bodies) b.collisionFilterMask = 0
   const L = mod.build(G, opts)
   mergeStaticMeshes(L.group, Object.values(L.refs || {}))
+  collectVegChunks(L)
   // Put the new area a short walk AHEAD, not on top of the player, and give
   // them a real path into it. No camera cut, no blink — just walking forward.
   const fwd = { x: Math.sin(before.yaw), z: Math.cos(before.yaw) }
@@ -295,6 +319,9 @@ G.streamLevel = async function (name, opts = {}) {
     // Only the immediately previous world stays co-rendered — more than that
     // would double/triple the draw calls on the target hardware.
     while (retired.length) { const r = retired.shift(); try { r.level.dispose() } catch (e) {} }
+    // A retired world is still rendered for the handoff, but its decorative
+    // lights must not keep costing per-fragment work in the forward pass.
+    old.group.traverse(o => { if (o.isLight) { o.visible = false; lightRegistry.untrack(o) } })
     retired.push({ level: old, t: 0 })
   }
   // Replace the old crowd but keep the companion walking with the player.
@@ -739,6 +766,8 @@ G.step = function (dt) {
   L.update(dt)
   for (const a of G.actors) a.update(dt)
   lod.update(G.camera.position, p.pos, dt)
+  lightRegistry.update(G.camera.position, G.cfg.lightBudget)
+  updateVegChunks(G.camera.position)
   { // lip-sync: open the mouth of the speaking actor from the clip level
     const sp = G.speaking; let who = null, lv = 0
     if (sp && sp.h && sp.h.level) {

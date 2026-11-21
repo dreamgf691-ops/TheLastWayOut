@@ -7,6 +7,7 @@ import { tex, worldUV } from './textures.js'
 import { Walk } from './walk.js'
 import { R } from '../core/util.js'
 import { disposeResource, disposeTree } from '../core/resources.js'
+import { track, untrack } from '../core/lights.js'
 
 const S = (o) => withPBR(new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, ...o }))
 // scale a box's UVs to world metres so photo textures keep their real-world size
@@ -80,7 +81,7 @@ export class Level {
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.05, 10), S({ color: '#222', metalness: 0.6 })); base.position.y = -0.1; g.add(base)
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.glow(), color: o.color || '#ff9a3c', transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: true })); glow.scale.setScalar(o.glow || 1.8); g.add(glow)
     this.group.add(g)
-    if (o.light !== false) { const L = new THREE.PointLight(o.color || '#ff9a3c', 0, o.dist || 11, 1.6); L.position.set(x, y + 0.05, z); this.group.add(L); this.flick.push({ light: L, base: o.int || 7, sp: R.range(6, 11), ph: R.range(0, 6), glow, mul: o.mul }); this.lights.push(L) }
+    if (o.light !== false) { const L = new THREE.PointLight(o.color || '#ff9a3c', 0, o.dist || 11, 1.6); L.position.set(x, y + 0.05, z); this.group.add(L); track(L, { radius: o.dist || 11, owner: this }); this.flick.push({ light: L, base: o.int || 7, sp: R.range(6, 11), ph: R.range(0, 6), glow, mul: o.mul }); this.lights.push(L) }
     return g
   }
   // Place this level somewhere else in the world (used by streaming: the next
@@ -163,6 +164,7 @@ export class Level {
     this.updaters.length = 0; this.flick.length = 0; this.lights.length = 0
     this.swayers.length = 0; this.pods.length = 0; this.doors.length = 0; this.cams.length = 0
     this.refs = {}
+    this.group.traverse(o => { if (o.isLight) untrack(o) })
     this.G.scene.remove(this.group)
     this.group.clear()
   }
@@ -272,7 +274,7 @@ export function buildHouse(L, o) {
   const a = rotPt(rot, x, z, -w / 2, -d / 2), b = rotPt(rot, x, z, w / 2, d / 2); house.bounds = { x0: Math.min(a[0], b[0]), x1: Math.max(a[0], b[0]), z0: Math.min(a[1], b[1]), z1: Math.max(a[1], b[1]) }
   house.local = (lx, ly, lz) => { const p = rotPt(rot, x, z, lx, lz); return new THREE.Vector3(p[0], ly, p[1]) }
   house.inside = (px, pz) => px > house.bounds.x0 && px < house.bounds.x1 && pz > house.bounds.z0 && pz < house.bounds.z1
-  house.addLight = (lx, ly, lz, color, int, dist) => { const p = rotPt(rot, x, z, lx, lz); const Lt = new THREE.PointLight(color, int, dist, 1.4); Lt.position.set(p[0], ly, p[1]); L.group.add(Lt); house.light.push(Lt); L.lights.push(Lt); return Lt }
+  house.addLight = (lx, ly, lz, color, int, dist) => { const p = rotPt(rot, x, z, lx, lz); const Lt = new THREE.PointLight(color, int, dist, 1.4); Lt.position.set(p[0], ly, p[1]); L.group.add(Lt); track(Lt, { radius: dist || 12, owner: L }); house.light.push(Lt); L.lights.push(Lt); return Lt }
   house.place = (obj, lx, lz, ly = 0, ry = 0) => { const p = rotPt(rot, x, z, lx, lz); obj.position.set(p[0], ly, p[1]); obj.rotation.y = rot + ry; L.add(obj); return obj }
   return house
 }
@@ -346,14 +348,14 @@ export function chulha() {
     f.onBeforeRender = () => { const t = performance.now() * 0.005; f.scale.setScalar(0.85 + 0.15 * Math.sin(t + f.userData.phase)) }
     g.add(f)
   }
-  const glow = new THREE.PointLight('#ff9a46', 2.2, 3.2); glow.position.set(0, 0.3, 0.18); g.add(glow)
+  const glow = new THREE.PointLight('#ff9a46', 2.2, 3.2); glow.position.set(0, 0.3, 0.18); g.add(glow); track(glow, { radius: 4, owner: g })
   const pot = brassVessel(1.3); pot.position.set(0, 0.3, 0); g.add(pot)
   return g
 }
 export function garlandedPhoto() { const g = new THREE.Group(); const fr = bx(g, 0.36, 0.46, 0.03, S({ color: '#2a1a10' }), 0, 0, 0); const ph = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.38), new THREE.MeshStandardMaterial({ map: tex.photoWoman(), roughness: 0.6 })); ph.position.set(0, 0.23, 0.02); g.add(ph); const gar = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.03, 6, 14, Math.PI), S({ color: '#e08a1a' })); gar.position.set(0, 0.34, 0.03); gar.rotation.z = Math.PI; g.add(gar); return g }
 export function pole(L, x, z, h = 8) { const g = new THREE.Group(); cyl(g, 0.1, 0.14, h, S({ map: tex.cement() }), 0, 0, 0, 8); bx(g, 1.6, 0.08, 0.08, S({ color: '#333' }), 0, h - 0.4, 0); g.position.set(x, 0, z); L.add(g); return g }
 export function wires(L, a, b, sag = 0.5) { const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * sag, a.z + (b.z - a.z) * t)) } const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#111' })); L.add(l) }
-export function streetLight(L, x, z, on = true) { const g = new THREE.Group(); cyl(g, 0.05, 0.08, 6, S({ color: '#444', metalness: 0.5 }), 0, 0, 0, 8); bx(g, 1.2, 0.06, 0.06, S({ color: '#444' }), 0.5, 6, 0); const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.08, 0.2), new THREE.MeshBasicMaterial({ color: on ? '#fff0c0' : '#555' })); lamp.position.set(1.0, 5.95, 0); g.add(lamp); g.position.set(x, 0, z); L.add(g); if (on) { const p = new THREE.PointLight('#ffe0a0', 14, 22, 1.5); p.position.set(x + 1, 5.6, z); L.add(p); L.lights.push(p) } return g }
+export function streetLight(L, x, z, on = true) { const g = new THREE.Group(); cyl(g, 0.05, 0.08, 6, S({ color: '#444', metalness: 0.5 }), 0, 0, 0, 8); bx(g, 1.2, 0.06, 0.06, S({ color: '#444' }), 0.5, 6, 0); const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.08, 0.2), new THREE.MeshBasicMaterial({ color: on ? '#fff0c0' : '#555' })); lamp.position.set(1.0, 5.95, 0); g.add(lamp); g.position.set(x, 0, z); L.add(g); if (on) { const p = new THREE.PointLight('#ffe0a0', 14, 22, 1.5); p.position.set(x + 1, 5.6, z); L.add(p); track(p, { radius: 22, owner: L }); L.lights.push(p) } return g }
 export function autoRickshaw() { const g = new THREE.Group(), y = S({ color: '#d8b020', roughness: 0.5 }), k = S({ color: '#1a1a1a' }); bx(g, 1.3, 0.7, 2.0, y, 0, 0.35, -0.2); bx(g, 1.3, 0.1, 1.4, k, 0, 1.45, -0.55); bx(g, 0.05, 0.8, 0.05, k, -0.6, 0.7, 0.2); bx(g, 0.05, 0.8, 0.05, k, 0.6, 0.7, 0.2); bx(g, 0.04, 0.5, 0.8, k, -0.62, 0.9, -0.8); bx(g, 0.04, 0.5, 0.8, k, 0.62, 0.9, -0.8); bx(g, 1.2, 0.1, 0.7, S({ color: '#0e2a14' }), 0, 0.6, -0.8); bx(g, 0.5, 0.5, 0.7, y, 0, 0.5, 1.0); for (const [x, z] of [[-0.55, -0.9], [0.55, -0.9], [0, 1.2]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 14), k); w.rotation.z = Math.PI / 2; w.position.set(x, 0.22, z); g.add(w) } return g }
 export function cow() {
   // Indian zebu-style cow: long face, hump, dewlap, horns, drooping ears, patched hide, thin legs, tail
@@ -385,8 +387,8 @@ export function truck() {
   bx(g, 2.5, 0.25, 6.4, blue, 0, 0.7, -1.2); bx(g, 2.5, 1.6, 0.14, S({ map: tex.cloth('#d8a020', '#a02818', 'stripe') }), 0, 0.95, -4.45); bx(g, 0.14, 1.6, 6.4, S({ map: tex.cloth('#d8a020', '#a02818', 'stripe') }), 1.2, 0.95, -1.2); bx(g, 0.14, 1.6, 6.4, S({ map: tex.cloth('#d8a020', '#a02818', 'stripe') }), -1.2, 0.95, -1.2)
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.5), new THREE.MeshBasicMaterial({ map: tex.sign('HORN OK PLEASE', '#f2d640', '#a01010', 512, 128, '800 60px Inter, sans-serif') })); pl.position.set(0, 1.7, -4.53); pl.rotation.y = Math.PI; g.add(pl)
   for (const z of [3.2, -0.5, -2.2, -3.8]) for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 14), k); w.rotation.z = Math.PI / 2; w.position.set(s * 1.1, 0.5, z); g.add(w) }
-  const hl = new THREE.PointLight('#fff0c0', 20, 40, 1.4); hl.position.set(0, 1, 4.9); g.add(hl); g.userData.light = hl; for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.CircleGeometry(0.16, 10), new THREE.MeshBasicMaterial({ color: '#fff6d8' })); l.position.set(s * 0.8, 0.75, 4.43); g.add(l) }
-  const sp = new THREE.SpotLight('#fff0c0', 120, 70, 0.5, 0.6, 1.2); sp.position.set(0, 1, 4.9); const tg = new THREE.Object3D(); tg.position.set(0, 0.5, 20); g.add(sp, tg); sp.target = tg; g.userData.spot = sp
+  const hl = new THREE.PointLight('#fff0c0', 20, 40, 1.4); hl.position.set(0, 1, 4.9); g.add(hl); g.userData.light = hl; track(hl, { priority: 2, radius: 40, owner: g }); for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.CircleGeometry(0.16, 10), new THREE.MeshBasicMaterial({ color: '#fff6d8' })); l.position.set(s * 0.8, 0.75, 4.43); g.add(l) }
+  const sp = new THREE.SpotLight('#fff0c0', 120, 70, 0.5, 0.6, 1.2); sp.position.set(0, 1, 4.9); const tg = new THREE.Object3D(); tg.position.set(0, 0.5, 20); g.add(sp, tg); sp.target = tg; sp.castShadow = false; track(sp, { priority: 2, radius: 70, owner: g }); g.userData.spot = sp
   g.traverse(o => o.isMesh && (o.castShadow = false)); return g
 }
 export function teaStall() {
@@ -399,7 +401,7 @@ export function teaStall() {
   return g
 }
 function marigoldGarland(len = 1) { const g = new THREE.Group(); for (let i = 0; i < 14; i++) sph(g, 0.045, S({ color: i % 3 ? '#e8921a' : '#f2b82a' }), (i / 13 - 0.5) * len, -Math.sin((i / 13) * Math.PI) * 0.08, 0); return g }
-export function diya(L, x, y, z, parent) { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.025, 0.02, 10), S({ color: '#a8552e' })); g.add(b); const f = new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 6), new THREE.MeshBasicMaterial({ color: '#ffb040' })); f.position.y = 0.025; f.scale.y = 1.8; g.add(f); g.position.set(x, y, z); (parent || L.group).add(g); const l = new THREE.PointLight('#ff9a40', 0, 6, 1.8); l.position.set(x, y + 0.1, z); (parent || L.group).add(l); L.flick.push({ light: l, base: 1.6, sp: 9, ph: R.range(0, 6) }); return g }
+export function diya(L, x, y, z, parent) { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.025, 0.02, 10), S({ color: '#a8552e' })); g.add(b); const f = new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 6), new THREE.MeshBasicMaterial({ color: '#ffb040' })); f.position.y = 0.025; f.scale.y = 1.8; g.add(f); g.position.set(x, y, z); (parent || L.group).add(g); const l = new THREE.PointLight('#ff9a40', 0, 6, 1.8); l.position.set(x, y + 0.1, z); (parent || L.group).add(l); track(l, { radius: 6, owner: parent || L.group }); L.flick.push({ light: l, base: 1.6, sp: 9, ph: R.range(0, 6) }); return g }
 
 // shamshan pieces
 export function samadhi(kind = 0, garland = false) {

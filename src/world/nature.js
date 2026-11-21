@@ -37,7 +37,16 @@ export function scatterForest(G, opts) {
   const g = geos(), r = new RNG(opts.seed || 1), group = new THREE.Group()
   const [x0, z0, x1, z1] = opts.bounds, dens = (opts.density || 0.05) * G.cfg.density
   const area = (x1 - x0) * (z1 - z0), N = Math.floor(area * dens)
-  const tr = [], cn = [], tc = [], cc = [], fm = [], gm = [], bushM = [], lf = []
+  // Chunk instances into spatial cells. One forest-wide InstancedMesh has a
+  // region-sized bounding sphere, so it is effectively never culled. Small
+  // per-cell groups let the frame loop hide distant vegetation entirely.
+  const CELL = 200, chunks = new Map()
+  const bucket = (x, z) => {
+    const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), k = cx + ',' + cz
+    let b = chunks.get(k)
+    if (!b) { b = { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL, tr: [], cn: [], cc: [], lf: [], fm: [], gm: [], bushM: [], rocks: [] }; chunks.set(k, b) }
+    return b
+  }
   // 'natural' mode breaks the straight rank of trees beside a path (a fixed
   // clearance radius makes two tidy walls) by modulating that clearance with
   // noise, and uses a jittered grid so trees never coincide or leave big holes.
@@ -82,17 +91,18 @@ export function scatterForest(G, opts) {
   const col = new THREE.Color()
   const ground = (x, z) => (opts.level && opts.level.groundY ? opts.level.groundY(x, z) : 0)
   const place = (x, z, dz = 0) => {
+    const b = bucket(x, z + dz)
     const s = r.range(0.8, 1.5), h = r.range(7, 13) * s, tw = r.range(0.22, 0.4) * s, gy = ground(x, z + dz)
-    tr.push(mtx(x, gy, z + dz, tw, h * 0.72, tw, r.range(0, 6.28), r.range(-0.04, 0.04), r.range(-0.04, 0.04)))
+    b.tr.push(mtx(x, gy, z + dz, tw, h * 0.72, tw, r.range(0, 6.28), r.range(-0.04, 0.04), r.range(-0.04, 0.04)))
     const cr = r.range(2.2, 3.8) * s
-    for (let k = 0; k < 3; k++) { cn.push(mtx(x + r.range(-1.2, 1.2), gy + h * (0.72 + k * 0.1), z + dz + r.range(-1.2, 1.2), cr * r.range(0.8, 1.1), cr * r.range(0.8, 1.1), cr * r.range(0.8, 1.1), r.range(0, 6))); col.setHSL(0.26 + r.range(-0.03, 0.04), 0.4, r.range(0.14, 0.26)); cc.push(col.clone()) }
+    for (let k = 0; k < 3; k++) { b.cn.push(mtx(x + r.range(-1.2, 1.2), gy + h * (0.72 + k * 0.1), z + dz + r.range(-1.2, 1.2), cr * r.range(0.8, 1.1), cr * r.range(0.8, 1.1), cr * r.range(0.8, 1.1), r.range(0, 6))); col.setHSL(0.26 + r.range(-0.03, 0.04), 0.4, r.range(0.14, 0.26)); b.cc.push(col.clone()) }
     // Leafy silhouette instead of three bare balls: a few crossed foliage cards
     // around each crown break up the "lollipop" outline.
     for (let k = 0; k < 6; k++) {
       const a = r.range(0, 6.28), rad = cr * r.range(0.45, 1.1)
       // lower cards flare outward so the crown reads as a canopy, not a ball
       const low = k >= 4 ? 0.14 : 0
-      lf.push(mtx(x + Math.cos(a) * rad * (1 + low), gy + h * (r.range(0.78, 1.0) - low), z + dz + Math.sin(a) * rad * (1 + low), cr * r.range(0.8, 1.25), cr * r.range(0.8, 1.2), 1, a, r.range(-0.5, 0.2)))
+      b.lf.push(mtx(x + Math.cos(a) * rad * (1 + low), gy + h * (r.range(0.78, 1.0) - low), z + dz + Math.sin(a) * rad * (1 + low), cr * r.range(0.8, 1.25), cr * r.range(0.8, 1.2), 1, a, r.range(-0.5, 0.2)))
     }
     if (opts.walk && (opts.allTrees || nearestOnPoly(opts.trails[0].pts, x, z).d < (opts.trails[0].hw + 14))) opts.walk.circle(x, z + dz, tw * 1.05 + 0.1)
   }
@@ -109,23 +119,48 @@ export function scatterForest(G, opts) {
     const dzs = wrap ? [0, wrap.z1 - wrap.z0, wrap.z0 - wrap.z1] : [0]
     const kind = r.next(), s = r.range(0.7, 1.7), ry = r.range(0, 6.28)
     for (const dz of dzs) {
-      const gy = ground(x, z + dz)
-      if (kind < 0.4) fm.push(mtx(x, gy, z + dz, s * 1.3, s * 1.0, s * 1.3, ry))
-      else if (kind < 0.85) gm.push(mtx(x, gy, z + dz, s * 1.1, s * 0.9, s * 1.1, ry))
-      else bushM.push(mtx(x, gy + 0.35 * s, z + dz, 0.9 * s, 0.7 * s, 0.9 * s, ry))
+      const b = bucket(x, z + dz), gy = ground(x, z + dz)
+      if (kind < 0.4) b.fm.push(mtx(x, gy, z + dz, s * 1.3, s * 1.0, s * 1.3, ry))
+      else if (kind < 0.85) b.gm.push(mtx(x, gy, z + dz, s * 1.1, s * 0.9, s * 1.1, ry))
+      else b.bushM.push(mtx(x, gy + 0.35 * s, z + dz, 0.9 * s, 0.7 * s, 0.9 * s, ry))
     }
   }
   const trunkMat = mat({ map: tex.bark(), color: opts.tint || 0xffffff }), leafMat = mat({ map: tex.leaf(), color: 0xffffff })
-  makeInstances(group, g.trunk, trunkMat, tr, null, true)
-  makeInstances(group, g.blob, leafMat, cn, cc, true)
+  const rockMat = mat({ map: tex.stone('#7d7c72'), roughness: 1 })
   const cardMat = (t) => new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 1 })
-  const card2 = (arr, t, sc) => { if (!arr.length) return; const a = arr.map(m => m.clone()); makeInstances(group, g.card, cardMat(t), a); const b = arr.map(m => { const q = new THREE.Matrix4().makeRotationY(Math.PI / 2); return m.clone().multiply(q) }); makeInstances(group, g.card, cardMat(t), b) }
-  card2(fm, tex.fern(), 1); card2(gm, tex.grassBlades(), 1)
-  if (lf.length) card2(lf, tex.foliage(), 1)
-  if (bushM.length) makeInstances(group, g.blob, leafMat, bushM)
-  // rocks
-  const rocks = []; for (let i = 0; i < area * 0.0035; i++) { const x = r.range(x0, x1), z = r.range(z0, z1); if (!farFromTrails(x, z, 0.8)) continue; const s = r.range(0.3, 1.0); rocks.push(mtx(x, ground(x, z) + s * 0.2, z, s, s, s, r.range(0, 6))); if (wrap) { const per = wrap.z1 - wrap.z0; rocks.push(mtx(x, ground(x, z + per) + s * 0.2, z + per, s, s, s, 1)); rocks.push(mtx(x, ground(x, z - per) + s * 0.2, z - per, s, s, s, 2)) } }
-  makeInstances(group, g.rock, mat({ map: tex.stone('#7d7c72'), roughness: 1 }), rocks)
+  // One material per card type for the whole forest (not per chunk).
+  const fernMat = cardMat(tex.fern()), grassMat = cardMat(tex.grassBlades()), foliageMat = cardMat(tex.foliage())
+  const card2 = (cg, arr, material) => {
+    if (!arr.length) return
+    makeInstances(cg, g.card, material, arr.map(m => m.clone()))
+    const q90 = new THREE.Matrix4().makeRotationY(Math.PI / 2)
+    makeInstances(cg, g.card, material, arr.map(m => m.clone().multiply(q90)))
+  }
+  // Rocks are bucketed like everything else so they cull with their cell.
+  for (let i = 0; i < area * 0.0035; i++) {
+    const x = r.range(x0, x1), z = r.range(z0, z1)
+    if (!farFromTrails(x, z, 0.8)) continue
+    const s = r.range(0.3, 1.0)
+    bucket(x, z).rocks.push(mtx(x, ground(x, z) + s * 0.2, z, s, s, s, r.range(0, 6)))
+    if (wrap) {
+      const per = wrap.z1 - wrap.z0
+      bucket(x, z + per).rocks.push(mtx(x, ground(x, z + per) + s * 0.2, z + per, s, s, s, 1))
+      bucket(x, z - per).rocks.push(mtx(x, ground(x, z - per) + s * 0.2, z - per, s, s, s, 2))
+    }
+  }
+  const vegChunks = []
+  for (const b of chunks.values()) {
+    const cg = new THREE.Group()
+    if (b.tr.length) makeInstances(cg, g.trunk, trunkMat, b.tr, null, true)
+    if (b.cn.length) makeInstances(cg, g.blob, leafMat, b.cn, b.cc, true)
+    card2(cg, b.fm, fernMat); card2(cg, b.gm, grassMat); card2(cg, b.lf, foliageMat)
+    if (b.bushM.length) makeInstances(cg, g.blob, leafMat, b.bushM)
+    if (b.rocks.length) makeInstances(cg, g.rock, rockMat, b.rocks)
+    if (!cg.children.length) continue
+    group.add(cg)
+    vegChunks.push({ group: cg, x: b.x, z: b.z })
+  }
+  group.userData.vegChunks = vegChunks
   return group
 }
 
