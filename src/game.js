@@ -147,7 +147,11 @@ function updateVegChunks(cam) {
     const list = L && L.vegChunks
     if (!list) continue
     for (const c of list) {
-      const d = Math.hypot(c.x - cam.x, c.z - cam.z)
+      // Cell centres are level-local; streamed levels are moved/rotated by
+      // Level.place(), so compare in world space.
+      const par = c.group.parent
+      if (par) { _vb.set(c.x, 0, c.z); par.localToWorld(_vb) } else _vb.set(c.x, 0, c.z)
+      const d = Math.hypot(_vb.x - cam.x, _vb.z - cam.z)
       c.group.visible = c.group.visible ? d < 270 : d < 240 // hysteresis
     }
   }

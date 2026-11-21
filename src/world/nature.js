@@ -40,6 +40,9 @@ export function scatterForest(G, opts) {
   // Chunk instances into spatial cells. One forest-wide InstancedMesh has a
   // region-sized bounding sphere, so it is effectively never culled. Small
   // per-cell groups let the frame loop hide distant vegetation entirely.
+  // Cell size is a tuning knob, not a free win: on the HD 620 baseline, 50 m cells cut
+  // triangles 13-58% but raised draw calls (283->477) and CPU submit time with no
+  // change in GPU time (frame is fragment-bound). Kept at 200 until fill cost is fixed.
   const CELL = 200, chunks = new Map()
   const bucket = (x, z) => {
     const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), k = cx + ',' + cz
