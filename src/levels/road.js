@@ -11,7 +11,8 @@ import { tex } from '../world/textures.js'
 import { building, tree as varietyTree, terrainPatch } from '../world/variety.js'
 import { R, nearestOnPoly } from '../core/util.js'
 import { populateHome } from './home.js'
-import { makeChai, makeThali, makeLassi } from '../world/props.js'
+import { addRoadStops } from './roadStops.js'
+import { makeChai, makeThali, makeLassi, makeBiscuit } from '../world/props.js'
 
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, ...o })
 
@@ -19,11 +20,13 @@ export function build(G, opts = {}) {
   const L = new Level(G, 'road')
   G.env.set('day', true)
   // the old forward-running road rotated to run along +x, starting at the far end of our lane
-  const raw = [[-30, 15], [110, 15], [190, 9], [280, 23], [370, 25], [460, 11], [550, -3], [640, 5], [730, 19], [810, 21]]
+  // A longer run of countryside and roadside stops before the forest — the
+  // tail beyond the old end pushes the forest-edge board and kaccha spur later.
+  const raw = [[-30, 15], [110, 15], [190, 9], [280, 23], [370, 25], [460, 11], [550, -3], [640, 5], [730, 19], [810, 21], [900, 16], [990, 23], [1080, 19]]
   const pts = smoothPts(raw, 8)
   const len = polyLen(pts)
   L.roadLen = len; L.pts = pts
-  L.ground(1300, 760, 'grass', 7, 380, 40, 0xe0e8d0)
+  L.ground(1600, 820, 'grass', 7, 460, 40, 0xe0e8d0)
   // The carriageway: four lanes from the house through town, narrowing to two
   // lanes only on the forest approach.
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z))
@@ -52,7 +55,7 @@ export function build(G, opts = {}) {
   const ext = [...pts, { x: la.x + (la.x - lb.x) / ll * 45, z: la.z + (la.z - lb.z) / ll * 45 }]
   L.rideCorr = { pts: ext, hw: HW4 }
   L.walk.corridor(ext, HW4, 'road')
-  L.walk.bound = { x0: -110, z0: -140, x1: 940, z1: 240 }
+  L.walk.bound = { x0: -110, z0: -140, x1: 1240, z1: 260 }
   L.walk.free = true; L.core = [ext]; L.roam = { stray: 62, pits: 10, seed: 17 }
   L.noPit = { x: 60, z: 15, r: 170 }                // no pits in the neighbourhood
   L.projDist = (x, z) => projDist(pts, x, z)
@@ -77,7 +80,7 @@ export function build(G, opts = {}) {
   // house and the township. The old r=110 bubble erased the entire horizon.
   const NO_TREES = [{ x: 0, z: 4, r: 26 }, { x: 60, z: 15, r: 34 }]
   // forest density grows with distance, but the first stretch already has trees
-  const segs = [[45, 180, 0.010], [180, 320, 0.014], [320, 450, 0.018], [450, 600, 0.024], [600, 880, 0.034]]
+  const segs = [[45, 180, 0.010], [180, 320, 0.014], [320, 450, 0.018], [450, 600, 0.024], [600, 880, 0.028], [880, 1100, 0.030]]
   for (const [a, b, d] of segs) {
     const A = side(a, 0), B = side(Math.min(len, b), 0)
     L.add(scatterForest(G, { bounds: [Math.min(A.x, B.x) - 95, Math.min(A.z, B.z) - 95, Math.max(A.x, B.x) + 95, Math.max(A.z, B.z) + 95], trails: [{ pts, hw: HW4 }], density: d * 0.95, seed: Math.floor(a) + 5, walk: L.walk, allTrees: true, avoid: NO_TREES, mode: 'natural', level: L }))
@@ -89,7 +92,7 @@ export function build(G, opts = {}) {
       for (let d = 20; d < 545; d += 10) { const s = side(d, sgn * (hwAt(d) + 1.3)); walk.push({ x: s.x, z: s.z }) }
       if (walk.length > 1) L.ribbon(walk, () => 0.85, 'cement', 2, 0.014, 0xffffff, false)
     }
-    for (let d = 200, n = 0; d < 840; d += 95, n++) {
+    for (let d = 200, n = 0; d < 1010; d += 95, n++) {
       const sgn = n % 2 ? 1 : -1
       const lane = [side(d, 0), side(d + 8, sgn * 18), side(d + 22, sgn * 44)]
       L.ribbon(lane.map(p => ({ x: p.x, z: p.z })), () => 1.5, 'mud', 2, 0.011, 0xffffff, false)
@@ -102,7 +105,7 @@ export function build(G, opts = {}) {
       g.position.set(x, 0, z); L.add(g)
     }
     let k = 0
-    for (let d = 165; d < 860; d += 62) {
+    for (let d = 165; d < 1040; d += 62) {
       const sgn = k % 2 ? 1 : -1, p = side(d, sgn * R.range(26, 46)), col = cropCols[k % cropCols.length]
       const fw = R.range(24, 40), fd = R.range(30, 52)
       terrainPatch(L, p.x, p.z, fw, fd, { color: col, crop: col, rows: 4, ry: p.yaw })
@@ -166,8 +169,8 @@ export function build(G, opts = {}) {
   }
   const sb = signboard('जंगल क्षेत्र · वन विभाग\nTiger / Leopard Zone', '#1f5a34', '#f2f0e0', 3, 1.2); put(sb, 560, hwAt(560) + 2.5)
   const sb2 = signboard('Petrol Pump 1 km →', '#1c3a6a', '#f4f0e0', 2.6, 1.0); put(sb2, 245, hwAt(245) + 3)
-  for (let d = 170; d < 545; d += 24) { const s = side(d, -(hwAt(d) + 1.5)); pole(L, s.x, s.z, 8) }
-  for (let d = 170; d < 521; d += 24) { const a = side(d, -(hwAt(d) + 1.5)), b = side(d + 24, -(hwAt(d + 24) + 1.5)); wires(L, { x: a.x, y: 7.6, z: a.z }, { x: b.x, y: 7.6, z: b.z }, 0.8) }
+  for (let d = 170; d < 950; d += 24) { const s = side(d, -(hwAt(d) + 1.5)); pole(L, s.x, s.z, 8) }
+  for (let d = 170; d < 926; d += 24) { const a = side(d, -(hwAt(d) + 1.5)), b = side(d + 24, -(hwAt(d + 24) + 1.5)); wires(L, { x: a.x, y: 7.6, z: a.z }, { x: b.x, y: 7.6, z: b.z }, 0.8) }
   for (let i = 0; i < 9; i++) { const d = R.range(170, 420); const s = side(d, (hwAt(d) + R.range(5, 15)) * (R.next() < 0.5 ? 1 : -1)); const p = makePalm(R.range(7, 10)); p.position.set(s.x, 0, s.z); L.add(p) }
 
 
@@ -264,13 +267,22 @@ export function build(G, opts = {}) {
       const t = table(1.3, 0.8, 0.75); t.position.set(x, 0, z); g.add(t)
       const c1 = charpai(); c1.scale.setScalar(0.62); c1.rotation.y = Math.PI / 2; c1.position.set(x - 0.95, 0, z); g.add(c1)
       const thali = makeThali(); thali.position.set(x - 0.3, 0.78, z); g.add(thali)
+      const thali2 = makeThali(); thali2.position.set(x + 0.28, 0.78, z + 0.2); thali2.rotation.y = 0.4; g.add(thali2) // extra parathas
       const cup = makeChai(); cup.position.set(x + 0.32, 0.78, z - 0.1); cup.scale.setScalar(0.8); g.add(cup)
+      const cup2 = makeChai(); cup2.position.set(x - 0.42, 0.78, z + 0.28); cup2.scale.setScalar(0.8); g.add(cup2)
+      const l = makeLassi(); l.position.set(x + 0.05, 0.78, z + 0.34); g.add(l)
+      const bis = makeBiscuit(); bis.position.set(x - 0.1, 0.78, z - 0.28); g.add(bis)
     }
-    for (const x of [-1.4, 0, 1.4]) { const cup = makeChai(); cup.position.set(x, 1.02, -2.6); cup.scale.setScalar(0.8); g.add(cup) }
+    for (const x of [-1.8, -1.1, -0.4, 0.4, 1.1, 1.8]) { const cup = makeChai(); cup.position.set(x, 1.02, -2.6); cup.scale.setScalar(0.8); g.add(cup) }
+    for (const x of [-2.1, -0.7, 0.7, 2.1]) { const t = makeThali(); t.position.set(x, 1.02, -2.3); g.add(t) }
     const lassi = makeLassi(); lassi.position.set(-2.1, 0.78, 0.6); g.add(lassi)
+    const lassi2 = makeLassi(); lassi2.position.set(2.4, 0.78, 0.5); g.add(lassi2)
     const board = signboard('DHABA\nParatha · Lassi · Chai', '#a33a1a', '#f6edd0', 3.4, 1.2); board.position.set(0, 0, 4.2); g.add(board)
     put(g, 580, -(hwAt(580) + 3)); L.refs.dhabaTable = world(g, 0.2, 0.8, 0.9); L.refs.dhaba = world(g, 0, 0, 2.6); L.refs.dhabaPark = world(g, 0, 0, 6.5)
     const o = G.addActor('chaiwala'); const w = world(g, 0, 0, -2.0); o.place(w.x, w.z, g.rotation.y); o.sfx = false; L.refs.dhabaMan = o }
+
+  // ---- roadside stops, shops and scenery for the longer run to the forest ----
+  addRoadStops(G, L, { side, put, world, hwAt, NO_TREES })
 
   // ---- the forest edge: the mossy board (d = len - 75) ----
   { const sg = signboard('JUNGLE RESERVE\nENTRY ALLOWED TILL 5:00 PM', '#3a5a34', '#f2f0e0', 3.2, 1.3); const s = put(sg, len - 75, hwAt(len - 75) + 2); sg.rotation.z = 0.04; L.refs.edge = new THREE.Vector3(s.x, 1.2, s.z) }
