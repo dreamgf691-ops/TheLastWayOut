@@ -297,13 +297,14 @@ export function build(G, opts = {}) {
     const spur = smoothPts([
       [s0.x, s0.z], [s0.x + 9, s0.z + 8], [s0.x + 20, s0.z + 24], [s0.x + 14, s0.z + 48],
       [s0.x + 30, s0.z + 72], [s0.x + 44, s0.z + 96], [s0.x + 36, s0.z + 124],
-      [s0.x + 54, s0.z + 152], [s0.x + 62, s0.z + 176]
+      [s0.x + 54, s0.z + 152], [s0.x + 62, s0.z + 176], [s0.x + 68, s0.z + 194]
     ], 6)
-    // Raw orange-brown forest soil: wide exposed shoulders and a packed track.
-    L.ribbon(spur, () => 7.2, 'earthFloor', 5, 0.010, 0xc2703a, false)
-    L.ribbon(spur, () => 3.4, 'earthFloor', 4, 0.013, 0xb45a2b, false)
+    // Mud-brown forest track: wide packed shoulders and a darker wheel path.
+    L.ribbon(spur, () => 7.2, 'mud', 5, 0.010, 0x8d6b4a, false)
+    L.ribbon(spur, () => 3.4, 'mud', 4, 0.013, 0x7a5a3d, false)
     L.walk.corridor(spur, 3.6, 'kaccha')
     L.kaccha = spur
+    if (L.core) L.core.push(spur) // show the dirt track on the minimap / full map
     L.refs.kacchaStart = new THREE.Vector3(s0.x, 1, s0.z)
     const kEnd = spur[spur.length - 1]
     L.refs.kacchaEnd = new THREE.Vector3(kEnd.x, 1, kEnd.z)
@@ -316,7 +317,7 @@ export function build(G, opts = {}) {
     // Bare earth patches where the forest floor has been torn up — the orange
     // soil should read as raw ground, not a neatly painted road.
     {
-      const soilMat = new THREE.MeshStandardMaterial({ map: tex.earthFloor(), color: 0xb45a2b, roughness: 1, side: THREE.DoubleSide })
+      const soilMat = new THREE.MeshStandardMaterial({ map: tex.mud(), color: 0x7a5a3d, roughness: 1, side: THREE.DoubleSide })
       for (let i = 6; i < spur.length - 3; i += 4) {
         const q = spur[i], a = spur[i - 1], b = spur[i + 1]
         const dx = b.x - a.x, dz = b.z - a.z, ll = Math.hypot(dx, dz) || 1

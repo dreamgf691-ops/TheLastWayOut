@@ -11,7 +11,9 @@ export function build(G, opts = {}) {
   G.env.set(opts.env || 'day', true)
   // The entry bends through the trees instead of cutting straight across an
   // open field — the board should feel like a threshold into the forest.
-  const entry = [[0, -34], [2, -18], [-3, -2], [4, 18], [-2, 38], [0, 60]]
+  // The first point reaches back past the handoff so this ribbon overlaps the
+  // end of the road level's dirt track — no visible seam when the level streams.
+  const entry = [[0, -50], [0, -34], [2, -18], [-3, -2], [4, 18], [-2, 38], [0, 60]]
   const toBamboo = [[0, 60], [-22, 80], [-46, 104]]
   // A short spur turns off the approach into a parking bay tucked among the
   // trees — the bike is kept well away from the main track and the camp.
@@ -19,8 +21,8 @@ export function build(G, opts = {}) {
   const L = forestLevel(G, {
     name: 'camp',
     trails: [
-      { pts: entry, hw: 3.4, tex: 'earthFloor', color: 0xb45a2b, name: 'entry' },
-      { pts: parkSpur, hw: 2.4, tex: 'earthFloor', color: 0xb45a2b, name: 'park' },
+      { pts: entry, hw: 3.4, tex: 'mud', color: 0x7a5a3d, name: 'entry' },
+      { pts: parkSpur, hw: 2.4, tex: 'mud', color: 0x7a5a3d, name: 'park' },
       { pts: toBamboo, hw: 1.8, name: 'toBamboo' }
     ],
     bounds: [-110, -40, 110, 160], density: 0.05, seed: 71, groundSize: [320, 320, 0, 60],
@@ -28,9 +30,9 @@ export function build(G, opts = {}) {
     freeRoam: { stray: 60, pits: 8 }
   })
   L.entryPts = L.trails[0].pts
-  clearing(L, 0, 62, 16, 'camp', 'earthFloor', 5)
+  clearing(L, 0, 62, 16, 'camp', 'mud', 5)
   // Parking bay, off the road and behind the trees.
-  clearing(L, 18, 12, 6, 'park', 'earthFloor', 4)
+  clearing(L, 18, 12, 6, 'park', 'mud', 4)
   {
     const sg = signboard('BIKE PARKING →', '#7a5a2a', '#f4eed8', 2.2, 0.8)
     sg.position.set(6.6, 0, 10.5); sg.rotation.y = -0.9; L.add(sg)

@@ -99,17 +99,26 @@ export class Level {
     const rs = rot(this.spawn.x, this.spawn.z)
     const dx = x - rs.x, dz = z - rs.z
     this.group.rotation.y += ry; this.group.position.x += dx; this.group.position.z += dz
+    // Forest levels share the same point OBJECTS between trails, core arrays,
+    // entryPts and walk corridors. Track points (not just arrays) so a streamed
+    // level's coordinates are not shifted twice.
+    const seenArr = new Set(), seenPts = new WeakSet()
     const apply = (p) => {
       if (!p) return
       if (Array.isArray(p)) {
         if (typeof p[0] !== 'number') return
+        if (seenArr.has(p)) return
+        seenArr.add(p)
         if (p.length === 2) { const r = rot(p[0], p[1]); p[0] = r.x + dx; p[1] = r.z + dz }
         else { const r = rot(p[0], p[2]); p[0] = r.x + dx; p[2] = r.z + dz }
       } else if (typeof p === 'object' && typeof p.x === 'number' && typeof p.z === 'number') {
+        if (seenPts.has(p)) return
+        seenPts.add(p)
         const r = rot(p.x, p.z); p.x = r.x + dx; p.z = r.z + dz
       }
     }
-    for (const co of this.walk.corr) for (const p of co.pts) apply(p)
+    const seen = new Set() // shared point arrays must be transformed only once
+    for (const co of this.walk.corr) { seen.add(co.pts); for (const p of co.pts) apply(p) }
     for (const d of this.walk.discs) apply(d)
     for (const d of this.walk.circles) apply(d)
     const rect = (r) => {
@@ -134,7 +143,15 @@ export class Level {
       if (typeof f === 'function') this[k] = (wx, wz, ...rest) => { const p = inv(wx, wz); return f(p.x, p.z, ...rest) }
     }
     apply(this.spawn)
-    const points = (v) => { if (Array.isArray(v)) for (const p of v) apply(p) }
+    // Forest levels put the SAME point arrays in trails[].pts and core[].
+    // Transform each array only once, or streamed levels shift twice and their
+    // surface / minimap / trail coordinates end up far from the actual meshes.
+    const points = (v) => {
+      if (!v || seen.has(v)) return
+      seen.add(v)
+      if (Array.isArray(v)) for (const p of v) apply(p)
+      else apply(v)
+    }
     for (const t of this.trails || []) points(t.pts)
     if (Array.isArray(this.core)) for (const poly of this.core) points(poly)
     points(this.pts); points(this.entryPts)
