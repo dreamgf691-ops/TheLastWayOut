@@ -72,6 +72,9 @@ export async function ch1(s) {
   G.hasTiffin = true; ui.toast('Mummy ne biscuit ka tiffin diya [ic:tiffin] (I — inventory)', 3.4)
   await N('(tiffin jeb mein rakhkar) Theek hai mummy, sambhal ke rakhunga.', '(pocketing the tiffin) Okay, Mom, I\'ll keep it safe.')
   G.preload(['village', 'night', 'escort'])
+  // Give the player a moment to talk to her again before she heads to the
+  // kitchen — otherwise she walks off the instant the scripted line ends.
+  await wait(2.6)
   // She has a kitchen to get back to: walk her out of the room and into the
   // kitchen, then leave her facing the stove. No camera cut — she just goes.
   mom.look(null)
