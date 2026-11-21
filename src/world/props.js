@@ -29,8 +29,10 @@ export function makeBiscuit() {
 // insists the drink stays ordinary.
 export function makeSharbat(fill = 0.62) {
   const g = new THREE.Group()
-  const glass = add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.043, 0.14, 20, 1, true), STEEL))
-  glass.material.side = THREE.DoubleSide
+  // This tumbler is open-ended, so it needs DoubleSide. Use a dedicated clone:
+  // mutating the shared STEEL would silently flip every other steel prop.
+  const glassMat = STEEL.clone(); glassMat.side = THREE.DoubleSide
+  const glass = add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.043, 0.14, 20, 1, true), glassMat))
   add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.043, 0.008, 20), STEEL_D), 0, -0.07, 0)
   add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.049, 0.049, 0.007, 20), STEEL), 0, 0.069, 0)
   const liquid = add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.041, 0.14 * fill, 20), M('#8e1f28', { roughness: 0.25, metalness: 0.05 })), 0, -0.07 + 0.07 * fill, 0)

@@ -321,7 +321,8 @@ export function build(G, opts = {}) {
   let passed = false
   L.updaters.push(() => {
     const sc = G.scooter, pl = sc && G.player.mode === 'ride' ? sc.chassis.position : G.player.pos
-    G.env.set('day')
+    // The initial daytime mood is applied once on level entry (see env set above).
+    // Do not force it every frame here: story, weather and horror need to own mood.
     const pr = projDist(pts, pl.x, pl.z) / len
     if (!passed && pr > 0.16) { passed = true; const a = side(120, -1.4), b = side(10, -1.4); G.audio.passBy({ x: a.x, y: 1, z: a.z }, { x: b.x, y: 1, z: b.z }, 5, 'truck') }
   })

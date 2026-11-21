@@ -361,6 +361,17 @@ export function buildHuman(o = {}) {
       head.position.y = neckLen + Math.sin(this.t * 1.9 + 0.4) * 0.005
       if (hairCap) hairCap.rotation.z = Math.sin(this.t * 2.3) * (0.008 + w * 0.02) - head.rotation.z * 0.3
 
+      // Neutralise pose-owned transforms. The branches below write only the
+      // channels they care about; without a clean base, a value written by a
+      // previous pose (chest.x/y, hips.y, shoulder.z, foot.x) survives into the
+      // next pose and the final blend eases toward that stale value — drift.
+      // This runs after the head-sway line above so it still sees last frame's
+      // chest yaw, and before every sit/walk/action branch.
+      chest.rotation.x = 0; chest.rotation.y = 0
+      hips.rotation.y = 0
+      legs.forEach(l => { l.foot.rotation.x = 0 })
+      arms.forEach(a => { a.shoulder.rotation.z = 0 })
+
       if (sit) {
         body.position.y = -0.3 * s
         legs.forEach(l => { l.thigh.rotation.x = -1.4; l.knee.rotation.x = 1.5; l.ankle.rotation.x = 0.2 })
@@ -417,8 +428,12 @@ export function buildHuman(o = {}) {
         arms[1].shoulder.rotation.x = (sit ? -0.35 : -0.7) - lift * 0.55
         arms[1].elbow.rotation.x = (sit ? -0.9 : -1.35) - lift * 0.5
       }
+      // Absolute look target: never add the bite nod onto head.rotation.x, or
+      // the damp below only partially removes it each frame and the pitch
+      // ratchets toward ~0.98 rad instead of the intended 0.13 rad nod.
+      let lookPitch = clamp(this.lookX, -0.6, 0.6)
       if (this._bite > 0.4) {
-        head.rotation.x += this._bite * 0.13
+        lookPitch = clamp(lookPitch + this._bite * 0.13, -0.8, 0.8)
         mouthMesh.visible = this.lod.level === 2
         mouthMesh.scale.y = 0.4 + Math.sin(this.t * 14) * 0.3
       } else {
@@ -440,7 +455,7 @@ export function buildHuman(o = {}) {
         arms.forEach(a => { a.shoulder.rotation.z += Math.sin(this.t * 41) * 0.02 * this.tremble })
       } else chest.rotation.z = damp(chest.rotation.z, 0, 8, dt)
       head.rotation.y = damp(head.rotation.y, clamp(this.lookY || this.look, -1.1, 1.1), 7, dt)
-      head.rotation.x = damp(head.rotation.x, clamp(this.lookX, -0.6, 0.6), 7, dt)
+      head.rotation.x = damp(head.rotation.x, lookPitch, 7, dt)
       const kb = 1 - Math.exp(-dt * (w > 0.25 ? 16 : 10))
       const bl = (a, b) => a + (b - a) * kb
       body.position.y = bl(old.bodyY, body.position.y)

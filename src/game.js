@@ -122,6 +122,8 @@ G.dropQuality = function () {
 G.resize = function () { const w = innerWidth, h = innerHeight; G.renderer.setSize(w, h, false); G.camera.aspect = w / h; G.camera.updateProjectionMatrix() }
 G.setGfx = function (q) {
   G.cfg.gfx = q
+  // A manual quality change re-arms the watchdog.
+  G._qaDone = false; G._qa = null
   // Software renderers (no GPU / SwiftShader / remote desktop) choke on the old
   // med defaults: 2000+ draw calls and 2M triangles per frame. Keep the scene
   // readable but make the default profile playable; 'high' keeps the full
@@ -163,7 +165,7 @@ G.abort = function () {
   rej.forEach(x => x.rej('abort')); if (G._choiceRej) G._choiceRej('abort')
   G.interacts.forEach(i => i.rej && i.rej('abort')); G.interacts = []
 }
-G.beginRun = function () { G.stopped = false; vm.reset(); horror.reset() }
+G.beginRun = function () { G.stopped = false; vm.reset(); horror.reset(); G._qaDone = false; G._qa = null; G._frameTimes = null; G.lastRaw = 0 }
 
 // ---------------- clock ----------------
 G.setClock = function (h, frozen = false, show = true) { G.time = h; G.clockFrozen = frozen; G.clockShow = show; ui.clock(fmtClock(h), frozen, show) }
@@ -623,13 +625,20 @@ function loop(now) {
   requestAnimationFrame(loop)
   const raw = (now - last) / 1000
   let dt = Math.min(0.05, raw); last = now
+  // Keep wall-clock frame time separate from the capped simulation dt:
+  // diagnostics and adaptive quality must see real frame pacing, not a 20 fps floor.
+  G.lastRaw = raw > 0 && raw < 5 ? raw : 0
+  if (G.lastRaw) { const ft = G._frameTimes || (G._frameTimes = []); ft.push(G.lastRaw); if (ft.length > 120) ft.shift() }
   // FPS watchdog: one-shot auto downgrade so a weak / software GPU can still
   // play instead of spending all its time generating and rasterising models.
-  if (G.level && !G.paused && !G.fastSim && raw > 0 && raw < 30 && !G._qaDone && G.cfg.gfx !== 'low') {
+  // Ignore the first 3 s of a level: shader compilation, PBR decode and static
+  // merging create multi-second load stalls that are not gameplay frame time.
+  if (G.level && G.level.t > 3 && !G.paused && !G.fastSim && raw > 0 && raw < 0.5 && !G._qaDone && G.cfg.gfx !== 'low') {
     const qa = G._qa || (G._qa = { t: 0, n: 0 })
     qa.t += raw; qa.n++
-    // React to a single pathological frame (>250 ms) or a 3 s window <20 fps.
-    if (qa.t >= 3 || raw > 0.25) {
+    // Require a meaningful sample before deciding (>=30 frames, >=3 s for a
+    // window; >=30 frames for a single pathological >250 ms frame).
+    if (qa.n >= 30 && (qa.t >= 3 || raw > 0.25)) {
       if (qa.n / qa.t < 20) { G.dropQuality(); ui.toast('Graphics lowered automatically for smoother play · Settings to restore', 5) }
       G._qaDone = true
     }
@@ -722,7 +731,22 @@ G.step = function (dt) {
   updateInteract(dt)
   updateCamera(dt)
   nav.update(dt)
-  if (G._dbg) { G._fps = (G._fps || 60) * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.05; const r = G.renderer.info.render; document.getElementById('dbg').textContent = `fps ${G._fps.toFixed(0)}  calls ${r.calls}  tris ${(r.triangles / 1000).toFixed(0)}k  ${lod.stats()}\nphys ${G.world.bodies.length} bodies / ${G.world.contacts.length} contacts / 120Hz\nlevel ${L.name}  t ${G.time.toFixed(2)}\npos ${p.pos.x.toFixed(1)}, ${p.pos.z.toFixed(1)}  yaw ${p.yaw.toFixed(2)}\ngoal ${G.goal ? G.goal.label : '-'}` }
+  if (G._dbg) {
+    // Diagnostics use uncapped wall-clock frame time; simulation dt is clamped.
+    const rw = G.lastRaw || 0
+    G._fps = G._fps === undefined ? (rw ? 1 / rw : 60) : G._fps * 0.94 + (rw ? 1 / rw : 0) * 0.06
+    const r = G.renderer.info.render, mem = G.renderer.info.memory
+    const ft = (G._frameTimes || []).slice().sort((a, b) => a - b)
+    const pct = q => ft.length ? ft[Math.min(ft.length - 1, Math.floor(q * ft.length))] * 1000 : 0
+    let lights = 0, shadowLights = 0
+    G.scene.traverse(o => { if (o.isLight) { lights++; if (o.castShadow) shadowLights++ } })
+    document.getElementById('dbg').textContent =
+      `fps ${G._fps.toFixed(0)}  raw ${(rw * 1000).toFixed(1)}ms  calls ${r.calls}  tris ${(r.triangles / 1000).toFixed(0)}k  ${lod.stats()}\n` +
+      `frame p50 ${pct(.5).toFixed(1)}ms  p95 ${pct(.95).toFixed(1)}ms  p99 ${pct(.99).toFixed(1)}ms\n` +
+      `phys ${G.world.bodies.length} bodies / ${G.world.contacts.length} contacts / ${hz}Hz  preset ${G.cfg.gfx}  scale ${G.renderer.getPixelRatio().toFixed(2)}\n` +
+      `lights ${lights} (shadow ${shadowLights})  geo ${mem.geometries}  tex ${mem.textures}  prog ${G.renderer.info.programs ? G.renderer.info.programs.length : 0}\n` +
+      `level ${L.name}  t ${G.time.toFixed(2)}\npos ${p.pos.x.toFixed(1)}, ${p.pos.z.toFixed(1)}  yaw ${p.yaw.toFixed(2)}\ngoal ${G.goal ? G.goal.label : '-'}`
+  }
   updateAudioState(dt)
   G.tickClock(dt, G.clockRate || 0)
   // fear / tired smoothing
