@@ -766,7 +766,14 @@ G.step = function (dt) {
   if (!L) return
   if (G._walkthroughT > 0) G._walkthroughT -= dt
   // timers
-  for (let i = G.timers.length - 1; i >= 0; i--) { const t = G.timers[i]; t.t -= dt * (G.timeScale || 1); if (t.skippable) { t.el += dt; if (t.el > 0.5 && (input.hit('Space') || input.hit('Enter') || input.hit('KeyE'))) t.t = 0 } if (t.t <= 0) { G.timers.splice(i, 1); t.res() } }
+  // A single skip press also fast-forwards the lines queued right after it,
+  // instead of demanding one keypress per subtitle.
+  if ((input.hit('Space') || input.hit('Enter') || input.hit('KeyE'))) G._talkSkipUntil = performance.now() + 900
+  for (let i = G.timers.length - 1; i >= 0; i--) {
+    const t = G.timers[i]; t.t -= dt * (G.timeScale || 1)
+    if (t.skippable) { t.el += dt; if (t.el > 0.5 && G._talkSkipUntil > performance.now()) t.t = 0 }
+    if (t.t <= 0) { G.timers.splice(i, 1); t.res() }
+  }
   for (let i = G.untils.length - 1; i >= 0; i--) { const u = G.untils[i]; u.el += dt; let ok = false; try { ok = u.fn() } catch (e) { console.error(e) } if (ok || (u.t && u.el >= u.t)) { G.untils.splice(i, 1); u.res(ok) } }
   // player
   playerUpdate(dt)
@@ -856,7 +863,7 @@ function rideBound(sc) {
   const L = G.level
   if (L.walk.free) { // free roam: only trees / props are solid
     const c = sc.chassis, q = { x: c.position.x, z: c.position.z }; L.walk.resolve(q, 0.55)
-    if (L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.toast('Yahan se aage raasta band hai · The way is blocked', 2.4) }
+    if (p.canMove && L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.toast('Yahan se aage raasta band hai · The way is blocked', 2.4) }
     if (Math.abs(q.x - c.position.x) + Math.abs(q.z - c.position.z) > 1e-4) { c.position.x = q.x; c.position.z = q.z; c.velocity.x *= 0.35; c.velocity.z *= 0.35; if (!G._bonkT || performance.now() - G._bonkT > 600) { G._bonkT = performance.now(); audio.thud(null, 0.5); G.camShake(0.3) } }
     return
   }
@@ -922,7 +929,9 @@ function playerUpdate(dt) {
   const tv = Math.hypot(mx, mz) * sp; p.vel = damp(p.vel, tv, 10, dt)
   const nx = p.pos.x + mx * sp * dt, nz = p.pos.z + mz * sp * dt
   const np = { x: nx, z: nz }; L.walk.resolve(np, 0.33)
-  if (L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.reason('Aage ghana andhera jungle hai — is raaste se aage koi rasta nahi, wapas chalna padega') }
+  // Only warn on a real, player-driven boundary hit — never on the scripted
+  // intro / a stationary clamp, which produced a spurious red warning at start.
+  if (p.canMove && mag > 0.001 && L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.reason('Aage ghana andhera jungle hai — is raaste se aage koi rasta nahi, wapas chalna padega') }
   if (G.scooter && p.push) { /* scooter is a collider while pushing */ }
   else if (G.scooter && !p.push) { const c = G.scooter.chassis.position; const dx = np.x - c.x, dz = np.z - c.z, d = Math.hypot(dx, dz); if (d < 1.05) { const k = 1.05 / (d || 1e-3); np.x = c.x + dx * k; np.z = c.z + dz * k } }
   p.pos.x = np.x; p.pos.z = np.z

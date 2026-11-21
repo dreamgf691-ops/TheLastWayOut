@@ -26,6 +26,7 @@ export async function ch1(s) {
   const eye = new THREE.Vector3(p0.pos.x, p0.eyeH, p0.pos.z), V3 = (x, y, z) => new THREE.Vector3(x, y, z)
   await startScene(0.2)
   ui.titleCard('THE LAST WAY OUT', 'Ek aam din', '10:15 AM · Sunday', 5.2)
+  ui.toast('Space / E — scene aur baat skip kar sakte hain · Skip scene / dialogue', 5)
   // The opening shots and Mummy's dialogue are idle time with nothing to build:
   // warm the next level modules in the background so later cuts are instant.
   G.preload(['road', 'camp', 'bamboo'])

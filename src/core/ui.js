@@ -23,6 +23,8 @@ class UI {
   async say(who, hi, en, opts = {}) {
     const mode = this.subMode, len = (hi || '').length
     let dur = opts.dur || Math.max(1.6, 0.9 + len * 0.05)
+    const skipping = !!this.G._talkSkipUntil && this.G._talkSkipUntil > performance.now()
+    if (skipping) dur = 0.05
     // Character selection swaps the two friends' on-screen names only;
     // clip lookup and lip-sync keep the original speaker id.
     const shown = this.playerChar === 'Nishant' && who === 'Nishan' ? 'Nishant'
@@ -35,7 +37,7 @@ class UI {
     else { $('subs-hi').textContent = mode === 'off' ? '' : hi; $('subs-en').textContent = mode === 'hi' || mode === 'off' ? '' : (en || '') }
     $('subs').classList.toggle('show', mode !== 'off')
     let clip = null
-    if (opts.voice !== false) {
+    if (opts.voice !== false && !skipping) {
       clip = await this.clipFor(who, hi, opts.id)
       if (clip) { audio.stopVoice(); this._cur = audio.playClip(clip, opts.pos || null, opts.vol ?? 1); dur = Math.max(clip.duration + 0.25, 0.9); this.G.speaking = { who, h: this._cur } }
       else if (opts.voice !== false && this.voiceLang !== 'off' && audio.ctx && this.lines && !this.lines[opts.id || lineId(who, hi)]) dur = dur
