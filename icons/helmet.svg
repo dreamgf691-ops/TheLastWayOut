@@ -1,10 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-
-<path d="M8 34C8 20 15 10 24 10s16 10 16 24v4H8z" fill="#3a414a"/>
-<path d="M10 23c4-4 9-6 14-6s10 2 14 6l-2 8H12z" fill="#5a636d"/>
-<path d="M8 33h32v5H8z" fill="#14181e"/>
-<rect x="19" y="35" width="10" height="2.6" rx="1.3" fill="#5a636d"/>
-<circle cx="10" cy="31" r="1.8" fill="#8b949e"/>
-<circle cx="38" cy="31" r="1.8" fill="#8b949e"/>
-
+<!-- full-face helmet, side profile facing right -->
+<!-- shell: rounded crown at back, tapering to the chin bar at front -->
+<path d="M9 34c0-12 6-22 16-22 8 0 14 6 15 14l1 5-2 7-4 1-20 1-6-2z" fill="#3a414a"/>
+<!-- upper crown highlight layer -->
+<path d="M11 32c1-10 6-18 14-18 7 0 12 5 14 12-4-6-9-9-15-9-6 0-11 4-13 15z" fill="#5a636d"/>
+<!-- visor opening (dark) cut into the front-right -->
+<path d="M30 18c4 1 7 5 8 10l-1 5-8 1-2-6 3-10z" fill="#14181e"/>
+<!-- visor glass -->
+<path d="M30.5 19.5c3 1 5.5 4 6.5 8l-1 4-6.5.8-1.5-5 2.5-7.8z" fill="#2b323a"/>
+<!-- chin bar / jaw -->
+<path d="M31 34l9-1 1 4-3 3-8 .5-3-3z" fill="#2b323a"/>
+<!-- neck roll opening at bottom-back -->
+<path d="M10 34c4 1 12 1 20 0l-2 4-16 .5z" fill="#14181e"/>
+<!-- vent detail on crown -->
+<path d="M20 16h5" stroke="#8b949e" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="34" cy="31" r="1.8" fill="#8b949e"/>
 </svg>
