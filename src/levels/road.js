@@ -285,7 +285,7 @@ export function build(G, opts = {}) {
   addRoadStops(G, L, { side, put, world, hwAt, NO_TREES })
 
   // ---- the forest edge: the mossy board (d = len - 75) ----
-  { const sg = signboard('JUNGLE RESERVE\nENTRY ALLOWED TILL 5:00 PM', '#3a5a34', '#f2f0e0', 3.2, 1.3); const s = put(sg, len - 75, hwAt(len - 75) + 2); sg.rotation.z = 0.04; L.refs.edge = new THREE.Vector3(s.x, 1.2, s.z) }
+  { const sg = signboard('JUNGLE RESERVE · CAMP SITE →\nENTRY ALLOWED TILL 5:00 PM', '#3a5a34', '#f2f0e0', 3.2, 1.3); const s = put(sg, len - 75, hwAt(len - 75) + 2); sg.rotation.z = 0.04; L.refs.edge = new THREE.Vector3(s.x, 1.2, s.z) }
 
   // ---- the reserve board and the dirt track that runs deep into the forest ----
   {
@@ -327,7 +327,7 @@ export function build(G, opts = {}) {
         patch.receiveShadow = true; L.add(patch)
       }
     }
-    for (const [q, label] of [[spur[2], 'KACCHA RASTA · CAMP SITE →'], [spur[18], 'CAMP SITE →'], [spur[38], 'JUNGLE RESERVE\nNO ENTRY AFTER 5 PM']]) {
+    for (const [q, label] of [[spur[2], 'KACCHA RASTA →'], [spur[10], 'RESERVED FOREST\nCAMP SITE AHEAD'], [spur[22], 'CAMP SITE →'], [spur[38], 'JUNGLE RESERVE\nNO ENTRY AFTER 5 PM']]) {
       if (!q) continue
       const sg = signboard(label, '#7a5a2a', '#f4eed8', 2.6, 0.9); sg.position.set(q.x + 4.8, 0, q.z); sg.rotation.y = -0.6; L.add(sg)
     }

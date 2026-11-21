@@ -38,9 +38,11 @@ export async function ch2(s) {
   ui.objective('Camp ke paas parking tak · Ride to the parking spot')
   await gate(() => G.distToPlayer(L.refs.park.x, L.refs.park.z) < 10, () => snapTo(L.refs.park.x, L.refs.park.z), 0, [L.refs.park.x, L.refs.park.z, 'Parking · Park the bike'])
   if (G.scooter) { G.scooter.park(); if (G.comp) { G.comp.attach = null } }
-  await N('Bike yahin park. Ab thoda chalke andar.', 'Park the bike here. Now a short walk in.', { dur: 3 })
+  await N('Bike yahin, raaste se hata kar. Ab wapas trail par.', 'Bike is here, well off the track. Back to the trail now.', { dur: 3.4 })
   ui.objective('B se utro · Dismount (B)')
   await gate(() => G.player.mode !== 'ride', () => {}, 0)
+  caption('[Walking back to the earth track. The bike stays hidden in the trees behind you.]', 4)
+  await gate(() => G.distToPlayer(4, 10) < 6, () => snapTo(4, 10), 0, [4, 10, 'Wapas trail par · Back to the track'])
   caption('[The trail bends between the trunks. A motorbike hums somewhere ahead, then voices.]', 5)
   await N('Sun raha hai? Koi hai.', 'Can you hear that? Someone is here.', { dur: 2.6 })
   ui.objective('Andar tak · Follow the forest trail')

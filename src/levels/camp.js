@@ -1,7 +1,7 @@
 // The campsite: a clearing with a stone fireplace, tents, a bench, a stream, a bamboo grove behind it and a big sal tree
 // (with the bikes) sixty steps away at the far edge. Day first; the story turns the weather.
 import * as THREE from 'three'
-import { forestLevel, clearing, nightTick } from '../world/common.js'
+import { forestLevel, clearing, nightTick, smoothPts } from '../world/common.js'
 import { scatterBamboo, makeSiris, makeLog } from '../world/nature.js'
 import { signboard, bx, motorbike } from '../world/build.js'
 import { tex } from '../world/textures.js'
@@ -13,20 +13,32 @@ export function build(G, opts = {}) {
   // open field — the board should feel like a threshold into the forest.
   const entry = [[0, -34], [2, -18], [-3, -2], [4, 18], [-2, 38], [0, 60]]
   const toBamboo = [[0, 60], [-22, 80], [-46, 104]]
-  const L = forestLevel(G, { name: 'camp', trails: [{ pts: entry, hw: 3.4, tex: 'earthFloor', color: 0xb45a2b, name: 'entry' }, { pts: toBamboo, hw: 1.8, name: 'toBamboo' }], bounds: [-110, -40, 110, 160], density: 0.032, seed: 71, groundSize: [320, 320, 0, 60], avoid: [{ x: 0, z: 62, r: 17 }, { x: 3, z: 22, r: 9 }, { x: 36, z: 92, r: 8 }, { x: -30, z: 100, r: 14 }], freeRoam: { stray: 60, pits: 8 } })
+  // A short spur turns off the approach into a parking bay tucked among the
+  // trees — the bike is kept well away from the main track and the camp.
+  const parkSpur = smoothPts([[4, 10], [9, 11], [14, 12], [18, 12]], 4)
+  const L = forestLevel(G, {
+    name: 'camp',
+    trails: [
+      { pts: entry, hw: 3.4, tex: 'earthFloor', color: 0xb45a2b, name: 'entry' },
+      { pts: parkSpur, hw: 2.4, tex: 'earthFloor', color: 0xb45a2b, name: 'park' },
+      { pts: toBamboo, hw: 1.8, name: 'toBamboo' }
+    ],
+    bounds: [-110, -40, 110, 160], density: 0.05, seed: 71, groundSize: [320, 320, 0, 60],
+    avoid: [{ x: 0, z: 62, r: 17 }, { x: 18, z: 12, r: 11 }, { x: 36, z: 92, r: 8 }, { x: -30, z: 100, r: 14 }],
+    freeRoam: { stray: 60, pits: 8 }
+  })
   L.entryPts = L.trails[0].pts
   clearing(L, 0, 62, 16, 'camp', 'earthFloor', 5)
-  // The ride ends in a small parking clearing outside the camp. From here the
-  // player dismounts and walks the last stretch to the fire.
-  clearing(L, 3, 22, 7, 'park', 'earthFloor', 4)
+  // Parking bay, off the road and behind the trees.
+  clearing(L, 18, 12, 6, 'park', 'earthFloor', 4)
   {
     const sg = signboard('BIKE PARKING →', '#7a5a2a', '#f4eed8', 2.2, 0.8)
-    sg.position.set(7.4, 0, 23); sg.rotation.y = -0.7; L.add(sg)
+    sg.position.set(6.6, 0, 10.5); sg.rotation.y = -0.9; L.add(sg)
+    const sg2 = signboard('CAMP SITE →', '#7a5a2a', '#f4eed8', 2, 0.8)
+    sg2.position.set(-3.6, 0, 6); sg2.rotation.y = Math.PI - 0.15; L.add(sg2)
   }
-  L.refs.park = { x: 3, z: 22, yaw: 0 }
-  // entry signboards
-  const sb = signboard('JUNGLE RESERVE\nENTRY ALLOWED TILL 5:00 PM', '#3a5a34', '#f2f0e0', 3, 1.2); sb.position.set(4.2, 0, -18); sb.rotation.y = Math.PI + 0.1; L.add(sb)
-  const sb2 = signboard('CAMP SITE →', '#7a5a2a', '#f4eed8', 2, 0.8); sb2.position.set(-3.6, 0, 6); sb2.rotation.y = Math.PI - 0.15; L.add(sb2)
+  L.refs.park = { x: 18, z: 12, yaw: Math.PI / 2 }
+  // The reserve board is on the approach road outside; here only trail signs.
   const sb3 = signboard('Jungle ke raaste ka dhyan rakhein', '#2a2a2a', '#f4eed8', 2.4, 0.8); sb3.position.set(-4.5, 0, 52); sb3.rotation.y = Math.PI - 0.3; L.add(sb3)
   L.refs.firePit = { x: 0, z: 60 }                 // the old blackened stone fireplace (fire.populate builds it)
   // the stone with the scratched drawing
@@ -58,7 +70,7 @@ export function build(G, opts = {}) {
   // When streamed in from the road the player is still riding; the scooter is
   // carried in world space and the story parks it at this spot. Only a direct
   // chapter-2 start needs a bike created here.
-  L.refs.bikePos = new THREE.Vector3(3, 0.8, 22)
+  L.refs.bikePos = new THREE.Vector3(18, 0.8, 12)
   if (!G.scooter) G.addScooter(L, 3, 22, 0)
   L.spawn = { x: 0, z: -20, yaw: 0 }
   L.surface = (x, z) => (Math.hypot(x, z - 62) < 15 ? 'dirt' : 'grass')
