@@ -18,9 +18,16 @@ export const PRESETS = {
 export const SETTING_CLASS = {
   gfx: 'live', preset: 'live', auto: 'live',
   renderScale: 'live', shadows: 'live', shadowSize: 'live', rain: 'live',
-  effects: 'live', viewDistance: 'live', lightBudget: 'live',
-  density: 'rebuild', foliage: 'rebuild', anisotropy: 'rebuild', textureQuality: 'rebuild',
-  antialias: 'restart', powerPreference: 'restart'
+  viewDistance: 'live', lightBudget: 'live',
+  // foliage hides/shows live and is also applied to every newly built level.
+  foliage: 'live',
+  // density is read when a level is built, so only the next level picks it up.
+  density: 'rebuild',
+  // NOT IMPLEMENTED yet: stored but nothing consumes them. Texture anisotropy is
+  // fixed at texture creation; changing it needs a texture re-upload.
+  effects: 'not-implemented', anisotropy: 'not-implemented', textureQuality: 'not-implemented',
+  // Fixed at renderer / Env construction.
+  antialias: 'restart', powerPreference: 'restart', rainBufferSize: 'restart'
 }
 
 export function detectCapabilities(renderer) {

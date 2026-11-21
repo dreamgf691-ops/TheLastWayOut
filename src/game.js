@@ -26,7 +26,12 @@ import { chat } from './core/chat.js'
 import { el, setOpacity, setText, setClass, setChildWidth } from './core/dom.js'
 import { PRESETS, detectCapabilities } from './core/quality.js'
 import * as lightRegistry from './core/lights.js'
+import * as adaptive from './core/adaptive.js'
 
+// One physics configuration for EVERY graphics preset: quality settings must never
+// change gameplay feel (scooter, push, collisions). 60 Hz is what the default
+// Medium preset has always run (runtime sanity check recorded in the milestone report).
+const PHYSICS = { hz: 60, maxSub: 5, iterations: 12 }
 const LEVELS = import.meta.glob('./levels/*.js')
 // reusable scratch objects for the per-frame hot path (no per-frame allocation)
 const _va = new THREE.Vector3(), _vb = new THREE.Vector3(), _vc = new THREE.Vector3()
@@ -38,7 +43,7 @@ export const G = {
     density: 1, rain: 1, shadows: false, ambBoost: 1, reduceShake: false, reduceFlash: false, engineSign: -1,
     gfx: 'med', preset: 'med', presetInAuto: 'med', auto: false,
     renderScale: 1, effects: 1, viewDistance: 600, lightBudget: 8, anisotropy: 4,
-    foliage: true, shadowSize: 512, pendingRebuild: [], adaptiveStatus: 'manual', adaptiveStep: 0
+    foliage: true, shadowSize: 512, overrides: {}, pendingRebuild: [], adaptiveStatus: 'manual', adaptiveStep: 0
   },
   input, ui, audio, THREE, CANNON, running: false, paused: false, stopped: false, runId: 0,
   timers: [], untils: [], interacts: [], lastDt: 0.016, time: 19.7, clockFrozen: false, clockShow: false, shake: 0,
@@ -78,7 +83,7 @@ G.init = function (canvas) {
   // ---- physics: split GS solver (stable stacked/vehicle contacts), swept-AABB
   // broadphase, firm contact equations, and a fixed 120 Hz substep clock. ----
   G.world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) }); G.world.allowSleep = false
-  const gs = new CANNON.GSSolver(); gs.iterations = 20; gs.tolerance = 0.001
+  const gs = new CANNON.GSSolver(); gs.iterations = PHYSICS.iterations; gs.tolerance = 0.001
   G.world.solver = new CANNON.SplitSolver(gs)
   G.world.broadphase = new CANNON.SAPBroadphase(G.world); G.world.broadphase.useBoundingBoxes = true
   const dc = G.world.defaultContactMaterial
@@ -173,8 +178,6 @@ G.setGfx = function (q = 'med', overrides = {}) {
   G.renderer.setPixelRatio(clamp((o.pixelRatio || 0.7) * G.cfg.renderScale, 0.3, 3))
   // Camera far is live, clamped so the 430 m horizon silhouette is never clipped.
   if (G.camera) { G.camera.far = Math.max(460, Math.min(1200, o.viewDistance || 600)); G.camera.updateProjectionMatrix() }
-  const solver = G.world && G.world.solver && (G.world.solver.solver || G.world.solver)
-  if (solver && solver.iterations !== undefined) solver.iterations = (key === 'high' || key === 'ultra') ? 20 : 12
   const sh = !!o.shadows
   const shChanged = G.renderer.shadowMap.enabled !== sh
   G.renderer.shadowMap.enabled = sh; G.renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -707,35 +710,19 @@ let last = 0, acc = 0
 // Sustained adaptive quality controller. Only active in Auto mode; an explicit
 // manual preset is never overridden. Thresholds are provisional starting values
 // and must be calibrated against the Intel HD 620 baseline.
-const ADAPT = { cool: 0, winT: 0, winN: 0, good: 0 }
+const ADAPT = adaptive.newState()
 function applyAdaptiveStep() {
   const P = PRESETS[G.cfg.presetInAuto] || PRESETS.med
-  const s = G.cfg.adaptiveStep || 0
-  const scale = [1, 0.85, 0.7, 0.6, 0.5, 0.5][s]
-  G.setGfx('auto', {
-    renderScale: scale,
-    shadows: s >= 4 ? false : P.shadows,
-    foliage: s >= 5 ? false : P.foliage,
-    effects: s >= 5 ? 0.3 : P.effects
-  })
+  G.setGfx('auto', adaptive.overridesForStep(ADAPT.step, P, G.cfg.overrides || {}))
 }
-G.resetAdaptive = function () { G.cfg.adaptiveStep = 0; ADAPT.cool = 0; ADAPT.winT = 0; ADAPT.winN = 0; ADAPT.good = 0 }
+G.resetAdaptive = function () { Object.assign(ADAPT, adaptive.newState()); G.cfg.adaptiveStep = 0 }
 function adaptiveFrame(raw) {
   if (!G.cfg.auto || !G.level || G.paused || G.fastSim || G.level.t < 3 || raw <= 0 || raw > 0.5) return
-  ADAPT.cool = Math.max(0, ADAPT.cool - raw)
-  ADAPT.winT += raw; ADAPT.winN++
-  if (ADAPT.winT < 3 || ADAPT.winN < 30) return
-  const ft = (G._frameTimes || []).slice(-Math.min(ADAPT.winN, 90)).sort((a, b) => a - b)
-  const p95 = ft.length ? ft[Math.min(ft.length - 1, Math.floor(0.95 * ft.length))] : 0
-  ADAPT.winT = 0; ADAPT.winN = 0
-  const step = G.cfg.adaptiveStep || 0
-  if (p95 > 0.040 && ADAPT.cool <= 0 && step < 5) {
-    G.cfg.adaptiveStep = step + 1; ADAPT.cool = 8; ADAPT.good = 0
-    applyAdaptiveStep(); ui.toast('Adaptive graphics lowered for smoother play', 3)
-  } else if (p95 < 0.022 && ADAPT.cool <= 0 && step > 0) {
-    ADAPT.good++
-    if (ADAPT.good >= 3) { G.cfg.adaptiveStep = step - 1; ADAPT.cool = 20; ADAPT.good = 0; applyAdaptiveStep(); ui.toast('Adaptive graphics restored', 3) }
-  } else ADAPT.good = 0
+  const act = adaptive.tick(ADAPT, raw, G._frameTimes || [])
+  if (!act) return
+  G.cfg.adaptiveStep = ADAPT.step
+  applyAdaptiveStep()
+  ui.toast(act === 'down' ? 'Adaptive graphics lowered for smoother play' : 'Adaptive graphics restored', 3)
 }
 
 G.start = function () { G.running = true; last = performance.now(); requestAnimationFrame(loop) }
@@ -804,8 +791,7 @@ G.step = function (dt) {
   // physics
   // 120 Hz substeps are only needed for fast contact on the stronger presets;
   // 60 Hz halves the solver cost on integrated graphics without changing feel.
-  const hz = (G.cfg.gfx === 'high' || G.cfg.gfx === 'ultra') ? 120 : 60
-  G.world.step(1 / hz, dt, hz === 120 ? 8 : 5)
+  G.world.step(1 / PHYSICS.hz, dt, PHYSICS.maxSub)
   if (G.scooter) { const sc = G.scooter; if (p.mode === 'ride') {
     const ax = input.axis()
     const want = (G.engineOn === false || G.keyBusy) ? 0 : ax.y
@@ -867,7 +853,7 @@ G.step = function (dt) {
       `fps ${G._fps.toFixed(0)}  raw ${(rw * 1000).toFixed(1)}ms  calls ${r.calls}  tris ${(r.triangles / 1000).toFixed(0)}k  ${lod.stats()}\n` +
       `frame p50 ${pct(.5).toFixed(1)}ms  p95 ${pct(.95).toFixed(1)}ms  p99 ${pct(.99).toFixed(1)}ms\n` +
       `quality ${G.cfg.preset}${G.cfg.auto ? ' auto step ' + (G.cfg.adaptiveStep || 0) : ' manual'}  renderScale ${G.cfg.renderScale.toFixed(2)}  DPR ${G.renderer.getPixelRatio().toFixed(2)}  rebuild [${(G.cfg.pendingRebuild || []).join(',') || '-'}]\n` +
-      `phys ${G.world.bodies.length} bodies / ${G.world.contacts.length} contacts / ${hz}Hz  far ${G.camera.far}\n` +
+      `phys ${G.world.bodies.length} bodies / ${G.world.contacts.length} contacts / ${PHYSICS.hz}Hz  far ${G.camera.far}\n` +
       `lights ${lights} (shadow ${shadowLights})  budget ${G.cfg.lightBudget}  geo ${mem.geometries}  tex ${mem.textures}  prog ${G.renderer.info.programs ? G.renderer.info.programs.length : 0}\n` +
       `level ${L.name}  t ${G.time.toFixed(2)}\npos ${p.pos.x.toFixed(1)}, ${p.pos.z.toFixed(1)}  yaw ${p.yaw.toFixed(2)}\ngoal ${G.goal ? G.goal.label : '-'}`
   }

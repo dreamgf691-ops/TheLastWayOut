@@ -95,7 +95,13 @@ export function withPBR(m) {
 }
 
 // woven-cloth normal map for clothing (null until PBR sets are loaded)
+// Memoized per repeat key: the clone's uuid is part of the rig material cache key,
+// so a fresh clone per actor made that cache (and the clone count) grow forever.
+const _fabric = new Map()
 export function fabricNormal(rx = 4, ry = 3) {
   const P = pbrTex.rough_linen; if (!P || !P.nrm) return null
-  const t = P.nrm.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return markShared(t)
+  const key = rx + 'x' + ry
+  let t = _fabric.get(key)
+  if (!t) { t = P.nrm.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); markShared(t); _fabric.set(key, t) }
+  return t
 }

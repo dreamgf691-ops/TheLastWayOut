@@ -30,7 +30,8 @@ export class Env {
     this.sun = new THREE.DirectionalLight(0xffffff, 1); sc.add(this.sun, this.sun.target)
     // Shadows ground every prop and character — the single biggest realism win.
     this.sun.castShadow = true
-    const sm = ({ low: 512, med: 768, high: 1024 }[G.cfg.gfx] || 768)
+    // Initial size only: G.setGfx() (end of G.init) sets the real preset size live.
+    const sm = 512
     this.sun.shadow.mapSize.set(sm, sm); const s = this.sun.shadow.camera; s.left = -22; s.right = 22; s.top = 22; s.bottom = -22; s.near = 1; s.far = 200; this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.04
     this.fog = new THREE.FogExp2(0x000000, 0.02); sc.fog = this.fog
     // sky dome
@@ -65,7 +66,10 @@ export class Env {
       this.horizon.renderOrder = -9; sc.add(this.horizon)
     }
     // rain streaks (camera-relative)
-    this.rainN = ({ low: 500, med: 900, high: 1400 }[G.cfg.gfx] || 900)
+    // Fixed maximum buffer (restart-required). Env is built inside G.init, before the
+    // saved preset is applied, so a per-preset size here could never take effect.
+    // The live setting is cfg.rain, which scales how many of these drops are drawn.
+    this.rainN = 900
     const pos = new Float32Array(this.rainN * 6); this.rainSeed = new Float32Array(this.rainN * 3)
     for (let i = 0; i < this.rainN; i++) { this.rainSeed[i * 3] = R.range(-14, 14); this.rainSeed[i * 3 + 1] = R.range(0, 14); this.rainSeed[i * 3 + 2] = R.range(-14, 14) }
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(pos, 3))

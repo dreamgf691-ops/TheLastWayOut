@@ -322,7 +322,7 @@ export function buildHuman(o = {}) {
   const rig = {
     root, body, hips, spine, chest, neck, head, arms, legs, fingers, o, h, fat, legL,
     mouthM: mouthMesh, mouth: 0, lookX: 0, lookY: 0, crouch: 0, tremble: 0, held: null,
-    pose: 'stand', seatY: 0.3, plant: [null, null],
+    pose: 'stand', seatY: 0.3, plant: [null, null], plantGain: 2.2, // 0 disables foot planting (used as a test control)
     t: Math.random() * 8, speed: 0, phase: 0, look: 0,
     lod: { level: 2, core: coreMeshes, hi: hiMeshes, proxy: proxyMeshes, min: 0, max: 2, forced: 0 },
     setPose(p, opts = {}) { this.pose = p; if (opts.seatY !== undefined) this.seatY = opts.seatY },
@@ -407,11 +407,14 @@ export function buildHuman(o = {}) {
           for (let i = 0; i < 2; i++) {
             const l = legs[i], k = ph + i * Math.PI
             if (Math.cos(k) <= 0) { this.plant[i] = null; continue }
-            l.foot.getWorldPosition(_footW)
+            // Sample the ankle JOINT: the foot mesh is merged with the toe cap by
+            // collapseJointDetail() and detached from the rig, so its world
+            // position never follows the leg.
+            l.ankle.getWorldPosition(_footW)
             if (!this.plant[i]) { this.plant[i] = new THREE.Vector3(_footW.x, _footW.y, _footW.z); continue }
             _targetL.copy(this.plant[i]); root.worldToLocal(_targetL)
             _currentL.copy(_footW); root.worldToLocal(_currentL)
-            l.thigh.rotation.x += clamp((_targetL.z - _currentL.z) * 2.2, -0.18, 0.18)
+            l.thigh.rotation.x += clamp((_currentL.z - _targetL.z) * this.plantGain, -0.18, 0.18)
           }
         } else this.plant[0] = this.plant[1] = null
         arms.forEach((a, i) => {

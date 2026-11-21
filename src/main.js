@@ -84,6 +84,7 @@ function applySettings() {
   if (S.viewDistance !== '') overrides.viewDistance = +S.viewDistance
   if (S.anisotropy !== '') overrides.anisotropy = +S.anisotropy
   if (S.lightBudget !== '') overrides.lightBudget = +S.lightBudget
+  G.cfg.overrides = { ...overrides } // adaptive quality layers its reductions on top of these
   if (G.renderer) G.setGfx(S.gfx, overrides); else G.cfg.gfx = S.gfx
   const gi = Math.max(0, GFX_KEYS.indexOf(S.gfx))
   const gf = $('s-gfx'); if (gf) gf.value = String(gi)
