@@ -863,7 +863,7 @@ function rideBound(sc) {
   const L = G.level
   if (L.walk.free) { // free roam: only trees / props are solid
     const c = sc.chassis, q = { x: c.position.x, z: c.position.z }; L.walk.resolve(q, 0.55)
-    if (p.canMove && L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.toast('Yahan se aage raasta band hai · The way is blocked', 2.4) }
+    if (G.player.canMove && L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.toast('Yahan se aage raasta band hai · The way is blocked', 2.4) }
     if (Math.abs(q.x - c.position.x) + Math.abs(q.z - c.position.z) > 1e-4) { c.position.x = q.x; c.position.z = q.z; c.velocity.x *= 0.35; c.velocity.z *= 0.35; if (!G._bonkT || performance.now() - G._bonkT > 600) { G._bonkT = performance.now(); audio.thud(null, 0.5); G.camShake(0.3) } }
     return
   }
