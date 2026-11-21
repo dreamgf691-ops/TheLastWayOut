@@ -231,6 +231,7 @@ G.loadLevel = async function (name, opts = {}) {
     const L = await G.streamLevel(name, opts)
     if (L) return L
   }
+  G._loading = true
   G._walkthroughT = 0
   vm.reset()
   const ld = document.getElementById('loading')
@@ -242,7 +243,9 @@ G.loadLevel = async function (name, opts = {}) {
     await preloadPBR()
     G.setLoadProgress(0.32, 'textures · loading surfaces')
     await nextFrame()
-    if (G.level) { G.level.dispose(); G.level = null }
+    // Keep the old level reference until the new one is ready; the loop skips
+    // work while _loading is set, so there is no "level null" frame.
+    if (G.level) G.level.dispose()
     G.actors.forEach(a => a.dispose()); G.actors = []; G.comp = null; G.scooter = null; lod.clear(); chat.reset()
     G.pit = null; G.showBody = false; G.bodyPose = null; G.fearBoost = 0; G._wantBoost = 0; G.pitCD = 0
     G.setLoadProgress(0.48, 'duniya bana raha hai · building the world')
@@ -272,6 +275,7 @@ G.loadLevel = async function (name, opts = {}) {
   } finally {
     // Always clear the overlay, even if a level builder throws — otherwise the
     // loading screen stays stuck on top of the menu / game forever.
+    G._loading = false
     closeLoading()
   }
 }
@@ -737,7 +741,7 @@ function loop(now) {
   // Splash, loading, character select and the main menu sit over an opaque
   // background and no level exists yet — rendering an empty scene every frame
   // is pure waste. Skip it entirely until a level is loaded.
-  if (!G.level) {
+  if (!G.level || G._loading) {
     if (G.loadingVisible && G.loadingScene) {
       G.loadingModel.rotation.y += dt * 0.55
       G.loadingModel.position.y = Math.sin(now * 0.0015) * 0.04
@@ -764,6 +768,13 @@ function loop(now) {
 G.step = function (dt) {
   const p = G.player, L = G.level
   if (!L) return
+  // Safety valve: if a scripted beat leaves movement disabled with no line
+  // playing, no camera override and no key animation, hand control back rather
+  // than trapping the player in a "stuck at start" state.
+  if (!p.canMove && !G.speaking && !G.keyBusy && !G._dismountBusy && !G._helmetBusy && !G.camOverride && !document.getElementById('subs')?.classList.contains('show')) {
+    G._noControlT = (G._noControlT || 0) + dt
+    if (G._noControlT > 10) { p.canMove = true; G._noControlT = 0; ui.toast('Control wapas mil gaya · Control restored', 2) }
+  } else G._noControlT = 0
   if (G._walkthroughT > 0) G._walkthroughT -= dt
   // timers
   // A single skip press also fast-forwards the lines queued right after it,
