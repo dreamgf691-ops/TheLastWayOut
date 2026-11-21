@@ -21,17 +21,19 @@ export async function ch7(s) {
   // end of the lane, so the light is a true clue rather than a random detail.
   const cand = [...(L.doorHouses || []), H]
   const pick = L.answerHouse || cand.find(h => h === H) || cand[0]
-  const nk = new Map(); let answered = null, knocks = 0
+  const nk = new Map(); let answered = null
   for (const hs of cand) {
     const kpos = hs === H ? L.refs.knock : hs.doorWorld
     G.addInteract({ pos: kpos, label: 'Darwaza khatkhatao', r: 3, cone: 0.2, key: 'E', once: false, onUse: () => {
       if (answered) return
-      const n = (nk.get(hs) || 0) + 1; nk.set(hs, n); knocks++
+      // Per-house count: knocking a wrong door must not advance the lit house's
+      // sequence (the old global counter made the right door open after stray knocks).
+      const n = (nk.get(hs) || 0) + 1; nk.set(hs, n)
       audio.knock(kpos, n > 1 ? 5 : 3, n > 1 ? 1.3 : 1); caption('[knock, knock]', 1.4); if (hs !== H) { L.flashEyes(hs); G.horrorTurn(V(hs.doorWorld.x, 1.7, hs.doorWorld.z), 0.5, 0.45, 0.1) }
       if (hs === pick && n >= 3) { answered = hs; return }
-      if (knocks === 1) T('Koi nahi khol raha...', 'Nobody is opening...', { dur: 2 })
-      else if (knocks === 3) N('Andar roshni hai. Fir bhi koi aawaz nahi.', 'There is light inside. Still no sound.', { dur: 2.6 })
-      else if (knocks === 5) T('Koi toh hoga. Doosra ghar try karte hain.', 'Somebody must be home. Try another house.', { dur: 2.8 })
+      if (n === 1) T('Koi nahi khol raha...', 'Nobody is opening...', { dur: 2 })
+      else if (n === 2) N('Andar roshni hai. Fir bhi koi aawaz nahi.', 'There is light inside. Still no sound.', { dur: 2.6 })
+      else if (n >= 3) T('Koi toh hoga. Doosra ghar try karte hain.', 'Somebody must be home. Try another house.', { dur: 2.8 })
     } })
   }
   await N('Gaon hi hai. Ghar, gali, lalten.', 'It is a village. Houses, lanes, lanterns.', { dur: 3 })

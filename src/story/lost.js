@@ -305,11 +305,10 @@ export async function ch6(s) {
   ui.toast('Ab baayen mudo · Try turning left', 3.6); L.mirage.travel = 0
   await gate(() => L.mirage.count >= 2, () => L.mirage.relocate(), 0)
   await N('Baayen mude, phir bhi aage. Alag disha se.', 'We turned left. Still ahead of us. From a new direction.', { dur: 3.4 })
-  ui.toast('Ek baar aur koshish karo · One more direction', 3.6); L.mirage.travel = 0
-  await gate(() => L.mirage.count >= 3, () => L.mirage.relocate(), 0)
+  L.mirage.auto = false // no third silent relocation during the uncle scene
   G.batteryOverride = 40; audio.clang(P().pos, 1.6); caption('[the phone\'s battery drops suddenly to 40%. A single distant bell rings once]', 5)
   reveal('light', 'again')
-  // The THIRD time the village returns, someone is finally standing in it.
+  // The SECOND time the village returns, someone is finally standing in it.
   // He walks out of that same village right here — no cut, no teleport back to
   // the village entrance. If they turn away again, the village is simply there.
   {
