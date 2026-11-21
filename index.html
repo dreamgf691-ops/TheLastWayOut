@@ -140,9 +140,24 @@
   <label>Sound captions <input type="checkbox" id="s-caps" checked></label>
   <div class="gfx-block">
     <label class="gfx-head">Graphics <span id="s-gfx-label" class="gfx-val">Medium</span></label>
-    <input type="range" id="s-gfx" min="0" max="3" step="1" value="1">
-    <div class="gfx-scale"><span>Low</span><span>Medium</span><span>High</span><span>Ultra</span></div>
+    <input type="range" id="s-gfx" min="0" max="4" step="1" value="1">
+    <div class="gfx-scale"><span>Auto</span><span>Low</span><span>Medium</span><span>High</span><span>Ultra</span></div>
     <div class="gfx-foot"><span id="gfx-hint" class="gfx-hint"></span><button type="button" id="gfx-reco" class="gfx-reco">Use recommended</button></div>
+    <div id="gfx-status" class="gfx-hint" style="margin-top:.5em"></div>
+    <details style="margin-top:.6em">
+      <summary>Advanced graphics</summary>
+      <label>Auto base preset <select id="s-preset-auto"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+      <label>Render scale (live) <input type="range" id="s-render-scale" min="0.4" max="1.5" step="0.05" value="1"></label>
+      <label>Shadows (live) <select id="s-shadows"><option value="">Preset default</option><option value="off">Off</option><option value="on">On</option></select></label>
+      <label>Shadow map (live) <select id="s-shadow-size"><option value="">Preset default</option><option value="512">512</option><option value="1024">1024</option><option value="2048">2048</option></select></label>
+      <label>Foliage cards (rebuild) <select id="s-foliage"><option value="">Preset default</option><option value="off">Off</option><option value="on">On</option></select></label>
+      <label>Effects density (live) <input type="range" id="s-effects" min="0" max="1" step="0.1" value="0.6"></label>
+      <label>View distance (live) <input type="range" id="s-view-distance" min="460" max="1200" step="20" value="600"></label>
+      <label>Anisotropy (rebuild) <select id="s-anisotropy"><option value="">Preset default</option><option value="2">2</option><option value="4">4</option><option value="8">8</option></select></label>
+      <label>Light budget (live setting) <input type="range" id="s-light-budget" min="1" max="16" step="1" value="8"></label>
+      <label>Texture quality (rebuild) <select id="s-texture-quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+      <p class="gfx-hint">Antialiasing and power preference require a restart. Density, foliage and texture/anisotropy apply on the next level load.</p>
+    </details>
   </div>
   <label>Field of view <input type="range" id="s-fov" min="60" max="95" step="1" value="70"></label>
   <label>Subtitle size <input type="range" id="s-subsz" min="0.8" max="1.6" step="0.1" value="1"></label>

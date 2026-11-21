@@ -23,6 +23,7 @@ import { horror } from './core/horror.js'
 import { companionAI } from './core/companion-ai.js'
 import { keyaid } from './core/keyaid.js'
 import { el, setOpacity, setText, setClass, setChildWidth } from './core/dom.js'
+import { PRESETS, detectCapabilities } from './core/quality.js'
 
 const LEVELS = import.meta.glob('./levels/*.js')
 // reusable scratch objects for the per-frame hot path (no per-frame allocation)
@@ -31,7 +32,12 @@ const _vq = new THREE.Quaternion(), _ve = new THREE.Euler(), _up = new THREE.Vec
 let _lipFor = null, _lipWho = null // cached lip-sync target (see G.step)
 
 export const G = {
-  cfg: { density: 1, rain: 1, shadows: false, ambBoost: 1, reduceShake: false, reduceFlash: false, engineSign: -1, gfx: 'med' },
+  cfg: {
+    density: 1, rain: 1, shadows: false, ambBoost: 1, reduceShake: false, reduceFlash: false, engineSign: -1,
+    gfx: 'med', preset: 'med', presetInAuto: 'med', auto: false,
+    renderScale: 1, effects: 1, viewDistance: 600, lightBudget: 8, anisotropy: 4,
+    foliage: true, shadowSize: 512, pendingRebuild: [], adaptiveStatus: 'manual', adaptiveStep: 0
+  },
   input, ui, audio, THREE, CANNON, running: false, paused: false, stopped: false, runId: 0,
   timers: [], untils: [], interacts: [], lastDt: 0.016, time: 19.7, clockFrozen: false, clockShow: false, shake: 0,
   level: null, levels: {}, actors: [], flags: {}, camOverride: null, forceLook: null,
@@ -120,37 +126,43 @@ G.dropQuality = function () {
   })
 }
 G.resize = function () { const w = innerWidth, h = innerHeight; G.renderer.setSize(w, h, false); G.camera.aspect = w / h; G.camera.updateProjectionMatrix() }
-G.setGfx = function (q) {
-  G.cfg.gfx = q
-  // A manual quality change re-arms the watchdog.
-  G._qaDone = false; G._qa = null
-  // Software renderers (no GPU / SwiftShader / remote desktop) choke on the old
-  // med defaults: 2000+ draw calls and 2M triangles per frame. Keep the scene
-  // readable but make the default profile playable; 'high' keeps the full
-  // shadows + density for people with a real GPU.
-  const PR = { low: 0.5, med: 0.7, high: Math.min(devicePixelRatio, 1.5), ultra: Math.min(devicePixelRatio, 2) }
-  const DEN = { low: 0.4, med: 0.65, high: 1, ultra: 1.15 }
-  const RAIN = { low: 0.25, med: 0.55, high: 1, ultra: 1 }
-  G.renderer.setPixelRatio(PR[q] || PR.med)
-  G.cfg.density = DEN[q] || DEN.med; G.cfg.rain = RAIN[q] || RAIN.med
+// The single quality application point. `q` may be 'auto' or a preset key;
+// `overrides` carries independent advanced settings (render scale, shadows...).
+G.setGfx = function (q = 'med', overrides = {}) {
+  const auto = q === 'auto'
+  const key = auto ? (PRESETS[G.cfg.presetInAuto] ? G.cfg.presetInAuto : 'med') : (PRESETS[q] ? q : 'med')
+  const P = PRESETS[key], o = { ...P, ...(overrides || {}) }
+  G.cfg.gfx = q; G.cfg.preset = key; G.cfg.auto = auto
+  G.cfg.density = o.density; G.cfg.rain = o.rain; G.cfg.effects = o.effects
+  G.cfg.viewDistance = o.viewDistance; G.cfg.lightBudget = o.lightBudget
+  G.cfg.anisotropy = o.anisotropy; G.cfg.foliage = !!o.foliage; G.cfg.shadowSize = o.shadowSize
+  G.cfg.renderScale = clamp(o.renderScale === undefined ? 1 : o.renderScale, 0.4, 2)
+  // Pixel ratio = preset base x independent render-scale multiplier.
+  G.renderer.setPixelRatio(clamp((o.pixelRatio || 0.7) * G.cfg.renderScale, 0.3, 3))
+  // Camera far is live, clamped so the 430 m horizon silhouette is never clipped.
+  if (G.camera) { G.camera.far = Math.max(460, Math.min(1200, o.viewDistance || 600)); G.camera.updateProjectionMatrix() }
   const solver = G.world && G.world.solver && (G.world.solver.solver || G.world.solver)
-  if (solver && solver.iterations !== undefined) solver.iterations = (q === 'high' || q === 'ultra') ? 20 : 12
-  const sh = q === 'high' || q === 'ultra'
+  if (solver && solver.iterations !== undefined) solver.iterations = (key === 'high' || key === 'ultra') ? 20 : 12
+  const sh = !!o.shadows
   const shChanged = G.renderer.shadowMap.enabled !== sh
   G.renderer.shadowMap.enabled = sh; G.renderer.shadowMap.type = THREE.PCFSoftShadowMap
   if (G.env) {
     G.env.sun.castShadow = sh
-    const m = q === 'ultra' ? 2048 : q === 'high' ? 1024 : 512
+    const m = o.shadowSize || 512
     if (G.env.sun.shadow.mapSize.x !== m) { G.env.sun.shadow.mapSize.set(m, m); if (G.env.sun.shadow.map) { G.env.sun.shadow.map.dispose(); G.env.sun.shadow.map = null } }
   }
-  if (G.scene) G.scene.traverse(o => {
-    // Alpha-tested foliage cards (ferns, grass, leaf silhouettes) cost a lot of
-    // overdraw with no real benefit at low resolution.
-    if (o.isMesh && o.material) { const a = Array.isArray(o.material) ? o.material : [o.material]; if (a.some(x => x.alphaTest > 0)) o.visible = q !== 'low' }
-    // Recompiling every material stalls for seconds on software GL — only do it
-    // when the shadow define actually changed.
-    if (shChanged && o.material) { const a = Array.isArray(o.material) ? o.material : [o.material]; a.forEach(x => x.needsUpdate = true) }
+  if (G.scene) G.scene.traverse(obj => {
+    if (obj.isMesh && obj.material) {
+      const a = Array.isArray(obj.material) ? obj.material : [obj.material]
+      if (a.some(x => x.alphaTest > 0)) obj.visible = G.cfg.foliage
+      // Recompiling every material stalls on software GL — only when the
+      // shadow define actually changed.
+      if (shChanged) a.forEach(x => { x.needsUpdate = true })
+    }
   })
+  G.cfg.pendingRebuild = ['density', 'anisotropy', 'textureQuality'].filter(k => overrides && overrides[k] !== undefined)
+  G.cfg.adaptiveStatus = auto ? 'auto' : 'manual'
+  try { window.dispatchEvent(new CustomEvent('tlwo-gfx-changed', { detail: { preset: key, gfx: q, auto } })) } catch (e) {}
 }
 
 // ---------------- timing ----------------
@@ -165,7 +177,7 @@ G.abort = function () {
   rej.forEach(x => x.rej('abort')); if (G._choiceRej) G._choiceRej('abort')
   G.interacts.forEach(i => i.rej && i.rej('abort')); G.interacts = []
 }
-G.beginRun = function () { G.stopped = false; vm.reset(); horror.reset(); G._qaDone = false; G._qa = null; G._frameTimes = null; G.lastRaw = 0 }
+G.beginRun = function () { G.stopped = false; vm.reset(); horror.reset(); G._qaDone = false; G._qa = null; G._frameTimes = null; G.lastRaw = 0; G.resetAdaptive() }
 
 // ---------------- clock ----------------
 G.setClock = function (h, frozen = false, show = true) { G.time = h; G.clockFrozen = frozen; G.clockShow = show; ui.clock(fmtClock(h), frozen, show) }
@@ -620,6 +632,41 @@ G.camShake = (a = 0.5) => { G.shake = Math.max(G.shake, a * (G.cfg.reduceShake ?
 
 // ---------------- main loop ----------------
 let last = 0, acc = 0
+
+// Sustained adaptive quality controller. Only active in Auto mode; an explicit
+// manual preset is never overridden. Thresholds are provisional starting values
+// and must be calibrated against the Intel HD 620 baseline.
+const ADAPT = { cool: 0, winT: 0, winN: 0, good: 0 }
+function applyAdaptiveStep() {
+  const P = PRESETS[G.cfg.presetInAuto] || PRESETS.med
+  const s = G.cfg.adaptiveStep || 0
+  const scale = [1, 0.85, 0.7, 0.6, 0.5, 0.5][s]
+  G.setGfx('auto', {
+    renderScale: scale,
+    shadows: s >= 4 ? false : P.shadows,
+    foliage: s >= 5 ? false : P.foliage,
+    effects: s >= 5 ? 0.3 : P.effects
+  })
+}
+G.resetAdaptive = function () { G.cfg.adaptiveStep = 0; ADAPT.cool = 0; ADAPT.winT = 0; ADAPT.winN = 0; ADAPT.good = 0 }
+function adaptiveFrame(raw) {
+  if (!G.cfg.auto || !G.level || G.paused || G.fastSim || G.level.t < 3 || raw <= 0 || raw > 0.5) return
+  ADAPT.cool = Math.max(0, ADAPT.cool - raw)
+  ADAPT.winT += raw; ADAPT.winN++
+  if (ADAPT.winT < 3 || ADAPT.winN < 30) return
+  const ft = (G._frameTimes || []).slice(-Math.min(ADAPT.winN, 90)).sort((a, b) => a - b)
+  const p95 = ft.length ? ft[Math.min(ft.length - 1, Math.floor(0.95 * ft.length))] : 0
+  ADAPT.winT = 0; ADAPT.winN = 0
+  const step = G.cfg.adaptiveStep || 0
+  if (p95 > 0.040 && ADAPT.cool <= 0 && step < 5) {
+    G.cfg.adaptiveStep = step + 1; ADAPT.cool = 8; ADAPT.good = 0
+    applyAdaptiveStep(); ui.toast('Adaptive graphics lowered for smoother play', 3)
+  } else if (p95 < 0.022 && ADAPT.cool <= 0 && step > 0) {
+    ADAPT.good++
+    if (ADAPT.good >= 3) { G.cfg.adaptiveStep = step - 1; ADAPT.cool = 20; ADAPT.good = 0; applyAdaptiveStep(); ui.toast('Adaptive graphics restored', 3) }
+  } else ADAPT.good = 0
+}
+
 G.start = function () { G.running = true; last = performance.now(); requestAnimationFrame(loop) }
 function loop(now) {
   requestAnimationFrame(loop)
@@ -629,20 +676,8 @@ function loop(now) {
   // diagnostics and adaptive quality must see real frame pacing, not a 20 fps floor.
   G.lastRaw = raw > 0 && raw < 5 ? raw : 0
   if (G.lastRaw) { const ft = G._frameTimes || (G._frameTimes = []); ft.push(G.lastRaw); if (ft.length > 120) ft.shift() }
-  // FPS watchdog: one-shot auto downgrade so a weak / software GPU can still
-  // play instead of spending all its time generating and rasterising models.
-  // Ignore the first 3 s of a level: shader compilation, PBR decode and static
-  // merging create multi-second load stalls that are not gameplay frame time.
-  if (G.level && G.level.t > 3 && !G.paused && !G.fastSim && raw > 0 && raw < 0.5 && !G._qaDone && G.cfg.gfx !== 'low') {
-    const qa = G._qa || (G._qa = { t: 0, n: 0 })
-    qa.t += raw; qa.n++
-    // Require a meaningful sample before deciding (>=30 frames, >=3 s for a
-    // window; >=30 frames for a single pathological >250 ms frame).
-    if (qa.n >= 30 && (qa.t >= 3 || raw > 0.25)) {
-      if (qa.n / qa.t < 20) { G.dropQuality(); ui.toast('Graphics lowered automatically for smoother play · Settings to restore', 5) }
-      G._qaDone = true
-    }
-  }
+  // Sustained adaptive quality replaces the old one-shot FPS watchdog.
+  adaptiveFrame(raw)
   if (!G.running) return
   // Splash, loading, character select and the main menu sit over an opaque
   // background and no level exists yet — rendering an empty scene every frame
@@ -743,8 +778,9 @@ G.step = function (dt) {
     document.getElementById('dbg').textContent =
       `fps ${G._fps.toFixed(0)}  raw ${(rw * 1000).toFixed(1)}ms  calls ${r.calls}  tris ${(r.triangles / 1000).toFixed(0)}k  ${lod.stats()}\n` +
       `frame p50 ${pct(.5).toFixed(1)}ms  p95 ${pct(.95).toFixed(1)}ms  p99 ${pct(.99).toFixed(1)}ms\n` +
-      `phys ${G.world.bodies.length} bodies / ${G.world.contacts.length} contacts / ${hz}Hz  preset ${G.cfg.gfx}  scale ${G.renderer.getPixelRatio().toFixed(2)}\n` +
-      `lights ${lights} (shadow ${shadowLights})  geo ${mem.geometries}  tex ${mem.textures}  prog ${G.renderer.info.programs ? G.renderer.info.programs.length : 0}\n` +
+      `quality ${G.cfg.preset}${G.cfg.auto ? ' auto step ' + (G.cfg.adaptiveStep || 0) : ' manual'}  renderScale ${G.cfg.renderScale.toFixed(2)}  DPR ${G.renderer.getPixelRatio().toFixed(2)}  rebuild [${(G.cfg.pendingRebuild || []).join(',') || '-'}]\n` +
+      `phys ${G.world.bodies.length} bodies / ${G.world.contacts.length} contacts / ${hz}Hz  far ${G.camera.far}\n` +
+      `lights ${lights} (shadow ${shadowLights})  budget ${G.cfg.lightBudget}  geo ${mem.geometries}  tex ${mem.textures}  prog ${G.renderer.info.programs ? G.renderer.info.programs.length : 0}\n` +
       `level ${L.name}  t ${G.time.toFixed(2)}\npos ${p.pos.x.toFixed(1)}, ${p.pos.z.toFixed(1)}  yaw ${p.yaw.toFixed(2)}\ngoal ${G.goal ? G.goal.label : '-'}`
   }
   updateAudioState(dt)

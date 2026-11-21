@@ -15,6 +15,7 @@ import { nav } from './core/nav.js'
 import { phone } from './core/phone.js'
 import { fire } from './core/fire.js'
 import { fmtClock } from './core/util.js'
+import { GFX_KEYS, GFX_LABELS, detectCapabilities, recommendPreset, validateSettings, SETTING_CLASS } from './core/quality.js'
 import { charPreview } from './core/charpreview.js'
 import { icons, iconTag as icon } from './core/icons.js'
 import { keyaid } from './core/keyaid.js'
@@ -22,25 +23,22 @@ import { mouseCtl } from './core/mouse.js'
 
 const $ = (id) => document.getElementById(id)
 const SKEY = 'tlwo_settings_v1'
-const defaults = { master: 0.8, voice: 1, amb: 0.8, sfx: 1, sens: 1, mouselook: 'auto', subs: 'both', caps: true, gfx: 'med', shake: false, flash: false, vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off' }
-const GFX_KEYS = ['low', 'med', 'high', 'ultra']
-const GFX_LABEL = ['Low', 'Medium', 'High', 'Ultra']
-// Read the real renderer name so the settings screen can recommend a preset.
-function detectGfx() {
-  let gpu = ''
-  try {
-    const gl = G.renderer && G.renderer.getContext()
-    const ext = gl && gl.getExtension('WEBGL_debug_renderer_info')
-    if (ext) gpu = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || ''
-  } catch (e) {}
-  const threads = navigator.hardwareConcurrency || 4
-  const mem = navigator.deviceMemory || 4
-  if (/swiftshader|llvmpipe|softpipe|software/i.test(gpu)) return { key: 'low', label: 'Software renderer', note: 'No real GPU detected — Low is safest.' }
-  if (/HD Graphics|UHD Graphics|Iris|Radeon Graphics|Vega i?GPU|Apple M/i.test(gpu) || threads <= 4 || mem <= 4)
-    return { key: 'med', label: gpu || 'integrated GPU', note: 'Integrated graphics detected — Medium keeps it smooth.' }
-  return { key: 'ultra', label: gpu || 'dedicated GPU', note: 'Dedicated GPU detected — Ultra should be fine.' }
+const defaults = {
+  master: 0.8, voice: 1, amb: 0.8, sfx: 1, sens: 1, mouselook: 'auto', subs: 'both', caps: true,
+  gfx: 'med', presetInAuto: 'med', renderScale: 1, shadows: '', shadowSize: '', foliage: '',
+  effects: '', viewDistance: '', anisotropy: '', lightBudget: '', textureQuality: 'high',
+  shake: false, flash: false, vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off'
 }
-let S = { ...defaults, ...(() => { try { return JSON.parse(localStorage.getItem(SKEY) || '{}') } catch (e) { return {} } })() }
+const GFX_LABEL = GFX_LABELS
+// Capability-first recommendation; renderer name is only a hint.
+function detectGfx() {
+  const caps = detectCapabilities(G.renderer)
+  const key = recommendPreset(caps)
+  const why = caps.software ? 'software renderer detected' : !caps.webgl2 ? 'WebGL2 unavailable'
+    : `WebGL2 · ${caps.extensions} extensions · max texture ${caps.maxTextureSize} · DPR ${caps.dpr}`
+  return { key, label: caps.rendererName || 'unknown renderer', note: `Recommended ${key.toUpperCase()} — ${why}.`, caps }
+}
+let S = validateSettings({ ...defaults, ...(() => { try { return JSON.parse(localStorage.getItem(SKEY) || '{}') } catch (e) { return {} } })() }, defaults)
 // One-time migration: old saves had 'context' as the default, which kept the
 // bottom key hints on screen. Players can still re-enable them in Settings.
 if (S.keyaid === 'context' && !S._keyaidMigrated) { S.keyaid = 'off'; S._keyaidMigrated = true }
@@ -58,7 +56,14 @@ function hideScreens() { SCREENS.forEach(s => $(s).classList.add('hidden')); ui.
 let backTo = 'menu', charFromMenu = false
 
 // ---------- settings ----------
+function updateGfxStatus() {
+  const node = $('gfx-status'); if (!node) return
+  const c = G.cfg
+  const pending = (c.pendingRebuild || []).join(', ') || 'none'
+  node.textContent = `active ${c.preset || c.gfx} · ${c.auto ? 'Auto step ' + (c.adaptiveStep || 0) : 'Manual'} · render scale ${(+c.renderScale || 1).toFixed(2)} · DPR ${G.renderer ? G.renderer.getPixelRatio().toFixed(2) : '-'} · pending rebuild ${pending} · antialiasing ${SETTING_CLASS.antialias} (restart)`
+}
 function applySettings() {
+  S = validateSettings(S, defaults)
   audio.vol.master = +S.master; audio.vol.voice = +S.voice; audio.vol.amb = +S.amb; audio.vol.sfx = +S.sfx; audio.applyVolumes()
   input.sens = +S.sens; input.mouseMode = S.mouselook || 'auto'; if (input.mouseMode !== 'auto') input.unlock(); document.body.classList.toggle('right-look', input.mouseMode === 'right'); document.body.classList.toggle('show-actionbar', input.mouseMode !== 'auto'); ui.subMode = S.subs; ui.caps = !!S.caps; ui.voiceLang = S.vlang
   ui.playerChar = S.playerChar === 'Nishant' ? 'Nishant' : 'Nishan'
@@ -69,14 +74,26 @@ function applySettings() {
   if ($('menu-char-name')) $('menu-char-name').textContent = ui.playerChar
   nav.setMode(S.nav); G.cfg.fov = +S.fov; G.cfg.keyaid = S.keyaid; document.documentElement.style.setProperty('--subsz', S.subsz);
   G.cfg.reduceShake = !!S.shake; G.cfg.reduceFlash = !!S.flash; ui.reduceFlash = !!S.flash
-  if (G.renderer) G.setGfx(S.gfx); else G.cfg.gfx = S.gfx
+  G.cfg.presetInAuto = ['low', 'med', 'high', 'ultra'].includes(S.presetInAuto) ? S.presetInAuto : 'med'
+  if (S.gfx === 'auto' && G.resetAdaptive) G.resetAdaptive()
+  const overrides = { renderScale: +S.renderScale }
+  if (S.shadows !== '') overrides.shadows = S.shadows === 'on'
+  if (S.shadowSize !== '') overrides.shadowSize = +S.shadowSize
+  if (S.foliage !== '') overrides.foliage = S.foliage === 'on'
+  if (S.effects !== '') overrides.effects = +S.effects
+  if (S.viewDistance !== '') overrides.viewDistance = +S.viewDistance
+  if (S.anisotropy !== '') overrides.anisotropy = +S.anisotropy
+  if (S.lightBudget !== '') overrides.lightBudget = +S.lightBudget
+  if (G.renderer) G.setGfx(S.gfx, overrides); else G.cfg.gfx = S.gfx
   const gi = Math.max(0, GFX_KEYS.indexOf(S.gfx))
   const gf = $('s-gfx'); if (gf) gf.value = String(gi)
   const glab = $('s-gfx-label'); if (glab) glab.textContent = GFX_LABEL[gi]
+  updateGfxStatus()
   localStorage.setItem(SKEY, JSON.stringify(S))
 }
 function bindSettings() {
-  const map = { 's-master': 'master', 's-voice': 'voice', 's-amb': 'amb', 's-sfx': 'sfx', 's-sens': 'sens', 's-mouselook': 'mouselook', 's-subs': 'subs', 's-caps': 'caps', 's-shake': 'shake', 's-flash': 'flash', 's-vlang': 'vlang', 's-nav': 'nav', 's-fov': 'fov', 's-subsz': 'subsz', 's-keyaid': 'keyaid' }
+  const map = { 's-master': 'master', 's-voice': 'voice', 's-amb': 'amb', 's-sfx': 'sfx', 's-sens': 'sens', 's-mouselook': 'mouselook', 's-subs': 'subs', 's-caps': 'caps', 's-shake': 'shake', 's-flash': 'flash', 's-vlang': 'vlang', 's-nav': 'nav', 's-fov': 'fov', 's-subsz': 'subsz', 's-keyaid': 'keyaid',
+    's-preset-auto': 'presetInAuto', 's-render-scale': 'renderScale', 's-shadows': 'shadows', 's-shadow-size': 'shadowSize', 's-foliage': 'foliage', 's-effects': 'effects', 's-view-distance': 'viewDistance', 's-anisotropy': 'anisotropy', 's-light-budget': 'lightBudget', 's-texture-quality': 'textureQuality' }
   for (const [id, k] of Object.entries(map)) {
     const el = $(id); if (el.type === 'checkbox') el.checked = !!S[k]; else el.value = S[k]
     el.addEventListener('input', () => { S[k] = el.type === 'checkbox' ? el.checked : (el.tagName === 'SELECT' ? el.value : +el.value); applySettings() })
@@ -85,8 +102,13 @@ function bindSettings() {
   if (gf) gf.addEventListener('input', () => { S.gfx = GFX_KEYS[+gf.value] || 'med'; applySettings() })
   const reco = detectGfx()
   const hint = $('gfx-hint'); if (hint) hint.textContent = reco.note
-  if ($('gfx-reco')) $('gfx-reco').onclick = () => { S.gfx = reco.key; applySettings(); ui.toast('Recommended graphics applied', 2) }
+  if ($('gfx-reco')) $('gfx-reco').onclick = () => {
+    S.gfx = reco.key; S.presetInAuto = reco.key; S.renderScale = 1
+    for (const k of ['shadows', 'shadowSize', 'foliage', 'effects', 'viewDistance', 'anisotropy', 'lightBudget']) S[k] = ''
+    applySettings(); ui.toast('Recommended graphics applied', 2)
+  }
   addEventListener('tlwo-auto-gfx', (e) => { if (e.detail && e.detail.gfx) { S.gfx = e.detail.gfx; applySettings() } })
+  addEventListener('tlwo-gfx-changed', updateGfxStatus)
 }
 
 // ---------- reality report ----------
