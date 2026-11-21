@@ -52,7 +52,7 @@ export const chat = {
   reset() { this._t = 0.5 },
 
   tick(G, dt) {
-    if (!G.level || G.paused) return
+    if (!G.level || G.paused || G.speaking || document.getElementById('subs')?.classList.contains('show')) return
     this._t -= dt
     if (this._t > 0) return
     this._t = 0.6

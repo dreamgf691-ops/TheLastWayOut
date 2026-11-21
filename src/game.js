@@ -766,7 +766,7 @@ G.step = function (dt) {
   if (!L) return
   if (G._walkthroughT > 0) G._walkthroughT -= dt
   // timers
-  for (let i = G.timers.length - 1; i >= 0; i--) { const t = G.timers[i]; t.t -= dt * (G.timeScale || 1); if (t.skippable) { t.el += dt; if (t.el > 0.5 && (input.hit('Space') || input.hit('Enter'))) t.t = 0 } if (t.t <= 0) { G.timers.splice(i, 1); t.res() } }
+  for (let i = G.timers.length - 1; i >= 0; i--) { const t = G.timers[i]; t.t -= dt * (G.timeScale || 1); if (t.skippable) { t.el += dt; if (t.el > 0.5 && (input.hit('Space') || input.hit('Enter') || input.hit('KeyE'))) t.t = 0 } if (t.t <= 0) { G.timers.splice(i, 1); t.res() } }
   for (let i = G.untils.length - 1; i >= 0; i--) { const u = G.untils[i]; u.el += dt; let ok = false; try { ok = u.fn() } catch (e) { console.error(e) } if (ok || (u.t && u.el >= u.t)) { G.untils.splice(i, 1); u.res(ok) } }
   // player
   playerUpdate(dt)
@@ -962,6 +962,10 @@ function updateInteract(dt) {
   // self-heal item state drift (world vs pocket) — 4 Hz is plenty
   G._reconT = (G._reconT || 0) - dt
   if (G._reconT <= 0) { items.reconcile(G); G._reconT = 0.25 }
+  // While a line is playing, E belongs to the dialogue skip, not to the world.
+  // Otherwise a stray E re-triggers the nearest NPC's voice in a loop.
+  const talking = !!G.speaking || !!(typeof document !== 'undefined' && document.getElementById('subs')?.classList.contains('show'))
+  if (talking) { ui.prompt(null, 'E'); return }
   const p = G.player; let best = null, bd = 1e9
   if (p.canMove && p.mode !== 'ride') {
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw)
