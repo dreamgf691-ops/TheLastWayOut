@@ -245,13 +245,13 @@ export function populateHome(G, L, night, o = {}) {
     for (const sx of [-0.12, 0.06]) cyl(tb, 0.012, 0.012, 0.22, metalM, sx, 0.21, -0.04, 6).rotation.z = Math.PI / 2
     const plug = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.07, 8), metalM); plug.position.set(0.14, 0.24, 0.05); tb.add(plug)
     tb.position.set(3.1, 0, -7.8); L.add(tb)
-    const ch = G.addActor('chacha'); ch.place(4.3, -7, Math.PI); ch.sfx = false
-    ch.P.setPose('rub'); ch.P.crouch = 0.55; L.walk.circle(4.3, -7, 0.45)
+    const ch = G.addActor('chacha'); ch.place(3.7, -6.45, Math.PI); ch.sfx = false
+    ch.P.setPose('wrench'); ch.P.crouch = 0.45; ch.P.lookX = 0.3; L.walk.circle(3.7, -6.45, 0.45)
     const spanner = new THREE.Group()
     bx(spanner, 0.03, 0.008, 0.28, metalM, 0, 0, 0)
     for (const sz of [-0.14, 0.14]) { const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.008, 5, 10, Math.PI * 1.4), metalM); jaw.position.set(0, 0, sz); jaw.rotation.y = Math.PI / 2; spanner.add(jaw) }
     ch.P.hold(spanner, 1, [0, -0.24, 0.1])
-    L.refs.chacha = ch; L.refs.chachaPos = new THREE.Vector3(4.3, 1.1, -7)
+    L.refs.chacha = ch; L.refs.chachaPos = new THREE.Vector3(3.7, 1.1, -6.45)
     L.refs.toolboxPos = new THREE.Vector3(3.1, 0.3, -7.8)
     if (!o.inRoad) makeTraffic(L, G, [{ x: -30, z: 15 }, { x: 150, z: 15 }], { count: 6, lane: 3.5 })
   }

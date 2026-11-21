@@ -365,6 +365,14 @@
   "d_hi": 6.35,
   "d_en": 5.28
  },
+ "1bbckeyed4k": {
+  "who": "Mummy",
+  "hi": "Nishan! Kuch bhool gaya hai — andar aake le ja!",
+  "en": "Nishan! You forgot something — come inside and get it!",
+  "src": "act1.js",
+  "d_hi": 3.81,
+  "d_en": 3.47
+ },
  "admant5hkg": {
   "who": "Mummy",
   "hi": "Ab theek hai. Dhyaan se jaana.",
@@ -1834,7 +1842,7 @@
  "3k86gld2db": {
   "who": "Awaaz",
   "hi": "Nishaan...",
-  "en": "(something like your name, from the dark)",
+  "en": "Nishan...",
   "src": "act4.js",
   "d_hi": 0.78,
   "d_en": 0.78
@@ -2031,6 +2039,62 @@
   "d_hi": 3.32,
   "d_en": 2.66
  },
+ "ow373n9trb": {
+  "who": "Ajnabi",
+  "hi": "Peepal ke neeche ruko, jo aaye uske paas jao (Ending 2)",
+  "en": "Ruko, chhup ke dekho (Ending 3)",
+  "src": "act4.js (topics)",
+  "d_hi": 4.05,
+  "d_en": 1.7
+ },
+ "1t86dqbzix2": {
+  "who": "Ajnabi",
+  "hi": "Baans mein hawa aawaz jaisi lagti hai. Patte-daaliyan ragadne se qadam jaisi aawaz. Baarish se disha aur doori ka andaaza bigad jaata hai. Door se suni jaani-pehchaani aawaz hum galat pehchaan lete hain. Payal jaisi aawaz chhoti cheezon, daaliyon ya girte patton se bhi aa sakti hai.",
+  "en": "Wind in bamboo can sound like a voice. Leaves and branches rubbing sound like footsteps. Rain distorts direction and distance. A familiar voice from far away is easily misjudged. A payal-like jingle can come from small objects, branches or falling bits.",
+  "src": "act4.js (topics)",
+  "d_hi": 23.01,
+  "d_en": 18.91
+ },
+ "1qlwbbxc4nv": {
+  "who": "Ajnabi",
+  "hi": "Tedha ped, daaliyon ke beech koi insaan, haath mein aujaar jaisi shape, aur torch ki position - sab mil kar aisi tasveer bana sakte hain. Kam roshni mein khidki ki darar ya chamakte patte bhi safed aankhon jaise lagte hain. Main saabit nahi kar sakta.",
+  "en": "A bent tree, a person seen through branches, a tool-like shape and the torch angle can add up to that image. In low light, pale gaps or shiny leaves look like white eyes. I can't prove it.",
+  "src": "act4.js (topics)",
+  "d_hi": 22.15,
+  "d_en": 16.4
+ },
+ "1dof5nkea1z": {
+  "who": "Ajnabi",
+  "hi": "Jahan tum bata rahe ho, wahan koi gaon nahi hai. Thake, bheege, dare hue aur panaah dhoondhte logon ko aisa sapne jaisa anubhav ho sakta hai. Main us uncle ko nahi jaanta. Aur tumne kya piya tha, ye bhi main nahi jaanta.",
+  "en": "There is no village where you describe one. Exhausted, cold, frightened people who badly need shelter can have a dream-like experience. I don't know that uncle. And I don't know what you drank.",
+  "src": "act4.js (topics)",
+  "d_hi": 17.71,
+  "d_en": 15.18
+ },
+ "13xy5wxtx1h": {
+  "who": "Ajnabi",
+  "hi": "Ho sakta hai koi tooti daali, dhila saaman, door koi kaam karta insaan, ya thaki aankhon ka dhokha. Main wahan nahi tha, isliye pakka nahi keh sakta.",
+  "en": "Perhaps a broken branch, a loose object, someone working at a distance, or tired eyes. I wasn't there, so I can't say.",
+  "src": "act4.js (topics)",
+  "d_hi": 12.93,
+  "d_en": 11.26
+ },
+ "22sebn68x5f": {
+  "who": "Ajnabi",
+  "hi": "Agar tum us taraf chalte, toh ho sakta hai jungle mein aur andar chale jaate, road se door. Pakka nahi keh sakta. Itna zaroor kahunga - bhatakte rehne se bach gaye, ye tumhari kismat hai.",
+  "en": "If you had gone that way you might have moved deeper in, away from the road. I can't be sure. But you were lucky not to keep wandering blindly.",
+  "src": "act4.js (topics)",
+  "d_hi": 14.32,
+  "d_en": 11.78
+ },
+ "1z1ezavyfq2": {
+  "who": "Ajnabi",
+  "hi": "Raat, baarish, thakaan, bhookh aur dar milkar cheezon ko waisa dikhate hain jaisa wo hoti nahi. Dimaag alag-alag baaton ko jod kar ek daravni kahani bana leta hai. Aur ek jaise dikhte raaste mein log ghoom-ghoom kar wahin aa jaate hain.",
+  "en": "Night, rain, exhaustion, hunger and fear make things look unlike what they are. The mind joins separate events into one frightening story. And people walking among similar paths do come back to the same place.",
+  "src": "act4.js (topics)",
+  "d_hi": 17.89,
+  "d_en": 20.32
+ },
  "20uvfer3a95": {
   "who": "Nishant",
   "hi": "Yahi rasta hai. Chalo, andar.",
@@ -2087,6 +2151,14 @@
   "d_hi": 1.59,
   "d_en": 0.94
  },
+ "u7jie2ybvi": {
+  "who": "Karan",
+  "hi": "Oye! Naye log! Antakshari mein ek banda kam pad raha hai. Tum dono mein se koi gaata hai?",
+  "en": "Hey, newcomers! We are one short for antakshari. Does either of you sing?",
+  "src": "camp.js",
+  "d_hi": 5.9,
+  "d_en": 4.94
+ },
  "25n284g940w": {
   "who": "Nishant",
   "hi": "Bhai, ye gaata hai.",
@@ -2103,6 +2175,22 @@
   "d_hi": 3.89,
   "d_en": 3.34
  },
+ "1dchp9moora": {
+  "who": "Karan",
+  "hi": "Dono baitho. Chai lo.",
+  "en": "Both of you sit. Have some tea.",
+  "src": "camp.js",
+  "d_hi": 1.91,
+  "d_en": 2.3
+ },
+ "1fte5ipswn8": {
+  "who": "Arunab",
+  "hi": "Thandi jagah hai, garam chai hi kaam aati hai. Pehli baar aaye ho?",
+  "en": "It is a cold place, hot tea is what works. First time here?",
+  "src": "camp.js",
+  "d_hi": 3.19,
+  "d_en": 4.78
+ },
  "2gkroickmwx": {
   "who": "Nishan",
   "hi": "Haan. Dost ne bataya tha.",
@@ -2110,6 +2198,14 @@
   "src": "camp.js",
   "d_hi": 1.52,
   "d_en": 1.25
+ },
+ "g5jeiztklw": {
+  "who": "Arunab",
+  "hi": "Achhi jagah hai. Bas ek baat yaad rakhna: din ke ujaale mein aana, din ke ujaale mein jaana. Shaam ko jungle thoda... alag ho jata hai.",
+  "en": "Good place. One thing: come in daylight, leave in daylight. In the evening the forest gets a bit... different.",
+  "src": "camp.js",
+  "d_hi": 7.5,
+  "d_en": 6.79
  },
  "pdilub0au3": {
   "who": "Nishan",
@@ -2119,6 +2215,14 @@
   "d_hi": 0.78,
   "d_en": 1.02
  },
+ "i7w6dt1bgz": {
+  "who": "Arunab",
+  "hi": "Raasta bhoolna aasaan ho jata hai, bas. Main das saal se aa raha hoon, kabhi kuch nahi hua. Bas yaad rakhna.",
+  "en": "It becomes easy to lose the way, that is all. Ten years and nothing ever happened. Just remember.",
+  "src": "camp.js",
+  "d_hi": 6.22,
+  "d_en": 7.34
+ },
  "27x7wrv54av": {
   "who": "Nishan",
   "hi": "Uncle, agar andhera ho jaye toh kaise bachein?",
@@ -2126,6 +2230,14 @@
   "src": "camp.js",
   "d_hi": 2.14,
   "d_en": 2.53
+ },
+ "16n6qzw4ssq": {
+  "who": "Arunab",
+  "hi": "Seekh lo toh seekh lo. Ek: bheege mat raho. Do: andhere mein chalna band kar do, subah tak ruko. Teen: aag jalao toh aad mein, khule mein nahi. Sookhi lakdi, sookhi patti, aur ek chingari. Bike ka plug bhi chingari de deta hai, par petrol door rakhna. Bahut door.",
+  "en": "Learn it if you like. One: do not stay wet. Two: stop walking in the dark, wait for morning. Three: light a fire in cover, not in the open. Dry wood, dry leaves, a spark. A bike plug gives a spark too, but keep petrol far away.",
+  "src": "camp.js",
+  "d_hi": 15.26,
+  "d_en": 17.74
  },
  "29o23g0koiw": {
   "who": "Nishant",
@@ -2135,6 +2247,14 @@
   "d_hi": 0.71,
   "d_en": 0.91
  },
+ "izkyxyvm1n": {
+  "who": "Arunab",
+  "hi": "(haath hilakar) Ye sab kaam nahi aayega. Bas mazaak mein bata raha hoon.",
+  "en": "(waving it off) None of this will be needed. Just joking.",
+  "src": "camp.js",
+  "d_hi": 2.53,
+  "d_en": 3.34
+ },
  "23kjlzxzc2j": {
   "who": "Nishant",
   "hi": "Ye konsa gaana hai?",
@@ -2142,6 +2262,30 @@
   "src": "camp.js",
   "d_hi": 1.15,
   "d_en": 1.07
+ },
+ "hw3xmnp6wi": {
+  "who": "Karan",
+  "hi": "Pata nahi yaar. Kal raat se dimaag mein atki hai. Naam yaad nahi aa raha.",
+  "en": "No idea. It got stuck in my head last night. Cannot remember the name.",
+  "src": "camp.js",
+  "d_hi": 3.81,
+  "d_en": 4.47
+ },
+ "1qp2hwtg0at": {
+  "who": "Aman",
+  "hi": "Ek group photo kheenchte hain, sab line mein! Dekho, upar se kaisa lag raha hai!",
+  "en": "Group photo, everyone in line! Look how it looks from above!",
+  "src": "camp.js",
+  "d_hi": 4.86,
+  "d_en": 3.74
+ },
+ "170ysnxogfi": {
+  "who": "Rohan",
+  "hi": "Bhaiya, wahan se kisi ne aawaz di thi na? Aapne suna?",
+  "en": "Brother, someone called from there, didn't they? Did you hear?",
+  "src": "camp.js",
+  "d_hi": 3.11,
+  "d_en": 3.34
  },
  "c4cwh1ldk3": {
   "who": "Nishan",
@@ -2151,6 +2295,14 @@
   "d_hi": 0.55,
   "d_en": 0.55
  },
+ "1j4j477w7wb": {
+  "who": "Rohan",
+  "hi": "Pata nahi. Shayad mere dost ne. (kaan mein phir earphone laga leta hai)",
+  "en": "Not sure. Maybe my friend. (puts the earphone back in)",
+  "src": "camp.js",
+  "d_hi": 1.33,
+  "d_en": 1.52
+ },
  "1ujp5kjz5ao": {
   "who": "Nishan",
   "hi": "Ye kisne banaya? Ek gaon... ek kuan... bargad ka ped.",
@@ -2159,11 +2311,51 @@
   "d_hi": 3.34,
   "d_en": 4.0
  },
+ "mkjnbdwbgb": {
+  "who": "Karan",
+  "hi": "Chalo antakshari! Karan aur Nishant ek team. Aman aur Nishan doosri. Arunab bhaiya judge.",
+  "en": "Antakshari! Karan and Nishant one team, Aman and Nishan the other. Arunab is the judge.",
+  "src": "camp.js",
+  "d_hi": 6.3,
+  "d_en": 6.56
+ },
  "u8ct1fxqa8": {
   "who": "Nishant",
   "hi": "(gaata hai, galat gaana)",
   "en": "(sings, wrong song)",
   "src": "camp.js"
+ },
+ "28d9wwai9j2": {
+  "who": "Arunab",
+  "hi": "Galat gaana! Ek point kata!",
+  "en": "Wrong song! A point off!",
+  "src": "camp.js",
+  "d_hi": 1.99,
+  "d_en": 1.91
+ },
+ "1vi85trt9r0": {
+  "who": "Karan",
+  "hi": "Nishant, teri apni team ne tujhe dhokha diya!",
+  "en": "Nishant, your own team betrayed you!",
+  "src": "camp.js",
+  "d_hi": 2.38,
+  "d_en": 3.03
+ },
+ "14igj486w0q": {
+  "who": "Aman",
+  "hi": "Shayari! Mohabbat ki... (doosri line bhool jaata hai)",
+  "en": "A shayari! About love... (forgets the second line)",
+  "src": "camp.js",
+  "d_hi": 2.06,
+  "d_en": 2.06
+ },
+ "1tuwtlq13i2": {
+  "who": "Arunab",
+  "hi": "Bhai, tum log sheher ka naam roshan karoge.",
+  "en": "You lot will make the city proud.",
+  "src": "camp.js",
+  "d_hi": 1.91,
+  "d_en": 1.91
  },
  "7zmj8gldr0": {
   "who": "Nishant",
@@ -2205,6 +2397,22 @@
   "d_hi": 2.64,
   "d_en": 1.46
  },
+ "2eu4vltutzm": {
+  "who": "Arunab",
+  "hi": "Aag jalana ho toh. Teen teeli hain.",
+  "en": "If you want a fire. Three matches.",
+  "src": "camp.js",
+  "d_hi": 1.67,
+  "d_en": 2.53
+ },
+ "6ml69j5q86": {
+  "who": "Karan",
+  "hi": "(guitar bajata hai) Sab saath mein! Wahi purana gaana!",
+  "en": "(plays) Everyone together! The old song!",
+  "src": "camp.js",
+  "d_hi": 2.22,
+  "d_en": 2.53
+ },
  "cz0xj45ftm": {
   "who": "Nishant",
   "hi": "Bhai, ye toh perfect hai. Aise hi ruk jaate hain yahin.",
@@ -2228,6 +2436,30 @@
   "src": "camp.js",
   "d_hi": 2.32,
   "d_en": 1.85
+ },
+ "1vwsqhyk3mp": {
+  "who": "Karan",
+  "hi": "Chalo bhai log, hum nikalte hain. Raasta lamba hai.",
+  "en": "Right, we are off. It is a long way.",
+  "src": "camp.js",
+  "d_hi": 2.87,
+  "d_en": 2.87
+ },
+ "zghx034dvx": {
+  "who": "Aman",
+  "hi": "Tum log bhi jaldi niklo, yaar.",
+  "en": "You two leave soon as well.",
+  "src": "camp.js",
+  "d_hi": 1.59,
+  "d_en": 1.52
+ },
+ "2cwpun51asx": {
+  "who": "Arunab",
+  "hi": "Yaad hai na? Shaam se pehle.",
+  "en": "You remember? Before evening.",
+  "src": "camp.js",
+  "d_hi": 1.75,
+  "d_en": 2.06
  },
  "1snigc5rm5j": {
   "who": "Nishant",
@@ -3116,6 +3348,22 @@
   "src": "lost.js",
   "d_hi": 6.22,
   "d_en": 5.62
+ },
+ "95sepwyntv": {
+  "who": "Ajnabi",
+  "hi": "Khule mein, patthar ke paas (geela, jalana mushkil, par bamboo se door)",
+  "en": "Shelter ke munh par, pathar ka ghera banake (sabse accha, par 6 pathar nadi se laane honge)",
+  "src": "lost.js (topics)",
+  "d_hi": 2.06,
+  "d_en": 4.05
+ },
+ "1588c7jlzc0": {
+  "who": "Ajnabi",
+  "hi": "Jalti hui lakdi ko mashaal banake abhi aage badhein",
+  "en": "Ek ghanta ruk ke dekhein aur sunein",
+  "src": "lost.js (topics)",
+  "d_hi": 3.97,
+  "d_en": 3.0
  },
  "awaaz_1": {
   "who": "Awaaz",

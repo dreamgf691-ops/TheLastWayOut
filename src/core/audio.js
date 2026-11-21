@@ -278,7 +278,10 @@ class AudioEngine {
   // Cached by URL; degrades silently if the clip or audio context is missing.
   atmos(id, pos = null, vol = 1, rate = 1) {
     if (!this.ctx) return
-    this.loadClip(`./voice/atmos/${id}.ogg`).then(buf => { if (buf) this.playClip(buf, pos, vol, rate) })
+    // Stored as atm_<name>_<lang>.ogg (see sarvam/generate_atmos.py); the
+    // panorama passes the bare name, so build the real filename here.
+    const name = id.startsWith('atm_') ? id.slice(4) : id
+    this.loadClip(`./voice/atmos/atm_${name}_hi.ogg`).then(buf => { if (buf) this.playClip(buf, pos, vol, rate) })
   }
   // plays a decoded clip; pos = {x,y,z} for positional voices (off-screen speakers), null = in-head
   playClip(buf, pos = null, vol = 1, rate = 1) {

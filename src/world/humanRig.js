@@ -276,8 +276,17 @@ export function buildHuman(o = {}) {
     skirt.position.y = -0.19 * s; hips.add(skirt); coreMeshes.push(skirt)
   }
   if (o.saree) {
-    const sk = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.26 * s, 0.7 * s, 12), pantM)
-    sk.position.y = -0.34 * s; sk.scale.z = 0.8; hips.add(sk); coreMeshes.push(sk)
+    // The saree uses its own checked/bordered fabric (textures.js tex.saree),
+    // not the random trouser material — so the declared maroon/gold is visible.
+    const [sc, bc] = Array.isArray(o.saree) ? o.saree : ['#8b1d2c', '#e0b13a']
+    const sareeM = material('#ffffff', { ...clothOpts, map: tex.saree(sc, bc), side: THREE.DoubleSide })
+    const borderM = material(bc, { metalness: 0.25, roughness: 0.45 })
+    const sk = add(hips, new THREE.CylinderGeometry(0.15 * s, 0.29 * s, 0.78 * s, 16, 3, true), sareeM, 0, -0.34 * s)
+    sk.scale.z = 0.86                                              // flatten front-to-back
+    add(hips, new THREE.TorusGeometry(0.29 * s, 0.018 * s, 5, 18), borderM, 0, -0.73 * s).rotation.x = Math.PI / 2
+    const pallu = add(chest, boxGeo(0.17 * s, 0.8 * s, 0.025 * s), sareeM, -0.14 * s, torsoL * 0.42, 0.15 * s, 'hi')
+    pallu.rotation.z = 0.12                                        // pallu over her left shoulder
+    add(chest, boxGeo(0.17 * s, 0.025 * s, 0.03 * s), borderM, -0.14 * s, torsoL * 0.02, 0.165 * s, 'hi')
   }
 
   // ---- tailoring: small layers that make a figure read as "dressed" ----
@@ -384,6 +393,14 @@ export function buildHuman(o = {}) {
       if (pose === 'offer') { arms[1].shoulder.rotation.x = -1.0; arms[1].elbow.rotation.x = -0.55 }
       if (pose === 'hold_hand') arms.forEach((a, i) => { a.shoulder.rotation.x = -0.5; a.shoulder.rotation.z = (i ? -1 : 1) * 0.28; a.elbow.rotation.x = -0.7 })
       if (pose === 'rub') { arms.forEach((a, i) => { a.shoulder.rotation.x = -0.9 + Math.sin(this.t * 7 + i) * 0.1; a.elbow.rotation.x = -1.7; a.shoulder.rotation.z = (i ? 1 : -1) * 0.5 }); chest.rotation.x = 0.12 }
+      // Leaning over the engine with a spanner in the right hand and the left
+      // hand on the handlebars — a mechanic actually working on the bike.
+      if (pose === 'wrench') {
+        const tw = Math.sin(this.t * 5) * 0.12
+        arms[1].shoulder.rotation.x = -1.0 + tw; arms[1].shoulder.rotation.z = -0.15; arms[1].elbow.rotation.x = -0.35
+        arms[0].shoulder.rotation.x = -1.35; arms[0].shoulder.rotation.z = 0.12; arms[0].elbow.rotation.x = -0.18
+        chest.rotation.x = 0.5
+      }
       if (pose === 'strike') { const k = (this.t * 1.6) % 1; const up = k < 0.55 ? k / 0.55 : 1 - (k - 0.55) / 0.12; arms.forEach(a => { a.shoulder.rotation.x = -(0.4 + 2.1 * clamp(up, 0, 1)); a.elbow.rotation.x = -0.3 }); chest.rotation.x = 0.25 - clamp(up, 0, 1) * 0.5 }
       // hand-to-mouth gestures, with the held object riding the hand up
       this._bite = 0

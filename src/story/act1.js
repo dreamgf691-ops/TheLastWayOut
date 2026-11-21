@@ -68,7 +68,11 @@ export async function ch1(s) {
   G.hasTiffin = true; ui.toast('Mummy ne biscuit ka tiffin diya [ic:tiffin] (I — inventory)', 3.4)
   await N('(tiffin jeb mein rakhkar) Theek hai mummy, sambhal ke rakhunga.', '(pocketing the tiffin) Okay, Mom, I\'ll keep it safe.')
   G.preload(['village', 'night', 'escort'])
-  mom.look(null); mom.face(null)
+  // She has a kitchen to get back to: walk her out of the room and into the
+  // kitchen, then leave her facing the stove. No camera cut — she just goes.
+  mom.look(null)
+  mom.walkPath([[6, -11], [11, -8.2], [14, -9.6]], 2.2)
+  mom.face(new THREE.Vector3(14, 1, -8.8))
   // 2a. the phone lies on the kitchen table, the scooter key hangs on a nail by the wall (E at either; E at any table or hook leaves them again)
   ui.objective('Phone (bistar/mez par) aur scooter ki chabi (deewar ke hook par) jeb mein rakh lo · Take your phone (bed/table) and key (wall hook)')
   ui.toast('E — mez se phone, deewar ke hook se chabi', 5)
@@ -90,7 +94,7 @@ export async function ch1(s) {
   const missing = () => { const m = [], e = []; if (!G.hasPhone) { m.push('phone'); e.push('phone') } if (!G.hasKey) { m.push('scooter ki chabi'); e.push('scooter key') } if (!G.hasHelmet) { m.push('helmet'); e.push('helmets') } return { hi: m.join(' aur '), en: e.join(' and '), n: m.length } }
   if (missing().n) {
     const w = missing()
-    await say('Mummy', `Nishan! Tu ${w.hi} bhool gaya! Andar aake le ja!`, `Nishan! You forgot your ${w.en}! Come and get it!`, { pos: mom.pos, dur: 3.6 })
+    await say('Mummy', 'Nishan! Kuch bhool gaya hai — andar aake le ja!', 'Nishan! You forgot something — come inside and get it!', { pos: mom.pos, dur: 3.6 })
     ui.objective(`Bhool gaye: ${w.hi} · Forgot: ${w.en}`)
     await gate(() => G.hasPhone && G.hasKey && G.hasHelmet, () => { items.giveAll(G); if (!G.hasHelmet) takeHelmet() }, 0, [L.refs.homeTable.x, L.refs.homeTable.z, 'Jo bhool gaye wo utha lo · Pick up what you forgot'])
     await say('Mummy', 'Ab theek hai. Dhyaan se jaana.', 'There. Now go safely.', { pos: mom.pos, dur: 2.4 })
@@ -109,7 +113,7 @@ export async function ch1(s) {
   audio.clang(ch.pos, 0.2); G.money = 500; ui.toast('Chacha ne paise diye ₹500 · Chacha gave you some money', 3)
   await say('Chacha', 'Sambhal ke jaana. Aur time se aa jaana.', 'Ride safe. And come back on time.', { pos: ch.pos })
   await N('Ji chacha, shaam tak aa jayenge.', 'Yes uncle, we\'ll be back by evening.')
-  ch.look(null); ch.face(null); ch.P.setPose('rub'); ch.P.crouch = 0.55
+  ch.look(null); ch.face(null); ch.P.setPose('wrench'); ch.P.crouch = 0.45; ch.P.lookX = 0.3
   // optional: Chacha's open toolbox has a spare, dry spark plug (matters on the cold night in the forest)
   G.addInteract({ pos: L.refs.toolboxPos || new THREE.Vector3(3.1, 0.3, -1.6), label: 'Chacha ka toolbox dekho', r: 2.6, cone: -1, key: 'E', once: true, onUse: () => { (async () => {
     ch.P.setPose('stand'); ch.P.crouch = 0; ch.face(G.player.pos)
@@ -117,7 +121,7 @@ export async function ch1(s) {
     await N('Chacha, wo de do na. Rakh lete hain.', 'Chacha, give it to us. We will keep it.')
     await say('Chacha', 'Ye lo. Dhyaan se. Sab kuch maangta hai tu.', 'Here. Careful. You ask for everything.', { pos: ch.pos })
     G.sparePlug = true; audio.click(); ui.toast('Spare spark plug mil gaya [ic:sparkPlug] · Got a spare spark plug', 3.6)
-    ch.face(null); ch.P.setPose('rub'); ch.P.crouch = 0.55
+    ch.face(null); ch.P.setPose('wrench'); ch.P.crouch = 0.45; ch.P.lookX = 0.3
   })().catch(() => {}) } })
   // (the scooter is parked on the veranda, inside the gate)
   ui.objective('Veranda mein khadi scooter ke paas jao · Go to the scooter on the veranda')

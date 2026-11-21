@@ -261,7 +261,7 @@ export async function ch12a(s) {
   // 9 something like our names
   await goTrail(W, 188)
   const pn = around(18, 2.6, 1)
-  await say('Awaaz', 'Nishaan...', '(something like your name, from the dark)', { pos: pn, voice: false, dur: 2.4 })
+  await say('Awaaz', 'Nishaan...', 'Nishan...', { pos: pn, dur: 2.4 })
   audio.whisper(pn, 5)
   await T('Mera naam bhi... kisi ne liya?', 'Did it say my name too?', { dur: 2.4 })
   // 10-12 stumble, scratches, torn clothes; the tyre
@@ -561,7 +561,7 @@ export async function ch13b(s) {
     const k = await choose('Ajnabi se kya poochhein?', opts, need > 0 ? 0 : opts.length - 1)
     if (k === opts.length - 1) break
     const t = topics[idx[k]]; asked.add(idx[k])
-    await N(t[0], QEN[t[0]] || t[0], { dur: 2.4, voice: false })
+    await N(t[0], QEN[t[0]] || t[0], { dur: 2.4 })
     await say('Ajnabi', t[1], t[2], { pos: st.pos, dur: 8.5 })
     if (asked.size === topics.length) break
   }
