@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
 <g fill="none" stroke="#0c0e11" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
 
-<rect x="3" y="12" width="42" height="22" rx="2" fill="#434950"/>
-<rect x="3" y="9" width="42" height="22" rx="2" fill="#6e757c"/>
-<rect x="7" y="12.5" width="34" height="15" rx="1" stroke="#4b5158" stroke-width=".8"/>
-<circle cx="13" cy="20" r="4" stroke="#4b5158" stroke-width="1.1"/>
-<path d="M18 16h17M18 19h14M18 22h17" stroke="#4b5158" stroke-width="1"/>
-<path d="M4 31h40" stroke="#343a41" stroke-width="1"/>
+<path d="M4 12.2 43 10l1.4 21.8c-12.8.6-26-.4-40.4.2z" fill="#464c53"/>
+<path d="M3.4 9.4 43 7.8 44.4 29.6c-12.8.6-26-.4-40.4.2z" fill="#737a81"/>
+<path d="M6.8 13 40.4 11.6 41.4 25.8c-10.6.4-22-.2-34.4.2z" stroke="#50575e" stroke-width=".8"/>
+<path d="M42.6 28.6 40 26.4l1.2-1.8" stroke="#3b4148" stroke-width=".7"/>
+<circle cx="13" cy="19.6" r="4" stroke="#4b5158" stroke-width="1.1"/>
+<path d="M18 15.8c5.6-.4 11.2.2 16.8-.2M18 19c4.8-.2 9.6.2 14.6 0M18 22.2c5.6-.2 11 .2 16.8 0" stroke="#4b5158" stroke-width="1"/>
+<path d="M4 30.4c12.8-.4 26 .4 40.4-.2" stroke="#343a41" stroke-width="1"/>
 
 </g>
 </svg>
