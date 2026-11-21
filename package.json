@@ -15,6 +15,7 @@
     "run": "./run.sh",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
+    "test:anim": "bun tools/anim-check.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "start": "npm run build && ./run.sh",
     "dist": "npm run build && electron-builder --linux AppImage deb",

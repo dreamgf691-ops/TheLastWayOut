@@ -145,8 +145,11 @@ function collapseJointDetail(core, hi, keep) {
   mergedCore.forEach(m => core.push(m))
   mergedHi.forEach(m => hi.push(m))
 }
+// Scratch vectors for world-space foot planting (no per-frame allocation).
+const _footW = new THREE.Vector3(), _targetL = new THREE.Vector3(), _currentL = new THREE.Vector3()
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
-const damp = (a, b, l, dt) => a + (b - a) * Math.min(1, l * dt)
+// Exponential damping: identical behaviour at 30/60/144 fps.
+const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt))
 const pick = (a) => a[Math.floor(Math.random() * a.length)]
 
 const SKIN = ['#8d5b3b', '#a46d49', '#9a6544', '#7a4a30', '#b07c55', '#6f462b', '#c08a63']
@@ -236,7 +239,7 @@ export function buildHuman(o = {}) {
 
   // arms: shoulder ball → upper sleeve → forearm → hand
   const upperLen = 0.29 * s, foreLen = 0.27 * s, armR = 0.043 * s
-  const arms = []
+  const arms = [], fingers = []
   for (const side of [-1, 1]) {
     const shoulderW = 0.19 * s * fat + 0.018 * s
     const shoulder = joint(chest, side * shoulderW, torsoL * 0.87)
@@ -248,10 +251,10 @@ export function buildHuman(o = {}) {
     const wrist = joint(elbow, 0, -foreLen)
     const hand = add(wrist, sphereGeo(0.045 * s), skinM, 0, -0.02 * s)
     hand.scale.set(0.9, 1.25, 0.6)
-    if (simple) add(wrist, boxGeo(0.07 * s, 0.08 * s, 0.035 * s), skinM, 0, -0.07 * s, 0.005 * s, 'hi')
+    if (simple) { const f = add(wrist, boxGeo(0.07 * s, 0.08 * s, 0.035 * s), skinM, 0, -0.07 * s, 0.005 * s, 'hi'); fingers.push(f) }
     else {
-      for (let f = 0; f < 4; f++) add(wrist, capGeo(0.011 * s, 0.075 * s), skinM, (f - 1.5) * 0.024 * s, -0.075 * s, 0.005 * s, 'hi')
-      add(wrist, capGeo(0.014 * s, 0.055 * s), skinM, -0.055 * s, -0.045 * s, 0.01 * s, 'hi').rotation.z = 0.7
+      for (let f = 0; f < 4; f++) fingers.push(add(wrist, capGeo(0.011 * s, 0.075 * s), skinM, (f - 1.5) * 0.024 * s, -0.075 * s, 0.005 * s, 'hi'))
+      const thumb = add(wrist, capGeo(0.014 * s, 0.055 * s), skinM, -0.055 * s, -0.045 * s, 0.01 * s, 'hi'); thumb.rotation.z = 0.7; fingers.push(thumb)
     }
     arms.push({ shoulder, elbow, wrist })
   }
@@ -313,20 +316,23 @@ export function buildHuman(o = {}) {
   const proxyMeshes = [pLegs, pBody, pHead]
   proxyMeshes.forEach(m => { m.visible = false; m.castShadow = false })
 
-  collapseJointDetail(coreMeshes, hiMeshes, new Set([mouthMesh]))
+  // Fingers must stay individual meshes so grip can be articulated.
+  collapseJointDetail(coreMeshes, hiMeshes, new Set([mouthMesh, ...fingers]))
 
   const rig = {
-    root, body, hips, spine, chest, neck, head, arms, legs, o, h, fat, legL,
+    root, body, hips, spine, chest, neck, head, arms, legs, fingers, o, h, fat, legL,
     mouthM: mouthMesh, mouth: 0, lookX: 0, lookY: 0, crouch: 0, tremble: 0, held: null,
-    pose: 'stand', t: Math.random() * 8, speed: 0, phase: 0, look: 0,
+    pose: 'stand', seatY: 0.3, plant: [null, null],
+    t: Math.random() * 8, speed: 0, phase: 0, look: 0,
     lod: { level: 2, core: coreMeshes, hi: hiMeshes, proxy: proxyMeshes, min: 0, max: 2, forced: 0 },
-    setPose(p) { this.pose = p },
-    // attach a cup / biscuit / pickaxe to a hand; rides the hand during gestures
-    hold(obj, side = 1, off = [0, -0.3, 0.12]) {
+    setPose(p, opts = {}) { this.pose = p; if (opts.seatY !== undefined) this.seatY = opts.seatY },
+    // Anchor = 'elbow' for tools/bags, 'mouth' for cups and food during sips.
+    hold(obj, side = 1, off = [0, -0.3, 0.12], anchor = 'elbow') {
       if (this.held && this.held.parent) this.held.parent.remove(this.held)
-      this.held = obj
+      this.held = obj; this._holdAnchor = anchor
       if (obj) {
-        arms[side > 0 ? 1 : 0].elbow.add(obj)
+        if (anchor === 'mouth') head.add(obj)
+        else arms[side > 0 ? 1 : 0].elbow.add(obj)
         obj.position.set(off[0] * s, off[1] * s, off[2] * s)
         this._holdBase = obj.position.clone()
       } else this._holdBase = null
@@ -348,7 +354,10 @@ export function buildHuman(o = {}) {
       }
       this.speed = damp(this.speed, spd || 0, 8, dt)
       const w = clamp(Math.abs(this.speed) / 1.5, 0, 1.3)
-      const ph = this.phase += dt * (2 + this.speed * 2.2)
+      // Stride frequency tracks displacement: a full leg cycle covers roughly
+      // 1.44 s of stride length, so the feet no longer cycle arbitrarily fast.
+      const strideOmega = clamp(Math.abs(this.speed) / (0.72 * s) * Math.PI, 1.8, 4.5)
+      const ph = this.phase += dt * strideOmega
       const pose = this.pose
       // Snapshot the previous frame so every pose change is eased instead of
       // snapping — one extra math pass, no new meshes or draw calls.
@@ -373,16 +382,17 @@ export function buildHuman(o = {}) {
       // chest yaw, and before every sit/walk/action branch.
       chest.rotation.x = 0; chest.rotation.y = 0
       hips.rotation.y = 0
-      legs.forEach(l => { l.foot.rotation.x = 0 })
+      legs.forEach(l => { l.foot.rotation.x = 0; l.thigh.rotation.z = 0 })
       arms.forEach(a => { a.shoulder.rotation.z = 0 })
 
       if (sit) {
-        body.position.y = -0.3 * s
+        body.position.y = -clamp(this.seatY ?? 0.3, 0.18, 0.9) * s
         legs.forEach(l => { l.thigh.rotation.x = -1.4; l.knee.rotation.x = 1.5; l.ankle.rotation.x = 0.2 })
         arms.forEach(a => { a.shoulder.rotation.x = -0.55; a.elbow.rotation.x = -0.9 })
         chest.rotation.x = 0.04
       } else {
-        body.position.y = 0
+        // Vertical bob keyed to the stride removes the "gliding on ice" read.
+        body.position.y = -Math.abs(Math.sin(ph)) * 0.025 * s * w
         legs.forEach((l, i) => {
           const k = ph + i * Math.PI
           l.thigh.rotation.x = Math.sin(k) * 0.62 * w
@@ -390,6 +400,20 @@ export function buildHuman(o = {}) {
           l.ankle.rotation.x = -Math.sin(k) * 0.22 * w
           l.foot.rotation.x = Math.sin(k - 0.5) * 0.16 * w // heel-toe roll
         })
+        // Cheap world-space stance clamp: capture the foot position at contact
+        // and nudge the thigh so it stays put while the root advances. Only
+        // NEAR rigs pay for the world-position reads.
+        if (this.lod.level === 2 && w > 0.2) {
+          for (let i = 0; i < 2; i++) {
+            const l = legs[i], k = ph + i * Math.PI
+            if (Math.cos(k) <= 0) { this.plant[i] = null; continue }
+            l.foot.getWorldPosition(_footW)
+            if (!this.plant[i]) { this.plant[i] = new THREE.Vector3(_footW.x, _footW.y, _footW.z); continue }
+            _targetL.copy(this.plant[i]); root.worldToLocal(_targetL)
+            _currentL.copy(_footW); root.worldToLocal(_currentL)
+            l.thigh.rotation.x += clamp((_targetL.z - _currentL.z) * 2.2, -0.18, 0.18)
+          }
+        } else this.plant[0] = this.plant[1] = null
         arms.forEach((a, i) => {
           const k = ph + (i ? 0 : Math.PI)
           a.shoulder.rotation.x = Math.sin(k) * 0.5 * w - 0.04
@@ -398,6 +422,7 @@ export function buildHuman(o = {}) {
         chest.rotation.y = Math.sin(ph) * 0.07 * w
         hips.rotation.y = -Math.sin(ph) * 0.04 * w
       }
+      if (pose === 'pillion') legs.forEach((l, i) => { l.thigh.rotation.z = (i ? -1 : 1) * 0.16; l.knee.rotation.x = 1.3 })
       if (pose === 'steer') { arms.forEach((a, i) => { a.shoulder.rotation.x = -1.22; a.shoulder.rotation.z = (i ? -1 : 1) * 0.14; a.elbow.rotation.x = -0.3 }); chest.rotation.x = 0.07 }
       if (pose === 'hands_up') arms.forEach(a => { a.shoulder.rotation.x = -2.55; a.elbow.rotation.x = -0.3 })
       if (pose === 'push') { arms.forEach(a => { a.shoulder.rotation.x = -1.05; a.elbow.rotation.x = -0.35 }); chest.rotation.x = 0.16 }
@@ -432,6 +457,12 @@ export function buildHuman(o = {}) {
         arms[1].shoulder.rotation.x = (sit ? -0.35 : -0.7) - lift * 0.55
         arms[1].elbow.rotation.x = (sit ? -0.9 : -1.35) - lift * 0.5
       }
+      // Finger curl: a held prop or a grip-heavy pose closes the hand. Fingers
+      // are kept out of the static merge so each can rotate independently.
+      let grip = this.held ? 1 : 0
+      if (pose === 'eat' || pose === 'sip' || pose === 'sit_drink' || pose === 'photo' || pose === 'wrench' || pose === 'point') grip = Math.max(grip, 0.75)
+      fingers.forEach(f => { f.rotation.x = -(0.12 + grip * 0.55) })
+
       // Absolute look target: never add the bite nod onto head.rotation.x, or
       // the damp below only partially removes it each frame and the pitch
       // ratchets toward ~0.98 rad instead of the intended 0.13 rad nod.
@@ -445,7 +476,10 @@ export function buildHuman(o = {}) {
         mouthMesh.scale.y = 0.001 + clamp(this.mouth * 2.6, 0, 1) * 1.4
       }
       if (this.held && this._holdBase) {
-        if (this._bite > 0) this.held.position.set(this._holdBase.x, this._holdBase.y + this._bite * 0.07 * s, this._holdBase.z - this._bite * 0.06 * s)
+        if (this._holdAnchor === 'mouth') {
+          // Already anchored at the face; only a tiny sip motion is needed.
+          this.held.position.lerp(this._holdBase, Math.min(1, dt * 8))
+        } else if (this._bite > 0) this.held.position.set(this._holdBase.x, this._holdBase.y + this._bite * 0.07 * s, this._holdBase.z - this._bite * 0.06 * s)
         else this.held.position.lerp(this._holdBase, Math.min(1, dt * 6))
       }
       if (pose === 'fallen') { body.rotation.z = damp(body.rotation.z, 1.5, 4, dt); body.position.y = -0.3 * s }

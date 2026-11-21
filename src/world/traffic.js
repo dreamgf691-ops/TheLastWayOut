@@ -51,7 +51,9 @@ export function makeTraffic(L, G, pts, o = {}) {
     const seat = SEAT[kind] || [0, 0.5, 0]
     p.root.position.set(seat[0], seat[1], seat[2])
     p.root.rotation.y = Math.PI // facing the vehicle's +z forward
-    p.setPose(kind === 'bike' || kind === 'cycle' ? 'pillion' : 'sit')
+    // Drop the body so the hips land near the actual seat height instead of
+    // using one fixed offset for every vehicle.
+    p.setPose(kind === 'bike' || kind === 'cycle' ? 'pillion' : 'sit', { seatY: Math.max(0.18, Math.min(0.9, p.legL - seat[1] / (SCALE[kind] || 0.85))) })
     mesh.add(p.root)
     return p
   }

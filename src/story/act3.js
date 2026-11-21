@@ -111,7 +111,8 @@ export async function ch7(s) {
   p.canMove = false
   // The companion actually lifts the tumbler, sips, and the level drops.
   await wait(0.5); audio.gulp(3)
-  c.P.hold(g1, 1, [0, -0.34, 0.11]); g1.visible = true
+  // Anchor the tumbler at the face so the rim actually meets the lips.
+  c.P.hold(g1, 1, [0, 0.02, 0.11], 'mouth'); g1.visible = true
   c.pose('sip'); await wait(2.4)
   if (g1.userData.liquid) g1.userData.liquid.scale.y = 0.42
   c.pose('stand'); c.P.hold(null); g2.visible = true
