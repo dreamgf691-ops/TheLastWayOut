@@ -22,6 +22,7 @@ import { roamUpdate, placePits } from './core/roam.js'
 import { horror } from './core/horror.js'
 import { companionAI } from './core/companion-ai.js'
 import { keyaid } from './core/keyaid.js'
+import { chat } from './core/chat.js'
 import { el, setOpacity, setText, setClass, setChildWidth } from './core/dom.js'
 import { PRESETS, detectCapabilities } from './core/quality.js'
 import * as lightRegistry from './core/lights.js'
@@ -242,7 +243,7 @@ G.loadLevel = async function (name, opts = {}) {
     G.setLoadProgress(0.32, 'textures · loading surfaces')
     await nextFrame()
     if (G.level) { G.level.dispose(); G.level = null }
-    G.actors.forEach(a => a.dispose()); G.actors = []; G.comp = null; G.scooter = null; lod.clear()
+    G.actors.forEach(a => a.dispose()); G.actors = []; G.comp = null; G.scooter = null; lod.clear(); chat.reset()
     G.pit = null; G.showBody = false; G.bodyPose = null; G.fearBoost = 0; G._wantBoost = 0; G.pitCD = 0
     G.setLoadProgress(0.48, 'duniya bana raha hai · building the world')
     await nextFrame()
@@ -350,7 +351,7 @@ G.streamLevel = async function (name, opts = {}) {
   // Replace the old crowd but keep the companion walking with the player.
   for (const a of oldActors) if (a !== keep) a.dispose()
   const fresh = G.actors.filter(a => !oldActors.includes(a))
-  G.actors = fresh.slice()
+  G.actors = fresh.slice(); chat.reset()
   if (keep && !G.actors.includes(keep)) G.actors.push(keep)
   if (keep) { keep.pos.set(before.x - 1.3, keep.pos.y, before.z - 1.3); keep.path = [] }
   lod.clear()
@@ -820,6 +821,7 @@ G.step = function (dt) {
   G.env.update(dt, G.camera.position)
   horror.update(dt, G)
   updateInteract(dt)
+  chat.tick(G, dt)
   updateCamera(dt)
   nav.update(dt)
   if (G._dbg) {

@@ -201,6 +201,7 @@ function invTip() {
   else if (fire.count > 0) tips.push('Aag ke liye 3 sookhi lakdi chahiye. Patte-lakdi jungle mein raaste ke kinare milti hai (<kbd>E</kbd>).')
   if (G.hasPhone === false) tips.push('Phone abhi mez par rah gaya hai.')
   if (G.hasKey === false) tips.push('Bike ki chabi deewar ke hook par rah gayi hai.')
+  if (G.hasHelmet === false) tips.push('Helmet abhi rack par hai — B se bike par baithne se pehle utha lo.')
   if (!tips.length) tips.push('Sab kuch saath hai. <kbd>I</kbd> dobara dabao band karne ke liye.')
   return tips.join('<br>')
 }
@@ -208,7 +209,7 @@ function renderInventory() {
   const box = $('inv-grid'); box.innerHTML = ''
   for (const it of invItems()) {
     const c = document.createElement('div'); c.className = 'inv-card' + (it.ok ? '' : ' off') + (it.hot ? ' hot' : '')
-    c.innerHTML = `${icon(it.ic)}${it.ct !== undefined && it.ok ? `<div class="ct">${it.ct}</div>` : ''}<h4>${it.n}</h4><small>${it.t}</small>`
+    c.innerHTML = `${icon(it.ic)}${it.ct !== undefined && it.ok ? `<div class="ct">${it.ct}</div>` : ''}<h4>${it.n}</h4><div class="have">${it.ok ? '✓ LE KE HAI · TAKEN' : '— NAHI · NOT TAKEN'}</div><small>${it.t}</small>`
     box.appendChild(c)
   }
   $('inv-tip').innerHTML = invTip()

@@ -116,6 +116,7 @@ export async function ch1(s) {
   audio.clang(ch.pos, 0.2); G.money = 500; ui.toast('Chacha ne paise diye ₹500 · Chacha gave you some money', 3)
   await say('Chacha', 'Sambhal ke jaana. Aur time se aa jaana.', 'Ride safe. And come back on time.', { pos: ch.pos })
   await N('Ji chacha, shaam tak aa jayenge.', 'Yes uncle, we\'ll be back by evening.')
+  G._chachaStoryDone = true // after this the ambient "Talk to Chacha" station opens up
   ch.look(null); ch.face(null); ch.P.setPose('wrench'); ch.P.crouch = 0.45; ch.P.lookX = 0.3
   // optional: Chacha's open toolbox has a spare, dry spark plug (matters on the cold night in the forest)
   G.addInteract({ pos: L.refs.toolboxPos || new THREE.Vector3(3.1, 0.3, -1.6), label: 'Chacha ka toolbox dekho', r: 2.6, cone: -1, key: 'E', once: true, onUse: () => { (async () => {

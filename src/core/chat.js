@@ -1,0 +1,76 @@
+// Ambient NPC conversation. Small, repeatable, two-way chats that make the
+// world inhabited without touching story beats. Installed lazily on actors
+// that do not already have an interaction at their position.
+import { ui } from './ui.js'
+
+const NAMES = {
+  chacha: 'Chacha', mother: 'Mummy', farmer: 'Aadmi', chaiwala: 'Chaiwala',
+  stranger: 'Aadmi', uncle: 'Uncle', father: 'Papa', kid: 'Bachcha',
+  arunab: 'Arunab', karan: 'Karan',
+  aman: 'Aman', rohan: 'Rohan', shadow: 'Aadmi'
+}
+
+const COMMON = [
+  ['Aaj din kaise hai?', 'How is your day going?'],
+  ['Thoda thak gaya hoon, par chal raha hai.', 'A bit tired, but I am managing.'],
+  ['Yahan kuch din se yahi chal raha hai.', 'It has been the same around here for a few days.'],
+  ['Ghar wale yaad aa rahe hain?', 'Missing home?'],
+  ['Padhai-chakari sab baad mein, pehle raasta nikalna hai.', 'Studies and work can wait — first we need to find the way.'],
+  ['Mausam thoda ajeeb lag raha hai aaj.', 'The weather feels a little strange today.'],
+  ['Kamaal hai, bas chai ka ghoot mil jaaye toh sab theek.', 'A sip of chai and everything feels fine.']
+]
+
+const TOPICS = {
+  chacha: [
+    ['Arre Nishan! Din kaisa gaya? Bike theek chal rahi hai?', 'Hey Nishan! How was your day? Is the bike running well?'],
+    ['Zindagi mein sab kuch time se hota hai — bas thoda dhyaan rakha karo.', 'Everything in life has its time — just be a little careful.'],
+    ['Tumhare mummy-papa toh ghar mein hi hain, chinta mat karo.', 'Your parents are right at home, do not worry.'],
+    ['Padhai ka kya plan hai? Bas mazaak mein nahi, thoda sa padh bhi liya karo.', 'What about your studies? Do not just joke around — study a little too.'],
+    ['Jungle mein kahin mat bhatakna. Rasta peeche chhod ke aana.', 'Do not wander too deep in the forest. Remember the way back.'],
+    ['Yahi gaon hai, yahi raasta — roz ka same nazara.', 'This is the same village, the same road — the everyday view.'],
+    ['Lagta hai aaj kuch hawa badli hai. Chaijaan se pehle ghar aa jaana.', 'The wind feels different today. Come home before evening.']
+  ],
+  mother: [
+    ['Beta, din bhar ghoomoge toh thak jaoge. Thoda aaram karo.', 'Son, roaming all day will tire you out. Rest a little.'],
+    ['Ghar sab theek hai. Bas tum jaan se theek ho.', 'Everything is fine at home. Just stay safe.'],
+    ['Padhai ki baat mat bhoolna. Waqt beetal jaata hai.', 'Do not forget your studies. Time slips away.'],
+    ['Tumhare papa office se aa gaye honge.', 'Your father must be back from work by now.'],
+    ['Yeh mausam thoda hai — shaam se pehle andar aa jaana.', 'This weather is odd — come inside before evening.']
+  ],
+  gatekeeper: [
+    ['Andar jaana hai toh 5 baje se pehle, warna gate band.', 'Go in before five, otherwise the gate closes.'],
+    ['Yahi reserve hai. Andar camp hai, thoda sa andar.', 'This is the reserve. The camp is inside, a little further.'],
+    ['Jungle mein raat mat karna. Log kho jate hain.', 'Do not stay in the forest at night. People get lost.'],
+    ['Din bhar yahin baithna hai, kuch kaam bhi nahi.', 'I sit here all day with hardly any work.']
+  ],
+  default: COMMON
+}
+
+export const chat = {
+  _t: 1,
+
+  reset() { this._t = 0.5 },
+
+  tick(G, dt) {
+    if (!G.level || G.paused) return
+    this._t -= dt
+    if (this._t > 0) return
+    this._t = 0.6
+    for (const a of (G.actors || [])) {
+      if (!a.root || a === G.comp || a.hidden || a._ambientChat) continue
+      const key = String(a.key || '').toLowerCase()
+      if (key === 'nishan' || key === 'nishant') continue
+      if (key === 'chacha' && !G._chachaStoryDone) continue // story owns the first talk
+      // Do not double up on a station that already has a purpose-built interact.
+      if ((G.interacts || []).some(i => Math.hypot(i.pos.x - a.pos.x, i.pos.z - a.pos.z) < 1.8)) { a._ambientChat = 'skip'; continue }
+      const name = NAMES[key] || (a.key ? a.key[0].toUpperCase() + a.key.slice(1) : 'Aadmi')
+      const pool = TOPICS[key] || TOPICS.default
+      a._ambientChat = true
+      let n = Math.floor(Math.random() * pool.length)
+      G.addInteract({
+        pos: a.pos, label: `${name} se baat karo · E`, r: 2.8, cone: -1, once: false,
+        onUse: () => { const line = pool[n % pool.length]; n++; ui.say(name, line[0], line[1], { pos: a.pos }) }
+      })
+    }
+  }
+}

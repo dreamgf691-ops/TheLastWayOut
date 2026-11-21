@@ -318,6 +318,8 @@ body.phone-open #speedo{right:236px}
 .inv-card h4{margin:8px 0 3px;font-size:13px;font-weight:600;color:#f1ead8}
 .inv-card .ct{position:absolute;top:6px;right:6px;font-size:12px;font-weight:700;color:var(--accent);background:rgba(217,164,65,.12);border:1px solid rgba(217,164,65,.32);border-radius:10px;padding:1px 7px;font-variant-numeric:tabular-nums}
 .inv-card small{display:block;color:var(--dim);font-size:11px;line-height:1.45;min-height:32px}
+.inv-card .have{display:block;margin:2px 0 4px;font-size:10px;font-weight:700;letter-spacing:.06em;color:#8fd6a0}
+.inv-card.off .have{color:#c99090}
 .inv-card.off{opacity:.42;filter:grayscale(1)}
 .inv-card.hot{border-color:var(--accent);box-shadow:0 0 14px rgba(217,164,65,.28)}
 #twigs{left:24px;bottom:24px;font-size:14px;letter-spacing:.06em;white-space:pre}
