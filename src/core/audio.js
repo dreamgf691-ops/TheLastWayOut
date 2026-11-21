@@ -274,6 +274,12 @@ class AudioEngine {
     const p = fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer() }).then(b => this.ctx.decodeAudioData(b)).catch(() => null)
     this._clips.set(url, p); return p
   }
+  // A positional atmospheric voice one-shot from the 360-degree soundscape.
+  // Cached by URL; degrades silently if the clip or audio context is missing.
+  atmos(id, pos = null, vol = 1, rate = 1) {
+    if (!this.ctx) return
+    this.loadClip(`./voice/atmos/${id}.ogg`).then(buf => { if (buf) this.playClip(buf, pos, vol, rate) })
+  }
   // plays a decoded clip; pos = {x,y,z} for positional voices (off-screen speakers), null = in-head
   playClip(buf, pos = null, vol = 1, rate = 1) {
     if (!this.ctx || !buf) return null

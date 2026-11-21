@@ -10,5 +10,6 @@ tools/models/
 sarvam/.venv/
 sarvam/gen/
 sarvam/*.wav
+public/voice/atmos/*.mp3
 # Locally cloned UI/UX Pro Max skill pack (reference only, not part of the app)
 .ui-ux-pro-max/

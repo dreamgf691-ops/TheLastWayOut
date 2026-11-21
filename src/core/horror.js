@@ -134,6 +134,48 @@ class Horror {
     }
   }
 
+  // A true 360-degree soundscape. Every few seconds a sound arrives from a
+  // random bearing and distance around the player — sometimes close to the ear,
+  // sometimes far off — so the world keeps moving even when nothing is visible.
+  // Intensity and frequency rise with dread; the pool changes with the level.
+  panorama(G) {
+    const p = G.player.pos
+    const ang = R.range(0, Math.PI * 2)
+    const dist = R.range(10, 34)
+    const pos = { x: p.x + Math.cos(ang) * dist, y: R.range(0.6, 2.4), z: p.z + Math.sin(ang) * dist }
+    const lvl = this.level || ''
+    const fear = this.value
+    const pool = ['wind', 'whisper', 'footstep', 'howl', 'scream', 'crack', 'rustle']
+    if (lvl === 'home' || lvl === 'hospital' || lvl === 'tea') pool.push('creak', 'drip', 'knock', 'atmos_whisper', 'atmos_name')
+    else if (lvl === 'village' || lvl === 'road') pool.push('dog', 'cough', 'horn', 'atmos_call', 'atmos_hum')
+    else pool.push('owl', 'snake', 'payal', 'dog', 'echoCall', 'figureMoan', 'atmos_call', 'atmos_dontlook', 'atmos_hum', 'atmos_laugh')
+    if (fear > 0.35) pool.push('scream', 'figureMoan', 'atmos_moan', 'atmos_scream')
+    const pick = pool[Math.floor(Math.random() * pool.length)]
+    const near = dist < 18
+    switch (pick) {
+      case 'wind': audio.windGust(near ? 1.1 : 0.7); break
+      case 'whisper': audio.whisper(pos, R.int(3, 7)); break
+      case 'footstep': audio.footstep(lvl === 'home' ? 'tile' : 'dirt', near ? 1 : 0.7, pos); break
+      case 'howl': audio.howl(pos); break
+      case 'scream': audio.scream(pos); break
+      case 'crack': audio.crack(pos, near ? 0.8 : 0.5); break
+      case 'rustle': audio.rustle(pos, near ? 0.8 : 0.5); break
+      case 'creak': audio.creak(pos); break
+      case 'drip': audio.drip(near ? 0.8 : 0.5); break
+      case 'knock': audio.knock(pos, R.int(1, 3), near ? 0.8 : 0.5); break
+      case 'dog': audio.dog(pos, R.int(2, 4)); break
+      case 'cough': audio.cough(pos, R.int(1, 3)); break
+      case 'horn': audio.horn(pos, 'truck'); break
+      case 'owl': audio.owl(pos); break
+      case 'snake': audio.snake(pos); break
+      case 'payal': audio.payal(pos); break
+      case 'echoCall': audio.echoCall(pos); break
+      case 'figureMoan': audio.figureMoan(pos); break
+      default: audio.atmos(pick.replace('atmos_', ''), pos, near ? 0.75 : 0.5)
+    }
+    if (this.onEvent) this.onEvent('panorama', pos)
+  }
+
   ambientBeat(G) {
     const r = Math.random()
     const p = G.player.pos
@@ -292,13 +334,21 @@ class Horror {
     audio.st.breathRate = 0.25 + this.value * 1.05
     audio.st.breathDepth = 0.2 + this.value * 0.85
 
+    const p = G.player
+    const moving = p && p.mode === 'walk' && Math.abs(p.vel) > 0.6
+
     this.beatT -= dt
     if (this.beatT <= 0) { this.beatT = R.range(10, 22) * (1 - this.value * 0.5); if (this.value > 0.16) this.ambientBeat(G) }
 
+    // Panorama: a continuous ring of distant activity, quickening with fear and movement.
+    this.panoT = (this.panoT === undefined ? R.range(3, 6) : this.panoT) - dt * (moving ? 1.5 : 1)
+    if (this.panoT <= 0) {
+      this.panoT = R.range(4, 9) * (1 - this.value * 0.45)
+      if (audio.ctx && !G.paused) this.panorama(G)
+    }
+
     // The forest reacts to footsteps: snakes near the boot, a cough just out
     // of sight, whispering at the ear, gusts and rain swells between trees.
-    const p = G.player
-    const moving = p && p.mode === 'walk' && Math.abs(p.vel) > 0.6
     if (moving) {
       this.walkBeatT -= dt
       if (this.walkBeatT <= 0) {
