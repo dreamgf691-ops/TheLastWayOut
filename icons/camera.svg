@@ -1,26 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-<defs>
- <linearGradient id="key" x1="0" y1="0" x2="1" y2="1">
-  <stop stop-color="#ffffff" stop-opacity=".28"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".04"/><stop offset="1" stop-color="#000000" stop-opacity=".22"/>
- </linearGradient>
- <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
-  <stop stop-color="#ffffff" stop-opacity=".55"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#000000" stop-opacity=".18"/>
- </linearGradient>
- <filter id="sh" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#000" flood-opacity=".5"/></filter>
- <radialGradient id="hot" cx="50%" cy="50%" r="50%"><stop stop-color="#fff6c8"/><stop offset=".55" stop-color="#ffb734"/><stop offset="1" stop-color="#ff5a0a" stop-opacity="0"/></radialGradient>
-</defs>
+<g fill="none" stroke="#2b3038" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
 
+<path d="M5 15.5h10l2.5-3.5h13L33 15.5h10V38a2.5 2.5 0 0 1-2.5 2.5h-33A2.5 2.5 0 0 1 5 38z" fill="#4a525b"/>
+<path d="M5 15.5h10l2.5-3.5h13L33 15.5h10v3H5z" fill="#616a73"/>
+<circle cx="24" cy="27" r="10.5" fill="#242b32"/>
+<circle cx="24" cy="27" r="7.6" fill="#3d627d"/>
+<circle cx="24" cy="27" r="4.6" fill="#1a2d3d"/>
+<circle cx="22" cy="24.8" r="1.5" fill="#bcd8e6" stroke="none"/>
+<rect x="8" y="18" width="7" height="3.4" rx="1" fill="#2b3138"/>
 
-<g filter="url(#sh)">
- <path d="M5 15.5h10l2.5-3.5h13L33 15.5h10V38a2.5 2.5 0 0 1-2.5 2.5h-33A2.5 2.5 0 0 1 5 38z" fill="#222830" stroke="#040609" stroke-width="1.2"/>
- <path d="M5 15.5h10l2.5-3.5h13L33 15.5h10V38a2.5 2.5 0 0 1-2.5 2.5h-33A2.5 2.5 0 0 1 5 38z" fill="url(#key)"/>
- <circle cx="24" cy="27" r="10" fill="#0c1015" stroke="#5b646d" stroke-width="1.4"/>
- <circle cx="24" cy="27" r="7" fill="#11263a" stroke="#2d4356" stroke-width="1"/>
- <circle cx="24" cy="27" r="3.6" fill="#07121b" stroke="#6aa6c9" stroke-width=".9"/>
- <circle cx="21" cy="23.6" r="1.5" fill="#e0f4ff" opacity=".9"/>
- <circle cx="27" cy="29.5" r=".8" fill="#9fd0e8" opacity=".6"/>
- <rect x="8" y="18" width="7" height="3.4" rx="1" fill="#10151a" stroke="#4a525a" stroke-width=".8"/>
- <path d="M8 18.5h6" stroke="#b6c2cc" stroke-width=".7" opacity=".6"/>
 </g>
-
 </svg>

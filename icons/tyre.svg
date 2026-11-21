@@ -1,30 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-<defs>
- <linearGradient id="key" x1="0" y1="0" x2="1" y2="1">
-  <stop stop-color="#ffffff" stop-opacity=".28"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".04"/><stop offset="1" stop-color="#000000" stop-opacity=".22"/>
- </linearGradient>
- <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
-  <stop stop-color="#ffffff" stop-opacity=".55"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#000000" stop-opacity=".18"/>
- </linearGradient>
- <filter id="sh" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#000" flood-opacity=".5"/></filter>
- <radialGradient id="hot" cx="50%" cy="50%" r="50%"><stop stop-color="#fff6c8"/><stop offset=".55" stop-color="#ffb734"/><stop offset="1" stop-color="#ff5a0a" stop-opacity="0"/></radialGradient>
-</defs>
+<g fill="none" stroke="#2b3038" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
 
+<circle cx="24" cy="24" r="18" fill="#262b2f"/>
+<circle cx="24" cy="24" r="14.5" stroke="#4a5258" stroke-width=".8"/>
+<g stroke="#4a5258" stroke-width="2.2"><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4"/></g>
+<circle cx="24" cy="24" r="9.5" fill="#9ba2a8"/>
+<circle cx="24" cy="24" r="6" fill="#3a4147"/>
+<circle cx="24" cy="24" r="2.6" fill="#c0a05a"/>
+<path d="M24 18v12M18 24h12" stroke="#7d868c" stroke-width="1.2"/>
 
-<g filter="url(#sh)">
- <circle cx="24" cy="24" r="18" fill="#14171a" stroke="#040607" stroke-width="1.4"/>
- <circle cx="24" cy="24" r="18" fill="url(#key)" opacity=".5"/>
- <g stroke="#3a4147" stroke-width="2.6" stroke-linecap="round">
-  <path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4"/>
- </g>
- <g stroke="#0a0c0e" stroke-width=".8" opacity=".7">
-  <path d="M18 8l2 5M30 8l-2 5M8 18l5 2M8 30l5-2M40 18l-5 2M40 30l-5-2M18 40l2-5M30 40l-2-5"/>
- </g>
- <circle cx="24" cy="24" r="9.5" fill="#aab2b8" stroke="#363d43" stroke-width="1.4"/>
- <circle cx="24" cy="24" r="9.5" fill="url(#gloss)" opacity=".6"/>
- <circle cx="24" cy="24" r="6" fill="#262c31" stroke="#5e676e" stroke-width="1"/>
- <circle cx="24" cy="24" r="2.6" fill="#d9a441" stroke="#6d5220" stroke-width=".8"/>
- <path d="M24 18v12M18 24h12" stroke="#798288" stroke-width="1.4"/>
 </g>
-
 </svg>

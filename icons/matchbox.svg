@@ -1,25 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-<defs>
- <linearGradient id="key" x1="0" y1="0" x2="1" y2="1">
-  <stop stop-color="#ffffff" stop-opacity=".28"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".04"/><stop offset="1" stop-color="#000000" stop-opacity=".22"/>
- </linearGradient>
- <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
-  <stop stop-color="#ffffff" stop-opacity=".55"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#000000" stop-opacity=".18"/>
- </linearGradient>
- <filter id="sh" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#000" flood-opacity=".5"/></filter>
- <radialGradient id="hot" cx="50%" cy="50%" r="50%"><stop stop-color="#fff6c8"/><stop offset=".55" stop-color="#ffb734"/><stop offset="1" stop-color="#ff5a0a" stop-opacity="0"/></radialGradient>
-</defs>
+<g fill="none" stroke="#2b3038" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
 
+<path d="M6 26 11 22h30l-5 4z" fill="#c88d5c"/>
+<rect x="6" y="26" width="30" height="15" rx="1.5" fill="#a35c33"/>
+<rect x="9" y="29" width="25" height="9" rx=".8" fill="#e6d6b2"/>
+<path d="M11 32h20" stroke="#a8442b" stroke-width="1.4"/>
+<path d="M25 25 36 15" stroke="#b09068" stroke-width="2.2"/>
+<path d="M36 15 39 12" stroke="#b33a22" stroke-width="2.8"/>
 
-<g filter="url(#sh)">
- <rect x="6" y="25" width="31" height="17" rx="2" fill="#8f4826" stroke="#3a1808" stroke-width="1.2"/>
- <rect x="6" y="25" width="31" height="6" rx="2" fill="url(#key)" opacity=".6"/>
- <rect x="9" y="28" width="25" height="10" rx="1" fill="#e6d5ac" stroke="#9a7a49" stroke-width=".9"/>
- <path d="M11.5 31.5h20" stroke="#b0472a" stroke-width="1.5"/>
- <path d="M11.5 35h13" stroke="#8a6b40" stroke-width=".9"/>
- <path d="M26 25 36 15" stroke="#c9a16a" stroke-width="2.4" stroke-linecap="round"/>
- <path d="M36 15 39 12" stroke="#c8321e" stroke-width="3" stroke-linecap="round"/>
- <circle cx="40" cy="11" r="2.6" fill="url(#hot)"/>
 </g>
-
 </svg>

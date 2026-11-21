@@ -1,26 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-<defs>
- <linearGradient id="key" x1="0" y1="0" x2="1" y2="1">
-  <stop stop-color="#ffffff" stop-opacity=".28"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".04"/><stop offset="1" stop-color="#000000" stop-opacity=".22"/>
- </linearGradient>
- <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
-  <stop stop-color="#ffffff" stop-opacity=".55"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#000000" stop-opacity=".18"/>
- </linearGradient>
- <filter id="sh" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#000" flood-opacity=".5"/></filter>
- <radialGradient id="hot" cx="50%" cy="50%" r="50%"><stop stop-color="#fff6c8"/><stop offset=".55" stop-color="#ffb734"/><stop offset="1" stop-color="#ff5a0a" stop-opacity="0"/></radialGradient>
-</defs>
+<g fill="none" stroke="#2b3038" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
 
+<rect x="20" y="3" width="8" height="6" rx="1.2" fill="#8c9398"/>
+<path d="M18 9h12l1.2 15H16.8z" fill="#ded8c8"/>
+<path d="M20 11.5v9M24 11.5v9M28 11.5v9" stroke="#b0a998" stroke-width=".7"/>
+<rect x="16" y="24" width="16" height="5" rx="1" fill="#949ba1"/>
+<path d="M18 29h12l-1 9.5H19z" fill="#7e868c"/>
+<path d="M20 31v7M22.5 31v7M25 31v7M27.5 31v7M30 31v7" stroke="#4c545a" stroke-width=".7"/>
+<path d="M24 38.5v4.5M21 43h6" stroke="#c0a05a" stroke-width="2"/>
 
-<g filter="url(#sh)">
- <rect x="19.5" y="2.5" width="9" height="6.5" rx="1.6" fill="#757d84" stroke="#2c3136" stroke-width="1"/>
- <path d="M17.5 9h13l1.2 15H16.3z" fill="#ddd7c9" stroke="#6d675a" stroke-width="1.2"/>
- <path d="M17.5 9h13l1.2 15H16.3z" fill="url(#gloss)" opacity=".6"/>
- <path d="M20 11.5v9M24 11.5v9M28 11.5v9" stroke="#a9a294" stroke-width=".8"/>
- <rect x="16" y="24" width="16" height="5.5" rx="1.2" fill="#9aa1a8" stroke="#3c4247" stroke-width="1"/>
- <path d="M18 29.5h12l-1 9.5H19z" fill="#8a9299" stroke="#3c4247" stroke-width="1"/>
- <path d="M20 31v7M22.5 31v7M25 31v7M27.5 31v7M30 31v7" stroke="#545b61" stroke-width=".8"/>
- <path d="M24 39v5.5" stroke="#d9a441" stroke-width="2.4" stroke-linecap="round"/>
- <path d="M21 44.5h6" stroke="#d9a441" stroke-width="2.2" stroke-linecap="round"/>
 </g>
-
 </svg>
