@@ -25,7 +25,7 @@ export function build(G, opts = {}) {
       { pts: parkSpur, hw: 2.4, tex: 'mud', color: 0x7a5a3d, name: 'park' },
       { pts: toBamboo, hw: 1.8, name: 'toBamboo' }
     ],
-    bounds: [-110, -40, 110, 160], density: 0.05, seed: 71, groundSize: [320, 320, 0, 60],
+    bounds: [-110, -40, 110, 160], density: 0.075, seed: 71, groundSize: [320, 320, 0, 60],
     avoid: [{ x: 0, z: 62, r: 17 }, { x: 18, z: 12, r: 11 }, { x: 36, z: 92, r: 8 }, { x: -30, z: 100, r: 14 }],
     freeRoam: { stray: 60, pits: 8 }
   })
@@ -40,6 +40,9 @@ export function build(G, opts = {}) {
     sg2.position.set(-3.6, 0, 6); sg2.rotation.y = Math.PI - 0.15; L.add(sg2)
   }
   L.refs.park = { x: 18, z: 12, yaw: Math.PI / 2 }
+  // Place the incoming level so this exact point lands under the rider when
+  // the road level streams into the camp — one continuous piece of road.
+  L.refs.streamAnchor = { x: entry[0][0], z: entry[0][1] }
   // The reserve board is on the approach road outside; here only trail signs.
   const sb3 = signboard('Jungle ke raaste ka dhyan rakhein', '#2a2a2a', '#f4eed8', 2.4, 0.8); sb3.position.set(-4.5, 0, 52); sb3.rotation.y = Math.PI - 0.3; L.add(sb3)
   L.refs.firePit = { x: 0, z: 60 }                 // the old blackened stone fireplace (fire.populate builds it)

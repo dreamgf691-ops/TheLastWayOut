@@ -17,6 +17,7 @@ export async function ch1(s) {
   c.pose('sit'); c.mode = 'hold'; c.holdPos = null
   if (c.P) { c.P.crouch = 0; c.root.position.y = 0 }
   const mom = G.addActor('mother'); const mp = H.local(2.4, 0, 4.6); mom.place(mp.x, mp.z, -0.4); mom.sfx = false
+  mom.collide = true // keep her inside walls / doorways when she walks to the kitchen
   mom.P.setPose('stand')
   G.clockRate = 30
   // ---- opening shot: the ceiling fan turning, a slow drift across the room, then down to Nishan's own eyes (Space skips) ----
@@ -71,7 +72,9 @@ export async function ch1(s) {
   // She has a kitchen to get back to: walk her out of the room and into the
   // kitchen, then leave her facing the stove. No camera cut — she just goes.
   mom.look(null)
-  mom.walkPath([[6, -11], [11, -8.2], [14, -9.6]], 2.2)
+  // Route through the front doorway (x 1.75..3.05 at z=-11), not through the
+  // wall, then in through the kitchen door (x ~13.45..14.55 at z=-7.5).
+  mom.walkPath([[2.4, -10.4], [7, -9.2], [13.9, -6.9], [14, -9.4]], 2.2)
   mom.face(new THREE.Vector3(14, 1, -8.8))
   // 2a. the phone lies on the kitchen table, the scooter key hangs on a nail by the wall (E at either; E at any table or hook leaves them again)
   ui.objective('Phone (bistar/mez par) aur scooter ki chabi (deewar ke hook par) jeb mein rakh lo · Take your phone (bed/table) and key (wall hook)')

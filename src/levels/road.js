@@ -2,7 +2,7 @@
 // Along the road: town traffic, a stuck truck, a petrol pump, a puncture shop, a roadside temple, the dhaba, the forest-edge board.
 import * as THREE from 'three'
 import { withPBR } from '../world/pbr.js'
-import { Level, pole, wires, teaStall, signboard, buildHouse, truck, table, charpai, stool, fan, bush, bx, cyl, sph, motorbike } from '../world/build.js'
+import { Level, pole, wires, teaStall, signboard, buildHouse, truck, table, charpai, stool, fan, bush, bx, cyl, sph, motorbike, cow, dogModel } from '../world/build.js'
 import { scatterForest, makePalm } from '../world/nature.js'
 import { makeTraffic } from '../world/traffic.js'
 import { placePits } from '../core/roam.js'
@@ -311,7 +311,7 @@ export function build(G, opts = {}) {
     // Trees close in around the track but keep the riding corridor clear.
     L.add(scatterForest(G, {
       bounds: [Math.min(s0.x, kEnd.x) - 90, Math.min(s0.z, kEnd.z) - 90, Math.max(s0.x, kEnd.x) + 90, Math.max(s0.z, kEnd.z) + 90],
-      trails: [{ pts: spur, hw: 3.6 }], density: 0.045, seed: 913,
+      trails: [{ pts: spur, hw: 3.6 }], density: 0.07, seed: 913,
       avoid: [{ x: s0.x, z: s0.z, r: 16 }], walk: L.walk, allTrees: true, mode: 'natural', level: L
     }))
     // Bare earth patches where the forest floor has been torn up — the orange
@@ -335,6 +335,13 @@ export function build(G, opts = {}) {
     for (const q of [spur[6], spur[14], spur[30], spur[46]]) {
       if (!q) continue
       const st = teaStall(); st.position.set(q.x + 5.2, 0, q.z); st.rotation.y = -0.5; L.add(st)
+    }
+    // A few animals in the trees so the ride into the forest feels inhabited.
+    for (const [idx, kind] of [[10, 'cow'], [28, 'cow'], [40, 'dog']]) {
+      const q = spur[idx]; if (!q) continue
+      const a = kind === 'cow' ? cow() : dogModel()
+      a.position.set(q.x - 6.5, 0, q.z + 2.5); a.rotation.y = R.range(0, 6.28); L.add(a)
+      L.walk.circle(a.position.x, a.position.z, 0.9)
     }
     const gate = G.addActor('chaiwala'); gate.place(s0.x + 2.4, s0.z + 2, Math.PI); gate.sfx = false
     const guard1 = G.addActor('farmer'); guard1.place(s0.x + 6, s0.z + 6, -0.8); guard1.sfx = false

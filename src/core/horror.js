@@ -57,6 +57,10 @@ class Horror {
   }
 
   apparition(kind = 'shadow', opts = {}) {
+    // Never put a visible figure on screen while a conversation is playing —
+    // the early, ordinary scenes (home / camp) must stay free of "paranormal
+    // views" that the story has not earned yet.
+    if (this.G.speaking || (typeof document !== 'undefined' && document.getElementById('subs')?.classList.contains('show'))) return
     if (!this.G || !this.figures.length) return null
     const f = this.figures.find(x => x.life <= 0) || this.figures[0]
     const p = this.G.player.pos, yaw = this.G.player.yaw
@@ -128,7 +132,7 @@ class Horror {
       at(24, () => { audio.whisper(null, 3); this.kick(0.12) })
       at(37, () => audio.thud(P(4, -5, 0.2), 0.5))
       at(52, () => { audio.drip(0.7); this.kick(0.06) })
-      at(68, () => this.apparition('shadow', { dist: 9, life: 3.2 }))
+      // No visible apparition in the house: the opening is an ordinary morning.
     } else if (name === 'road' || name === 'tea' || name === 'hospital') {
       at(20, () => audio.cough(P(-6, 8, 1.6), 1))
     }

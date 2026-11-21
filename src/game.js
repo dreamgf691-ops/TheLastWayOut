@@ -294,7 +294,18 @@ G.streamLevel = async function (name, opts = {}) {
   // Put the new area a short walk AHEAD, not on top of the player, and give
   // them a real path into it. No camera cut, no blink — just walking forward.
   const fwd = { x: Math.sin(before.yaw), z: Math.cos(before.yaw) }
-  const target = { x: before.x + fwd.x * 12, z: before.z + fwd.z * 12 }
+  // If the new level declares a local stream anchor, place it exactly under
+  // the player so the road / dirt track continues with no visible seam or
+  // chapter-sized jump. Otherwise keep the old 12 m-ahead fallback.
+  let target = { x: before.x + fwd.x * 12, z: before.z + fwd.z * 12 }
+  const anchor = L.refs && L.refs.streamAnchor
+  if (anchor) {
+    const sy = L.spawn.yaw || 0, ry = before.yaw - sy
+    const co = Math.cos(ry), si = Math.sin(ry)
+    const ax = anchor.x * co + anchor.z * si, az = -anchor.x * si + anchor.z * co
+    const sx = L.spawn.x * co + L.spawn.z * si, sz = -L.spawn.x * si + L.spawn.z * co
+    target = { x: before.x - ax + sx, z: before.z - az + sz }
+  }
   L.place(target.x, target.z, before.yaw)
   L.walk.corridor([{ x: before.x, z: before.z }, { x: target.x, z: target.z }], 2.6, 'handoff')
   const nx = -fwd.z, nz = fwd.x, hw = 2.4

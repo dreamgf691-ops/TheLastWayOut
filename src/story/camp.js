@@ -12,8 +12,8 @@ const M = (hi, en, o) => say('Aman', hi, en, o)
 const Ro = (hi, en, o) => say('Rohan', hi, en, o)
 
 export async function ch2(s) {
-  setTime(14.75, 0, false, true)
   const L = await load('camp', { env: 'day' }, { dx: 1.2 })
+  if (!G._streamed) setTime(14.75, 0, false, true) // streamed ride keeps the clock continuous
   const c = G.comp, p = P()
   G.hasSignal = true; G.photos = 0; G.matches = 0; G.clockRate = 30
   if (!G._streamed) { p.pos.set(0, 0, -22); p.yaw = 0 }
@@ -29,7 +29,7 @@ export async function ch2(s) {
     onUse: () => ui.say('Biker', 'Camp thoda aage hai. Shaam se pehle wapas aa jaana.', 'The camp is just ahead. Get back before evening.', { pos: biker1.pos }) })
   compHold(-3, 8); c.mode = 'follow'
   await startScene(1.2)
-  ui.titleCard('CHAPTER 3', 'Campsite', '2:45 PM', 3.2)
+  if (!G._streamed) ui.titleCard('CHAPTER 3', 'Campsite', '2:45 PM', 3.2)
   await wait(0.6)
   // The ride does not cut here: the same bike carries them down the forest
   // dirt road. It ends at a small parking bay outside the camp.
