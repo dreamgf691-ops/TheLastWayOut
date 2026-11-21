@@ -65,7 +65,7 @@ export const chat = {
       // A story interaction may be occupying this NPC right now. Retry on the
       // next tick instead of permanently marking the actor untalkable — after
       // the story beat resolves the station should become available.
-      if ((G.interacts || []).some(i => !i.ambient && Math.hypot(i.pos.x - a.pos.x, i.pos.z - a.pos.z) < 1.8)) continue
+      if ((G.interacts || []).some(i => !i.ambient && !i.aux && Math.hypot(i.pos.x - a.pos.x, i.pos.z - a.pos.z) < 1.8)) continue
       const name = NAMES[key] || (a.key ? a.key[0].toUpperCase() + a.key.slice(1) : 'Aadmi')
       const pool = TOPICS[key] || TOPICS.default
       a._ambientChat = true

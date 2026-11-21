@@ -351,8 +351,10 @@ export function laptop() {
   bx(g, 0.34, 0.018, 0.24, shell, 0, 0, 0)
   bx(g, 0.29, 0.003, 0.11, S({ color: '#15181b' }), 0, 0.019, 0.025)
   const lid = new THREE.Group(); lid.position.set(0, 0.018, -0.12)
-  bx(lid, 0.34, 0.23, 0.014, shell, 0, 0.115, 0)
-  bx(lid, 0.3, 0.19, 0.003, new THREE.MeshBasicMaterial({ color: '#5b7fa0' }), 0, 0.118, 0.009)
+  // bx() takes the BASE y, so the lid starts at the hinge (y 0). It used to be
+  // passed the lid's centre height, which floated the whole screen 0.115 m off its hinge.
+  bx(lid, 0.34, 0.23, 0.014, shell, 0, 0, 0)
+  bx(lid, 0.3, 0.19, 0.003, new THREE.MeshBasicMaterial({ color: '#5b7fa0' }), 0, 0.02, 0.0085)
   lid.rotation.x = -0.3; g.add(lid); g.userData.lid = lid
   return g
 }

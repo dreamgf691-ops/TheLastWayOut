@@ -20,7 +20,7 @@ export function populateHome(G, L, night, o = {}) {
   const metalM = withPBR(new THREE.MeshStandardMaterial({ color: '#b8bcc0', metalness: 0.7, roughness: 0.3 }))
   // our house
   const house = buildHouse(L, { x: 0, z: -18, w: 20, d: 14, h: 3.2, col: '#e3d3a8', roof: 'flat', floor: 'tile', doorX: 2.4, doorW: 1.3, closedDoor: false, name: 'home',
-    windows: [{ side: 's', x: -2.6, y: 1.2, w: 1.1, h: 1.0, lit: true }, { side: 's', x: 3.0, y: 1.2, w: 1.1, h: 1.0, lit: true }, { side: 'n', x: 0, y: 1.2, w: 1.2, h: 1.0, lit: true }] })
+    windows: [{ side: 's', x: -2.6, y: 1.2, w: 1.1, h: 1.0, lit: true }, { side: 's', x: 5.4, y: 1.2, w: 1.1, h: 1.0, lit: true }, { side: 'n', x: 0, y: 1.2, w: 1.2, h: 1.0, lit: true }] })
   L.house = house
   // Place a prop in house-local space AND give it a walk collision footprint.
   // house.place() takes (lx, lz, ly, ry); hx/hz are the footprint half-extents.
@@ -164,7 +164,13 @@ export function populateHome(G, L, night, o = {}) {
   house.place(makeSteelGlass(), 8.6, 5.6, 1.82) // on the cabinet, not the floor
   tubeLight(L, house.group, -7.5, 3.05, -4.5)
   // ---- kitchen and bathroom are their own small buildings behind the house ----
-  buildHouse(L, { x: 14, z: -10, w: 5, d: 5, h: 2.8, roof: 'flat', interior: false, col: '#d0bb92', name: 'kitchen' })
+  // The kitchen is where Mummy walks after the first chapter beat, so it needs a
+  // door that is OPEN, a walkable floor, and a path joining it to the yard.
+  // (It used to be a closed, solid door with no interior floor: she walked into
+  // the wall and stood there.)
+  const kitchen = buildHouse(L, { x: 14, z: -10, w: 5, d: 5, h: 2.8, roof: 'flat', interior: true, closedDoor: false, col: '#d0bb92', name: 'kitchen' })
+  L.refs.kitchen = kitchen
+  L.walk.rect(8.5, -8.2, 17, -4.2, 'kitchen_yard') // yard -> kitchen door approach
   buildHouse(L, { x: -14, z: -10, w: 5, d: 5, h: 2.8, roof: 'flat', interior: false, col: '#bfc8ba', name: 'bathroom' })
   // modern kitchen: counter, sink, tap, cabinets and stove
   bx(L.group, 2.8, 0.9, 0.65, woodM, 14, 0, -11.6)

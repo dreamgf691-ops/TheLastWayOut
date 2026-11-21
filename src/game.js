@@ -780,12 +780,14 @@ G.step = function (dt) {
   } else G._noControlT = 0
   if (G._walkthroughT > 0) G._walkthroughT -= dt
   // timers
-  // A single skip press also fast-forwards the lines queued right after it,
-  // instead of demanding one keypress per subtitle.
-  if ((input.hit('Space') || input.hit('Enter') || input.hit('KeyE'))) G._talkSkipUntil = performance.now() + 900
+  // A skip press ends ONLY the line currently on screen. The old 900 ms "skip window"
+  // also swallowed the lines queued after it, and was armed by the very E press that
+  // started a conversation, so whole Mummy / Chacha exchanges flew past unheard.
+  // Lines younger than 0.3 s are ignored so a held / repeated key cannot chain-skip.
+  const skipPress = input.hit('Space') || input.hit('Enter') || input.hit('KeyE')
   for (let i = G.timers.length - 1; i >= 0; i--) {
     const t = G.timers[i]; t.t -= dt * (G.timeScale || 1)
-    if (t.skippable) { t.el += dt; if (t.el > 0.5 && G._talkSkipUntil > performance.now()) t.t = 0 }
+    if (t.skippable) { if (skipPress && t.el > 0.3) t.t = 0; t.el += dt }
     if (t.t <= 0) { G.timers.splice(i, 1); t.res() }
   }
   for (let i = G.untils.length - 1; i >= 0; i--) { const u = G.untils[i]; u.el += dt; let ok = false; try { ok = u.fn() } catch (e) { console.error(e) } if (ok || (u.t && u.el >= u.t)) { G.untils.splice(i, 1); u.res(ok) } }
@@ -993,7 +995,7 @@ function updateInteract(dt) {
       if (it.enabled && !it.enabled()) continue
       // An ambient chat station must never steal E from a story interaction
       // at the same NPC (the story beat can be narrower/locked to a moment).
-      if (it.ambient && G.interacts.some(o => !o.ambient && Math.hypot(o.pos.x - it.pos.x, o.pos.z - it.pos.z) < 2)) continue
+      if (it.ambient && G.interacts.some(o => !o.ambient && !o.aux && Math.hypot(o.pos.x - it.pos.x, o.pos.z - it.pos.z) < 2)) continue
       const dx = it.pos.x - p.pos.x, dz = it.pos.z - p.pos.z, d = Math.hypot(dx, dz)
       if (d > it.r) continue
       const dot = (dx * fx + dz * fz) / (d || 1); if (dot < it.cone && d > 0.9) continue
