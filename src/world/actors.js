@@ -4,6 +4,7 @@ import { humanFromOutfit } from './humanRig.js'
 import { lod } from './lod.js'
 import { angDiff, damp, clamp } from '../core/util.js'
 import { audio } from '../core/audio.js'
+import { disposeTree } from '../core/resources.js'
 
 const _q = new THREE.Quaternion(), _e = new THREE.Euler()
 
@@ -49,5 +50,15 @@ export class Actor {
     this.P.update(dt, this.speed)
     if (this.sfx && this.speed > 0.4 && !this.hidden && audio.ctx) { this.stepT -= dt * this.speed; if (this.stepT <= 0) { this.stepT = 0.78; const s = G.level && G.level.surface ? G.level.surface(this.pos.x, this.pos.z) : 'dirt'; audio.footstep(s, 0.8 * this.stepVol, { x: this.pos.x, y: 0.1, z: this.pos.z }) } }
   }
-  dispose() { lod.unregister(this.P); this.G.scene.remove(this.root); this.root.traverse(o => { if (o.geometry) o.geometry.dispose() }) }
+  dispose() {
+    if (this._disposed) return
+    this._disposed = true
+    lod.unregister(this.P)
+    this.G.scene.remove(this.root)
+    // Rig geometries/materials come from global caches and are marked shared;
+    // only this actor's owned resources (e.g. a held prop, a torch) are freed.
+    disposeTree(this.root)
+    this.root.clear()
+    this.path = []; this.lookTarget = null; this.attach = null; this.torch = null; this.faceYaw = null
+  }
 }

@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { withPBR } from './pbr.js'
 import { tex } from './textures.js'
 import { RNG, nearestOnPoly, noise2 } from '../core/util.js'
+import { markShared } from '../core/resources.js'
 
 const mat = (o) => withPBR(new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, ...o }))
 let _geo
@@ -15,7 +16,7 @@ function geos() {
   const card = new THREE.PlaneGeometry(1, 1); card.translate(0, 0.5, 0)
   const rock = new THREE.IcosahedronGeometry(1, 1); const rp = rock.attributes.position
   for (let i = 0; i < rp.count; i++) { const k = 0.7 + r.next() * 0.5; rp.setXYZ(i, rp.getX(i) * k * 1.2, rp.getY(i) * k * 0.7, rp.getZ(i) * k) } rock.computeVertexNormals()
-  return (_geo = { trunk, blob, card, rock })
+  return (_geo = { trunk: markShared(trunk), blob: markShared(blob), card: markShared(card), rock: markShared(rock) })
 }
 
 function makeInstances(group, geo, material, mats, colors, shadow = false) {

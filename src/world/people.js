@@ -1,5 +1,6 @@
 // Outfit presets and small held props. Character rigs live in humanRig.js.
 import * as THREE from 'three'
+import { markShared } from '../core/resources.js'
 
 const M = (o) => new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, ...o })
 const cyl = (rt, rb, h, seg = 10) => new THREE.CylinderGeometry(rt, rb, h, seg)
@@ -46,9 +47,19 @@ export function makeTiffin() {
   const bar = new THREE.Mesh(cyl(0.004, 0.004, 0.28), st); bar.position.set(0.09, 0.16, 0); g.add(bar); const bar2 = bar.clone(); bar2.position.x = -0.09; g.add(bar2)
   return g
 }
+// The mottled iron map is identical for every pickaxe; share one texture
+// instead of creating a new GPU texture for each held prop.
+let _pickaxeTex
+const pickaxeTex = () => {
+  if (_pickaxeTex) return _pickaxeTex
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64
+  const x = c.getContext('2d'); x.fillStyle = '#585b5e'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#b9b5aa'
+  for (let i = 0; i < 40; i++) { x.globalAlpha = 0.5; x.beginPath(); x.arc(Math.random() * 64, Math.random() * 64, 2 + Math.random() * 6, 0, 7); x.fill() }
+  return (_pickaxeTex = markShared(new THREE.CanvasTexture(c)))
+}
 export function makePickaxe() {
   const g = new THREE.Group(); const wood = new THREE.Mesh(cyl(0.018, 0.02, 1.3, 8), M({ color: '#5a4026' })); wood.position.y = 0.0; g.add(wood)
-  const iron = M({ color: '#5a5d60', metalness: 0.7, roughness: 0.5, map: (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#585b5e'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#b9b5aa'; for (let i = 0; i < 40; i++) { x.globalAlpha = 0.5; x.beginPath(); x.arc(Math.random() * 64, Math.random() * 64, 2 + Math.random() * 6, 0, 7); x.fill() } return new THREE.CanvasTexture(c) })() })
+  const iron = M({ color: '#5a5d60', metalness: 0.7, roughness: 0.5, map: pickaxeTex() })
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.045, 0.045), iron); head.position.y = 0.62; g.add(head)
   ;[-1, 1].forEach(s => { const tip = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.18, 6), iron); tip.rotation.z = -s * Math.PI / 2; tip.position.set(s * 0.37, 0.62, 0); g.add(tip) })
   return g

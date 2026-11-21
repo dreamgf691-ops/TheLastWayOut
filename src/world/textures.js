@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { pfbm, pnoise, RNG, clamp } from '../core/util.js'
+import { markShared } from '../core/resources.js'
 
 const cache = {}
 export const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
@@ -20,7 +21,7 @@ function pixel(w, h, fn) {
 }
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 export const hex = (s) => { const n = parseInt(s.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255] }
-function once(key, f) { return cache[key] || (cache[key] = f()) }
+function once(key, f) { return cache[key] || (cache[key] = markShared(f())) }
 
 export const tex = {
   // A cheap sky/ground environment so metals and glass have something to
@@ -198,7 +199,7 @@ export const tex = {
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128)
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
   }),
-  sign: (text, bg = '#c9a227', fg = '#1a1a1a', w = 512, h = 128, font = '700 64px "Noto Sans Devanagari", sans-serif') => {
+  sign: (text, bg = '#c9a227', fg = '#1a1a1a', w = 512, h = 128, font = '700 64px "Noto Sans Devanagari", sans-serif') => once('sg' + [text, bg, fg, w, h, font].join('|'), () => {
     const c = mk(w, h), g = c.getContext('2d')
     const [family, startPx] = [font.slice(font.indexOf('px') + 2).trim() || 'sans-serif', parseInt((font.match(/(\d+)px/) || [])[1] || '48', 10)]
     const lines = text.split('\n')
@@ -220,7 +221,7 @@ export const tex = {
       document.fonts.ready.then(() => { draw(); t.needsUpdate = true }).catch(() => {})
     }
     return t
-  },
+  }),
   cloth: (a, b, kind = 'check') => once('cl' + a + b + kind, () => {
     const c = mk(128, 128), g = c.getContext('2d')
     g.fillStyle = a; g.fillRect(0, 0, 128, 128)

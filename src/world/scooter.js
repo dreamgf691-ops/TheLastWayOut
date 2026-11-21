@@ -5,6 +5,7 @@ import { tex } from './textures.js'
 import { clamp, damp } from '../core/util.js'
 import { makeKeyMesh } from './viewmodel.js'
 import { motorbike, ridingHelmet, mergeStaticMeshes } from './build.js'
+import { disposeResource } from '../core/resources.js'
 
 const M = (o) => new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.1, ...o })
 // scratch objects reused by the per-frame physics helpers
@@ -228,7 +229,15 @@ export class Scooter {
     this.wheelF.position.y = -0.74 + clamp((0.22 - comp) * 0.5, -0.05, 0.07)
   }
   dispose() {
+    if (this._disposed) return
+    this._disposed = true
     this.vehicle.removeFromWorld(this.G.world)
-    if (this.shadow) { this.G.scene.remove(this.shadow); this.shadow.geometry.dispose(); this.shadow.material.dispose() }
+    // The rest of the scooter's resources live in L.group and are disposed by
+    // Level.dispose(); only the scene-level contact shadow is owned here.
+    if (this.shadow) {
+      this.G.scene.remove(this.shadow)
+      disposeResource(this.shadow.geometry); disposeResource(this.shadow.material)
+      this.shadow = null
+    }
   }
 }

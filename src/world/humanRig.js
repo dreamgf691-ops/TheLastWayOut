@@ -12,6 +12,7 @@ import { withPBR, fabricNormal } from './pbr.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { tex } from './textures.js'
 import { OUTFITS } from './people.js'
+import { markShared } from '../core/resources.js'
 
 // Adapt an old OUTFITS preset (used by the actor/character-select layers) to the new rig.
 export function humanFromOutfit(key, over = {}) {
@@ -30,19 +31,22 @@ export function humanFromOutfit(key, over = {}) {
 }
 
 const _geo = new Map(), _mat = new Map(), _face = new Map()
+// Cached rig resources are shared by every character/preview; mark them at
+// creation so per-actor disposal never destroys another rig's geometry/material.
+const keep = (map, key, value) => { map.set(key, value); return markShared(value) }
 const capGeo = (r, len) => {
   const k = 'c' + r.toFixed(3) + '_' + len.toFixed(3)
-  if (!_geo.has(k)) _geo.set(k, new THREE.CapsuleGeometry(r, Math.max(0.001, len), 3, 8))
+  if (!_geo.has(k)) keep(_geo, k, new THREE.CapsuleGeometry(r, Math.max(0.001, len), 3, 8))
   return _geo.get(k)
 }
 const boxGeo = (w, h, d) => {
   const k = 'b' + w.toFixed(3) + '_' + h.toFixed(3) + '_' + d.toFixed(3)
-  if (!_geo.has(k)) _geo.set(k, new THREE.BoxGeometry(w, h, d))
+  if (!_geo.has(k)) keep(_geo, k, new THREE.BoxGeometry(w, h, d))
   return _geo.get(k)
 }
 const sphereGeo = (r) => {
   const k = 's' + r.toFixed(3)
-  if (!_geo.has(k)) _geo.set(k, new THREE.SphereGeometry(r, 12, 9))
+  if (!_geo.has(k)) keep(_geo, k, new THREE.SphereGeometry(r, 12, 9))
   return _geo.get(k)
 }
 // painted face texture (the old rig's approach — a face drawn on the sphere reads far
@@ -55,13 +59,13 @@ const faceMaterial = (o, skin) => {
     if (typeof document !== 'undefined') {
       try { t = tex.face({ skin, male: !o.female, stache: o.moustache, beard: o.beard, bindi: o.bindi, brow: o.browColor || '#1c120c', age: o.age === 'elder' ? 2 : 0, flat: o.flat }) } catch (e) { t = null }
     }
-    _face.set(key, material(t ? '#ffffff' : skin, t ? { map: t } : {}))
+    keep(_face, key, material(t ? '#ffffff' : skin, t ? { map: t } : {}))
   }
   return _face.get(key)
 }
 const partialSphereGeo = (r, theta) => {
   const k = 'ps' + r.toFixed(3) + '_' + theta.toFixed(3)
-  if (!_geo.has(k)) _geo.set(k, new THREE.SphereGeometry(r, 14, 10, 0, Math.PI * 2, 0, Math.PI * theta))
+  if (!_geo.has(k)) keep(_geo, k, new THREE.SphereGeometry(r, 14, 10, 0, Math.PI * 2, 0, Math.PI * theta))
   return _geo.get(k)
 }
 const material = (color, opts = {}) => {
@@ -70,14 +74,14 @@ const material = (color, opts = {}) => {
   const key = 'm' + color + '|' + parts.join('|')
   if (!_mat.has(key)) {
     const m = new THREE.MeshStandardMaterial({ color, roughness: 0.88, ...opts })
-    _mat.set(key, withPBR(m))
+    keep(_mat, key, withPBR(m))
   }
   return _mat.get(key)
 }
 // the painted face needs enough segments to read cleanly
 const headSphereGeo = (r) => {
   const k = 'hs' + r.toFixed(3)
-  if (!_geo.has(k)) _geo.set(k, new THREE.SphereGeometry(r, 22, 16))
+  if (!_geo.has(k)) keep(_geo, k, new THREE.SphereGeometry(r, 22, 16))
   return _geo.get(k)
 }
 const mesh = (parent, geo, mat, x = 0, y = 0, z = 0) => {

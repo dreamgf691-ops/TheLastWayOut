@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { clamp } from '../core/util.js'
 import { tex, mk, hex } from './textures.js'
+import { markShared } from '../core/resources.js'
 
 // ================= Poly Haven CC0 PBR layer =================
 // Real photographic PBR sets (public/tex/*). If they fail to load, the procedural textures above stay in use.
@@ -36,7 +37,7 @@ export function preloadPBR() {
     const avg = (() => { const c = mk0(8); const g = c.getContext('2d'); g.drawImage(d, 0, 0, 8, 8); const a = g.getImageData(0, 0, 8, 8).data; let R = 0, G = 0, B = 0; for (let i = 0; i < a.length; i += 4) { R += a[i]; G += a[i + 1]; B += a[i + 2] } const k = a.length / 4; return [R / k, G / k, B / k] })()
     const shrink = (im) => { if (!im) return null; const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(im, 0, 0, 512, 512); return c }
     const mkc = (c) => { if (!c) return null; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t }
-    pbrTex[slug] = { diff: mk(d, true), nrm: mkc(shrink(n)), rgh: mkc(shrink(r)), img: d, avg }
+    pbrTex[slug] = { diff: markShared(mk(d, true)), nrm: markShared(mkc(shrink(n))), rgh: markShared(mkc(shrink(r))), img: d, avg }
   })).then(() => installPBR())
   return _pbrP
 }
@@ -52,14 +53,14 @@ function tinted(slug, col, m) {
   g.putImageData(id, 0, 0)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8
   t.userData = { slug, world: m }
-  return (tintCache[key] = t)
+  return (tintCache[key] = markShared(t))
 }
 const plainCache = {}
 function plain(slug, m, rep) {
   const P = pbrTex[slug], key = slug + m + (rep || '')
   if (plainCache[key]) return plainCache[key]
   const t = P.diff.clone(); t.needsUpdate = true; t.userData = { slug, world: m }; if (rep) t.repeat.set(rep[0], rep[1])
-  return (plainCache[key] = t)
+  return (plainCache[key] = markShared(t))
 }
 function installPBR() {
   for (const [k, s] of Object.entries(SETS)) {
@@ -77,7 +78,7 @@ function cloneUV(t, map) {
   const key = `${t.uuid}|${map.repeat.x},${map.repeat.y}|${map.offset.x},${map.offset.y}|${map.wrapS},${map.wrapT}`
   let c = _pbrClones.get(key)
   if (!c) {
-    c = t.clone(); c.needsUpdate = true
+    c = markShared(t.clone()); c.needsUpdate = true
     c.repeat.copy(map.repeat); c.offset.copy(map.offset); c.wrapS = map.wrapS; c.wrapT = map.wrapT
     _pbrClones.set(key, c)
   }
@@ -96,5 +97,5 @@ export function withPBR(m) {
 // woven-cloth normal map for clothing (null until PBR sets are loaded)
 export function fabricNormal(rx = 4, ry = 3) {
   const P = pbrTex.rough_linen; if (!P || !P.nrm) return null
-  const t = P.nrm.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return t
+  const t = P.nrm.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return markShared(t)
 }

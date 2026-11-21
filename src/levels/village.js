@@ -54,7 +54,7 @@ export function build(G, opts = {}) {
   // the rest are emissive props, so the village does not need a dozen point lights
   L.doorHouses.forEach((hs, i) => L.lantern(hs.doorWorld.x, 1.9, hs.doorWorld.z, { dist: 8, int: 4, glow: 1.3, light: i % 4 === 0 }))
   // white eyes in the windows: seen from the corner of your eye, gone the moment you look straight at them
-  const eyes = []; L.group.traverse(o => { if (o.userData && o.userData.pale) { o.material = o.material.clone(); o.material.opacity = 0.9; eyes.push({ m: o, t: R.range(0, 4), gone: 0 }) } })
+  const eyes = []; L.group.traverse(o => { if (o.userData && o.userData.pale) { o.material = L.own(o.material.clone()); o.material.opacity = 0.9; eyes.push({ m: o, t: R.range(0, 4), gone: 0 }) } })
   L.eyes = eyes
   const _v = new THREE.Vector3(), _d = new THREE.Vector3()
   L.updaters.push((dt) => {

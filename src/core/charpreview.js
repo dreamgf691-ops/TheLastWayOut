@@ -2,6 +2,7 @@
 // Uses the same rig the game uses, so what you see is what you play.
 import * as THREE from 'three'
 import { humanFromOutfit } from '../world/humanRig.js'
+import { disposeTree } from './resources.js'
 
 export const charPreview = {
   renderer: null, rigs: {}, current: 'Nishan', t: 0,
@@ -34,7 +35,8 @@ export const charPreview = {
     }
     this.select(this.current)
     this._resize()
-    window.addEventListener('resize', () => this._resize())
+    this._onResize = () => this._resize()
+    window.addEventListener('resize', this._onResize)
     this._loop()
   },
 
@@ -53,7 +55,7 @@ export const charPreview = {
   },
 
   _loop() {
-    requestAnimationFrame(() => this._loop())
+    this._raf = requestAnimationFrame(() => this._loop())
     const c = this.renderer && this.renderer.domElement
     if (!c || c.closest('.hidden')) return
     const rig = this.rigs[this.current]
@@ -63,5 +65,18 @@ export const charPreview = {
       rig.root.rotation.y = Math.sin(this.t * 0.5) * 0.42
     }
     this.renderer.render(this.scene, this.camera)
+  },
+
+  // No call site yet in normal play (the preview is a singleton for the whole
+  // session), but ownership is explicit for teardown / HMR / embedded hosts.
+  dispose() {
+    if (!this.renderer) return
+    if (this._raf) cancelAnimationFrame(this._raf)
+    this._raf = null
+    window.removeEventListener('resize', this._onResize)
+    disposeTree(this.scene)
+    this.rigs = {}
+    this.renderer.dispose()
+    this.renderer = null
   }
 }

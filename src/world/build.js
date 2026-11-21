@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { tex, worldUV } from './textures.js'
 import { Walk } from './walk.js'
 import { R } from '../core/util.js'
+import { disposeResource, disposeTree } from '../core/resources.js'
 
 const S = (o) => withPBR(new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, ...o }))
 // scale a box's UVs to world metres so photo textures keep their real-world size
@@ -22,8 +23,12 @@ export class Level {
   constructor(G, name) {
     this.G = G; this.name = name; this.group = new THREE.Group(); this.walk = new Walk(); this.updaters = []; this.bodies = []; this.flick = []; this.puddles = []
     this.ripples = []; this.spawn = { x: 0, z: 0, yaw: 0 }; this.lights = []; this.swayers = []; this.pods = []; this.t = 0; this.doors = []; this.cams = []; this.disposers = []; this.refs = {}
+    // Resources this level created and owns (cloned textures/materials). Shared
+    // cached resources are never registered here.
+    this.owned = []
   }
   add(o) { this.group.add(o); return o }
+  own(r) { this.owned.push(r); return r }
   update(dt) { this.t += dt; for (const u of this.updaters) u(dt, this.t); for (const f of this.flick) { const k = f.base * (0.78 + 0.22 * Math.sin(this.t * f.sp + f.ph) + 0.1 * Math.sin(this.t * f.sp * 2.3 + f.ph * 2)); f.light.intensity = k * (f.mul ? f.mul() : 1); if (f.glow) f.glow.material.opacity = 0.5 * (k / f.base) * (f.mul ? f.mul() : 1) } }
   solid(x0, z0, x1, z1, h = 3) {
     this.walk.box(x0, z0, x1, z1)
@@ -39,7 +44,7 @@ export class Level {
     mesh.position.set(x, y, z); this.group.add(mesh); this.updaters.push(() => { mesh.position.copy(b.position); mesh.quaternion.copy(b.quaternion) }); return b
   }
   ground(w, d, texKey, rep = 1, cx = 0, cz = 0, color = 0xffffff) {
-    const t = tex[texKey]().clone(); t.needsUpdate = true; t.repeat.set(w / rep, d / rep)
+    const t = tex[texKey]().clone(); t.needsUpdate = true; t.repeat.set(w / rep, d / rep); this.own(t)
     const seg = this.heightAt ? Math.min(80, Math.max(12, Math.floor(Math.max(w, d) / 6))) : 1
     const geo = new THREE.PlaneGeometry(w, d, seg, seg)
     if (this.heightAt) {
@@ -63,7 +68,7 @@ export class Level {
       if (i < P.length - 1) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals()
-    const t = tex[texKey]().clone(); t.needsUpdate = true; const m = new THREE.Mesh(g, S({ map: t, color, side: THREE.DoubleSide })); m.receiveShadow = true; this.group.add(m); return m
+    const t = tex[texKey]().clone(); t.needsUpdate = true; this.own(t); const m = new THREE.Mesh(g, S({ map: t, color, side: THREE.DoubleSide })); m.receiveShadow = true; this.group.add(m); return m
   }
   puddle(x, z, r) {
     const m = new THREE.Mesh(new THREE.CircleGeometry(r, 18), new THREE.MeshStandardMaterial({ color: '#1b2430', roughness: 0.04, metalness: 0.85, transparent: true, opacity: 0.8 })); m.rotation.x = -Math.PI / 2; m.position.set(x, (this.groundY ? this.groundY(x, z) : 0) + 0.02, z); m.scale.y = 0.7; m.rotation.z = R.range(0, 3); this.group.add(m); this.puddles.push({ x, z, r }); return m
@@ -144,10 +149,22 @@ export class Level {
   }
   translate(dx, dz) { return this.place(this.spawn.x + dx, this.spawn.z + dz) }
   dispose() {
-    (this.disposers || []).forEach(f => f()); this.disposers = []
+    if (this._disposed) return
+    this._disposed = true
+    ;(this.disposers || []).forEach(f => { try { f() } catch (e) {} }); this.disposers = []
     for (const b of this.bodies) this.G.world.removeBody(b); this.bodies = []
-    this.group.traverse(o => { if (o.geometry) o.geometry.dispose() })
+    // Originals removed by mergeStaticMeshes are no longer in the group but are
+    // still owned by this level; dispose them here, after all other resources.
+    const orphans = []
+    this.group.traverse(o => { const l = o.userData && o.userData._mergedOriginals; if (l) for (const m of l) orphans.push(m) })
+    disposeTree(this.group)
+    for (const m of orphans) disposeTree(m)
+    for (const r of this.owned) disposeResource(r); this.owned = []
+    this.updaters.length = 0; this.flick.length = 0; this.lights.length = 0
+    this.swayers.length = 0; this.pods.length = 0; this.doors.length = 0; this.cams.length = 0
+    this.refs = {}
     this.G.scene.remove(this.group)
+    this.group.clear()
   }
 }
 
@@ -188,7 +205,11 @@ export function mergeStaticMeshes(root, refs = []) {
       merged.castShadow = list.some(m => m.castShadow)
       merged.receiveShadow = list.some(m => m.receiveShadow)
       parent.add(merged)
-      for (const m of list) parent.remove(m)
+      // Removed originals are still owned by this level, even though they are
+      // no longer in the hierarchy. Keep them for Level.dispose() instead of
+      // dropping the reference (which leaked their geometries).
+      const retired = root.userData._mergedOriginals || (root.userData._mergedOriginals = [])
+      for (const m of list) { parent.remove(m); retired.push(m) }
     }
   }
 }
@@ -220,7 +241,7 @@ export function buildHouse(L, o) {
   house.setDoor(!closedDoor, true)
   L.updaters.push((dt) => { const tgt = house.doorOpen ? -1.7 : 0; hinge.rotation.y += (tgt - hinge.rotation.y) * Math.min(1, dt * 3.5) })
   // floor + ceiling
-  const ft = floor === 'tile' ? tex.tileFloor() : floor === 'cement' ? tex.cement() : tex.earthFloor(); const f2 = ft.clone(); f2.needsUpdate = true; f2.repeat.set(w / 2.2, d / 2.2)
+  const ft = floor === 'tile' ? tex.tileFloor() : floor === 'cement' ? tex.cement() : tex.earthFloor(); const f2 = ft.clone(); f2.needsUpdate = true; f2.repeat.set(w / 2.2, d / 2.2); L.own(f2)
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(w, d), S({ map: f2 })); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.015; fl.receiveShadow = true; g.add(fl)
   const ce = new THREE.Mesh(new THREE.PlaneGeometry(w, d), S({ color: '#6a5a48', side: THREE.DoubleSide })); ce.rotation.x = Math.PI / 2; ce.position.y = h; g.add(ce)
   // roof

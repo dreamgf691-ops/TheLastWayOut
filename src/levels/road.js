@@ -181,7 +181,7 @@ export function build(G, opts = {}) {
     const cv = document.createElement('canvas'); cv.width = cols * 48; cv.height = floors * 56 + 8; const g2 = cv.getContext('2d')
     g2.fillStyle = color; g2.fillRect(0, 0, cv.width, cv.height)
     for (let f = 0; f < floors; f++) for (let c2 = 0; c2 < cols; c2++) { g2.fillStyle = f === 0 ? '#1c1a18' : (Math.random() < 0.35 ? '#e8c47a' : '#26323a'); g2.fillRect(c2 * 48 + 9, cv.height - (f + 1) * 56 + 8, 30, f === 0 ? 40 : 34); g2.fillStyle = 'rgba(0,0,0,.25)'; g2.fillRect(c2 * 48 + 7, cv.height - (f + 1) * 56 + 6, 34, 3) }
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; facades.set(key, t); return t
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; facades.set(key, t); L.own(t); return t
   }
   const SHOPS = ['MEDICAL STORE', 'KIRANA STORE', 'SWEETS & NAMKEEN', 'MOBILE REPAIR', 'LADIES SALON', 'HARDWARE', 'BOOK DEPOT', 'ROYAL TAILORS', 'ELECTRONICS', 'FRESH BAKERY', 'CYCLE MART', 'CHAI & SNACKS', 'JEWELLERS', 'CLINIC 24x7']
   const cityBlock = (w, floors, color, name, signBg) => {
