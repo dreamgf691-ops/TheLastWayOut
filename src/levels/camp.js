@@ -13,12 +13,12 @@ export function build(G, opts = {}) {
   // open field — the board should feel like a threshold into the forest.
   const entry = [[0, -34], [2, -18], [-3, -2], [4, 18], [-2, 38], [0, 60]]
   const toBamboo = [[0, 60], [-22, 80], [-46, 104]]
-  const L = forestLevel(G, { name: 'camp', trails: [{ pts: entry, hw: 3.4, tex: 'mud', color: 0xb9a071, name: 'entry' }, { pts: toBamboo, hw: 1.8, name: 'toBamboo' }], bounds: [-110, -40, 110, 160], density: 0.032, seed: 71, groundSize: [320, 320, 0, 60], avoid: [{ x: 0, z: 62, r: 17 }, { x: 3, z: 22, r: 9 }, { x: 36, z: 92, r: 8 }, { x: -30, z: 100, r: 14 }], freeRoam: { stray: 60, pits: 8 } })
+  const L = forestLevel(G, { name: 'camp', trails: [{ pts: entry, hw: 3.4, tex: 'earthFloor', color: 0xb45a2b, name: 'entry' }, { pts: toBamboo, hw: 1.8, name: 'toBamboo' }], bounds: [-110, -40, 110, 160], density: 0.032, seed: 71, groundSize: [320, 320, 0, 60], avoid: [{ x: 0, z: 62, r: 17 }, { x: 3, z: 22, r: 9 }, { x: 36, z: 92, r: 8 }, { x: -30, z: 100, r: 14 }], freeRoam: { stray: 60, pits: 8 } })
   L.entryPts = L.trails[0].pts
-  clearing(L, 0, 62, 16, 'camp', 'mud', 5)
+  clearing(L, 0, 62, 16, 'camp', 'earthFloor', 5)
   // The ride ends in a small parking clearing outside the camp. From here the
   // player dismounts and walks the last stretch to the fire.
-  clearing(L, 3, 22, 7, 'park', 'mud', 4)
+  clearing(L, 3, 22, 7, 'park', 'earthFloor', 4)
   {
     const sg = signboard('BIKE PARKING →', '#7a5a2a', '#f4eed8', 2.2, 0.8)
     sg.position.set(7.4, 0, 23); sg.rotation.y = -0.7; L.add(sg)
