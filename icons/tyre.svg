@@ -1,13 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-<g fill="none" stroke="#0c0e11" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#0e1115" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
 
-<circle cx="24" cy="24" r="18" fill="#2b3036"/>
-<circle cx="24" cy="24" r="14.5" stroke="#4b5158" stroke-width=".8"/>
+<circle cx="24" cy="24" r="18" fill="#2b3138"/>
 <g stroke="#565d64" stroke-width="2.2"><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4"/></g>
-<circle cx="24" cy="24" r="9.5" fill="#828990"/>
-<circle cx="24" cy="24" r="6" fill="#3a4047"/>
-<circle cx="24" cy="24" r="2.6" fill="#8d949b"/>
-<path d="M24 18v12M18 24h12" stroke="#6d747b" stroke-width="1.2"/>
+<circle cx="24" cy="24" r="9.5" fill="#7f868d"/>
+<circle cx="24" cy="24" r="6" fill="#363d44"/>
+<circle cx="24" cy="24" r="2.6" fill="#8b9299"/>
+<path d="M24 18v12M18 24h12" stroke="#676e75" stroke-width="1.2"/>
 
-</g>
 </svg>
