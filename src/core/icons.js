@@ -14,9 +14,10 @@ import torch from '../../icons/torch.svg'
 import tiffin from '../../icons/tiffin.svg'
 import camera from '../../icons/camera.svg'
 import network from '../../icons/network.svg'
+import networkOff from '../../icons/network-off.svg'
 import tyre from '../../icons/tyre.svg'
 
-export const icons = { phone, key, helmet, money, matchbox, lighter, wood, sparkPlug, petrol, torch, tiffin, camera, network, tyre }
+export const icons = { phone, key, helmet, money, matchbox, lighter, wood, sparkPlug, petrol, torch, tiffin, camera, network, networkOff, tyre }
 
 // Legacy emoji glyphs, still accepted at runtime in case a string is built
 // dynamically. Every authored string now uses the [ic:name] token below.

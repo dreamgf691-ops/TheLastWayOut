@@ -9,7 +9,8 @@ const ICON = {
   settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>',
   torch: '<svg viewBox="0 0 24 24"><path d="M8 2h8l-1.5 6h-5zM9.5 8h5v13h-5z"/><path d="M12 11v3"/></svg>',
   time: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
-  network: '<svg viewBox="0 0 24 24"><path d="M3 9a13 13 0 0 1 18 0M6 12.5a8.5 8.5 0 0 1 12 0M9 16a4 4 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1"/></svg>'
+  network: '<svg viewBox="0 0 24 24"><path d="M3 9a13 13 0 0 1 18 0M6 12.5a8.5 8.5 0 0 1 12 0M9 16a4 4 0 0 1 6 0"/><circle cx="12" cy="19.2" r="1"/></svg>',
+  networkOff: '<svg viewBox="0 0 24 24"><path d="M3 9a13 13 0 0 1 18 0M6 12.5a8.5 8.5 0 0 1 12 0M9 16a4 4 0 0 1 6 0" opacity=".45"/><circle cx="12" cy="19.2" r="1" opacity=".45"/><path d="M3 21 21 3" stroke-width="2.2"/></svg>'
 }
 
 export const phone = {
@@ -67,7 +68,10 @@ export const phone = {
     $('ph-net').textContent = sig ? 'Network connected · संपर्क hai' : 'No service · सिग्नल नहीं'
     $('phone').classList.toggle('signal', sig)
     $('ph-sig').className = 'ph-sig' + (sig ? ' on' : '')
-    $('ph-app-net').classList.toggle('off', !sig); $('ph-app-net-t').textContent = sig ? 'Network' : 'No signal'
+    const netBtn = $('ph-app-net')
+    netBtn.classList.toggle('off', !sig); $('ph-app-net-t').textContent = sig ? 'Network' : 'No signal'
+    const netIcon = netBtn.querySelector('svg')
+    if (netIcon) netIcon.outerHTML = sig ? ICON.network : ICON.networkOff
     $('ph-app-time-t').textContent = t
     $('ph-torch').classList.toggle('on', !!G.torchActive() || !!(G.scooter && G.player.push && G.scooter.lightOn))
     const b = $('ph-bat'); b.firstElementChild.style.width = bat + '%'; b.classList.toggle('low', bat < 20); b.title = bat + '%'

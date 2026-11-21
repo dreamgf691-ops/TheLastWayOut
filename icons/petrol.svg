@@ -1,20 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-<g id="can">
- <!-- body with slight taper and moulded edge -->
- <path d="M9.5 16h22.8c1.3 0 2.2.9 2.5 2.1l2.9 19.4c.2 1.6-.9 2.8-2.5 2.8H7.1c-1.6 0-2.7-1.2-2.5-2.8L7.5 18c.3-1.2 1.2-2 2-2z" fill="#8a4a3f"/>
- <path d="M9.5 16.5h5.2v23.8H7.6c-1 0-1.7-.8-1.6-1.8l2.6-19c.2-1.2.5-2 .9-3z" fill="#a35a4b" opacity=".7"/>
- <!-- moulded seam -->
- <path d="M8.4 21.6c9.8-.7 19.6.3 29.4-.2" fill="none" stroke="#6e3a31" stroke-width=".8"/>
- <path d="M7.9 35.4c10.6-.5 21.2.3 31.8-.2" fill="none" stroke="#6e3a31" stroke-width=".8"/>
- <!-- recessed label panel -->
- <path d="M11 24.4h17.2v9.4H11z" fill="#b6aaa0"/>
- <path d="M13 27h13M13 29.6h9" stroke="#7a6f66" stroke-width="1.1"/>
- <!-- neck and cap -->
- <path d="M15 16v-4.2h9.5V16" fill="#6e3a31"/>
- <path d="M15.4 11.2h8.8V9h-8.8z" fill="#5d646a"/>
- <!-- handle -->
- <path d="M31.5 16c0-3.2 2.2-5.2 5.2-5.2 2.8 0 4.6 1.8 4.6 4.4v1" fill="none" stroke="#5d646a" stroke-width="3" stroke-linecap="round"/>
+<!-- Fuel-station dispensing nozzle: rubber hose, grip, trigger guard, metal spout -->
+<g id="hose">
+ <path d="M5 39c.5-6.5 5-10.5 11-10.8 3.4-.2 5.6 1.4 6.4 4" fill="none" stroke="#2b3137" stroke-width="5.4" stroke-linecap="round"/>
+ <path d="M5 39c.5-6.5 5-10.5 11-10.8 3.4-.2 5.6 1.4 6.4 4" fill="none" stroke="#454e56" stroke-width="2.8" stroke-linecap="round"/>
+ <!-- ribbed hose collar -->
+ <path d="M21.4 30.6l2.6-1.2M22.2 33l2.6-1.2" stroke="#6a747c" stroke-width=".9"/>
 </g>
-<!-- spout -->
-<path d="M36.5 21.5 42 18.4l1.6 2.4-5.6 3.4z" fill="#4e565c"/>
+<g id="handle">
+ <!-- grip body -->
+ <path d="M22.6 24.2c4.6-2.6 9.6-2.8 13.8-.8 2.6 1.2 3 3.4 1.4 5.4-1.5 2-4 2.9-7 3.2l-6.2.7c-2.6.3-4.4-1.2-4.6-3.4-.1-1.8.8-3.7 2.6-5.1z" fill="#8a4a3f"/>
+ <!-- grip highlight -->
+ <path d="M23.4 25c3.6-1.9 7.8-2.1 11.4-.7 1.6.6 2 1.8 1.1 3-2.8-1-6.2-.8-9.2.4z" fill="#a35a4b" opacity=".75"/>
+ <!-- trigger guard opening -->
+ <path d="M23.8 29.6c2.2-1.4 5-2 7.8-1.7l-1.2 3.9c-2.2-.4-4.4.2-6.2 1.7z" fill="#2b3137"/>
+ <!-- trigger inside guard -->
+ <path d="M27.4 28.8l2.8.1-1.1 3.4-2.3.1z" fill="#c0c7cc"/>
+ <path d="M27.9 29.2l1.8.1" stroke="#7d878e" stroke-width=".7"/>
+ <!-- grip texture -->
+ <path d="M23.4 31.6l5.4-1.4M24 33.2l5-1.3" stroke="#6b3a31" stroke-width=".8"/>
+</g>
+<g id="spout">
+ <!-- long metal tube -->
+ <path d="M34.4 23.4 42.4 18.2l2.2 3-9 6.2z" fill="#6a737a"/>
+ <path d="M35.2 23.8 42 18.9" stroke="#aeb7bd" stroke-width="1"/>
+ <!-- curved tip -->
+ <path d="M42.4 18.2c1.6-1.3 3.4-1 4.5.5l-1.8 3.3c-.9-.9-2-1.1-3-.7z" fill="#8d969c"/>
+ <path d="M46.7 18.7l1 1.5-2.1 1.9-1-1.5z" fill="#69727a"/>
+ <!-- tip lip -->
+ <path d="M46.4 20.9l1.2 1.3" stroke="#495159" stroke-width="1"/>
+</g>
 </svg>

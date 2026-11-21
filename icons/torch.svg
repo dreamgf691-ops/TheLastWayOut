@@ -1,24 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-<!-- beam, restrained -->
-<path d="M18 11 1 4v15l17-4z" fill="#a9b4bd" opacity=".18"/>
-<path d="M30 11 47 4v15l-17-4z" fill="#a9b4bd" opacity=".18"/>
-<g id="head">
- <path d="M17 9.5h14v6.5H17z" fill="#69747d"/>
- <path d="M15.5 8h17v3h-17z" fill="#8e989f"/>
- <!-- bezel + lens -->
- <path d="M16 6h16v2.6H16z" fill="#545e66"/>
- <path d="M17.5 6.4h13v1.8h-13z" fill="#9fb4bf"/>
- <path d="M19 7h10v.9H19z" fill="#c4d4dc" opacity=".7"/>
+<!-- Smartphone REAR with camera module and LED flashlight emitting light -->
+<g id="light" opacity=".22">
+ <path d="M29 9 45 3v16l-16-4z" fill="#c3ccd3"/>
+ <path d="M29.5 10.5 42.5 6v10.5l-13-2.8z" fill="#dfe6ea" opacity=".6"/>
 </g>
-<g id="barrel">
- <path d="M18 16h12v22.5c0 2-1 3.2-3 3.2h-6c-2 0-3-1.2-3-3.2z" fill="#4b555c"/>
- <path d="M18.7 16.8h3.2v24h-1.4c-1.1 0-1.8-.7-1.8-1.9z" fill="#717c84" opacity=".75"/>
- <!-- rubber grip grooves -->
- <path d="M19 27h10M19 30h10M19 33h10M19 36h10" stroke="#2d343a" stroke-width="1"/>
- <!-- switch -->
- <rect x="21" y="20.4" width="6" height="3.4" rx="1" fill="#8b959c"/>
- <path d="M23 21v2" stroke="#4b555c" stroke-width=".8"/>
- <!-- tail cap -->
- <path d="M18.4 38.4h11.2v2.8H18.4z" fill="#343c42"/>
+<g id="body">
+ <rect x="13.5" y="3.5" width="21" height="41" rx="4.5" fill="#46505a"/>
+ <rect x="14.6" y="4.6" width="18.8" height="38.8" rx="3.6" fill="#59646e"/>
+ <!-- back panel -->
+ <path d="M16 6h16v35.6H16z" fill="#616d78"/>
+ <path d="M16.8 6.8h5.2L16.8 21.6z" fill="#788590" opacity=".45"/>
 </g>
+<g id="camera-module">
+ <!-- raised square module -->
+ <rect x="16.6" y="7" width="11.5" height="11.5" rx="3" fill="#3b444d"/>
+ <rect x="17.4" y="7.8" width="9.9" height="9.9" rx="2.4" fill="#2c343c"/>
+ <!-- two camera lenses -->
+ <circle cx="20.2" cy="10.8" r="2.1" fill="#1a2026"/>
+ <circle cx="20.2" cy="10.8" r="1.2" fill="#3d5566"/>
+ <circle cx="20.2" cy="10.8" r=".5" fill="#8fb0c2"/>
+ <circle cx="20.2" cy="14.8" r="2.1" fill="#1a2026"/>
+ <circle cx="20.2" cy="14.8" r="1.2" fill="#3d5566"/>
+ <circle cx="20.2" cy="14.8" r=".5" fill="#8fb0c2"/>
+ <!-- LED flash beside the lenses, clearly distinct -->
+ <circle cx="25.1" cy="10.3" r="1.7" fill="#d9d3b4"/>
+ <circle cx="25.1" cy="10.3" r=".9" fill="#f2ecd0"/>
+ <circle cx="25.1" cy="10.3" r="2.7" fill="#e8e4c8" opacity=".3"/>
+</g>
+<!-- tiny branding line and lower antenna line -->
+<path d="M17 30h13M17 33h9" stroke="#4a555f" stroke-width=".9"/>
 </svg>

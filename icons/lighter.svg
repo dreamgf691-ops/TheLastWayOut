@@ -1,19 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<!-- Compact butane pocket lighter with press lever, striker wheel and flame -->
 <g id="body">
- <path d="M15.5 20.4h17v19.2c0 1.8-1.2 3-3 3h-11c-1.8 0-3-1.2-3-3z" fill="#4d565e"/>
- <path d="M16.2 21.2h4.2v20.6h-2.4c-1 0-1.8-.8-1.8-1.9z" fill="#69737c" opacity=".8"/>
- <path d="M15.5 20.4h17v2.2h-17z" fill="#79838c"/>
- <path d="M15.5 39.6h17v1.6c0 1.6-1.2 2.8-2.9 2.8h-11c-1.7 0-3-1.2-3-2.8z" fill="#343b42"/>
+ <path d="M15.5 21h17v18.6c0 1.9-1.2 3.1-3 3.1h-11c-1.8 0-3-1.2-3-3.1z" fill="#4d565e"/>
+ <path d="M16.4 22h4.4v20.2h-2.6c-1.1 0-1.8-.8-1.8-1.9z" fill="#69737c" opacity=".75"/>
+ <path d="M15.5 21h17v2.4h-17z" fill="#79838c"/>
+ <!-- visible fuel window -->
+ <path d="M27.4 28h3.2v8.4h-3.2z" fill="#343c42"/>
+ <path d="M27.9 31.4h2.2v4.6h-2.2z" fill="#849483" opacity=".6"/>
 </g>
-<g id="head">
- <path d="M14.8 16.2h18.4v4.2H14.8z" fill="#707a83"/>
- <path d="M15.4 16.8h17.2v1.6H15.4z" fill="#939ca4" opacity=".8"/>
- <circle cx="30.4" cy="13.8" r="2.6" fill="#3b434a"/>
- <circle cx="30.4" cy="13.8" r="1.6" fill="#7d8790"/>
- <path d="M17.6 16.2h10.4" stroke="#30373d" stroke-width=".7"/>
+<g id="top-assembly">
+ <!-- metal hood over the wick -->
+ <path d="M15 16.4h18.2v4.6H15z" fill="#6f7982"/>
+ <path d="M15.8 17h16.6v1.8H15.8z" fill="#96a0a8" opacity=".8"/>
+ <!-- gas outlet hood -->
+ <path d="M16.8 16.4v-2.6h5.6v2.6" fill="#59636b"/>
+ <path d="M17.6 13.8h4" stroke="#a4adb4" stroke-width=".8"/>
+ <!-- pressing lever -->
+ <path d="M23.4 16.4v-2.8h4.8v2.8" fill="#606a72"/>
+ <path d="M24.2 13.6h3.2" stroke="#a7b0b7" stroke-width="1"/>
+ <!-- striker wheel with teeth -->
+ <circle cx="30.4" cy="13.2" r="2.8" fill="#394148"/>
+ <circle cx="30.4" cy="13.2" r="1.9" fill="#7d8790"/>
+ <circle cx="30.4" cy="13.2" r=".7" fill="#454d53"/>
+ <path d="M30.4 10.4v1M30.4 15v1M27.6 13.2h1M32.2 13.2h1" stroke="#929ba2" stroke-width=".7"/>
 </g>
 <g id="flame">
- <path d="M30.4 11.4c-2-2.2-.9-5.2.6-6.8.2 2 2 2.8 2 4.8 0 1.5-1.2 2.6-2.6 2z" fill="#6f7a72"/>
- <path d="M30.6 10.2c-.8-1 .2-2.3.7-3 .2 1 .8 1.3.8 2.2 0 .7-.7 1.2-1.5.8z" fill="#a9a07d"/>
+ <path d="M19.6 11.6c-1.9-2.1-.8-5 .7-6.5.2 2 2 2.8 2 4.7 0 1.5-1.2 2.6-2.7 1.8z" fill="#7d887e"/>
+ <path d="M19.8 10.4c-.8-1 .2-2.3.7-3 .2 1 .8 1.3.8 2.2 0 .7-.7 1.2-1.5.8z" fill="#b9b18d"/>
 </g>
 </svg>

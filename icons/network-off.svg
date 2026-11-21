@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<!-- No mobile network: empty signal bars with a slash -->
+<g id="signal-bars-off">
+ <rect x="6" y="26" width="6" height="12" rx="1.5" fill="#4d555c"/>
+ <rect x="16" y="20" width="6" height="18" rx="1.5" fill="#4d555c"/>
+ <rect x="26" y="13" width="6" height="25" rx="1.5" fill="#4d555c"/>
+ <rect x="36" y="7" width="6" height="31" rx="1.5" fill="#4d555c"/>
+</g>
+<!-- slash across the bars -->
+<path d="M4 42 44 4" stroke="#c46b62" stroke-width="3" stroke-linecap="round"/>
+</svg>

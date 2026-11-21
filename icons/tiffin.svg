@@ -1,21 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-<g id="handle">
- <path d="M20 14.8v-3h8v3" fill="none" stroke="#6a737a" stroke-width="2" stroke-linecap="round"/>
-</g>
-<g id="tiers">
- <!-- lid -->
- <path d="M8.5 14.4c4.8-.9 9.6.5 15.5 0 5.9-.5 11 .6 15.5 0l.2 3.2c-4.5.6-9.6-.5-15.7 0-5.9.5-10.8-.6-15.5 0z" fill="#a6adb2"/>
- <!-- tier 1 -->
- <path d="M8.6 17.8c5 .6 10-.5 15.5 0 5.4.5 10.5-.6 15.3 0v8c-4.8.6-9.9-.5-15.3 0-5.5.5-10.5-.6-15.5 0z" fill="#8c959b"/>
- <path d="M9.4 19.2h29" stroke="#aab2b7" stroke-width=".8" opacity=".7"/>
- <!-- tier 2 -->
- <path d="M8.9 26c4.9.6 9.8-.5 15.1 0 5.3.5 10.3-.6 15 0v7.6c-4.7.6-9.7-.5-15 0-5.3.5-10.2-.6-15.1 0z" fill="#7a838a"/>
- <path d="M9.7 27.4h28.6" stroke="#9aa2a8" stroke-width=".8" opacity=".7"/>
- <!-- base -->
- <path d="M9.3 33.8c4.8.6 9.6-.5 14.8 0 5.1.5 10-.6 14.6 0v5.4c0 1.6-1.3 2.8-2.9 2.8H12.2c-1.6 0-2.9-1.2-2.9-2.8z" fill="#687179"/>
- <!-- seams -->
- <path d="M9 17.8c5 .6 10-.5 15.1 0 5.1.5 10-.6 15 0M9.3 26c4.8.6 9.7-.5 14.8 0 5.1.5 10-.6 14.6 0" stroke="#555d64" stroke-width=".9"/>
- <!-- locking clips -->
- <path d="M13.6 15.6v2.8M34.4 15.6v2.8M13.9 24v2.6M34.1 24v2.6" stroke="#5f676e" stroke-width="1.6" stroke-linecap="round"/>
-</g>
+<!-- Traditional Indian stainless-steel tiffin: stacked tapered food containers -->
+<!-- top carrying handle -->
+<path d="M20 14.6v-3.2h8v3.2" fill="none" stroke="#6a737a" stroke-width="2" stroke-linecap="round"/>
+<!-- lid of top tier -->
+<ellipse cx="24" cy="14.6" rx="13.5" ry="3" fill="#a7aeb4"/>
+<path d="M11 14.6c0 1.7 5.8 3 13 3s13-1.3 13-3" fill="#949ca3"/>
+<path d="M11.5 15.2c2-.4 4.4-.6 6.8-.7" stroke="#c2c9ce" stroke-width=".8" fill="none"/>
+<!-- upper food container, slightly tapered -->
+<path d="M11.6 17.1c1.4 4.6 2.2 7.2 2.7 8.4 5.7.7 11.5.7 17.4 0 .5-1.2 1.3-3.8 2.7-8.4-6.9.9-15.9.9-22.8 0z" fill="#878f96"/>
+<ellipse cx="24" cy="25.5" rx="12.2" ry="2.6" fill="#9aa2a8"/>
+<!-- seam between tiers -->
+<path d="M12.2 25.5c5.8.8 11.8.8 17.6 0" stroke="#666e75" stroke-width=".8" fill="none"/>
+<!-- middle food container -->
+<path d="M12.4 25.8c1.4 4.4 2.2 6.8 2.7 8 5.6.7 11.2.7 16.8 0 .5-1.2 1.3-3.6 2.7-8-6.4.8-14.2.8-22.2 0z" fill="#798189"/>
+<ellipse cx="24" cy="33.8" rx="11.6" ry="2.5" fill="#8c949b"/>
+<path d="M13 33.8c5.6.8 11.4.8 17 0" stroke="#5f676e" stroke-width=".8" fill="none"/>
+<!-- lower / base container -->
+<path d="M13.2 34c1 3.6 1.7 5.6 2.2 6.6 5.2.7 10.4.7 15.6 0 .5-1 1.2-3 2.2-6.6-5.9.8-13.1.8-20 0z" fill="#6b737a"/>
+<ellipse cx="24" cy="40.6" rx="11" ry="2" fill="#7b838a"/>
+<!-- brushed-metal vertical strokes -->
+<path d="M16 20.5v3.6M20 20.8v4M28 20.8v4M32 20.5v3.6M17 28.6v3.4M31 28.6v3.4" stroke="#aab2b8" stroke-width=".6" opacity=".6" fill="none"/>
+<!-- side locking clips -->
+<path d="M13.6 16.4v3.2M34.4 16.4v3.2M13.9 24.8v3.2M34.1 24.8v3.2M14.2 32.8v3.2M33.8 32.8v3.2" stroke="#5e666d" stroke-width="1.6" stroke-linecap="round" fill="none"/>
 </svg>
