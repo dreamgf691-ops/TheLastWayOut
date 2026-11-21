@@ -148,6 +148,16 @@ function updateVegChunks(cam) {
   }
 }
 
+// Foliage visibility for a subtree. Used for live changes (setGfx) and for every
+// newly built level, which would otherwise ignore cfg.foliage until the next setGfx.
+function applyFoliage(root) {
+  if (!root) return
+  root.traverse(o => {
+    if (!o.isMesh || !o.material) return
+    const a = Array.isArray(o.material) ? o.material : [o.material]
+    if (a.some(x => x.alphaTest > 0)) o.visible = G.cfg.foliage
+  })
+}
 // The single quality application point. `q` may be 'auto' or a preset key;
 // `overrides` carries independent advanced settings (render scale, shadows...).
 G.setGfx = function (q = 'med', overrides = {}) {
@@ -174,10 +184,10 @@ G.setGfx = function (q = 'med', overrides = {}) {
     const m = o.shadowSize || 512
     if (G.env.sun.shadow.mapSize.x !== m) { G.env.sun.shadow.mapSize.set(m, m); if (G.env.sun.shadow.map) { G.env.sun.shadow.map.dispose(); G.env.sun.shadow.map = null } }
   }
+  applyFoliage(G.scene)
   if (G.scene) G.scene.traverse(obj => {
     if (obj.isMesh && obj.material) {
       const a = Array.isArray(obj.material) ? obj.material : [obj.material]
-      if (a.some(x => x.alphaTest > 0)) obj.visible = G.cfg.foliage
       // Recompiling every material stalls on software GL — only when the
       // shadow define actually changed.
       if (shChanged) a.forEach(x => { x.needsUpdate = true })
@@ -246,6 +256,8 @@ G.loadLevel = async function (name, opts = {}) {
     // Keep the old level reference until the new one is ready; the loop skips
     // work while _loading is set, so there is no "level null" frame.
     if (G.level) G.level.dispose()
+    // A hard (non-stream) load must not leave a co-rendered retired world behind.
+    if (G.retired) { for (const r of G.retired) { try { r.level.dispose() } catch (e) {} } G.retired = [] }
     G.actors.forEach(a => a.dispose()); G.actors = []; G.comp = null; G.scooter = null; lod.clear(); chat.reset()
     G.pit = null; G.showBody = false; G.bodyPose = null; G.fearBoost = 0; G._wantBoost = 0; G.pitCD = 0
     G.setLoadProgress(0.48, 'duniya bana raha hai · building the world')
@@ -259,7 +271,7 @@ G.loadLevel = async function (name, opts = {}) {
     const L = mod.build(G, opts); G.level = L; G.scene.add(L.group)
     if (L.core && L.roam && !L.pits) placePits(L, G); items.scan(G, L); fire.populate(G, L)
     mergeStaticMeshes(L.group, Object.values(L.refs || {}))
-    collectVegChunks(L)
+    collectVegChunks(L); applyFoliage(L.group)
     // Keep interactions the level builder registered (gatekeepers, shopkeepers)
     // Rolling levels provide groundY; flat levels (road, home, tea, hospital)
     // do not — fall back to y=0 instead of throwing.
@@ -295,7 +307,7 @@ G.streamLevel = async function (name, opts = {}) {
   if (old) for (const b of old.bodies) b.collisionFilterMask = 0
   const L = mod.build(G, opts)
   mergeStaticMeshes(L.group, Object.values(L.refs || {}))
-  collectVegChunks(L)
+  collectVegChunks(L); applyFoliage(L.group)
   // Put the new area a short walk AHEAD, not on top of the player, and give
   // them a real path into it. No camera cut, no blink — just walking forward.
   const fwd = { x: Math.sin(before.yaw), z: Math.cos(before.yaw) }

@@ -5,7 +5,7 @@ import { tex } from './textures.js'
 import { clamp, damp } from '../core/util.js'
 import { makeKeyMesh } from './viewmodel.js'
 import { motorbike, ridingHelmet, mergeStaticMeshes } from './build.js'
-import { disposeResource } from '../core/resources.js'
+import { disposeResource, disposeTree } from '../core/resources.js'
 
 const M = (o) => new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.1, ...o })
 // scratch objects reused by the per-frame physics helpers
@@ -234,8 +234,13 @@ export class Scooter {
     if (this._disposed) return
     this._disposed = true
     this.vehicle.removeFromWorld(this.G.world)
-    // The rest of the scooter's resources live in L.group and are disposed by
-    // Level.dispose(); only the scene-level contact shadow is owned here.
+    // After a streamed handoff the root is re-parented to the scene (so the bike
+    // keeps its world position), where Level.dispose() never reaches it. Detach
+    // and free it here; disposeTree is idempotent if the level group did it too.
+    if (this.root) {
+      if (this.root.parent) this.root.parent.remove(this.root)
+      disposeTree(this.root)
+    }
     if (this.shadow) {
       this.G.scene.remove(this.shadow)
       disposeResource(this.shadow.geometry); disposeResource(this.shadow.material)
