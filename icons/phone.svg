@@ -1,10 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-
-<rect x="14" y="3" width="20" height="42" rx="4.5" fill="#3a414a"/>
-<rect x="16" y="5.5" width="16" height="36" rx="2.5" fill="#14181e"/>
-<path d="M18.5 33v-3M22.5 33v-6M26.5 33v-8M30.5 33v-4.5" stroke="#b8c0c8" stroke-width="1.6" stroke-linecap="round"/>
-<circle cx="24" cy="38.5" r="2.2" fill="#3a414a"/>
-<circle cx="24" cy="38.5" r="1" fill="#5a636d"/>
-<path d="M21 5h6" stroke="#5a636d" stroke-width="1"/>
-
+<g id="frame">
+ <rect x="13.5" y="3.5" width="21" height="41" rx="4.5" fill="#4a545d"/>
+ <rect x="14.6" y="4.6" width="18.8" height="38.8" rx="3.6" fill="#20272e"/>
+ <rect x="16" y="6" width="16" height="35.8" rx="2.4" fill="#2d3b47"/>
+ <!-- screen reflection -->
+ <path d="M16.6 6.8h8.4L16.6 22.2z" fill="#5c7a8c" opacity=".35"/>
+ <path d="M25.6 6.8h2.2L17.8 30.8h-2z" fill="#6d8b9b" opacity=".18"/>
+ <!-- status bar / simple UI -->
+ <path d="M18 8.6h4" stroke="#93a7b4" stroke-width=".8"/>
+ <circle cx="24" cy="8.6" r=".7" fill="#7b8f9c"/>
+ <path d="M18.4 34.4v-3M22.4 34.4v-6M26.4 34.4v-8M30 34.4v-4.6" stroke="#b3c6d2" stroke-width="1.4" stroke-linecap="round"/>
+</g>
+<!-- camera module on back? front camera notch -->
+<circle cx="24" cy="6.2" r=".9" fill="#151a20"/>
+<!-- side buttons -->
+<path d="M34.6 14v5.4M34.6 21v3.6" stroke="#79838c" stroke-width="1.6" stroke-linecap="round"/>
 </svg>

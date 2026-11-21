@@ -1,10 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-
-<path d="M6 26 11 22h30l-5 4z" fill="#8b949e"/>
-<rect x="6" y="26" width="30" height="15" rx="1.5" fill="#3a414a"/>
-<rect x="9" y="29" width="25" height="9" rx=".8" fill="#b8c0c8"/>
-<path d="M11 32h20" stroke="#5a636d" stroke-width="1.4"/>
-<path d="M25 25 36 15" stroke="#8b949e" stroke-width="2.4"/>
-<path d="M36 15 39 12" stroke="#3a414a" stroke-width="2.8"/>
-
+<g id="tray">
+ <path d="M7.5 29.2h31.5v10.6H7.5z" fill="#6b6252"/>
+ <path d="M9 30.2h28.5v3.2H9z" fill="#8c816c"/>
+ <path d="M9 30.2h28.5" stroke="#5a5244" stroke-width=".8"/>
+</g>
+<g id="sleeve">
+ <path d="M6 26.2 10.6 22.6h27.8L42.7 26v10.6H6z" fill="#7d715e"/>
+ <path d="M6 26.2 10.6 22.6h27.8L42.7 26z" fill="#9c8f78"/>
+ <path d="M6 26.6c12.2-.6 24.5.2 36.7-.2v2.4c-12.2.4-24.5-.3-36.7.1z" fill="#6c6252"/>
+ <!-- printed label panel -->
+ <path d="M9.5 29.6h25.5v6.2H9.5z" fill="#b6aa90"/>
+ <path d="M12 32.2h19.5" stroke="#6f6555" stroke-width="1.2"/>
+ <path d="M12 34.2h12" stroke="#8a7e69" stroke-width=".8"/>
+ <!-- friction strip -->
+ <path d="M6 34.6c3-.2 4.6-.2 4.6.9v2.7H6z" fill="#4e483d"/>
+ <path d="M6.6 35.2 9.6 35.4M6.6 36 9.6 36.2M6.6 36.8 9.6 37" stroke="#6b6252" stroke-width=".5"/>
+</g>
+<!-- one match -->
+<path d="M27.6 25.4 37.4 15.8" stroke="#968a73" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M37.4 15.8 40 13.2" stroke="#5a5244" stroke-width="2.8" stroke-linecap="round"/>
 </svg>

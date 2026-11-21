@@ -1,9 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-
-<rect x="20" y="3" width="8" height="6" rx="1" fill="#5a636d"/>
-<path d="M18 9h12l1 15H17z" fill="#8b949e"/>
-<path d="M17 24h14l-1 5H18z" fill="#5a636d"/>
-<path d="M18 29h12l-1 9H19z" fill="#3a414a"/>
-<path d="M24 38v5M21 43h6" stroke="#8b949e" stroke-width="2"/>
-
+<g id="terminal">
+ <rect x="20.4" y="3" width="7.2" height="5.4" rx="1" fill="#6c757c"/>
+ <path d="M21 4h6" stroke="#9aa3a9" stroke-width=".8"/>
+</g>
+<g id="ceramic">
+ <path d="M18.4 8.4h11.2l1 16.4H17.4z" fill="#b3b6ae"/>
+ <path d="M19 9h3v15.4h-2.4z" fill="#cbcbC2" opacity=".7"/>
+ <path d="M18 12h12M17.9 15.4h12.2M17.8 18.8h12.4M17.7 22.2h12.6" stroke="#8d9088" stroke-width="1.2"/>
+</g>
+<g id="metal">
+ <!-- hex wrench section -->
+ <path d="M17.2 24.8h13.6l-1 4.6H18.2z" fill="#7e878d"/>
+ <path d="M18.2 25.4h3v4h-2.2z" fill="#a2abb1" opacity=".7"/>
+ <!-- threaded shell -->
+ <path d="M18.4 29.4h11.2l-.9 9.2H19.3z" fill="#666f76"/>
+ <path d="M18.6 31h10.8M18.8 33.2h10.4M19 35.4h10" stroke="#454d53" stroke-width=".9"/>
+</g>
+<!-- electrode and ground strap -->
+<path d="M24 38.6v4" stroke="#8b949b" stroke-width="1.8"/>
+<path d="M20.8 42.6h5.4" stroke="#8b949b" stroke-width="1.8"/>
+<path d="M20.8 42.6c0-2.6 1-4 3-4.2" fill="none" stroke="#798289" stroke-width="1.4"/>
 </svg>

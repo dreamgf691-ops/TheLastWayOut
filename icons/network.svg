@@ -1,9 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-
-<rect x="5" y="28" width="7" height="10" rx="1" fill="#5a636d"/>
-<rect x="14.5" y="21" width="7" height="17" rx="1" fill="#5a636d"/>
-<rect x="24" y="14" width="7" height="24" rx="1" fill="#8b949e"/>
-<rect x="33.5" y="7" width="7" height="31" rx="1" fill="#b8c0c8"/>
-<path d="M3 43h42" stroke="#3a414a" stroke-width="2"/>
-
+<g id="device">
+ <path d="M6 24.5h36l-2.5-6.8H8.5z" fill="#4e5860"/>
+ <path d="M8.5 17.7h31L36 24.5H6z" fill="#69747d"/>
+ <path d="M6 24.5h36V33H6z" fill="#3b444b"/>
+ <path d="M6 24.5h36v1.7H6z" fill="#2a3137"/>
+ <!-- front ports -->
+ <path d="M9.5 28h6v4h-6zM17.5 28h6v4h-6zM25.5 28h6v4h-6z" fill="#20262b"/>
+ <path d="M10.5 29h4M18.5 29h4M26.5 29h4" stroke="#68737c" stroke-width=".8"/>
+ <!-- LEDs -->
+ <circle cx="35.5" cy="29" r="1.1" fill="#8a9a86"/>
+ <circle cx="35.5" cy="32" r="1.1" fill="#59635c"/>
+ <!-- vents on top -->
+ <path d="M12 20.5h20M12 22.4h16" stroke="#3a434a" stroke-width=".8"/>
+</g>
+<!-- compact antenna -->
+<path d="M39 17.7 41 8.5" stroke="#5d6871" stroke-width="1.8" stroke-linecap="round"/>
 </svg>

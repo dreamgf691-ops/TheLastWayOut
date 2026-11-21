@@ -1,10 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-
-<circle cx="24" cy="24" r="18" fill="#14181e"/>
-<circle cx="24" cy="24" r="14" fill="#3a414a"/>
-<g stroke="#5a636d" stroke-width="2.4"><path d="M24 7v6M24 35v6M7 24h6M35 24h6M12 12l4 4M32 32l4 4M36 12l-4 4M16 32l-4 4"/></g>
-<circle cx="24" cy="24" r="9.5" fill="#8b949e"/>
-<circle cx="24" cy="24" r="5.5" fill="#5a636d"/>
-<circle cx="24" cy="24" r="2.6" fill="#b8c0c8"/>
-
+<g id="rubber">
+ <!-- slightly irregular carcass -->
+ <path d="M24 5.6c10.2-.3 18.2 7.9 18.4 18.4.2 10.3-7.8 18.4-18.4 18.4C13.8 42.4 5.8 34.3 5.6 24 5.4 13.6 13.7 5.9 24 5.6z" fill="#2c3238"/>
+ <!-- sidewall -->
+ <circle cx="24" cy="24" r="15.4" fill="#3b434a"/>
+ <circle cx="24" cy="24" r="13.6" fill="#2c3238"/>
+ <!-- tread blocks as short radial bars -->
+ <g stroke="#555f67" stroke-width="2.6" stroke-linecap="round">
+  <path d="M24 7v4.6M24 36.4v4.6M7 24h4.6M36.4 24h4.6M12 12l3.3 3.3M32.7 32.7 36 36M36 12l-3.3 3.3M15.3 32.7 12 36"/>
+  <path d="M16 9.4 17.6 13M32 9.4 30.4 13M9.4 16 13 17.6M9.4 32 13 30.4M38.6 16 35 17.6M38.6 32 35 30.4M16 38.6 17.6 35M32 38.6 30.4 35"/>
+ </g>
+ <!-- shoulder detail -->
+ <g stroke="#242a30" stroke-width=".8">
+  <path d="M19 8.8 20 12M29 8.8 28 12M8.8 19 12 20M8.8 29 12 28M39.2 19 36 20M39.2 29 36 28M19 39.2 20 36M29 39.2 28 36"/>
+ </g>
+</g>
+<g id="rim">
+ <circle cx="24" cy="24" r="9.6" fill="#889198"/>
+ <circle cx="24" cy="24" r="7.4" fill="#525b62"/>
+ <circle cx="24" cy="24" r="3" fill="#a4adb3"/>
+ <path d="M24 16.8v14.4M16.8 24h14.4" stroke="#6c767d" stroke-width="1.4"/>
+</g>
 </svg>

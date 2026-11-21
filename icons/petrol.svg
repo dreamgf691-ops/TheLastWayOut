@@ -1,9 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-
-<path d="M9 15h23l4.5 4.5V41H3V19z" fill="#3a414a"/>
-<path d="M14 15V9h11v6" fill="#14181e"/>
-<rect x="11" y="24" width="17" height="10" rx="1" fill="#8b949e"/>
-<path d="M14 29h11" stroke="#5a636d" stroke-width="1.6"/>
-<path d="M36 20l7-4 3 4-8 5z" fill="#5a636d"/>
-
+<g id="can">
+ <!-- body with slight taper and moulded edge -->
+ <path d="M9.5 16h22.8c1.3 0 2.2.9 2.5 2.1l2.9 19.4c.2 1.6-.9 2.8-2.5 2.8H7.1c-1.6 0-2.7-1.2-2.5-2.8L7.5 18c.3-1.2 1.2-2 2-2z" fill="#8a4a3f"/>
+ <path d="M9.5 16.5h5.2v23.8H7.6c-1 0-1.7-.8-1.6-1.8l2.6-19c.2-1.2.5-2 .9-3z" fill="#a35a4b" opacity=".7"/>
+ <!-- moulded seam -->
+ <path d="M8.4 21.6c9.8-.7 19.6.3 29.4-.2" fill="none" stroke="#6e3a31" stroke-width=".8"/>
+ <path d="M7.9 35.4c10.6-.5 21.2.3 31.8-.2" fill="none" stroke="#6e3a31" stroke-width=".8"/>
+ <!-- recessed label panel -->
+ <path d="M11 24.4h17.2v9.4H11z" fill="#b6aaa0"/>
+ <path d="M13 27h13M13 29.6h9" stroke="#7a6f66" stroke-width="1.1"/>
+ <!-- neck and cap -->
+ <path d="M15 16v-4.2h9.5V16" fill="#6e3a31"/>
+ <path d="M15.4 11.2h8.8V9h-8.8z" fill="#5d646a"/>
+ <!-- handle -->
+ <path d="M31.5 16c0-3.2 2.2-5.2 5.2-5.2 2.8 0 4.6 1.8 4.6 4.4v1" fill="none" stroke="#5d646a" stroke-width="3" stroke-linecap="round"/>
+</g>
+<!-- spout -->
+<path d="M36.5 21.5 42 18.4l1.6 2.4-5.6 3.4z" fill="#4e565c"/>
 </svg>
