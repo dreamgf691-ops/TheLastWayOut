@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import * as adaptive from '../src/core/adaptive.js'
 import { validateSettings, recommendPreset, PRESETS, SETTING_CLASS } from '../src/core/quality.js'
 import * as lights from '../src/core/lights.js'
+import * as perf from '../src/core/perf.js'
 import { markShared, disposeResource, disposeTree, isDisposed } from '../src/core/resources.js'
 
 const results = []
@@ -90,6 +91,19 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   const mArr = [new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial()]; let md = 0; mArr.forEach(m => { m.dispose = () => md++ })
   const r2 = new THREE.Group(); r2.add(new THREE.Mesh(new THREE.BoxGeometry(), mArr)); disposeTree(r2)
   check('material arrays are disposed', md === 2)
+}
+
+// ---- frame-time monitor -------------------------------------------------------
+{
+  const buf = []
+  check('rejects non-frames (0, negative, >5 s, NaN)', perf.pushFrame(buf, 0) === 0 && perf.pushFrame(buf, -1) === 0 && perf.pushFrame(buf, 6) === 0 && perf.pushFrame(buf, NaN) === 0 && buf.length === 0)
+  for (let i = 0; i < 300; i++) perf.pushFrame(buf, 0.016)
+  check('rolling buffer is bounded', buf.length === perf.MAX_SAMPLES)
+  const b2 = []; for (let i = 1; i <= 100; i++) perf.pushFrame(b2, i / 1000)
+  check('percentiles use wall-clock ms', Math.abs(perf.percentileMs(b2, 0.5) - 51) < 1.5 && Math.abs(perf.percentileMs(b2, 0.95) - 96) < 1.5, `p50 ${perf.percentileMs(b2, 0.5).toFixed(1)} p95 ${perf.percentileMs(b2, 0.95).toFixed(1)}`)
+  check('empty buffer reports 0', perf.percentileMs([], 0.5) === 0)
+  let f; for (let i = 0; i < 400; i++) f = perf.fpsEma(f, 1 / 40)
+  check('fps EMA tracks real rate, not the 20fps sim cap', Math.abs(f - 40) < 0.5, `${f.toFixed(1)} fps`)
 }
 
 const failed = results.filter(r => !r.ok)

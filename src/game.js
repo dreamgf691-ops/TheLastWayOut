@@ -27,6 +27,7 @@ import { el, setOpacity, setText, setClass, setChildWidth } from './core/dom.js'
 import { PRESETS, detectCapabilities } from './core/quality.js'
 import * as lightRegistry from './core/lights.js'
 import * as adaptive from './core/adaptive.js'
+import * as perf from './core/perf.js'
 
 // One physics configuration for EVERY graphics preset: quality settings must never
 // change gameplay feel (scooter, push, collisions). 60 Hz is what the default
@@ -736,8 +737,7 @@ function loop(now) {
   let dt = Math.min(0.05, raw); last = now
   // Keep wall-clock frame time separate from the capped simulation dt:
   // diagnostics and adaptive quality must see real frame pacing, not a 20 fps floor.
-  G.lastRaw = raw > 0 && raw < 5 ? raw : 0
-  if (G.lastRaw) { const ft = G._frameTimes || (G._frameTimes = []); ft.push(G.lastRaw); if (ft.length > 120) ft.shift() }
+  G.lastRaw = perf.pushFrame(G._frameTimes || (G._frameTimes = []), raw)
   // Sustained adaptive quality replaces the old one-shot FPS watchdog.
   adaptiveFrame(raw)
   if (!G.running) return
@@ -847,15 +847,13 @@ G.step = function (dt) {
   if (G._dbg) {
     // Diagnostics use uncapped wall-clock frame time; simulation dt is clamped.
     const rw = G.lastRaw || 0
-    G._fps = G._fps === undefined ? (rw ? 1 / rw : 60) : G._fps * 0.94 + (rw ? 1 / rw : 0) * 0.06
+    G._fps = perf.fpsEma(G._fps, rw) || 60
     const r = G.renderer.info.render, mem = G.renderer.info.memory
-    const ft = (G._frameTimes || []).slice().sort((a, b) => a - b)
-    const pct = q => ft.length ? ft[Math.min(ft.length - 1, Math.floor(q * ft.length))] * 1000 : 0
     let lights = 0, shadowLights = 0
     G.scene.traverse(o => { if (o.isLight) { lights++; if (o.castShadow) shadowLights++ } })
     document.getElementById('dbg').textContent =
       `fps ${G._fps.toFixed(0)}  raw ${(rw * 1000).toFixed(1)}ms  calls ${r.calls}  tris ${(r.triangles / 1000).toFixed(0)}k  ${lod.stats()}\n` +
-      `frame p50 ${pct(.5).toFixed(1)}ms  p95 ${pct(.95).toFixed(1)}ms  p99 ${pct(.99).toFixed(1)}ms\n` +
+      perf.frameSummary(G._frameTimes || []) + '\n' +
       `quality ${G.cfg.preset}${G.cfg.auto ? ' auto step ' + (G.cfg.adaptiveStep || 0) : ' manual'}  renderScale ${G.cfg.renderScale.toFixed(2)}  DPR ${G.renderer.getPixelRatio().toFixed(2)}  rebuild [${(G.cfg.pendingRebuild || []).join(',') || '-'}]\n` +
       `phys ${G.world.bodies.length} bodies / ${G.world.contacts.length} contacts / ${PHYSICS.hz}Hz  far ${G.camera.far}\n` +
       `lights ${lights} (shadow ${shadowLights})  budget ${G.cfg.lightBudget}  geo ${mem.geometries}  tex ${mem.textures}  prog ${G.renderer.info.programs ? G.renderer.info.programs.length : 0}\n` +
