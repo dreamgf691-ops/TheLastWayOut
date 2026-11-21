@@ -41,6 +41,14 @@ export const items = {
   },
   // Self-heal any drift: an item must be in exactly one place — world or pocket.
   reconcile(G) {
+    // itemTaken is authoritative: once picked up, an item stays in the pocket
+    // until the player explicitly puts it back. Never let a level scan, a
+    // re-entry or a story beat silently strip the key / phone / helmet — a
+    // missing key would also block boarding the scooter.
+    const took = G.itemTaken || {}
+    if (took.key && !G.hasKey) G.hasKey = true
+    if (took.phone && !G.hasPhone && !this.placed) G.hasPhone = true
+    if (took.helmet && !G.hasHelmet && !G.helmetOnBike) G.hasHelmet = true
     for (const h of this.tables) {
       if (!h.hook) continue
       let km = h.obj.userData.keyMesh

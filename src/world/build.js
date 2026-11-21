@@ -277,7 +277,14 @@ export function buildHouse(L, o) {
   for (const wd of windows) {
     const side = wd.side || 's', ww = wd.w || 0.8, hh = wd.h || 0.9, y = wd.y || 1.1, px = wd.x || 0
     const pos = side === 's' ? [px, y, d / 2 + t + 0.012, 0] : side === 'n' ? [px, y, -d / 2 - t - 0.012, Math.PI] : side === 'e' ? [w / 2 + t + 0.012, y, px, Math.PI / 2] : [-w / 2 - t - 0.012, y, px, -Math.PI / 2]
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(ww, hh), new THREE.MeshBasicMaterial({ color: wd.color || (wd.lit ? '#d9a050' : '#06080b') })); pane.position.set(pos[0], pos[1], pos[2]); pane.rotation.y = pos[3]; g.add(pane)
+    // Lit windows get a soft emissive glow instead of a flat unlit rectangle;
+    // dark ones keep a slight glass sheen so they still catch the lighting.
+    const lit = !!wd.lit, base = wd.color || (lit ? '#d9a050' : '#080c12')
+    const paneMat = new THREE.MeshStandardMaterial({
+      color: base, roughness: 0.25, metalness: 0.1, side: THREE.DoubleSide,
+      emissive: new THREE.Color(lit ? base : '#000000').multiplyScalar(lit ? 0.55 : 1)
+    })
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(ww, hh), paneMat); pane.position.set(pos[0], pos[1], pos[2]); pane.rotation.y = pos[3]; g.add(pane)
     const fr = bx(g, ww + 0.1, 0.05, 0.05, S({ color: '#3a2a1c' }), pos[0], pos[1] + hh / 2, pos[2]); fr.rotation.y = pos[3]
     const sill = bx(g, ww + 0.18, 0.045, 0.12, wm, pos[0], pos[1] - hh / 2 - 0.05, pos[2]); sill.rotation.y = pos[3]
     if (wd.pale) { // two pale eye-like gaps seen through the shutter

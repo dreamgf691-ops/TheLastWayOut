@@ -79,7 +79,9 @@ export class Scooter {
     this.headLight = new THREE.SpotLight('#fff1cf', 0, 55, 0.5, 0.55, 1.4); this.headLight.position.set(0, 0.93, 0.6); this.headTarget = new THREE.Object3D(); this.headTarget.position.set(0, 0.5, 6); this.lean_g.add(this.headLight, this.headTarget); this.headLight.target = this.headTarget
     this.sit = new THREE.Object3D(); this.sit.position.set(0, 0.66, -0.2); this.lean_g.add(this.sit)    // rider hip
     this.pillion = new THREE.Object3D(); this.pillion.position.set(0, 0.66, -0.52); this.lean_g.add(this.pillion)
-    this.eye = new THREE.Object3D(); this.eye.position.set(0, 1.52, -0.12); this.lean_g.add(this.eye)
+    // Rider eye line: a little lower than the old 1.52 m so the horizon and
+    // the road read naturally from the saddle.
+    this.eye = new THREE.Object3D(); this.eye.position.set(0, 1.36, -0.08); this.lean_g.add(this.eye)
     this.brake = 0; this.throttle = 0; this.vehicle.wheelInfos.forEach((wi, i) => this.vehicle.setBrake(60, i))
     this.light(false)
   }

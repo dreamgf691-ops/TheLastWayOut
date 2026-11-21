@@ -523,7 +523,9 @@ G.helmetAnim = function (putOn, onDone) {
   G._helmetBusy = true; G.keyBusy = true; G._helmetPoseT = 1.05
   return vm.helmetAnim(putOn, onDone).then(() => { G._helmetBusy = false; G.keyBusy = false })
 }
-G.canBoard = () => !!G.level && !G.noBoard && !(G.scooter && (G.scooter.punctured || G.scooter.dead))
+// Keep the on-screen prompt and the actual B handler in agreement: if boarding
+// is blocked (missing key, cutscene, punctured tyre...), do not offer it.
+G.canBoard = () => !G.boardBlock()
 const nearScooter = (pos) => G.scooter && Math.hypot(pos.x - G.scooter.chassis.position.x, pos.z - G.scooter.chassis.position.z) < 3.6
 // Why can't we ride right now? null = allowed. Used by the prompt AND the key handler
 // so every blocked action explains itself in red instead of failing silently.
@@ -997,7 +999,7 @@ function updateInteract(dt) {
 
 function updateCameraBase(dt) {
   // helmet narrows peripheral vision; the dropped visor narrows it further
-  setOpacity('helmetvision', G.hasHelmet ? (G.visorDown ? '0.96' : '0.68') : '0')
+  setOpacity('helmetvision', G.hasHelmet ? (G.visorDown ? '0.6' : '0.35') : '0')
   setClass('helmetvision', 'visor-down', !!(G.hasHelmet && G.visorDown))
   setOpacity('helmetbrow', G.hasHelmet ? (G.visorDown ? '0.18' : '0.95') : '0') // the shield replaces the shell rim when lowered
   setClass('visor', 'down', !!(G.hasHelmet && G.visorDown))
@@ -1016,7 +1018,7 @@ function updateCameraBase(dt) {
     p.rideYaw = e.y; p.yaw = e.y + (p.lookOff || 0)
     cam.rotation.order = 'YXZ'; cam.position.set(v.x, v.y + bump, v.z); cam.rotation.set(p.pitch, p.yaw + Math.PI, -sc.lean * 0.5)
     { const px = sc.chassis.position.x, pz = sc.chassis.position.z; p.pos.set(px, G.level && G.level.groundY ? G.level.groundY(px, pz) : 0, pz) }
-    const helmFov = G.hasHelmet ? (G.visorDown ? -19 : -11) : 0
+    const helmFov = G.hasHelmet ? (G.visorDown ? -9 : -5) : 0
     cam.fov = lerp(cam.fov, ((G.cfg.fov || 70) + helmFov + fast * (G.visorDown ? 5 : 10)) * horror.fovFactor(), 0.05); cam.updateProjectionMatrix(); return
   }
   const eye = p.eyeH - p.crouch * 0.75 - p.headDip - (G._sit ? 0.42 : 0)
@@ -1025,7 +1027,7 @@ function updateCameraBase(dt) {
   const sh = G.shake; G.shake = Math.max(0, G.shake - dt * 1.2)
   cam.position.set(ex + Math.cos(p.yaw) * sway, ey + (Math.random() - 0.5) * sh * 0.05, ez - Math.sin(p.yaw) * sway)
   cam.rotation.order = 'YXZ'; cam.rotation.set(p.pitch + (Math.random() - 0.5) * sh * 0.02, p.yaw + Math.PI + (Math.random() - 0.5) * sh * 0.02, p.roll + Math.sin(p.bobT * 0.5) * 0.004 * (1 + p.tired))
-  const helmFov = G.hasHelmet ? (G.visorDown ? -19 : -11) : 0
+  const helmFov = G.hasHelmet ? (G.visorDown ? -9 : -5) : 0
   cam.fov = lerp(cam.fov, ((G.cfg.fov || 70) + helmFov - p.crouch * 4 + (input.down('Shift') && p.vel > 2.5 ? 4 : 0)) * horror.fovFactor(), 0.08); cam.updateProjectionMatrix()
 }
 
