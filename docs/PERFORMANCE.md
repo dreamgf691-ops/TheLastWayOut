@@ -1,0 +1,52 @@
+# Performance & correctness notes (Milestone 0-1)
+
+Measured on: Intel HD Graphics 620 (KBL GT2), i5-7200U, Mesa, Electron 45 / Chrome 156,
+ANGLE (desktop GL), X11, 1280x720 window, `fastSim` off, 12 s warm-up + 30 s sample.
+Harness presented at ~20-25 fps (XWayland), so use these as RELATIVE numbers only.
+Single run per configuration. Tune final Low/Medium thresholds on a real windowed run.
+
+## Baseline (before Milestone 1 changes)
+| Scene / preset | fps | median ms | draw calls | tris | GPU ms |
+|---|---|---|---|---|---|
+| Road, Medium | 22.9 | 50.1 | 175 | 108k | 18.7 |
+| Road, Low | 26.3 | 33.5 | 164 | 37k | 13.1 |
+| Road, High | 9.7 | 66.9 | 171 | 80k | 35.1 |
+| Forest (camp), Medium | 25.0 | 33.5 | 283 | 564k | 18.5 |
+| Forest (camp), Low | 27.5 | 33.5 | 280 | 431k | 14.5 |
+
+## Findings that shaped decisions
+- GPU time tracks pixel count (High 1280x720 ~2x Medium 896x503), not triangles or lights:
+  light budget 0/4/12 gave the same GPU time (18.3 ms) on road and forest.
+- 50 m vegetation cells cut triangles 13-58% but raised draw calls (283->477) and CPU submit
+  time with no GPU gain -> reverted to 200 m. Render scale is the lever on this GPU.
+
+## Settings classification (`SETTING_CLASS` in `src/core/quality.js`)
+- live: gfx/preset/auto, renderScale, shadows, shadowSize, viewDistance, lightBudget, rain, foliage
+- rebuild (next level build): density
+- restart: antialias, powerPreference, rain buffer size (900, fixed)
+- not-implemented (stored, nothing consumes them): effects, anisotropy, textureQuality
+
+## Fixed in Milestone 1
+- Scooter disposal leak after streamed handoff; hard `loadLevel` now disposes retired levels.
+- `foliage:false` was ignored on levels built after `setGfx`.
+- Adaptive quality dropped manual overrides; now `core/adaptive.js` layers on top of them.
+- Physics (Hz, substeps, solver iterations) no longer depends on the preset (60 Hz / 5 / 12).
+- Foot planting never worked: it sampled a mesh merged out of the rig. Now samples the ankle
+  joint (drift 0.111 m vs 0.201 m disabled).
+- `fabricNormal()` memoized per repeat key.
+- Vegetation distance culling now uses world space (streamed levels are moved/rotated).
+- Production CSP; Electron blocks navigation/popups/webviews and denies permissions except
+  pointer lock + fullscreen.
+
+## Tests
+`bun run test` = tools/unit-check.mjs (36) + tools/anim-check.mjs (21) + `tsc --noEmit`.
+
+## Known gaps / backlog
+- Road level textures drift upward across repeated hard reloads (127 -> 146 over 5 loads);
+  stream cycles are stable. Not yet root-caused.
+- No WebGL context-loss handling; charPreview's second renderer loops while hidden.
+- Per-material `envMapIntensity` is inert in three r170 (only scene.environmentIntensity applies).
+- anisotropy / textureQuality / effects settings do nothing yet.
+- Toggling light visibility changes shader program variants (programs 28->48 seen); GPU cost
+  did not change in the light-budget experiment, so deferred.
+- Level-build env.set(..., true) snaps the mood instantly even during stream handoff.
