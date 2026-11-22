@@ -13,7 +13,10 @@ export function build(G, opts = {}) {
   // open field — the board should feel like a threshold into the forest.
   // The first point reaches back past the handoff so this ribbon overlaps the
   // end of the road level's dirt track — no visible seam when the level streams.
-  const entry = [[0, -50], [0, -34], [2, -18], [-3, -2], [4, 18], [-2, 38], [0, 60]]
+  // The approach reaches far back behind the handoff. The stream anchor sits
+  // ~100 m along it, so the rider can look back and still see the dirt road
+  // that carried them out of the forest instead of grass at their boots.
+  const entry = [[0, -150], [0, -110], [0, -80], [0, -50], [0, -34], [2, -18], [-3, -2], [4, 18], [-2, 38], [0, 60]]
   const toBamboo = [[0, 60], [-22, 80], [-46, 104]]
   // A short spur turns off the approach into a parking bay tucked among the
   // trees — the bike is kept well away from the main track and the camp.
@@ -21,15 +24,18 @@ export function build(G, opts = {}) {
   const L = forestLevel(G, {
     name: 'camp',
     trails: [
-      { pts: entry, hw: 3.4, tex: 'mud', color: 0x7a5a3d, name: 'entry' },
-      { pts: parkSpur, hw: 2.4, tex: 'mud', color: 0x7a5a3d, name: 'park' },
+      { pts: entry, hw: 3.4, tex: 'mud', color: 0xffffff, name: 'entry' },
+      { pts: parkSpur, hw: 2.4, tex: 'mud', color: 0xf2e6d0, name: 'park' },
       { pts: toBamboo, hw: 1.8, name: 'toBamboo' }
     ],
-    bounds: [-110, -40, 110, 160], density: 0.075, seed: 71, groundSize: [320, 320, 0, 60],
+    bounds: [-110, -170, 110, 160], density: 0.075, seed: 71, groundSize: [340, 380, 0, 0],
     avoid: [{ x: 0, z: 62, r: 17 }, { x: 18, z: 12, r: 11 }, { x: 36, z: 92, r: 8 }, { x: -30, z: 100, r: 14 }],
     freeRoam: { stray: 60, pits: 8 }
   })
   L.entryPts = L.trails[0].pts
+  // Wide packed shoulder under the wheel path, matching the forest-road look
+  // of the road level so the two halves read as one continuous mud track.
+  L.ribbon(L.entryPts, 6.8, 'mud', 3, 0.010, 0xffffff, false)
   clearing(L, 0, 62, 16, 'camp', 'mud', 5)
   // Parking bay, off the road and behind the trees.
   clearing(L, 18, 12, 6, 'park', 'mud', 4)
@@ -42,7 +48,7 @@ export function build(G, opts = {}) {
   L.refs.park = { x: 18, z: 12, yaw: Math.PI / 2 }
   // Place the incoming level so this exact point lands under the rider when
   // the road level streams into the camp — one continuous piece of road.
-  L.refs.streamAnchor = { x: entry[0][0], z: entry[0][1] }
+  L.refs.streamAnchor = { x: entry[3][0], z: entry[3][1] }
   // The reserve board is on the approach road outside; here only trail signs.
   const sb3 = signboard('Jungle ke raaste ka dhyan rakhein', '#2a2a2a', '#f4eed8', 2.4, 0.8); sb3.position.set(-4.5, 0, 52); sb3.rotation.y = Math.PI - 0.3; L.add(sb3)
   L.refs.firePit = { x: 0, z: 60 }                 // the old blackened stone fireplace (fire.populate builds it)

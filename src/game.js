@@ -360,7 +360,7 @@ G.streamLevel = async function (name, opts = {}) {
     // A retired world is still rendered for the handoff, but its decorative
     // lights must not keep costing per-fragment work in the forward pass.
     old.group.traverse(o => { if (o.isLight) { o.visible = false; lightRegistry.untrack(o) } })
-    retired.push({ level: old, t: 0 })
+    retired.push({ level: old, t: 0, at: { x: before.x, z: before.z } })
     // Carry the player's scooter into the new level: it is the same bike the
     // player is riding, not a replacement spawned by the next chapter.
     if (G.scooter && old) {
@@ -600,6 +600,10 @@ G.boardBlock = function () {
   if (sc.dead) return 'Bike geeli mitti mein phas gayi hai — chal nahi sakti, G se dhakelo'
   if (sc.punctured) return 'Bike ka tyre puncture ho gaya — chal nahi sakti, G se dhakelo'
   if (G.noBoard) return 'Is jagah bike chalani nahi — yahan sirf dhakelna hoga (G)'
+  // Chapter 1: Chacha owns this beat. Riding off before the talk made his E
+  // prompt invisible and left the "Talk to Chacha" objective stuck forever.
+  if (G.level && G.level.name === 'road' && G.chapter === 0 && !G._chachaStoryDone)
+    return 'Pehle chacha se baat karo — woh bike theek kar rahe hain'
   if (G.hasKey === false) return 'Bike ki chabi wall hook par hai — pehle uthao (E)'
   return null
 }
@@ -874,7 +878,8 @@ G.step = function (dt) {
   if (G.retired && G.retired.length) {
     for (let i = G.retired.length - 1; i >= 0; i--) {
       const r = G.retired[i]; r.t += dt
-      const d = Math.hypot(p.pos.x - r.level.spawn.x, p.pos.z - r.level.spawn.z)
+      const origin = r.at || r.level.spawn
+      const d = Math.hypot(p.pos.x - origin.x, p.pos.z - origin.z)
       if (r.t > 40 || d > 150) { try { r.level.dispose() } catch (e) {}; G.retired.splice(i, 1) }
     }
   }
@@ -1137,7 +1142,9 @@ function updateCameraBase(dt) {
     const bump = Math.sin(performance.now() * 0.021) * 0.007 * fast * wind
     setOpacity('speedfx', +(fast * 0.85 * wind).toFixed(3))
     p.rideYaw = e.y; p.yaw = e.y + (p.lookOff || 0)
-    cam.rotation.order = 'YXZ'; eyeBlend(v.x, v.y + bump, v.z); cam.rotation.set(p.pitch, p.yaw + Math.PI, -sc.lean * 0.5)
+    cam.rotation.order = 'YXZ'; eyeBlend(v.x, v.y + bump, v.z)
+    // Keep the saddle view level: leftover story pitches pointed it at the tank.
+    cam.rotation.set(clamp(p.pitch, -0.05, 0.12), p.yaw + Math.PI, -sc.lean * 0.5)
     { const px = sc.chassis.position.x, pz = sc.chassis.position.z; p.pos.set(px, G.level && G.level.groundY ? G.level.groundY(px, pz) : 0, pz) }
     const helmFov = G.hasHelmet ? (G.visorDown ? -9 : -5) : 0
     cam.fov = lerp(cam.fov, ((G.cfg.fov || 70) + helmFov + fast * (G.visorDown ? 5 : 10)) * horror.fovFactor(), 0.05); cam.updateProjectionMatrix(); return

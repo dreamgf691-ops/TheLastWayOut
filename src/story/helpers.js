@@ -36,6 +36,7 @@ export async function load(name, opts = {}, comp = { x: 0, z: 0, outfit: 'nishan
   // player can stay on the bike and ride straight into the next chapter.
   if (!stream) { G.player.mode = 'walk'; G.player.push = false }
   G.camOverride = null; G.clearInteracts(); G.lookLimit = null; G.noRun = false; G.goal = null; G.skipFn = null
+  if (ui.objText) ui.objective(null) // never inherit the previous area's objective
   if (opts.scooter && !G.scooter) {
     const sp = L.spawn, f = { x: Math.sin(sp.yaw), z: Math.cos(sp.yaw) }
     G.addScooter(L, sp.x + f.x * 1.3, sp.z + f.z * 1.3, sp.yaw)

@@ -299,7 +299,8 @@ export function populateHome(G, L, night, o = {}) {
       const sm = withPBR(new THREE.MeshStandardMaterial({ map: tex.tin(), side: THREE.DoubleSide, roughness: 0.8, metalness: 0.3 }))
       const roof = bx(L.group, 4.8, 0.1, 3.4, sm, 6, 2.4, -5); roof.rotation.x = 0.08
       for (const [x, z] of [[3.8, -3.3], [8.2, -3.3], [3.8, -6.7], [8.2, -6.7]]) cyl(L.group, 0.08, 0.08, 2.4, wall, x, 0, z, 6)
-      bx(L.group, 4.8, 0.12, 0.12, wall, 6, 0.2, -3.4)
+      // The old low cross-rail sat at knee height across the shed mouth and
+      // sliced through the bike from most angles. The four posts are enough.
     }
     G.addScooter(L, 6, -5, 0)   // parked under the shed, facing the gate
   }

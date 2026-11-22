@@ -103,8 +103,16 @@ export async function ch1(s) {
   ui.toast('E — phone, chabi, helmet uthao', 4)
   G.preload(['shamshan', 'exit', 'tea', 'hospital'])
   c.mode = 'follow'; c.pose('stand')
+  // Chacha works on his bike just outside the gate. Put the prompt in front of
+  // the player as soon as they step out — the old gate sent them all the way to
+  // the road (z>3.6, ~10 m past him) before the E prompt was even registered.
+  const ch = L.refs.chacha
+  const nearChacha = () => G.distToPlayer(L.refs.chachaPos.x, L.refs.chachaPos.z) < 8
+  await gate(nearChacha, () => snapTo(L.refs.chachaPos.x, L.refs.chachaPos.z + 2), 0)
+  ui.objective('Bahar chacha apni bike theek kar rahe hain, unse baat karo · Talk to Chacha outside')
+  ui.toast('Chacha paas hi hai — E se baat karo', 4)
+  const chachaTalk = use(L.refs.chachaPos, 'Chacha se baat karo', { r: 4.5, cone: -1 }) // registered immediately
   // stepping out without something: Mummy calls once, naming exactly what was forgotten
-  await gate(() => !H.inside(G.player.pos.x, G.player.pos.z) && G.player.pos.z > 3.6, () => snapTo(0.6, 4.6), 0)
   const missing = () => { const m = [], e = []; if (!G.hasPhone) { m.push('phone'); e.push('phone') } if (!G.hasKey) { m.push('scooter ki chabi'); e.push('scooter key') } if (!G.hasHelmet) { m.push('helmet'); e.push('helmets') } return { hi: m.join(' aur '), en: e.join(' and '), n: m.length } }
   if (missing().n) {
     const w = missing()
@@ -112,14 +120,12 @@ export async function ch1(s) {
     ui.objective(`Bhool gaye: ${w.hi} · Forgot: ${w.en}`)
     await gate(() => G.hasPhone && G.hasKey && G.hasHelmet, () => { items.giveAll(G); if (!G.hasHelmet) takeHelmet() }, 0, [L.refs.homeTable.x, L.refs.homeTable.z, 'Jo bhool gaye wo utha lo · Pick up what you forgot'])
     await say('Mummy', 'Ab theek hai. Dhyaan se jaana.', 'There. Now go safely.', { pos: mom.pos, dur: 2.4 })
-    await gate(() => !H.inside(G.player.pos.x, G.player.pos.z) && G.player.pos.z > 3.6, () => snapTo(0.6, 4.6), 0)
+    await gate(nearChacha, () => snapTo(L.refs.chachaPos.x, L.refs.chachaPos.z + 2), 0)
+    ui.objective('Bahar chacha apni bike theek kar rahe hain, unse baat karo · Talk to Chacha outside')
   }
   await T('Chal, chal. Sab set? Petrol bhi full karwaya tha kal.', 'Come on. All set? Filled up the tank yesterday.')
   await N('Haan, bas thoda ghoomke aate hain.', 'Yeah, just a little roam.')
-  ui.objective('Bahar chacha apni bike theek kar rahe hain, unse baat karo · Talk to Chacha outside')
-  const ch = L.refs.chacha
-  ui.toast('Bahar nikalo, chacha se E — baat karo', 4)
-  await use(L.refs.chachaPos, 'Chacha se baat karo', { r: 3.4, cone: -1 })
+  await chachaTalk
   ch.P.setPose('stand'); ch.P.crouch = 0; ch.face(G.player.pos); ch.look(G.camera.position)
   await say('Chacha', 'Arre Nishan, Nishant! Helmet pehen ke kahan chale?', 'Hey Nishan, Nishant! Helmets on, where are you two off to?', { pos: ch.pos })
   await N('Bas ghoomne, chacha. Ek jungle ki taraf, ek achhi jagah hai.', 'Just out for a ride, uncle. A nice spot near the forest.')
@@ -291,12 +297,13 @@ export async function ch1(s) {
   await say('Gatekeeper', 'Bike le kar jao. Kaccha raasta seedha camp tak hai, bas dhyaan se chalana.', 'Take the bike in. The dirt track goes straight to the camp — ride carefully.', { pos: L.refs.edge, dur: 5 })
   if (L.kaccha && L.kaccha.length) {
     const k0 = L.kaccha[0], kEnd = L.kaccha[L.kaccha.length - 1]
+    ui.objective('Kacche raaste se camp tak · Ride the dirt track to the camp')
     baseGoal(kEnd.x, kEnd.z, 'Kacche raaste se camp tak · Ride the dirt track to the camp', L.kaccha, trailLen(L.kaccha))
     ui.toast('Right turn — kaccha road. Bike ke saath andar jao.', 4)
     caption('[A yellow dirt track turns right between the trees. Branches scrape overhead. The tarmac noise is gone.]', 6)
     await gate(() => G.distToPlayer(k0.x, k0.z) < 9, () => snapTo(k0.x, k0.z), 0, [k0.x, k0.z, 'Kaccha raasta · Dirt track'])
     caption('[Soil under the wheels, a sign for the camp, then more trees. The track bends but does not end.]', 5)
-    await gate(() => G.distToPlayer(kEnd.x, kEnd.z) < 14, () => snapTo(kEnd.x, kEnd.z), 0, [kEnd.x, kEnd.z, 'Camp ki taraf · Toward the camp'])
+    await gate(() => G.distToPlayer(kEnd.x, kEnd.z) < 4, () => snapTo(kEnd.x, kEnd.z), 0, [kEnd.x, kEnd.z, 'Camp ki taraf · Toward the camp'])
     await N('Thoda aur. Camp yahin aage hoga.', 'A little further. The camp should be just ahead.', { dur: 3 })
   }
   while (busy) await wait(0.3)

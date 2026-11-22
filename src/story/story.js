@@ -1,5 +1,5 @@
 // Story state machine: chapters run in order; chapter 11 decides branch A or B.
-import { G } from './helpers.js'
+import { G, ui } from './helpers.js'
 import { ch1, ch1b } from './act1.js'
 import { ch2 as campCh, } from './camp.js'
 import { ch5 as lostCh, ch6 as fireCh } from './lost.js'
@@ -31,7 +31,9 @@ const LEVEL_OF = ['road', 'camp', 'night', 'bamboo', 'village', 'escort', 'escor
 export async function play(idx, { onEnd }) {
   const my = ++token
   G.abort(); G.beginRun(); G.flags = G.flags || {}; const s = { onEnd, branch: (CHAPTERS[idx] && CHAPTERS[idx].branch) || null, idx }
+  G.chapter = idx; G._chachaStoryDone = false
   G.flags = {}; G._streamed = false; G._streamedChapter = false; G._streamArmed = null
+  if (ui.objText) ui.objective(null)
   try {
     for (let i = idx; i < CHAPTERS.length; i++) {
       const c = CHAPTERS[i]

@@ -86,6 +86,13 @@ export function build(G, opts = {}) {
     { x: bStart.x + 88, z: bStart.z + 116 },
   ]
   const branchPts = branch.map(p => ({ x: p.x, z: p.z }))
+  // Field tracks are generated before the forest so their polygons can be part
+  // of the tree/undergrowth exclusion — no grass growing across the lanes.
+  const fieldLanes = []
+  for (let d = 200, n = 0; d < 1010; d += 95, n++) {
+    const sgn = n % 2 ? 1 : -1
+    fieldLanes.push([side(d, 0), side(d + 8, sgn * 18), side(d + 22, sgn * 44)].map(p => ({ x: p.x, z: p.z })))
+  }
 
   // ---- our house and lane at the start (populateHome also places the scooter, chacha, props and spawn) ----
   const house = populateHome(G, L, false, { inRoad: true })
@@ -107,11 +114,12 @@ export function build(G, opts = {}) {
   const segs = [[45, 180, 0.010], [180, 320, 0.014], [320, 450, 0.018], [450, 600, 0.024], [600, 880, 0.021], [880, 1100, 0.018]]
   for (const [a, b, d] of segs) {
     const A = side(a, 0), B = side(Math.min(len, b), 0)
-    const clear = a > 830 ? HW4 + 5 : HW4
+    const clear = a > 830 ? HW4 + 5 : HW4 + 2 // keep grass off the 15.5 m mud shoulder
     // Only the early segments overlap the right-hand branch — no reason to
     // make the far forest pay for an extra polyline in every distance check.
     const branchTrail = a < 320 ? [{ pts: branchPts, hw: 3.2 }] : []
-    L.add(scatterForest(G, { bounds: [Math.min(A.x, B.x) - 95, Math.min(A.z, B.z) - 95, Math.max(A.x, B.x) + 95, Math.max(A.z, B.z) + 95], trails: [{ pts, hw: clear }, ...branchTrail], density: d * 0.95, seed: Math.floor(a) + 5, walk: L.walk, allTrees: true, avoid: NO_TREES, mode: 'natural', level: L }))
+    const laneTrails = fieldLanes.filter(lp => lp.some(q => q.x > A.x - 60 && q.x < B.x + 60)).map(lp => ({ pts: lp, hw: 2.2 }))
+    L.add(scatterForest(G, { bounds: [Math.min(A.x, B.x) - 95, Math.min(A.z, B.z) - 95, Math.max(A.x, B.x) + 95, Math.max(A.z, B.z) + 95], trails: [{ pts, hw: clear }, ...branchTrail, ...laneTrails], density: d * 0.95, seed: Math.floor(a) + 5, walk: L.walk, allTrees: true, avoid: NO_TREES, mode: 'natural', level: L }))
   }
   // ---- vivid countryside: pavements, lanes into the fields, crops, orchards and homes ----
   {
@@ -120,10 +128,9 @@ export function build(G, opts = {}) {
       for (let d = 20; d < 545; d += 10) { const s = side(d, sgn * (hwAt(d) + 1.3)); walk.push({ x: s.x, z: s.z }) }
       if (walk.length > 1) L.ribbon(walk, () => 0.85, 'cement', 2, 0.014, 0xffffff, false)
     }
-    for (let d = 200, n = 0; d < 1010; d += 95, n++) {
+    for (let n = 0; n < fieldLanes.length; n++) {
       const sgn = n % 2 ? 1 : -1
-      const lane = [side(d, 0), side(d + 8, sgn * 18), side(d + 22, sgn * 44)]
-      const lp = lane.map(p => ({ x: p.x, z: p.z }))
+      const lp = fieldLanes[n], lane = lp
       L.ribbon(lp, () => 1.5, 'mud', 2, 0.011, 0xffffff, false)
       L.walk.corridor(lp, 1.5, 'kaccha')
       // a hut or two at the end of some field tracks
@@ -365,8 +372,12 @@ export function build(G, opts = {}) {
       [s0.x + 54, s0.z + 152], [s0.x + 62, s0.z + 176], [s0.x + 68, s0.z + 194]
     ], 6)
     // Mud-brown forest track: wide packed shoulders and a darker wheel path.
-    L.ribbon(spur, () => 7.2, 'mud', 5, 0.010, 0x8d6b4a, false)
-    L.ribbon(spur, () => 3.4, 'mud', 4, 0.013, 0x7a5a3d, false)
+    // White multipliers: the mud texture is already dark, and tinting it with
+    // another brown made the forest approach a near-black patch. Keeping the
+    // same natural tone on both sides makes the road read as one continuous
+    // stretch of raw earth into the campsite.
+    L.ribbon(spur, () => 7.2, 'mud', 5, 0.010, 0xffffff, false)
+    L.ribbon(spur, () => 3.4, 'mud', 4, 0.013, 0xf2e6d0, false)
     L.walk.corridor(spur, 3.6, 'kaccha')
     L.kaccha = spur
     if (L.core) L.core.push(spur) // show the dirt track on the minimap / full map
@@ -379,13 +390,13 @@ export function build(G, opts = {}) {
       // The spur forest also overlaps the last stretch of the tarmac. Without
       // the main-road trail here, trunks grew right out of the carriageway and
       // the approach to the reserve board became a wall of trees.
-      trails: [{ pts: spur, hw: 3.6 }, { pts, hw: HW4 + 6 }], density: 0.07, seed: 913,
+      trails: [{ pts: spur, hw: 7.8 }, { pts, hw: HW4 + 6 }], density: 0.07, seed: 913,
       avoid: [{ x: s0.x, z: s0.z, r: 16 }, { x: boardSpot.x, z: boardSpot.z, r: 22 }], walk: L.walk, allTrees: true, mode: 'natural', level: L
     }))
     // Bare earth patches where the forest floor has been torn up — the orange
     // soil should read as raw ground, not a neatly painted road.
     {
-      const soilMat = new THREE.MeshStandardMaterial({ map: tex.mud(), color: 0x7a5a3d, roughness: 1, side: THREE.DoubleSide })
+      const soilMat = new THREE.MeshStandardMaterial({ map: tex.mud(), color: 0xf2e6d0, roughness: 1, side: THREE.DoubleSide })
       for (let i = 6; i < spur.length - 3; i += 4) {
         const q = spur[i], a = spur[i - 1], b = spur[i + 1]
         const dx = b.x - a.x, dz = b.z - a.z, ll = Math.hypot(dx, dz) || 1

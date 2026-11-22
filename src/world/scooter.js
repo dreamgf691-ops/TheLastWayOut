@@ -79,9 +79,9 @@ export class Scooter {
     this.headLight = new THREE.SpotLight('#fff1cf', 0, 55, 0.5, 0.55, 1.4); this.headLight.position.set(0, 0.93, 0.6); this.headTarget = new THREE.Object3D(); this.headTarget.position.set(0, 0.5, 6); this.lean_g.add(this.headLight, this.headTarget); this.headLight.target = this.headTarget
     this.sit = new THREE.Object3D(); this.sit.position.set(0, 0.66, -0.2); this.lean_g.add(this.sit)    // rider hip
     this.pillion = new THREE.Object3D(); this.pillion.position.set(0, 0.66, -0.52); this.lean_g.add(this.pillion)
-    // Rider eye line: keep the first-person view close to the bars instead of
-    // sitting high above them, so the road and handlebars read naturally.
-    this.eye = new THREE.Object3D(); this.eye.position.set(0, 1.2, -0.08); this.lean_g.add(this.eye)
+    // Rider eye line: at face height over the bars — low enough to feel on the
+    // bike, high enough that the seat does not fill the bottom of the screen.
+    this.eye = new THREE.Object3D(); this.eye.position.set(0, 1.4, 0.04); this.lean_g.add(this.eye)
     this.brake = 0; this.throttle = 0; this.vehicle.wheelInfos.forEach((wi, i) => this.vehicle.setBrake(60, i))
     this.light(false)
   }
@@ -167,8 +167,8 @@ export class Scooter {
     // A bike's bars should be progressive, not a hair-trigger. Keyboard input is
     // digital, so keep the low-speed lock modest and taper it early; the bars
     // ease in instead of snapping to full lock in a couple of frames.
-    const maxSteer = 0.5 - 0.26 * clamp(asp / 18, 0, 1)
-    this.steer = damp(this.steer, steer * maxSteer, 6, dt)
+    const maxSteer = 0.62 - 0.24 * clamp(asp / 18, 0, 1)
+    this.steer = damp(this.steer, steer * maxSteer, 8, dt)
     const sv = sp < -0.2 ? this.steer : -this.steer // intuitive steering while backing
     this.steerValue = sv // the bars render exactly what the physics uses (including reverse)
     v.setSteeringValue(sv, 0); v.setSteeringValue(sv, 1)
@@ -209,8 +209,8 @@ export class Scooter {
   // the clutch/brake input (Space), so you can turn and stop without a key start.
   push(dt, throttle, steer, brake = false) {
     this.sweep(dt)
-    const v = this.vehicle, sp = this.speed, target = throttle * 1.45
-    this.steer = damp(this.steer, steer * 0.5, 5, dt)
+    const v = this.vehicle, sp = this.speed, target = throttle * 1.9
+    this.steer = damp(this.steer, steer * 0.75, 7, dt)
     const sv = sp < -0.12 ? this.steer : -this.steer
     this.steerValue = sv
     v.setSteeringValue(sv, 0); v.setSteeringValue(sv, 1)
@@ -233,7 +233,7 @@ export class Scooter {
     // chassis origin sits ~ at wheel hub height region: lower so wheels touch ground visually
     this.lean_g.position.y = -0.34 - 0.0; this.lean_g.rotation.z = this.lean
     if (this.stand) { this.standT = damp(this.standT, this.standTarget || 0, 7, dt); this.stand.rotation.z = -0.15 + this.standT * 1.05 }
-    this.fork.rotation.y = this.steerValue * 0.75
+    this.fork.rotation.y = this.steerValue * 0.9
     this.wheelSpin += (this.speed / 0.21) * dt
     this.wheelF.userData.inner.rotation.x = this.wheelSpin; this.wheelR.userData.inner.rotation.x = this.wheelSpin
     // suspension compression visual on front fork (cheap)
