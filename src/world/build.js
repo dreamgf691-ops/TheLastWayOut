@@ -263,6 +263,14 @@ export function buildHouse(L, o) {
   const ft = floor === 'tile' ? tex.tileFloor() : floor === 'cement' ? tex.cement() : tex.earthFloor(); const f2 = ft.clone(); f2.needsUpdate = true; f2.repeat.set(w / 2.2, d / 2.2); L.own(f2)
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(w, d), S({ map: f2 })); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.015; fl.receiveShadow = true; g.add(fl)
   const ce = new THREE.Mesh(new THREE.PlaneGeometry(w, d), S({ color: '#6a5a48', side: THREE.DoubleSide })); ce.rotation.x = Math.PI / 2; ce.position.y = h; g.add(ce)
+  if (interior) {
+    // Small interior fittings so the house feels lived in, not an empty box.
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.4, w * 0.4), Math.min(1.4, d * 0.3)), S({ map: tex.cloth('#8a3a2e', '#d8b060', 'stripe'), roughness: 1 }))
+    rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.018, 0); g.add(rug)
+    bx(g, 0.7, 0.06, 0.24, wm, -w / 2 + 0.45, 1.7, 0.2) // a wall shelf
+    for (const s of [-1, 1]) bx(g, 0.02, 0.12, 0.02, wm, -w / 2 + 0.18 + s * 0.22, 1.66, 0.2)
+    bx(g, w * 0.8, 0.05, 0.05, S({ color: '#4a3826' }), 0, h - 0.35, -d / 2 + 0.4) // curtain rod
+  }
   // roof
   const rm = roof === 'tin' ? S({ map: tex.tin(), side: THREE.DoubleSide }) : roof === 'thatch' ? S({ map: tex.thatch(), side: THREE.DoubleSide }) : roof === 'flat' ? S({ map: tex.cement() }) : S({ map: tex.tile(), side: THREE.DoubleSide })
   if (roof === 'flat') { bx(g, w + 0.5, 0.2, d + 0.5, rm, 0, h, 0); bx(g, w + 0.5, 0.5, 0.1, rm, 0, h + 0.2, d / 2 + 0.2); bx(g, w + 0.5, 0.5, 0.1, rm, 0, h + 0.2, -d / 2 - 0.2); bx(g, 0.1, 0.5, d + 0.5, rm, w / 2 + 0.2, h + 0.2, 0); bx(g, 0.1, 0.5, d + 0.5, rm, -w / 2 - 0.2, h + 0.2, 0) }
