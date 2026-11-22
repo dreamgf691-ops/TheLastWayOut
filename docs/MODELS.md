@@ -17,11 +17,11 @@ never break the game.
 | `table` | `table/table.fbx` | 2,918 | tables |
 | `helmet` | `helmet/helmet.blend` → `converted/helmet/helmet.obj` | 255,888 | Arai RX7GP: rack, bike, worn on head, in hands |
 | `lighter` | `lighter/lighter.blend` → `converted/lighter/lighter.obj` | 179,500 | BIC lighter beside every fire pit |
-| `tyre` | `wheel.blend` → `converted/tyre/tyre.obj` | 27,284 | puncture shop + petrol service bay |
+| `tyre` | `tyre/tyre.blend` → `converted/tyre/tyre.obj` | 27,284 | puncture shop + petrol service bay |
 | `mug` | `teaMug/teaMug.blend` → `converted/mug/mug.obj` | 59,328 | tea stop bench |
-| `cow` | `cows.blend` → `converted/cow/cow.obj` | 17,554 | village + home street cows |
+| `cow` | `cow/cow.blend` → `converted/cow/cow.obj` | 17,554 | village + home street cows |
 | `dog` | `dog/dog.blend` → `converted/dog/dog.obj` | 2,836 | street dogs in home / road / village |
-| `key` | `motorbikeKey.usdz` → `converted/key/key.obj` | 1,048 | scooter key: hand, hook, ignition, pocket |
+| `key` | `key/motorbikeKey.usdz` → `converted/key/key.obj` | 1,048 | scooter key: hand, hook, ignition, pocket |
 
 `.blend` / `.usdz` sources are exported to OBJ once with
 `blender --background --python tools/models/export_blend.py` (portable Blender, no system install
@@ -43,8 +43,7 @@ Traffic cars/trucks now use the imported GLBs in `src/world/variety.js`; bikes s
 ridden (spinning wheels + rider seat) but use `bikeSimple` when parked at camp.
 
 The only unused 3D source left is `laptop/laptop.dxf` (a low-poly laptop with texture JPGs) — DXF
-needs an extra conversion step because Blender 4.2 here has no DXF importer. The loose archives
-(`bike.zip`, `car.rar`, `motorcycle.zip`, …) are duplicates of the extracted sources.
+needs an extra conversion step because Blender 4.2 here has no DXF importer. All archives were removed after extraction — each source now lives in its own folder under `models/`.
 
 ## Graphics tiers — low poly at Low, detail at High
 
@@ -94,7 +93,7 @@ replace the matching `.glb` or edit `public/models/manifest.json`.
 ## Rigs
 
 Most exported sources (OBJ / FBX / 3DS) have **no rig**: 0 skinned meshes, 0 bones, 0 animation clips.
-Two `.blend` sources **do** have real armatures: `cows.blend` (10 cow variants, 36 bones each) and
+Two `.blend` sources **do** have real armatures: `cow/cow.blend` (10 cow variants, 36 bones each) and
 `dog/dog.blend` (47 bones, jack russell). Neither has animation actions. `tools/models/export_blend.py`
 **bakes the armature modifiers into the rest pose** and exports one static low-poly mesh per slot,
 because the converter emits static GLBs, not skinned ones. The converter still detects skinned meshes
@@ -149,3 +148,4 @@ Character rigs are created **after** the level's shader precompile (companion in
 — the 0.4–1.2 s freezes in the opening bed scene. `precompile()` in `src/game.js` now also warms one
 cached human rig (plus helmet) in parallel with the level compile, behind the loading screen. No
 gameplay/timing change. See `docs/PERFORMANCE.md`.
+

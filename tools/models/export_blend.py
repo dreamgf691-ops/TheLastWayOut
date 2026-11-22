@@ -22,11 +22,11 @@ JOBS = [
     ('carAlt/carAlt.blend',    'carAlt',  'blend', [], ['plane']),    # ground planes
     ('helmet/helmet.blend',   'helmet',  'blend', [], []),
     ('lighter/lighter.blend', 'lighter', 'blend', [], ['piano']),          # ground plane
-    ('wheel.blend',           'tyre',    'blend', [], []),
+    ('tyre/tyre.blend',           'tyre',    'blend', [], []),
     ('teaMug/teaMug.blend',   'mug',     'blend', [], ['plane']),          # ground plane
-    ('cows.blend',            'cow',     'blend', ['=Ko_brun'], []),       # one of ten rigged variants
+    ('cow/cow.blend',            'cow',     'blend', ['=Ko_brun'], []),       # one of ten rigged variants
     ('dog/dog.blend',         'dog',     'blend', ['Dog'], []),            # rigged jack russell
-    ('motorbikeKey.usdz',     'key',     'usdz',  ['defaultMaterial'], ['Cube']),
+    ('key/motorbikeKey.usdz',     'key',     'usdz',  ['defaultMaterial'], ['Cube']),
 ]
 
 def wanted(o, keep, drop):
