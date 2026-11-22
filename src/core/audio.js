@@ -280,6 +280,7 @@ class AudioEngine {
     if (!this.ctx) return
     // Stored as atm_<name>_<lang>.ogg (see sarvam/generate_atmos.py); the
     // panorama passes the bare name, so build the real filename here.
+    if (this.ui && this.ui.voiceLang === 'off') return // respect voice language
     const name = id.startsWith('atm_') ? id.slice(4) : id
     this.loadClip(`./voice/atmos/atm_${name}_hi.ogg`).then(buf => { if (buf) this.playClip(buf, pos, vol, rate) })
   }

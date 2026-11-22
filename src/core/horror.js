@@ -82,13 +82,17 @@ class Horror {
 
   onLevel(name) {
     this.events = []
+    // Chapters 1-2 are ordinary daylight: no whispers, screams or "where are
+    // you" voices before the script has earned them. Story-owned beats call
+    // these effects explicitly when the time comes.
+    this.quietLevel = !!(this.G && this.G.chapter !== undefined && this.G.chapter < 2)
     // Let the UI breathe with the story: each location gets its own light and
     // colour language (firelight at the camp, cold dread in the forest, ash at
     // the shamshan). CSS reads body[data-scene].
     if (typeof document !== 'undefined') document.body.dataset.scene = name || ''
     this.beatT = R.range(6, 11)
     this.scareT = R.range(22, 36)
-    const at = (s, fn) => this.events.push({ at: this.t + s, fn })
+    const at = (s, fn) => { if (!this.quietLevel) this.events.push({ at: this.t + s, fn }) }
     const P = (dx, dz, y = 1) => { const p = this.G.player.pos; return { x: p.x + dx, y, z: p.z + dz } }
     if (name === 'camp') {
       at(14, () => this.apparition('shadow', { dist: 17 }))
@@ -340,15 +344,16 @@ class Horror {
 
     const p = G.player
     const moving = p && p.mode === 'walk' && Math.abs(p.vel) > 0.6
+    const voicesQuiet = this.quietLevel || G.speaking || G.paused || (G.eventBusy && G.eventBusy())
 
     this.beatT -= dt
-    if (this.beatT <= 0) { this.beatT = R.range(10, 22) * (1 - this.value * 0.5); if (this.value > 0.16) this.ambientBeat(G) }
+    if (this.beatT <= 0) { this.beatT = R.range(10, 22) * (1 - this.value * 0.5); if (this.value > 0.16 && !voicesQuiet) this.ambientBeat(G) }
 
     // Panorama: a continuous ring of distant activity, quickening with fear and movement.
     this.panoT = (this.panoT === undefined ? R.range(3, 6) : this.panoT) - dt * (moving ? 1.5 : 1)
     if (this.panoT <= 0) {
       this.panoT = R.range(4, 9) * (1 - this.value * 0.45)
-      if (audio.ctx && !G.paused) this.panorama(G)
+      if (audio.ctx && !G.paused && !voicesQuiet) this.panorama(G)
     }
 
     // The forest reacts to footsteps: snakes near the boot, a cough just out
@@ -357,7 +362,7 @@ class Horror {
       this.walkBeatT -= dt
       if (this.walkBeatT <= 0) {
         this.walkBeatT = R.range(8, 17) * (1 - this.value * 0.45)
-        if (this.value > 0.14 && Math.random() < 0.7) this.walkBeat(G)
+        if (this.value > 0.14 && !voicesQuiet && Math.random() < 0.7) this.walkBeat(G)
       }
       this.closeT -= dt * 1.5
     } else this.closeT -= dt * 0.4
@@ -369,7 +374,7 @@ class Horror {
     }
 
     this.scareT -= dt
-    if (this.scareT <= 0 && this.value > 0.4) {
+    if (this.scareT <= 0 && this.value > 0.4 && !voicesQuiet) {
       this.scareT = R.range(24, 52)
       const kinds = ['sting', 'sting', 'creature', 'scream', 'dog', 'snake', 'cough', 'whisper']
       this.scare(kinds[Math.floor(Math.random() * kinds.length)], 0.7)

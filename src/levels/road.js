@@ -135,9 +135,12 @@ export function build(G, opts = {}) {
       L.walk.corridor(lp, 1.5, 'kaccha')
       // a hut or two at the end of some field tracks
       if (n % 2 === 0) {
-        const end = lane[2]
-        buildHouse(L, { x: end.x, z: end.z, w: 5, d: 4.4, h: 2.7, rot: sgn > 0 ? 0 : Math.PI, interior: false, roof: n % 4 === 0 ? 'tile' : 'tin' })
-        NO_TREES.push({ x: end.x, z: end.z, r: 8 })
+        const end = lane[2], prev = lane[1]
+        const dx = end.x - prev.x, dz = end.z - prev.z, dl = Math.hypot(dx, dz) || 1
+        const px = -dz / dl, pz = dx / dl // sideways off the lane end
+        const hx = end.x + px * 4.5, hz = end.z + pz * 4.5
+        buildHouse(L, { x: hx, z: hz, w: 5, d: 4.4, h: 2.7, rot: Math.atan2(-px, -pz), interior: false, roof: n % 4 === 0 ? 'tile' : 'tin' })
+        NO_TREES.push({ x: hx, z: hz, r: 8 })
       }
     }
     // the right-hand branch: drivable muddy track, a few roadside homes at the
@@ -178,7 +181,9 @@ export function build(G, opts = {}) {
     const shopSigns = ['Kirana General Store', 'Tea & Snacks', 'Bike Repair', 'Medical Store', 'Chai Stall']
     let n = 0
     for (let d = 210; d < 440; d += 46, n++) {
-      const sgn = n % 2 ? 1 : -1, off = sgn * (hwAt(d) + R.range(3.2, 6)), p = side(d, off)
+      // Shop awnings project ~3.7 m from the centre: keep the wall off the
+      // footpath and the awning off the carriageway.
+      const sgn = n % 2 ? 1 : -1, off = sgn * (hwAt(d) + R.range(4.6, 7)), p = side(d, off)
       building(L, {
         x: p.x, z: p.z, w: 5.2, d: 5, h: 2.7,
         rot: p.yaw + (off > 0 ? Math.PI / 2 : -Math.PI / 2),
@@ -188,9 +193,13 @@ export function build(G, opts = {}) {
       })
       const q = side(d + 2, sgn * (hwAt(d) + 1.9))
       const npc = G.addActor(n % 2 ? 'chaiwala' : 'farmer')
-      npc.place(q.x, q.z, sgn > 0 ? Math.PI : 0); npc.sfx = false; npc.pose('stand')
+      npc.place(q.x, q.z, sgn > 0 ? Math.PI : 0); npc.sfx = false; npc.pose('stand'); npc.key = 'shopkeeper'
+      // A customer or two waiting at the counter makes the town feel lived in.
+      const cq = side(d - 1.5, sgn * (hwAt(d) + 2.5))
+      const customer = G.addActor(n % 2 ? 'neighbor' : 'man2')
+      customer.place(cq.x, cq.z, sgn > 0 ? 0 : Math.PI); customer.sfx = false; customer.pose('stand')
       G.addInteract({
-        pos: new THREE.Vector3(q.x, 1, q.z), label: 'Dukaandar se baat karo · Talk to the shopkeeper',
+        pos: new THREE.Vector3(q.x, 1, q.z), label: 'Dukaandar se baat karo · T', talk: true, key: 'T',
         r: 2.6, cone: -1, once: false,
         onUse: () => G.ui.say('Dukaandar', 'Bhaiya, kya chahiye?', 'What do you need, brother?', { pos: new THREE.Vector3(q.x, 1.2, q.z) })
       })
@@ -203,7 +212,7 @@ export function build(G, opts = {}) {
       bx(g, 2, 0.3, 0.6, M('#55443a'), 0, 0.45, 1.4)
       g.position.set(p.x, 0, p.z); g.rotation.y = p.yaw; L.add(g)
       const trainer = G.addActor('farmer'); trainer.place(p.x + 2, p.z + 1.5, 0); trainer.sfx = false
-      G.addInteract({ pos: new THREE.Vector3(p.x + 2, 1, p.z + 1.5), label: 'Trainer se baat karo · Talk to the trainer', r: 2.6, cone: -1, once: false,
+      G.addInteract({ pos: new THREE.Vector3(p.x + 2, 1, p.z + 1.5), label: 'Trainer se baat karo · T', talk: true, key: 'T', r: 2.6, cone: -1, once: false,
         onUse: () => G.ui.say('Trainer', 'Bhai, thoda saadhana zaroori hai!', 'A little exercise is necessary, brother!', { pos: new THREE.Vector3(p.x + 2, 1.2, p.z + 1.5) }) })
       L.refs.gym = new THREE.Vector3(p.x, 1, p.z)
     }
@@ -350,7 +359,7 @@ export function build(G, opts = {}) {
     const lassi = makeLassi(); lassi.position.set(-2.1, 0.78, 0.6); g.add(lassi)
     const lassi2 = makeLassi(); lassi2.position.set(2.4, 0.78, 0.5); g.add(lassi2)
     const board = signboard('DHABA\nParatha · Lassi · Chai', '#a33a1a', '#f6edd0', 3.4, 1.2); board.position.set(0, 0, 4.2); g.add(board)
-    put(g, 580, -(hwAt(580) + 3)); L.refs.dhabaTable = world(g, 0.2, 0.8, 0.9); L.refs.dhaba = world(g, 0, 0, 2.6); L.refs.dhabaPark = world(g, 0, 0, 6.5)
+    put(g, 580, -(hwAt(580) + 5.5)); L.refs.dhabaTable = world(g, 0.2, 0.8, 0.9); L.refs.dhaba = world(g, 0, 0, 2.6); L.refs.dhabaPark = world(g, 0, 0, 6.5)
     const o = G.addActor('chaiwala'); const w = world(g, 0, 0, -2.0); o.place(w.x, w.z, g.rotation.y); o.sfx = false; L.refs.dhabaMan = o }
 
   // ---- roadside stops, shops and scenery for the longer run to the forest ----
@@ -422,10 +431,10 @@ export function build(G, opts = {}) {
       a.position.set(q.x - 6.5, 0, q.z + 2.5); a.rotation.y = R.range(0, 6.28); L.add(a)
       L.walk.circle(a.position.x, a.position.z, 0.9)
     }
-    const gate = G.addActor('chaiwala'); gate.place(s0.x + 2.4, s0.z + 2, Math.PI); gate.sfx = false
+    const gate = G.addActor('chaiwala'); gate.place(s0.x + 2.4, s0.z + 2, Math.PI); gate.sfx = false; gate.key = 'gatekeeper' // unlocks his dedicated chat topics
     const guard1 = G.addActor('farmer'); guard1.place(s0.x + 6, s0.z + 6, -0.8); guard1.sfx = false
     const guard2 = G.addActor('farmer'); guard2.place(s0.x - 2, s0.z + 8, 0.6); guard2.sfx = false
-    G.addInteract({ pos: new THREE.Vector3(s0.x + 2.4, 1, s0.z + 2), label: 'Gatekeeper se baat karo · Talk to the gatekeeper', r: 3, cone: -1, once: false,
+    G.addInteract({ pos: new THREE.Vector3(s0.x + 2.4, 1, s0.z + 2), label: 'Gatekeeper se baat karo · T', talk: true, key: 'T', r: 3, cone: -1, once: false,
       onUse: () => G.ui.say('Gatekeeper', 'Bike le kar jao. Kaccha raasta seedha camp tak hai, dhyaan se chalana.', 'Take the bike in. The dirt track goes straight to the camp — ride carefully.', { pos: gate.pos }) })
     // Dry twigs on the track — visible markers for the way back.
     for (let i = 0; i < 24; i++) {

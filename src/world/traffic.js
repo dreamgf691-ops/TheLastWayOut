@@ -43,17 +43,17 @@ export function makeTraffic(L, G, pts, o = {}) {
     lod.register(p) // full rig up close, 3-mesh proxy far away
     const SCALE = { car: 0.66, truck: 0.8, bike: 0.88, auto: 0.85, van: 0.7, tractor: 0.9, cycle: 0.86, cart: 0.9 }
     const SEAT = {
-      bike: [0, 0.5, -0.25], car: [-0.36, 0.05, 0.3], truck: [0, 0.12, 3.3],
-      auto: [0, 0.35, 0.1], van: [-0.4, 0.05, 1.5], tractor: [0, 0.95, -0.25],
+      bike: [0, 0.5, -0.25], car: [0.36, 0.05, 0.3], truck: [0, 0.12, 3.3],
+      auto: [0, 0.35, 0.1], van: [0.4, 0.05, 1.5], tractor: [0, 0.95, -0.25],
       cycle: [0, 0.9, -0.3], cart: [0, 0.9, -0.6]
     }
     p.root.scale.setScalar(SCALE[kind] || 0.85)
     const seat = SEAT[kind] || [0, 0.5, 0]
     p.root.position.set(seat[0], seat[1], seat[2])
-    p.root.rotation.y = Math.PI // facing the vehicle's +z forward
+    p.root.rotation.y = 0 // the rig faces +z, same as every vehicle model
     // Drop the body so the hips land near the actual seat height instead of
     // using one fixed offset for every vehicle.
-    p.setPose(kind === 'bike' || kind === 'cycle' ? 'pillion' : 'sit', { seatY: Math.max(0.18, Math.min(0.9, p.legL - seat[1] / (SCALE[kind] || 0.85))) })
+    p.setPose(['bike', 'cycle', 'auto', 'tractor', 'cart'].includes(kind) ? 'steer' : 'sit', { seatY: Math.max(0.18, Math.min(0.9, p.legL - seat[1] / (SCALE[kind] || 0.85))) })
     mesh.add(p.root)
     return p
   }

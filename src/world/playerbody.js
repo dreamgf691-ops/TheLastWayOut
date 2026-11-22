@@ -31,6 +31,7 @@ export const body = {
       sc.sit.getWorldPosition(this.root.position); sc.sit.getWorldQuaternion(_q)
       this.root.rotation.y = _e.setFromQuaternion(_q, 'YXZ').y
       this.P.setPose(G.legRiding ? 'legpush' : 'sit'); this.P.crouch = 0
+      this.P.lookY = -(G.player.lookOff || 0); this.P.lookX = -(G.player.ridePitch || 0)
       this.P.update(dt, G.legRiding ? Math.abs(sc.speed) : 0)
     } else {
       this.root.position.set(p.pos.x, p.pos.y, p.pos.z); this.root.rotation.y = p.yaw

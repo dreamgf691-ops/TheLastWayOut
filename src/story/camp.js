@@ -1,7 +1,7 @@
 // Chapter 3-4 of the final script: the campsite (warm, funny, ordinary) and then THE LOOP (the bike is in plain sight and unreachable).
 import { G, ui, audio, THREE, N, T, say, wait, load, startScene, setTime, reveal, fear, gate, snapTo, go, use, caption, spawn, choose, compHold, apparition, dread } from './helpers.js'
 import { fire } from '../core/fire.js'
-import { makeBiscuit, makeChai, makeMatchbox } from '../world/props.js'
+import { makeBiscuit, makeChai, makeMatchbox, makeGuitar, makeDroneCase, makeEarphones, makeFlask } from '../world/props.js'
 
 const P = () => G.player
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z)
@@ -21,6 +21,11 @@ export async function ch2(s) {
   // the crew
   const arunab = spawn('arunab', -2.6, 58.4, 1.4), karan = spawn('karan', 2.8, 64.4, 3.6), aman = spawn('aman', 5.2, 62.0, 4.4), rohan = spawn('rohan', -1.2, 65.6, 0.3)
   arunab.pose('sit'); karan.pose('sit'); rohan.pose('sit'); aman.pose('sit') // all four crew sit, as in the script
+  // Their defining props, from the script: flask, guitar, drone case, earphones.
+  if (arunab.P) arunab.P.hold(makeFlask(), 1, [0, -0.3, 0.14])
+  if (karan.P) karan.P.hold(makeGuitar(), 1, [0, -0.45, 0.28])
+  if (aman.P) aman.P.hold(makeDroneCase(), 1, [0, -0.32, 0.16])
+  if (rohan.P) { const ep = makeEarphones(); ep.position.set(0, 0.06, 0); rohan.P.head.add(ep); rohan.P.earphones = ep }
   // two visitors wait by their bikes on the approach — the camp is already
   // occupied before the player takes the last few steps into the clearing
   const biker1 = spawn('farmer', -7.6, 46, 1.1), biker2 = spawn('chaiwala', 7.2, 50, -0.7)

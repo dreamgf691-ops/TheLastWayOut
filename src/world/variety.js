@@ -106,7 +106,7 @@ export function vehicle(o = {}) {
     g = new THREE.Group()
     for (const z of [-0.62, 0.62]) {
       const rim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.025, 6, 16), mat('#3a3a38'))
-      rim.position.set(0, 0.35, z); g.add(rim)
+      rim.position.set(0, 0.35, z); rim.rotation.y = Math.PI / 2; g.add(rim) // axle along X
       for (let i = 0; i < 6; i++) { const spoke = cyl(g, 0.006, 0.006, 0.66, mat('#888'), 0, 0.35, z, 4); spoke.rotation.x = i * Math.PI / 6 }
     }
     cyl(g, 0.025, 0.025, 1.2, mat(col), 0, 0.55, 0, 6).rotation.x = 1.1
@@ -120,8 +120,8 @@ export function vehicle(o = {}) {
     for (const s of [-1, 1]) bx(g, 0.1, 0.5, 2.1, mat('#4a331c'), s * 0.8, 0.95, 0)
     for (const s of [-1, 1]) {
       const rim = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.045, 6, 16), mat('#5a4128'))
-      rim.position.set(s * 0.95, 0.56, 0); g.add(rim)
-      for (let i = 0; i < 8; i++) { const sp = cyl(g, 0.012, 0.012, 1.05, mat('#6b5136'), s * 0.95, 0.56, 0, 4); sp.rotation.z = i * Math.PI / 8 }
+      rim.position.set(s * 0.95, 0.56, 0); rim.rotation.y = Math.PI / 2; g.add(rim)
+      for (let i = 0; i < 8; i++) { const sp = cyl(g, 0.012, 0.012, 1.05, mat('#6b5136'), s * 0.95, 0.56, 0, 4); sp.rotation.x = i * Math.PI / 8 }
       cyl(g, 0.04, 0.04, 2.4, mat('#6b4a2c'), s * 0.55, 0.8, 1.9, 6).rotation.x = Math.PI / 2
     }
   } else {

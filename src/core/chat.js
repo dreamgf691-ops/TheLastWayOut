@@ -17,7 +17,13 @@ const COMMON = [
   ['Ghar wale yaad aa rahe hain?', 'Missing home?'],
   ['Padhai-chakari sab baad mein, pehle raasta nikalna hai.', 'Studies and work can wait — first we need to find the way.'],
   ['Mausam thoda ajeeb lag raha hai aaj.', 'The weather feels a little strange today.'],
-  ['Kamaal hai, bas chai ka ghoot mil jaaye toh sab theek.', 'A sip of chai and everything feels fine.']
+  ['Kamaal hai, bas chai ka ghoot mil jaaye toh sab theek.', 'A sip of chai and everything feels fine.'],
+  ['Rasta seedha hai, bas dhyaan se chalna.', 'The road is straight — just ride carefully.'],
+  ['Aaj bahut traffic hai, kahin jam na ho jaaye.', 'There is a lot of traffic today, hope it does not jam.'],
+  ['Tum log kahin ghoomne ja rahe ho?', 'Are you two going somewhere for a ride?'],
+  ['Bike ka tyre theek hai na? Kaccha raasta aage hai.', 'Is the bike tyre all right? The road ahead is unpaved.'],
+  ['Chai ki dukaan aage hai, thodi der ruk lo.', 'There is a tea stall ahead, stop for a bit.'],
+  ['Dhaba wala bhi milta hai — paratha garam milta hai yahan.', 'The dhaba is further on — you get hot parathas there.']
 ]
 
 const TOPICS = {
@@ -40,8 +46,16 @@ const TOPICS = {
   gatekeeper: [
     ['Andar jaana hai toh 5 baje se pehle, warna gate band.', 'Go in before five, otherwise the gate closes.'],
     ['Yahi reserve hai. Andar camp hai, thoda sa andar.', 'This is the reserve. The camp is inside, a little further.'],
-    ['Jungle mein raat mat karna. Log kho jate hain.', 'Do not stay in the forest at night. People get lost.'],
-    ['Din bhar yahin baithna hai, kuch kaam bhi nahi.', 'I sit here all day with hardly any work.']
+    ['Camp tak bas seedha kaccha raasta hai, kahin mudna nahi.', 'The camp is straight down the dirt track — do not take any turns.'],
+    ['Din bhar yahin baithna hai, kuch kaam bhi nahi.', 'I sit here all day with hardly any work.'],
+    ['Entry five baje tak hai. Time dekh ke chalna.', 'Entry is until five. Watch the time.'],
+    ['Bike yahin chhod kar andar ja sakte ho, koi utha ke nahi le jayega.', 'You can leave the bike here and go in; nobody will take it.']
+  ],
+  shopkeeper: [
+    ['Kya chahiye bhaiya? Chai ya kuch khane ka?', 'What do you need, brother — tea or something to eat?'],
+    ['Rasta pata hai na? Aage mod par milyaaga.', 'You know the way, right? You will find it at the turn ahead.'],
+    ['Bahut dino se yahi dukaan chalata hoon, sab log jaante hain.', 'I have run this shop for years, everybody knows me.'],
+    ['Paise bachana mat, safar mein kaam aate hain.', 'Do not skip saving money — it helps on a journey.']
   ],
   default: COMMON
 }
@@ -71,7 +85,7 @@ export const chat = {
       a._ambientChat = true
       let n = Math.floor(Math.random() * pool.length)
       G.addInteract({
-        pos: a.pos, label: `${name} se baat karo · E`, r: 2.8, cone: -1, once: false, ambient: true,
+        pos: a.pos, label: `${name} se baat karo · T`, r: 2.8, cone: -1, once: false, ambient: true, talk: true, key: 'T',
         onUse: () => { const line = pool[n % pool.length]; n++; ui.say(name, line[0], line[1], { pos: a.pos }) }
       })
     }

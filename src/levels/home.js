@@ -271,7 +271,7 @@ export function populateHome(G, L, night, o = {}) {
   if (!night) {
     // a run-down, crowded lane: more houses, rough walls and patched roofs
     const wallKinds = ['plaster', 'mud', 'brick'], dull = ['#c9b99a', '#b9a98a', '#a8a090', '#c4aa88', '#9fa89a', '#b8a08a'], roofs = ['tile', 'tin', 'thatch', 'flat']
-    const extra = [[-40, -8, 0], [36, -8, 0], [54, -8, 0], [72, -8, 0], [92, -8, 0], [112, -8, 0], [44, 37, Math.PI], [64, 36, Math.PI], [84, 37, Math.PI], [104, 36, Math.PI], [-40, 36, Math.PI], [-58, -8, Math.PI / 2], [-58, -8, Math.PI / 2]]
+    const extra = [[-40, -8, 0], [36, -8, 0], [54, -8, 0], [72, -8, 0], [92, -8, 0], [112, -8, 0], [44, 37, Math.PI], [64, 36, Math.PI], [84, 37, Math.PI], [104, 36, Math.PI], [-40, 36, Math.PI], [-58, -8, Math.PI / 2]]
     extra.forEach(([x, z, rot], i) => buildHouse(L, { x, z, w: 5.2 + R.next() * 3.4, d: 4.6 + R.next() * 1.2, h: 2.6 + R.next() * 0.6, rot, col: dull[i % dull.length], roof: roofs[i % 4], wall: wallKinds[i % 3], interior: false, windows: [{ side: 's', x: -1.4, y: 1.2, w: 0.8, h: 0.9, lit: R.next() < 0.35 }, { side: 's', x: 1.6, y: 1.2, w: 0.7, h: 0.8 }] }))
     // street litter, rubbish heaps, broken things
     const heap = (x, z, s = 1) => { const g = new THREE.Group(), cols = ['#2a2620', '#4a3a2a', '#5a5a52', '#6a4a3a', '#1e2a22']; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16 + R.next() * 0.2, 0), new THREE.MeshStandardMaterial({ color: cols[i % cols.length], roughness: 1 })); m.position.set(R.range(-0.6, 0.6) * s, 0.1 + R.next() * 0.2, R.range(-0.5, 0.5) * s); m.rotation.set(R.next() * 3, R.next() * 3, R.next() * 3); g.add(m) } g.position.set(x, 0, z); L.add(g); L.walk.circle(x, z, 0.75 * s) }

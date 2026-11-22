@@ -278,6 +278,20 @@ export function buildHuman(o = {}) {
 
   if (o.apron) add(chest, boxGeo(0.34 * s, 0.6 * s, 0.03 * s), material('#5e564a'), 0, torsoL * 0.4, 0.17 * s, 'hi')
   if (o.gamchha) add(chest, boxGeo(0.1 * s, 0.34 * s, 0.03 * s), material('#c8321e'), 0.14 * s, torsoL * 0.6, 0.15 * s, 'hi')
+  // Outfit flags that were declared but never built (the "more clothing" pass).
+  if (o.kurta || o.long) {
+    const kt = add(chest, new THREE.CylinderGeometry(0.17 * s, 0.21 * s, o.long ? 0.62 * s : 0.46 * s, 12), shirtM, 0, -0.12 * s)
+    kt.scale.z = 0.8; coreMeshes.push(kt)
+  }
+  if (o.lungi) {
+    const lg = add(hips, new THREE.CylinderGeometry(0.16 * s, 0.21 * s, 0.6 * s, 12, 3, true), pantM, 0, -0.29 * s)
+    lg.scale.z = 0.92; coreMeshes.push(lg)
+  }
+  if (o.bangles) for (const a of arms) for (let i = 0; i < 3; i++) {
+    const b = add(a.wrist, new THREE.TorusGeometry(0.045 * s, 0.006 * s, 5, 12), material(i % 2 ? '#d4a32a' : '#c8321e'), 0, 0.01 * s + i * 0.018 * s, 0, 'hi')
+    b.rotation.x = Math.PI / 2
+  }
+  if (o.glasses) { /* already built above */ }
   if (female && !o.kurta && !o.saree) {
     const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * s, 0.26 * s, 0.38 * s, 12), shirtM)
     skirt.position.y = -0.19 * s; hips.add(skirt); coreMeshes.push(skirt)
@@ -340,6 +354,9 @@ export function buildHuman(o = {}) {
     setLOD(level) {
       level = clamp(level | 0, this.lod.min, this.lod.max)
       if (this.lod.level === level) return
+      // Far LOD freezes the skeleton and leaves world-space foot-plant targets
+      // behind. Clear them so switching back does not produce a one-stride limp.
+      this.plant = [null, null]
       this.lod.level = level
       const far = level === 0, hi = level === 2
       for (const m of this.lod.proxy) m.visible = far

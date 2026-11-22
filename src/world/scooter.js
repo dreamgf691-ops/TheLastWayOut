@@ -49,7 +49,7 @@ export class Scooter {
     tip.position.y = -0.58; st.add(tip)
     st.position.set(-0.18, 0.44, -0.48)
     this.lean_g.add(st); this.stand = st
-    this.standT = 0; this.standTarget = 1 // parked on its stand until mounted / pushed
+    this.standT = 1; this.standTarget = 1 // parked on its stand until mounted / pushed
     // ignition key (shown while the key is in)
     { const fx = this.keyFix = new THREE.Group(); fx.position.set(0, 1.03, 0.34); fx.rotation.y = Math.PI; const inner = new THREE.Group(); inner.add(makeKeyMesh()); fx.add(inner); fx.userData.inner = inner; fx.visible = false; this.lean_g.add(fx) }
     // hook for tiffin/bag
@@ -175,7 +175,7 @@ export class Scooter {
     // A scooter does not jump to 100 km/h: torque falls away as speed builds,
     // and the player's throttle is eased in the game loop. Backing is weak and
     // capped, and the bars invert in reverse so it does not feel broken.
-    const top = Math.min(maxSpeed, 22)
+    const top = Math.min(maxSpeed, 28) // respect surface caps instead of a hard 22 m/s wall
     let f = 0
     if (throttle > 0 && sp < top) f = throttle * 260 * (1 - Math.pow(clamp(sp / top, 0, 1), 2) * 0.8)
     else if (throttle < 0) {
@@ -199,7 +199,10 @@ export class Scooter {
       cv.x -= right.x * lat * grip; cv.z -= right.z * lat * grip
     }
     const cv2 = c.velocity
-    c.applyForce(new CANNON.Vec3(-cv2.x * 0.9, 0, -cv2.z * 0.9), c.position)
+    // applyForce's second argument is a point RELATIVE to the centre of mass.
+    // Passing the world position injected a huge spurious torque that grew with
+    // distance from the origin, making the bike weave unpredictably.
+    c.applyForce(new CANNON.Vec3(-cv2.x * 0.9, 0, -cv2.z * 0.9))
     if (Math.abs(steer) < 0.08 && asp > 1.2) av.y *= 1 - Math.min(1, 2.2 * dt)
     if (sp < -0.25) av.y *= 1 - Math.min(1, 6 * dt)
     this.throttle = throttle

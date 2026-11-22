@@ -91,16 +91,16 @@ export function addRoadStops(G, L, h) {
 
   // ---- a couple of small shops in the long stretch ------------------------
   for (const [d, off, name, bg] of [
-    [632, OFF(632, 3), 'KIRANA STORE', '#8a3a2a'],
-    [748, -OFF(748, 3), 'BAKERY · BREAD', '#2a5a7a'],
-    [842, OFF(842, 3), 'GENERAL STORE', '#8a3a2a']
+    [632, OFF(632, 4.8), 'KIRANA STORE', '#8a3a2a'],
+    [748, -OFF(748, 4.8), 'BAKERY · BREAD', '#2a5a7a'],
+    [842, OFF(842, 4.8), 'GENERAL STORE', '#8a3a2a']
   ]) {
     const p = side(d, off)
     building(L, { x: p.x, z: p.z, w: 5.4, d: 4.6, h: 2.8, rot: p.yaw + (off > 0 ? Math.PI / 2 : -Math.PI / 2),
       col: '#cdb894', roof: 'flat', interior: false, name, signBg: bg, awning: true })
     const npc = G.addActor('farmer'); const q = side(d + 2, off - Math.sign(off) * 2)
     npc.place(q.x, q.z, off > 0 ? Math.PI : 0); npc.sfx = false; npc.pose('stand')
-    G.addInteract({ pos: new THREE.Vector3(q.x, 1, q.z), label: 'Dukaandar se baat karo · E', r: 2.8, cone: -1, once: false,
+    G.addInteract({ pos: new THREE.Vector3(q.x, 1, q.z), label: 'Dukaandar se baat karo · T', talk: true, key: 'T', r: 2.8, cone: -1, once: false,
       onUse: () => G.ui.say('Dukaandar', 'Kya chahiye bhaiya?', 'What do you need, brother?', { pos: new THREE.Vector3(q.x, 1.2, q.z) }) })
   }
 

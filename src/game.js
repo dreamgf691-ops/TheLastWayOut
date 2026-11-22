@@ -534,7 +534,7 @@ G.mount = function (sc) {
   sc.setStand && sc.setStand(false); sc.light(false); audio.st.engine = 0; audio.st.rpm = 0
   G.keyBusy = false
   // The engine is optional: W/S moves the bike on leg power, E starts it.
-  ui.toast('Bike par baith gaye — W/S: pair se chalo · E: engine chalu', 3)
+  ui.toast('Bike par baith gaye — W/S: pair se chalo · B: engine chalu', 3)
   if (G.comp) { G.comp.attach = sc.pillion; G.comp.pose('pillion'); G.comp.path = [] }
   ui.show('speedo', true)
 }
@@ -624,7 +624,13 @@ G.bikeAction = function () {
   if (G.eventBusy && G.eventBusy()) return // never board mid-event
   if (!sc || G.keyBusy || G.camOverride) { const r = G.boardBlock(); if (r) ui.reason(r); return }
   if (p.push && p.mode !== 'ride' && !input.down('Shift')) { G.stopPush(); G.noRun = false }   // B while pushing: let go and get on
-  if (p.mode === 'ride') { if (G._dismountBusy) return; if (Math.abs(sc.speed) > 2.2) { ui.reason('Pehle bike roko (Space) — tab hi utar sakte ho'); return } G.dismount(); return }
+  if (p.mode === 'ride') {
+    if (G._dismountBusy || G.keyBusy) return
+    // B starts the engine when it is off; with the engine running B dismounts.
+    if (!G.engineOn) { G.toggleEngine(); return }
+    if (Math.abs(sc.speed) > 2.2) { ui.reason('Pehle bike roko (Space) — tab hi utar sakte ho'); return }
+    G.dismount(); return
+  }
   if (G.cur && nearScooter(G.cur.pos)) return       // a story prompt on the scooter handles B itself
   const blocked = G.boardBlock()
   if (blocked) { ui.reason(blocked); return }
@@ -754,13 +760,15 @@ G.shot = async function (sh) {
 }
 // hand the camera back to the player, facing where the last shot looked
 G.endShot = function () {
-  const o = G.camOverride, p = G.player; if (!o) return
+  const o = G.camOverride || G._ambientCam, p = G.player; if (!o) return
   const d = new THREE.Vector3().subVectors(o.look, o.pos)
-  p.yaw = Math.atan2(d.x, d.z)
+  const horiz = Math.hypot(d.x, d.z)
+  p.yaw = horiz > 0.05 ? Math.atan2(d.x, d.z) : p.yaw
   // Cinematic shots often look up at props or down at tables. Do not hand that
   // steep tilt back to first-person — level the view when the shot ends.
-  p.pitch = clamp(Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.16, 0.16)
-  G.camOverride = null
+  p.pitch = clamp(horiz > 0.05 ? Math.atan2(d.y, horiz) : 0, -0.16, 0.16)
+  p.lookOff = 0; p.ridePitch = 0 // hand back a neutral saddle view
+  G.camOverride = null; G._ambientCam = null; G.cineSet(0)
 }
 // horror beat: the player's head is pulled round to a sound / shape, held a moment, then released (never during transitions)
 G.horrorTurn = async function (pos, hold = 1.2, dur = 0.75, shake = 0.25) {
@@ -900,8 +908,9 @@ G.step = function (dt) {
   updateVegChunks(G.camera.position)
   { // lip-sync: open the mouth of the speaking actor from the clip level
     const sp = G.speaking; let who = null, lv = 0
-    if (sp && sp.h && sp.h.level) {
-      lv = sp.h.level()
+    if (sp) {
+      // Text-only lines still animate the mouth and keep the speaker at full LOD.
+      lv = sp.h && sp.h.level ? sp.h.level() : (0.22 + Math.sin(performance.now() * 0.013) * 0.16)
       if (sp.who === 'Nishant') who = G.comp
       else if (sp.who !== 'Nishan') {
         // The nearest eligible actor only changes when the speaker or the cast
@@ -978,7 +987,10 @@ function rideBound(sc) {
     return
   }
   const c = sc.chassis, n = nearestOnPoly(L.rideCorr.pts, c.position.x, c.position.z)
-  if (n.d > L.rideCorr.hw) { const k = L.rideCorr.hw / n.d; const nx = n.x + (c.position.x - n.x) * k, nz = n.z + (c.position.z - n.z) * k; c.position.x = nx; c.position.z = nz; { const ox = (c.position.x - n.x) / (L.rideCorr.hw || 1), oz = (c.position.z - n.z) / (L.rideCorr.hw || 1), vn = c.velocity.x * ox + c.velocity.z * oz; if (vn > 0) { c.velocity.x -= ox * vn; c.velocity.z -= oz * vn } } if (!G._edgeT || performance.now() - G._edgeT > 1500) { G._edgeT = performance.now(); ui.toast('Raaste par hi raho.', 2) } }
+  // The visible carriageway narrows from four lanes to a forest track. Keep the
+  // riding corridor matched to it instead of the constant 14 m town width.
+  const hw = L.hwAt && L.projDist ? L.hwAt(L.projDist(c.position.x, c.position.z)) + 0.5 : L.rideCorr.hw
+  if (n.d > hw) { const k = hw / n.d; const nx = n.x + (c.position.x - n.x) * k, nz = n.z + (c.position.z - n.z) * k; c.position.x = nx; c.position.z = nz; { const ox = (c.position.x - n.x) / (L.rideCorr.hw || 1), oz = (c.position.z - n.z) / (L.rideCorr.hw || 1), vn = c.velocity.x * ox + c.velocity.z * oz; if (vn > 0) { c.velocity.x -= ox * vn; c.velocity.z -= oz * vn } } if (!G._edgeT || performance.now() - G._edgeT > 1500) { G._edgeT = performance.now(); ui.toast('Raaste par hi raho.', 2) } }
 }
 // One arbiter for "a scripted beat owns the game right now". Player actions
 // must not fire on top of a line, a camera shot or a registered event.
@@ -991,13 +1003,19 @@ function playerUpdate(dt) {
   const busy = G.eventBusy()
   // look
   const lk = input.consumeLook(), s = 0.0022 * input.sens * (input.touch ? 1.1 : 1)
-  if (p.mode === 'ride') { p.lookOff = clamp((p.lookOff || 0) - lk.x * s, -1.9, 1.9); p.pitch = clamp(p.pitch - lk.y * s, -0.8, 0.5); if (!lk.x) p.lookOff *= Math.exp(-dt * 0.6) }
+  if (p.mode === 'ride') {
+    // Dedicated free-look channels. Keeping this out of p.yaw/p.pitch means
+    // looking around does not steer the bike or orbit the companion, and the
+    // view stays where the player left it instead of recentring every frame.
+    p.lookOff = clamp((p.lookOff || 0) - lk.x * s, -1.9, 1.9)
+    p.ridePitch = clamp((p.ridePitch || 0) - lk.y * s, -0.55, 0.45)
+  }
   else if (p.canLook && !G.paused) { let dx = -lk.x * s; const LL = G.lookLimit; if (LL) { const rel = angDiff(LL.c, p.yaw); if (Math.abs(rel) > LL.w && Math.sign(dx) === Math.sign(rel)) dx *= 0.12 } p.yaw += dx; p.pitch = clamp(p.pitch - lk.y * s, -1.45, 1.45) }
   // left click = horn while riding; E = engine on/off
   if (G._hornT > 0) G._hornT -= dt
   if (p.mode === 'ride' && !busy) {
     if (input.consumeClick() && G._hornT <= 0 && G.audio.ctx) { G._hornT = 0.65; audio.horn(G.scooter ? G.scooter.chassis.position : p.pos, 'car') }
-    if (input.hit('KeyE')) G.toggleEngine()
+    // E is dialogue skip / interact only. B owns the bike.
   } else input.consumeClick()
   if (input.hit('F3')) { G._dbg = !G._dbg; document.getElementById('dbg').classList.toggle('hidden', !G._dbg) }
   if (!busy) {
@@ -1007,7 +1025,7 @@ function playerUpdate(dt) {
     if (input.hit('KeyV')) G.toggleVisor()
     if (input.hit('KeyX')) G.toggleCam()
     if (input.hit('KeyG')) G.pushToggle()
-    if (input.hit('KeyT')) fire.build(G)
+    if (input.hit('KeyR')) fire.build(G) // T is talk; fire building moved to R
     if (input.hit('KeyB')) { if (input.down('Shift')) G.toggleBikeHelmet(); else G.bikeAction() }
   }
   if (input.hit('KeyC') && G.noCrouch) ui.reason('Is scene mein jhukna nahi — pehle scene khatam karo')
@@ -1091,8 +1109,8 @@ function updateInteract(dt) {
   // Otherwise a stray E re-triggers the nearest NPC's voice in a loop.
   const talking = !!(G.speaking || G.camOverride || G._ambientCam ||
     (typeof document !== 'undefined' && document.getElementById('subs')?.classList.contains('show')))
-  if (talking) { ui.prompt(null, 'E'); return }
-  const p = G.player; let best = null, bd = 1e9
+  if (talking) { ui.prompt(null, 'Space'); return }
+  const p = G.player; let best = null, bd = 1e9, bestTalk = null, btd = 1e9
   if (p.canMove && p.mode !== 'ride') {
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw)
     for (const it of G.interacts) {
@@ -1103,15 +1121,18 @@ function updateInteract(dt) {
       const dx = it.pos.x - p.pos.x, dz = it.pos.z - p.pos.z, d = Math.hypot(dx, dz)
       if (d > it.r) continue
       const dot = (dx * fx + dz * fz) / (d || 1); if (dot < it.cone && d > 0.9) continue
-      if (d < bd) { bd = d; best = it }
+      // T = talk to a person, E = interact with a thing.
+      if (it.talk) { if (d < btd) { btd = d; bestTalk = it } }
+      else if (d < bd) { bd = d; best = it }
     }
   }
-  G.cur = best
+  G.cur = best || bestTalk
   let tb = null, fa = null
   if (!best && p.canMove && p.mode !== 'ride' && !G.pit) { tb = items.near(G); if (tb && !items.label(G, tb)) tb = null }
   if (!best && !tb && p.canMove && p.mode !== 'ride' && !G.pit) fa = fire.near(G)
   const board = !best && !tb && !fa && G.scooter && p.canMove && p.mode !== 'ride' && !p.push && !G.pit && G.canBoard() && Math.hypot(G.scooter.chassis.position.x - p.pos.x, G.scooter.chassis.position.z - p.pos.z) < 2.6
   if (best) { ui.prompt(best.label, best.key === 'E' ? 'E' : best.key) }
+  else if (bestTalk) ui.prompt(bestTalk.label, 'T')
   else if (tb) ui.prompt(items.label(G, tb), items.isReturn(G, tb) ? '⇧E' : 'E')
   else if (fa) ui.prompt(fire.label(G, fa), 'E')
   else if (board) ui.prompt('B — bike par baitho · G — dhakelo · Shift+B — helmet', 'B')
@@ -1130,6 +1151,7 @@ function updateInteract(dt) {
   }
   if (fa && input.hit('KeyE')) fire.use(G, fa)
   if (best && (input.hit('KeyE') || (input.hit('KeyB') && nearScooter(best.pos)))) { audio.click(); if (best.once) G.interacts.splice(G.interacts.indexOf(best), 1); if (best.onUse) best.onUse(); if (best.res) best.res() }
+  if (bestTalk && input.hit('KeyT')) { audio.click(); if (bestTalk.once) G.interacts.splice(G.interacts.indexOf(bestTalk), 1); if (bestTalk.onUse) bestTalk.onUse(); if (bestTalk.res) bestTalk.res() }
 }
 
 function updateCameraBase(dt) {
@@ -1161,10 +1183,12 @@ function updateCameraBase(dt) {
     const wind = G.visorDown ? 0.35 : 1
     const bump = Math.sin(performance.now() * 0.021) * 0.007 * fast * wind
     setOpacity('speedfx', +(fast * 0.85 * wind).toFixed(3))
-    p.rideYaw = e.y; p.yaw = e.y + (p.lookOff || 0)
+    p.rideYaw = e.y; p.yaw = e.y // heading stays the bike's; look is camera-only
     cam.rotation.order = 'YXZ'; eyeBlend(v.x, v.y + bump, v.z)
-    // Keep the saddle view level: leftover story pitches pointed it at the tank.
-    cam.rotation.set(clamp(p.pitch, -0.05, 0.12), p.yaw + Math.PI, -sc.lean * 0.5)
+    cam.rotation.set(clamp(p.ridePitch || 0, -0.55, 0.45), e.y + (p.lookOff || 0) + Math.PI, -sc.lean * 0.5)
+    // Shake is felt on the bike too (impacts, horror beats, story cues).
+    const sh = G.shake; G.shake = Math.max(0, G.shake - dt * 1.2)
+    if (sh > 0.001) { cam.rotation.x += (Math.random() - 0.5) * sh * 0.02; cam.rotation.y += (Math.random() - 0.5) * sh * 0.02; cam.position.y += (Math.random() - 0.5) * sh * 0.05 }
     { const px = sc.chassis.position.x, pz = sc.chassis.position.z; p.pos.set(px, G.level && G.level.groundY ? G.level.groundY(px, pz) : 0, pz) }
     const helmFov = G.hasHelmet ? (G.visorDown ? -9 : -5) : 0
     cam.fov = lerp(cam.fov, ((G.cfg.fov || 70) + helmFov + fast * (G.visorDown ? 5 : 10)) * horror.fovFactor(), 0.05); cam.updateProjectionMatrix(); return

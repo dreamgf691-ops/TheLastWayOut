@@ -164,3 +164,59 @@ export function makeTorch() {
   g.add(flames); g.userData.flames = flames
   return g
 }
+
+// A small acoustic guitar for the campfire scenes. Low-poly but with a real
+// silhouette: waist, sound hole, neck, headstock and six strings.
+export function makeGuitar() {
+  const g = new THREE.Group()
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), M('#8a5230', { roughness: 0.65 }))
+  body.scale.set(0.82, 1, 0.28); body.position.y = -0.12; g.add(body)
+  const upper = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), M('#8a5230', { roughness: 0.65 }))
+  upper.scale.set(0.85, 1, 0.28); upper.position.y = 0.08; g.add(upper)
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(0.055, 14), M('#160d08', { roughness: 1, side: THREE.DoubleSide }))
+  hole.position.set(0, -0.05, 0.07); g.add(hole)
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.5, 0.045), M('#4a2e1a'))
+  neck.position.y = 0.38; g.add(neck)
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.11, 0.035), M('#3a2414'))
+  head.position.y = 0.68; g.add(head)
+  for (let i = 0; i < 6; i++) {
+    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.86, 4), M('#d8d2bc', { metalness: 0.6 }))
+    s.position.set(-0.027 + i * 0.011, 0.22, 0.052); g.add(s)
+  }
+  g.rotation.z = -0.5 // resting across the knees when held at the elbow
+  return g
+}
+
+// A shoulder-slung drone case with a folded quadcopter visible when opened.
+export function makeDroneCase() {
+  const g = new THREE.Group()
+  const bag = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.34, 0.13), M('#2c3530', { roughness: 0.8 }))
+  g.add(bag)
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.02), M('#1c211d'))
+  strap.position.set(0.12, 0.18, 0); strap.rotation.z = 0.35; g.add(strap)
+  for (const [x, z] of [[-0.09, -0.08], [0.09, -0.08], [-0.09, 0.08], [0.09, 0.08]]) {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.2, 5), M('#555'))
+    arm.rotation.y = Math.PI / 4; arm.position.set(x, 0.19, z); g.add(arm)
+  }
+  return g
+}
+
+export function makeEarphones() {
+  const g = new THREE.Group()
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.008, 5, 12, Math.PI), M('#222'))
+  band.rotation.z = Math.PI / 2; g.add(band)
+  for (const s of [-1, 1]) {
+    const bud = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), M('#111'))
+    bud.position.set(s * 0.09, -0.04, 0); g.add(bud)
+  }
+  return g
+}
+
+export function makeFlask() {
+  const g = new THREE.Group()
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.19, 10), M('#8a8474', { metalness: 0.7, roughness: 0.35 }))
+  g.add(body)
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.023, 0.035, 8), M('#3a2a1c'))
+  cap.position.y = 0.11; g.add(cap)
+  return g
+}

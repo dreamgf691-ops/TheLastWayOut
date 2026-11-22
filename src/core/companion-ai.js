@@ -114,6 +114,13 @@ export const companionAI = {
     // A held glance the follower's own look logic cannot immediately erase.
     if (a.lookT > 0 && a.lookPos) { c.look(a.lookPos); return }
 
+    // During a scripted beat (and in the ordinary daylight chapters) the
+    // follower is the only controller. The old "errands" made Nishant jog in
+    // front, double back and circle the player mid-conversation.
+    if ((G.eventBusy && G.eventBusy()) || (G.chapter !== undefined && G.chapter < 2)) {
+      a.wanderT = 0; a.leadT = 0; a.goalT = R.range(18, 32); a.lostT = 0
+      return
+    }
     // ---- self-directed life -------------------------------------------------
     // He has errands of his own: he can wander a few metres, walk ahead toward
     // the waypoint, and lose his bearings for a moment instead of rubber-

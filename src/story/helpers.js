@@ -106,10 +106,14 @@ export async function goTrail(pts, d, back = 0, label) {
 export const trailD = (pts) => projDist(pts, G.player.pos.x, G.player.pos.z)
 export const trailLen = polyLen
 // interact with auto-press
-export async function use(pos, label, o) {
-  const pr = G.interact(pos, label, o)
+export async function use(pos, label, o = {}) {
+  // T = talk to a person, E = interact with a thing, B = bike. Infer from the
+  // call site unless the story explicitly overrides it.
+  const isTalk = o.talk !== undefined ? o.talk : /baat|talk/i.test(label)
+  const key = o.key || (isTalk ? 'T' : /\(B\)/i.test(label) ? 'B' : 'E')
+  const pr = G.interact(pos, label.replace(/\s*[·(]?\s*[TEB]\s*[)?]?$/, ''), { ...o, talk: isTalk, key })
   if (auto()) { await wait(0.5); G.player.pos.x = pos.x + 0.3; G.player.pos.z = pos.z + 0.3; G.interacts.forEach(i => i.res && i.res()); G.interacts = []; return pr }
-  const g = setGoal({ x: pos.x, z: pos.z, label: label + ' · [E]', skip: () => { G.teleportPlayer(pos.x + 0.9, pos.z + 0.9) } }); G.skipFn = g.skip
+  const g = setGoal({ x: pos.x, z: pos.z, label: label.replace(/\s*[·(]?\s*[TEB]\s*[)?]?$/, '') + ` · [${key}]`, skip: () => { G.teleportPlayer(pos.x + 0.9, pos.z + 0.9) } }); G.skipFn = g.skip
   try { return await pr } finally { endGoal(g) }
 }
 // race two interactions; returns 0 or 1
