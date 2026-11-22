@@ -59,12 +59,21 @@
 <div id="loading" class="hidden"><div class="ld-t">THE LAST WAY OUT</div><div class="ld-bar"><i></i></div><div class="ld-s">loading…</div><div class="ld-tip rot-tip" id="loading-tip"></div></div>
 <div id="dbg" class="hidden"></div>
 
-<!-- touch controls -->
+<!-- touch controls (landscape only) -->
 <div id="touch" class="hidden">
   <div id="joy"><i></i></div>
+  <div id="dpad" class="hidden">
+    <button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="right">▶</button><button data-dir="down">▼</button>
+  </div>
   <div id="look"></div>
-  <button id="b-run">RUN</button><button id="b-torch">TORCH</button><button id="b-use">USE</button><button id="b-pause">II</button><button id="b-map">MAP</button><button id="b-help">HELP</button>
+  <div id="touch-actions">
+    <button id="b-use">USE</button><button id="b-talk">TALK</button><button id="b-phone">PHONE</button><button id="b-torch">LIGHT</button>
+    <button id="b-bike">BIKE</button><button id="b-push">PUSH</button><button id="b-fire">FIRE</button><button id="b-run">RUN</button>
+    <button id="b-map">MAP</button><button id="b-bag">BAG</button><button id="b-crouch">CROUCH</button><button id="b-help">HELP</button>
+    <button id="b-pad">PAD</button><button id="b-pause">II</button>
+  </div>
 </div>
+<div id="rotate-tip"><div>↻</div><b>ROTATE YOUR DEVICE</b><small>Landscape mode only</small></div>
 
 <!-- CHARACTER SELECT -->
 <div id="charscreen" class="screen">

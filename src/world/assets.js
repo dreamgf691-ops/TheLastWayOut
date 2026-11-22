@@ -10,10 +10,11 @@
 //           G.setGfx() calls setTier() + refresh(), so geometry swaps live without a level rebuild.
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { markShared } from '../core/resources.js'
 import { MODEL_TIERS, modelTier } from '../core/quality.js'
 
-const state = { loaded: new Map(), manifest: null, promise: null, off: false, errors: [], tier: 'med' }
+const state = { loaded: new Map(), animated: new Map(), mixers: [], manifest: null, promise: null, off: false, errors: [], tier: 'med' }
 const roleMats = new Map(), paintMats = new Map()
 
 // Flat, cheap materials. `paint` is the colour-variant part (body paint, dress, skin ...).
@@ -71,6 +72,14 @@ export const assets = {
             const r = await fetch('./models/' + v.file); if (!r.ok) throw new Error('HTTP ' + r.status)
             const buf = await r.arrayBuffer()
             const gltf = await new Promise((res, rej) => loader.parse(buf, '', res, rej))
+            // A rigged/animated GLB (e.g. a future bikeRigged.glb) must keep its
+            // skeleton and clips: the static role-mesh path below would bake it.
+            let skinned = false
+            gltf.scene.traverse(o => { if (o.isSkinnedMesh || o.isBone) skinned = true })
+            if (skinned || (gltf.animations && gltf.animations.length)) {
+              state.animated.set(slot, { scene: gltf.scene, animations: gltf.animations || [], size: v.size || def.size || null })
+              return
+            }
             const root = gltf.scene.children[0] || gltf.scene
             const parts = []
             root.traverse(o => {
@@ -88,6 +97,19 @@ export const assets = {
     return state.promise
   },
   has(slot) { return !state.off && state.loaded.has(slot) },
+  // Rigged GLBs keep their skeleton + animation clips (skinned models must not
+  // go through the static role-mesh path). Instances are SkeletonUtils clones.
+  hasAnimated(slot) { return !state.off && state.animated.has(slot) },
+  makeAnimated(slot) {
+    const def = state.animated.get(slot); if (!def) return null
+    const root = skeletonClone(def.scene)
+    const mixer = new THREE.AnimationMixer(root)
+    for (const clip of def.animations) mixer.clipAction(clip).play()
+    const handle = { root, mixer, size: def.size }
+    state.mixers.push(handle)
+    return handle
+  },
+  update(dt) { if (!state.off) for (const m of state.mixers) m.mixer.update(dt) },
   setTier(tier) {
     const t = MODEL_TIERS.includes(tier) ? tier : 'high'
     if (t === state.tier) return false

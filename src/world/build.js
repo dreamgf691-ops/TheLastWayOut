@@ -739,14 +739,14 @@ function motorbikeProcedural(color = '#a31d1d', riding = false) {
   // ---- handlebar: a real steering group, so the bars/mirrors/dials actually
   //      turn with the fork instead of staying frozen while the front wheel does.
   const bars = new THREE.Group(); bars.position.set(0, 1.03, 0.5); lean.add(bars)
-  cyl(bars, 0.05, 0.05, 0.1, frame, 0, -0.03, 0, 12)                 // clamp
+  cyl(bars, 0.032, 0.034, 0.07, frame, 0, -0.03, 0, 12)              // clamp
   for (const s of [-1, 1]) {
-    const bar = cyl(bars, 0.018, 0.02, 0.34, chrome, s * 0.16, 0, 0); bar.rotation.z = s * 1.35
-    const grip = cyl(bars, 0.028, 0.026, 0.1, rubber, s * 0.3, 0.03, 0); grip.rotation.z = s * 1.35
-    const lever = bx(bars, 0.012, 0.012, 0.1, chrome, s * 0.26, -0.01, 0.05); lever.rotation.y = s * 0.3
-    bx(bars, 0.05, 0.035, 0.04, frame, s * 0.19, 0.025, 0)           // switch pod
-    const stalk = cyl(bars, 0.01, 0.01, 0.18, chrome, s * 0.3, 0.09, 0); stalk.rotation.z = s * 0.35
-    sph(bars, 0.05, glass, s * 0.35, 0.23, 0, 0.55, 0.85, 1)         // mirror
+    const bar = cyl(bars, 0.011, 0.012, 0.32, chrome, s * 0.15, 0, 0); bar.rotation.z = s * 1.35
+    const grip = cyl(bars, 0.017, 0.016, 0.085, rubber, s * 0.27, 0.025, 0); grip.rotation.z = s * 1.35
+    const lever = bx(bars, 0.008, 0.009, 0.075, chrome, s * 0.245, -0.012, 0.045); lever.rotation.y = s * 0.3
+    bx(bars, 0.038, 0.026, 0.032, frame, s * 0.18, 0.02, 0)          // switch pod
+    const stalk = cyl(bars, 0.007, 0.007, 0.15, chrome, s * 0.29, 0.08, 0); stalk.rotation.z = s * 0.35
+    sph(bars, 0.035, glass, s * 0.335, 0.2, 0, 0.5, 0.85, 1)         // mirror
     sph(lean, 0.035, amber, s * 0.31, 0.92, 0.63, 1, 0.7, 0.6)        // front indicator
     sph(lean, 0.03, amber, s * 0.22, 0.82, -0.7, 1, 0.7, 0.6)         // rear indicator
     bx(lean, 0.06, 0.025, 0.16, frame, s * 0.21, 0.4, -0.12)          // footpeg
@@ -755,6 +755,10 @@ function motorbikeProcedural(color = '#a31d1d', riding = false) {
   bx(bars, 0.24, 0.13, 0.08, frame, 0, -0.03, -0.09)
   const dial = new THREE.Mesh(new THREE.CircleGeometry(0.052, 16), glass); dial.position.set(-0.06, 0.025, -0.135); dial.rotation.y = Math.PI; bars.add(dial)
   const dial2 = new THREE.Mesh(new THREE.CircleGeometry(0.04, 16), glass); dial2.position.set(0.07, 0.02, -0.135); dial2.rotation.y = Math.PI; bars.add(dial2)
+  // small tinted flyscreen above the lamp, and a headlamp grille
+  const fly = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.18), S({ color: '#8ba8b8', roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.32, side: THREE.DoubleSide }))
+  fly.position.set(0, 1.12, 0.64); fly.rotation.x = -0.28; lean.add(fly)
+  for (let i = -1; i <= 1; i++) bx(lean, 0.008, 0.16, 0.006, chrome, i * 0.055, 0.9, 0.785)
   // ---- exhaust, chain case, grab rail, tail lamp, number plate -------------
   const pipe = cyl(lean, 0.045, 0.05, 0.72, chrome, 0.19, 0.3, -0.16); pipe.rotation.x = Math.PI / 2 - 0.12
   const can = cyl(lean, 0.07, 0.08, 0.28, chrome, 0.2, 0.32, -0.52); can.rotation.x = Math.PI / 2
@@ -800,7 +804,11 @@ export function keyHook() {
     const blade = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.07, 0.004), iron); blade.position.y = -0.05; key.add(blade)
     const bow = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.01), new THREE.MeshStandardMaterial({ color: '#c0161c', roughness: 0.6 })); bow.position.y = -0.095; key.add(bow)
   }
-  key.position.set(0, -0.05, 0.075); key.scale.setScalar(1.3) // hang off the nail, large enough to read
+  // The GLB key is only ~4 mm thick: uniform scaling keeps it edge-on and
+  // invisible. Thicken Y and add a bright tag so it reads on the wall.
+  key.position.set(0, -0.03, 0.085); key.scale.set(2.0, 5.0, 2.0)
+  const tag = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.012, 0.006), new THREE.MeshStandardMaterial({ color: '#d83232', roughness: 0.6 }))
+  tag.position.set(0.0, -0.015, 0.03); key.add(tag)
   g.add(key); g.userData.hook = true; g.userData.keyMesh = key
   return g
 }
@@ -817,6 +825,12 @@ export function truck() { const m = assets.make('truck'); if (!m) return truckPr
 export function carModel(color = '#c8c8c8') { const m = assets.make('car', { color }); return m || carModelProcedural(color) }
 // The rideable scooter (riding = true) must keep its own spinning wheels / fork / key, so it stays procedural.
 export function motorbike(color = '#a31d1d', riding = false) {
+  // A rigged/animated bike GLB (bikeRigged.glb) takes over the rideable slot
+  // when present; the procedural model below stays the fallback in every case.
+  if (riding && assets.hasAnimated('bikeRigged')) {
+    const a = assets.makeAnimated('bikeRigged')
+    if (a) { a.root.userData.lean = a.root; a.root.userData.headMesh = null; return a.root }
+  }
   if (!riding) { const m = assets.make('bike', { color }); if (m) { m.userData.lean = m; m.userData.headMesh = null; return m } }
   return motorbikeProcedural(color, riding)
 }

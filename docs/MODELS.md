@@ -132,6 +132,16 @@ afterwards the player's choice is respected. `right` (right-click + hold, cursor
 - **People** (`humanRig.js`, near LOD only): eyebrow lines, eye whites with pupils over the painted
   face, and sleeve cuffs.
 
+## Mobile controls (landscape only)
+
+`index.html` has a touch layer with an analog joystick, a switchable D-pad (`PAD` button), a
+look/drag area on the right half, and a 14-button action grid: USE (E), TALK (T), PHONE (P), LIGHT
+(F), BIKE (B), PUSH (G), FIRE (R), RUN (Shift), MAP (M), BAG (I), CROUCH (C), HELP (H), PAD and
+pause. `src/core/input.js` `setupTouch()` binds them all to the same keyboard codes, so mobile and
+keyboard share one action implementation. Android is locked to landscape in
+`android/app/src/main/AndroidManifest.xml`; a portrait "rotate your device" overlay covers the web
+build. Audio and model quality do not change on mobile — the tiered GLBs keep Low affordable.
+
 ## Startup stall in the morning bed scene
 
 Character rigs are created **after** the level's shader precompile (companion in `load()` →

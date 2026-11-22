@@ -26,7 +26,8 @@ export class Scooter {
     const mk = (geo, mat, x, y, z, p = this.lean_g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m }
     // forward = +Z — the player rides the same motorbike model Chacha works on.
     const bike = motorbike(color, true)
-    bike.userData.lean.children.forEach(c => { if (c.userData && c.userData.staticWheel) c.visible = false }) // hide static wheels; spinning physics wheels below
+    // A rigged bike GLB may not expose a `lean` group; guard so it can still be used.
+    if (bike.userData.lean) bike.userData.lean.children.forEach(c => { if (c.userData && c.userData.staticWheel) c.visible = false }) // hide static wheels; spinning physics wheels below
     mergeStaticMeshes(bike, [bike.userData.headMesh]) // collapse the small body details into a few draw calls
     this.lean_g.add(bike)
     this.bars = bike.userData.bars || null // handlebars + mirrors turn with the fork
@@ -53,7 +54,7 @@ export class Scooter {
     this.standT = 1; this.standTarget = 1 // parked on its stand until mounted / pushed
     // ignition key (shown while the key is in)
     // Ignition sits on the right switch pod, not floating above the bars.
-    { const fx = this.keyFix = new THREE.Group(); fx.position.set(0.19, 1.1, 0.5); fx.scale.setScalar(1.15); fx.rotation.set(0, 0, -0.25); const inner = new THREE.Group(); inner.add(makeKeyMesh()); fx.add(inner); fx.userData.inner = inner; fx.visible = false; this.lean_g.add(fx) }
+    { const fx = this.keyFix = new THREE.Group(); fx.position.set(0.19, 1.1, 0.5); fx.scale.set(1.6, 4.5, 1.6); fx.rotation.set(0, 0, -0.25); const inner = new THREE.Group(); inner.add(makeKeyMesh()); fx.add(inner); fx.userData.inner = inner; fx.visible = false; this.lean_g.add(fx) }
     // hook for tiffin/bag
     mk(new THREE.BoxGeometry(0.02, 0.06, 0.04), chrome, 0, 0.75, 0.3)
     // front fork + wheel
@@ -83,7 +84,7 @@ export class Scooter {
     this.pillion = new THREE.Object3D(); this.pillion.position.set(0, 0.66, -0.52); this.lean_g.add(this.pillion)
     // Rider eye line: at face height over the bars — low enough to feel on the
     // bike, high enough that the seat does not fill the bottom of the screen.
-    this.eye = new THREE.Object3D(); this.eye.position.set(0, 1.4, 0.04); this.lean_g.add(this.eye)
+    this.eye = new THREE.Object3D(); this.eye.position.set(0, 1.43, -0.06); this.lean_g.add(this.eye)
     this.brake = 0; this.throttle = 0; this.vehicle.wheelInfos.forEach((wi, i) => this.vehicle.setBrake(60, i))
     this.light(false)
   }

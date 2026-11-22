@@ -12,18 +12,18 @@
    "variants": {
     "low": {
      "file": "low/bike.glb",
-     "tris": 2961,
-     "kb": 93.7
+     "tris": 3314,
+     "kb": 103.4
     },
     "med": {
      "file": "med/bike.glb",
-     "tris": 4856,
-     "kb": 141.9
+     "tris": 5755,
+     "kb": 166.4
     },
     "high": {
      "file": "high/bike.glb",
-     "tris": 7534,
-     "kb": 219.1
+     "tris": 8242,
+     "kb": 242.2
     }
    },
    "size": [
@@ -31,8 +31,8 @@
     1.04,
     1.9
    ],
-   "tris": 7534,
-   "kb": 219.1
+   "tris": 8242,
+   "kb": 242.2
   },
   "car": {
    "file": "low/car.glb",
@@ -40,18 +40,18 @@
    "variants": {
     "low": {
      "file": "low/car.glb",
-     "tris": 1081,
-     "kb": 54.4
+     "tris": 1105,
+     "kb": 53.9
     },
     "med": {
      "file": "med/car.glb",
-     "tris": 1271,
-     "kb": 55.6
+     "tris": 1443,
+     "kb": 59.1
     },
     "high": {
      "file": "high/car.glb",
-     "tris": 1694,
-     "kb": 64.2
+     "tris": 1903,
+     "kb": 68.1
     }
    },
    "size": [
@@ -59,8 +59,8 @@
     1.23,
     4.2
    ],
-   "tris": 1694,
-   "kb": 64.2
+   "tris": 1903,
+   "kb": 68.1
   },
   "truck": {
    "file": "low/truck.glb",
@@ -68,27 +68,27 @@
    "variants": {
     "low": {
      "file": "low/truck.glb",
-     "tris": 530,
-     "kb": 14.2
+     "tris": 534,
+     "kb": 14.6
     },
     "med": {
      "file": "med/truck.glb",
-     "tris": 878,
-     "kb": 20.1
+     "tris": 925,
+     "kb": 21.1
     },
     "high": {
      "file": "high/truck.glb",
-     "tris": 996,
-     "kb": 22.7
+     "tris": 1023,
+     "kb": 23.8
     }
    },
    "size": [
-    1.62,
-    2.21,
+    1.63,
+    2.22,
     8
    ],
-   "tris": 996,
-   "kb": 22.7
+   "tris": 1023,
+   "kb": 23.8
   },
   "sofa": {
    "file": "low/sofa.glb",
@@ -96,18 +96,18 @@
    "variants": {
     "low": {
      "file": "low/sofa.glb",
-     "tris": 165,
-     "kb": 6.9
+     "tris": 184,
+     "kb": 7.2
     },
     "med": {
      "file": "med/sofa.glb",
-     "tris": 349,
-     "kb": 10.4
+     "tris": 444,
+     "kb": 12.9
     },
     "high": {
      "file": "high/sofa.glb",
-     "tris": 574,
-     "kb": 15.7
+     "tris": 639,
+     "kb": 17
     }
    },
    "size": [
@@ -115,8 +115,8 @@
     0.72,
     0.81
    ],
-   "tris": 574,
-   "kb": 15.7
+   "tris": 639,
+   "kb": 17
   },
   "table": {
    "file": "low/table.glb",
@@ -129,13 +129,13 @@
     },
     "med": {
      "file": "med/table.glb",
-     "tris": 236,
-     "kb": 5.7
+     "tris": 278,
+     "kb": 6.2
     },
     "high": {
      "file": "high/table.glb",
-     "tris": 432,
-     "kb": 8.9
+     "tris": 436,
+     "kb": 9.1
     }
    },
    "size": [
@@ -143,8 +143,8 @@
     0.35,
     0.7
    ],
-   "tris": 432,
-   "kb": 8.9
+   "tris": 436,
+   "kb": 9.1
   },
   "helmet": {
    "file": "low/helmet.glb",
@@ -152,18 +152,18 @@
    "variants": {
     "low": {
      "file": "low/helmet.glb",
-     "tris": 400,
-     "kb": 13.3
+     "tris": 473,
+     "kb": 14.5
     },
     "med": {
      "file": "med/helmet.glb",
-     "tris": 783,
-     "kb": 20.7
+     "tris": 972,
+     "kb": 24.3
     },
     "high": {
      "file": "high/helmet.glb",
-     "tris": 1345,
-     "kb": 30.9
+     "tris": 1476,
+     "kb": 33.6
     }
    },
    "size": [
@@ -171,8 +171,8 @@
     0.3,
     0.32
    ],
-   "tris": 1345,
-   "kb": 30.9
+   "tris": 1476,
+   "kb": 33.6
   },
   "lighter": {
    "file": "low/lighter.glb",
@@ -180,18 +180,18 @@
    "variants": {
     "low": {
      "file": "low/lighter.glb",
-     "tris": 104,
-     "kb": 5.7
+     "tris": 118,
+     "kb": 5.9
     },
     "med": {
      "file": "med/lighter.glb",
-     "tris": 168,
-     "kb": 7
+     "tris": 197,
+     "kb": 7.3
     },
     "high": {
      "file": "high/lighter.glb",
-     "tris": 265,
-     "kb": 8.4
+     "tris": 271,
+     "kb": 8.6
     }
    },
    "size": [
@@ -199,8 +199,8 @@
     0.09,
     0.01
    ],
-   "tris": 265,
-   "kb": 8.4
+   "tris": 271,
+   "kb": 8.6
   },
   "tyre": {
    "file": "low/tyre.glb",
@@ -208,27 +208,27 @@
    "variants": {
     "low": {
      "file": "low/tyre.glb",
-     "tris": 166,
-     "kb": 4.4
+     "tris": 205,
+     "kb": 4.8
     },
     "med": {
      "file": "med/tyre.glb",
-     "tris": 257,
-     "kb": 5.4
+     "tris": 402,
+     "kb": 7.6
     },
     "high": {
      "file": "high/tyre.glb",
-     "tris": 627,
-     "kb": 11
+     "tris": 694,
+     "kb": 8.5
     }
    },
    "size": [
     0.62,
     0.62,
-    0.23
+    0.25
    ],
-   "tris": 627,
-   "kb": 11
+   "tris": 694,
+   "kb": 8.5
   },
   "mug": {
    "file": "low/mug.glb",
@@ -236,27 +236,27 @@
    "variants": {
     "low": {
      "file": "low/mug.glb",
-     "tris": 100,
-     "kb": 3
+     "tris": 126,
+     "kb": 3.4
     },
     "med": {
      "file": "med/mug.glb",
-     "tris": 213,
-     "kb": 4.8
+     "tris": 272,
+     "kb": 5.5
     },
     "high": {
      "file": "high/mug.glb",
-     "tris": 377,
-     "kb": 7.4
+     "tris": 420,
+     "kb": 7.9
     }
    },
    "size": [
+    0.12,
     0.11,
-    0.11,
-    0.12
+    0.13
    ],
-   "tris": 377,
-   "kb": 7.4
+   "tris": 420,
+   "kb": 7.9
   },
   "cow": {
    "file": "low/cow.glb",
@@ -264,27 +264,27 @@
    "variants": {
     "low": {
      "file": "low/cow.glb",
-     "tris": 216,
-     "kb": 5.1
+     "tris": 270,
+     "kb": 6.1
     },
     "med": {
      "file": "med/cow.glb",
-     "tris": 468,
-     "kb": 9.4
+     "tris": 585,
+     "kb": 11.7
     },
     "high": {
      "file": "high/cow.glb",
-     "tris": 810,
-     "kb": 15.5
+     "tris": 899,
+     "kb": 17.2
     }
    },
    "size": [
     1.7,
-    0.99,
+    1.01,
     0.6
    ],
-   "tris": 810,
-   "kb": 15.5
+   "tris": 899,
+   "kb": 17.2
   },
   "dog": {
    "file": "low/dog.glb",
@@ -292,27 +292,27 @@
    "variants": {
     "low": {
      "file": "low/dog.glb",
-     "tris": 120,
-     "kb": 3.5
+     "tris": 150,
+     "kb": 3.9
     },
     "med": {
      "file": "med/dog.glb",
-     "tris": 260,
-     "kb": 6
+     "tris": 324,
+     "kb": 6.9
     },
     "high": {
      "file": "high/dog.glb",
-     "tris": 449,
-     "kb": 9.3
+     "tris": 500,
+     "kb": 12.1
     }
    },
    "size": [
-    0.14,
-    0.49,
+    0.16,
+    0.5,
     0.55
    ],
-   "tris": 449,
-   "kb": 9.3
+   "tris": 500,
+   "kb": 12.1
   },
   "key": {
    "file": "low/key.glb",
@@ -320,18 +320,18 @@
    "variants": {
     "low": {
      "file": "low/key.glb",
-     "tris": 39,
-     "kb": 2.3
+     "tris": 47,
+     "kb": 2.4
     },
     "med": {
      "file": "med/key.glb",
-     "tris": 62,
-     "kb": 2.8
+     "tris": 128,
+     "kb": 4.8
     },
     "high": {
      "file": "high/key.glb",
-     "tris": 176,
-     "kb": 6.3
+     "tris": 200,
+     "kb": 7.3
     }
    },
    "size": [
@@ -339,8 +339,8 @@
     0,
     0.06
    ],
-   "tris": 176,
-   "kb": 6.3
+   "tris": 200,
+   "kb": 7.3
   },
   "tv": {
    "file": "low/tv.glb",
@@ -348,18 +348,18 @@
    "variants": {
     "low": {
      "file": "low/tv.glb",
-     "tris": 216,
-     "kb": 7.1
+     "tris": 270,
+     "kb": 8.5
     },
     "med": {
      "file": "med/tv.glb",
-     "tris": 467,
-     "kb": 16
+     "tris": 584,
+     "kb": 20
     },
     "high": {
      "file": "high/tv.glb",
-     "tris": 792,
-     "kb": 27.1
+     "tris": 897,
+     "kb": 29.9
     }
    },
    "size": [
@@ -367,8 +367,8 @@
     0.85,
     0.12
    ],
-   "tris": 792,
-   "kb": 27.1
+   "tris": 897,
+   "kb": 29.9
   },
   "street": {
    "file": "low/street.glb",
@@ -404,27 +404,27 @@
    "variants": {
     "low": {
      "file": "low/carAlt.glb",
-     "tris": 456,
-     "kb": 10.6
+     "tris": 535,
+     "kb": 12.6
     },
     "med": {
      "file": "med/carAlt.glb",
-     "tris": 859,
-     "kb": 17.9
+     "tris": 1072,
+     "kb": 21.5
     },
     "high": {
      "file": "high/carAlt.glb",
-     "tris": 1469,
-     "kb": 28.8
+     "tris": 1634,
+     "kb": 31.3
     }
    },
    "size": [
-    1.94,
+    1.95,
     1.38,
     4.2
    ],
-   "tris": 1469,
-   "kb": 28.8
+   "tris": 1634,
+   "kb": 31.3
   },
   "carUnpainted": {
    "file": "low/carUnpainted.glb",
@@ -432,18 +432,18 @@
    "variants": {
     "low": {
      "file": "low/carUnpainted.glb",
-     "tris": 1081,
-     "kb": 53.7
+     "tris": 1110,
+     "kb": 53.2
     },
     "med": {
      "file": "med/carUnpainted.glb",
-     "tris": 1264,
-     "kb": 54.9
+     "tris": 1442,
+     "kb": 58.2
     },
     "high": {
      "file": "high/carUnpainted.glb",
-     "tris": 1700,
-     "kb": 63.4
+     "tris": 1899,
+     "kb": 67.1
     }
    },
    "size": [
@@ -451,8 +451,8 @@
     1.23,
     4.2
    ],
-   "tris": 1700,
-   "kb": 63.4
+   "tris": 1899,
+   "kb": 67.1
   },
   "bikeSimple": {
    "file": "low/bikeSimple.glb",
@@ -460,18 +460,18 @@
    "variants": {
     "low": {
      "file": "low/bikeSimple.glb",
-     "tris": 817,
-     "kb": 36.8
+     "tris": 895,
+     "kb": 38.7
     },
     "med": {
      "file": "med/bikeSimple.glb",
-     "tris": 1159,
-     "kb": 46.3
+     "tris": 1312,
+     "kb": 49
     },
     "high": {
      "file": "high/bikeSimple.glb",
-     "tris": 1612,
-     "kb": 55.2
+     "tris": 1802,
+     "kb": 59.2
     }
    },
    "size": [
@@ -479,8 +479,8 @@
     0.92,
     1.9
    ],
-   "tris": 1612,
-   "kb": 55.2
+   "tris": 1802,
+   "kb": 59.2
   },
   "sofaAlt": {
    "file": "low/sofaAlt.glb",
@@ -488,27 +488,48 @@
    "variants": {
     "low": {
      "file": "low/sofaAlt.glb",
-     "tris": 182,
-     "kb": 6.8
+     "tris": 203,
+     "kb": 7.5
     },
     "med": {
      "file": "med/sofaAlt.glb",
-     "tris": 336,
-     "kb": 10.3
+     "tris": 449,
+     "kb": 12.5
     },
     "high": {
      "file": "high/sofaAlt.glb",
-     "tris": 605,
-     "kb": 15.9
+     "tris": 681,
+     "kb": 17.6
     }
    },
    "size": [
     1.9,
-    0.72,
+    0.71,
     0.8
    ],
-   "tris": 605,
-   "kb": 15.9
+   "tris": 681,
+   "kb": 17.6
+  },
+  "bikeRigged": {
+   "file": "bikeRigged.glb",
+   "enabled": false,
+   "variants": {
+    "low": {
+     "file": "bikeRigged.glb"
+    },
+    "med": {
+     "file": "bikeRigged.glb"
+    },
+    "high": {
+     "file": "bikeRigged.glb"
+    }
+   },
+   "size": [
+    0.7,
+    1.1,
+    1.9
+   ],
+   "note": "Optional rigged/animated GLB for the rideable bike. Drop the file and set enabled=true; procedural stays the fallback."
   }
  }
 }

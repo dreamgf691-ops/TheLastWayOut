@@ -1,9 +1,9 @@
 {
   "_about": "Source model -> game slot. roles: first matching regex wins, else defaultRole. Source formats: OBJ/FBX/3DS only (export .blend/.c4d/.dxf to glb/obj first).",
   "_lod": {
-    "low": 0.24,
-    "med": 0.52,
-    "high": 0.9
+    "low": 0.3,
+    "med": 0.65,
+    "high": 1.0
   },
   "bike": {
     "file": "converted/bike/bike.obj",
