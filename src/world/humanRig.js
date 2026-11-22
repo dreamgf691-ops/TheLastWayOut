@@ -324,7 +324,7 @@ export function buildHuman(o = {}) {
     // that read as real clothing without adding meaningful polygons.
     add(chest, boxGeo(0.07 * s, 0.075 * s, 0.006 * s), shirtM, 0.075 * s, torsoL * 0.66, 0.132 * s, 'hi')
     add(chest, boxGeo(0.075 * s, 0.012 * s, 0.008 * s), trimM, 0.075 * s, torsoL * 0.71, 0.137 * s, 'hi')
-    add(chest, new THREE.Mesh(new THREE.CylinderGeometry(0.004 * s, 0.004 * s, 0.07 * s, 6), trimM), 0.075 * s, torsoL * 0.7, 0.142 * s, 'hi')
+    add(chest, new THREE.CylinderGeometry(0.004 * s, 0.004 * s, 0.07 * s, 6), trimM, 0.075 * s, torsoL * 0.7, 0.142 * s, 'hi')
     for (const x of [-0.12, -0.04, 0.04, 0.12]) add(hips, boxGeo(0.012 * s, 0.03 * s, 0.008 * s), trimM, x * s, 0.02 * s, 0.12 * s, 'hi')
     for (const leg of legs) for (let i = 0; i < 2; i++) {
       const lace = add(leg.ankle, boxGeo(0.035 * s, 0.005 * s, 0.006 * s), material('#d8d0bc'), 0, -0.01 * s, (0.11 + i * 0.03) * s, 'hi')

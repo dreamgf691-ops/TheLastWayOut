@@ -1,7 +1,14 @@
 // Animation stability harness (bun tools/anim-check.mjs).
 // Read-only simulation of rig state; no renderer or DOM required.
 import * as THREE from 'three'
-import { buildHuman } from '../src/world/humanRig.js'
+// Minimal canvas shim so texture factories can run without a browser.
+if (typeof document === 'undefined') {
+  const ctx = () => new Proxy({}, { get: (t, k) => (k === 'getImageData' || k === 'createImageData') ? () => ({ data: new Uint8ClampedArray(1 << 20) }) : (k === 'measureText' ? () => ({ width: 10 }) : () => ctx2) })
+  const ctx2 = new Proxy(function () {}, { get: (t, k) => (k === 'addColorStop' ? () => {} : ctx2), apply: () => ctx2 })
+  globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx() }), fonts: { check: () => true, ready: Promise.resolve() } }
+}
+import { buildHuman, humanFromOutfit } from '../src/world/humanRig.js'
+import { OUTFITS } from '../src/world/people.js'
 
 const results = []
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`) }
@@ -93,6 +100,13 @@ seqTest('rapid story poses', ['stand', 'push', 'rub', 'pillion', 'point', 'sit',
   const P = buildHuman({ flat: true })
   for (let m = 0; m < 3; m++) for (let i = 0; i < 3600; i++) { P.lookX = Math.sin(i * 0.013) * 0.5; P.lookY = Math.cos(i * 0.007) * 0.9; P.update(1 / 60, 0) }
   check('3 min head look stays bounded', Math.abs(P.head.rotation.x) <= 0.8 && Math.abs(P.head.rotation.y) <= 1.11, `head ${P.head.rotation.x.toFixed(3)}, ${P.head.rotation.y.toFixed(3)}`)
+}
+
+// 7. Every shipped outfit must build (a bad clothing detail once broke ALL characters at boot).
+{
+  const bad = []
+  for (const k of Object.keys(OUTFITS)) { try { const P = humanFromOutfit(k); P.update(1 / 60, 0) } catch (e) { bad.push(`${k}: ${String(e.message).slice(0, 60)}`) } }
+  check('all outfits build and animate', bad.length === 0, bad.length ? bad.slice(0, 3).join('; ') : `${Object.keys(OUTFITS).length} outfits`)
 }
 
 const failed = results.filter(r => !r.ok)
