@@ -18,8 +18,8 @@ OUT = os.path.join(SRC, 'converted')
 JOBS = [
     # The richer moto1 source replaces the old 11k-tri "moto_simple" bike: 31 named
     # parts (engine, frame, tanks, gauges, lights) that survive decimation better.
-    ('motorcycle/motorcycle.blend', 'bike', 'blend', [], ['road']),   # ground plane
-    ('carAlt/carAlt.blend',    'carAlt',  'blend', [], ['plane']),    # ground planes
+    ('bike/bikeSports.blend',      'bike', 'blend', [], ['road']),   # ground plane
+    ('car/carAlt.blend',       'carAlt',  'blend', [], ['plane']),    # ground planes
     ('helmet/helmet.blend',   'helmet',  'blend', [], []),
     ('lighter/lighter.blend', 'lighter', 'blend', [], ['piano']),          # ground plane
     ('tyre/tyre.blend',           'tyre',    'blend', [], []),

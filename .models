@@ -8,6 +8,7 @@
 - `tools/models/export_blend.py` = .blend/.usdz -> OBJ (Blender, one-off).
 - `tools/models/rig_bike.py` = bike-only optimise + rig.
 - Sources live in `models/<name>/`; generated intermediates in `models/converted/<slot>/`.
+Bike variants (commuter/sports/Tripo/rigged) share `models/bike/`; car variants share `models/car/`.
 
 ## ACTIVE SLOTS  (18 static-tiered + 1 rigged)
 
@@ -16,11 +17,12 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
 
 | Slot | Source | Kind | Rig | Used for |
 |---|---|---|---|---|
-| bike | `models/converted/bike/bike.obj` (from motorcycle.blend) | 3D | static | PARKED / prop / traffic bikes only |
-| bikeRigged | `models/bike/bikeRigged.glb` (from bikeTripo.glb) | 3D | **rigged** (6 bones) | PLAYER'S rideable scooter only |
-| car | car/car.obj | 3D | static | sedan traffic |
-| carAlt | converted/carAlt/carAlt.obj | 3D | static | SUV traffic variant |
-| carUnpainted | car/carUnpainted.obj | 3D | static | hatch traffic variant |
+| bike | `bike/bikeSports.blend` -> `converted/bike/bike.obj` | 3D | static | PARKED / prop / traffic bikes only |
+| bikeRigged | `bike/bikeRigged.glb` (from bikeTripo.glb) | 3D | **rigged** (6 bones) | PLAYER'S rideable scooter only |
+| bikeSimple | `bike/bikeCommuter.obj` | 3D | static | every other parked crew bike at camp |
+| car | `car/car.obj` | 3D | static | sedan traffic |
+| carAlt | `car/carAlt.blend` -> `converted/carAlt/carAlt.obj` | 3D | static | SUV traffic variant |
+| carUnpainted | `car/carUnpainted.obj` | 3D | static | hatch traffic variant |
 | truck | truck/truck.obj | 3D | static | cargo truck traffic + road POI |
 | sofa | sofa/sofa.obj | 3D | static | furniture (fallback) |
 | sofaAlt | sofa/sofaAlt.fbx | 3D | static | living-room sofa (home) |
@@ -61,6 +63,23 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
   Mixamo-style bones on a bike mesh and 0 clips, so it was discarded.
 - Any additional bike/car/tyre/furniture variant: drop a .obj/.fbx/.3ds/.blend in
   `models/<name>/`, add a slot in `tools/models/slots.json`, run the converter.
+
+## MODELS TO BRING  (and whether they need a rig)
+
+| Model to add | Rigged? | Why / notes |
+|---|---|---|
+| Laptop for the study table | **No rig needed** | Static .obj/.fbx preferred; DXF cannot be imported here. |
+| Extra parked/prop bike variant | **No rig needed** | Static .obj/.fbx/.blend goes in `models/bike/`, new slot in slots.json. Do NOT rig — only the player's bike uses bones. |
+| Extra car / truck / auto variant | **No rig needed** | Static; put cars in `models/car/`, trucks in `models/truck/`. |
+| Furniture (better bed, chair, shelf, kitchen) | **No rig needed** | Static is fine; animated doors drawers need bones. |
+| Helmet with an opening visor | Rig optional | A `visor` bone would let the game animate it; currently a pivot group is built in code. |
+| Cow / dog with walk + idle clips | **Rig + animation clips required** | Our current cow/dog have bones but 0 clips, so the pose is baked. Bring a GLB with clips (e.g. Mixamo) and I can play them. |
+| Human for player / companion | **Rig + animation clips required** | `humanRig.js` is procedural with a joint rig; a replacement needs idle/walk/talk clips to be worthwhile. |
+| Animated prop (phone flipping open, door, light switch) | **Rig or separate named parts** | Separate named meshes work too; the game can rotate/toggle them. |
+| Anything with moving wheels / stand / key | **Rig required** | Like `bikeRigged` — bones for each moving part, driven by game code. |
+
+What NOT to bring: .zip/.rar archives (extract first), 4K texture-only models (we flatten to flat PBR roles),
+or 100k+ tri meshes (the converter decimates them). Prefer .obj/.fbx/.blend; .usdz works for USDZ-only sources.
 
 ## Cleanup
 Removed duplicate/unused sources (.3ds/.c4d/.fbx alternates, preview images, the laptop DXF

@@ -256,7 +256,7 @@
     "note": "unpainted car body for traffic variety"
   },
   "bikeSimple": {
-    "file": "bike/bike.obj",
+    "file": "bike/bikeCommuter.obj",
     "drop": [
       "^Plane"
     ],
