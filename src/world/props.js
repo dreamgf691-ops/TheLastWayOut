@@ -2,6 +2,7 @@
 // only an inventory icon or a plain box. All factories return a THREE.Group in
 // metres, ready to be dropped into a level or a character's hand.
 import * as THREE from 'three'
+import { tex } from './textures.js'
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.06, envMapIntensity: 0.8, ...o })
 const STEEL = M('#9aa2a3', { metalness: 0.78, roughness: 0.32, envMapIntensity: 1.4 })
@@ -39,6 +40,13 @@ export function makeSharbat(fill = 0.62) {
   g.userData.liquid = liquid
   const petal = add(g, new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), M('#b5484f', { roughness: 0.6 })), 0.012, -0.07 + 0.14 * fill + 0.003, 0)
   petal.scale.set(1, 0.25, 0.7)
+  // A bent steel straw and two ice cubes make the tumbler read as a drink.
+  const straw = add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.19, 6), STEEL_D), 0.027, 0.03, 0)
+  straw.rotation.z = -0.22
+  for (const [x, z, r] of [[-0.018, 0.012, 0.011], [0.006, -0.017, 0.009]]) {
+    const ice = add(g, new THREE.Mesh(new THREE.BoxGeometry(r, r, r), M('#dcecf0', { roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.65 })), x, -0.07 + 0.14 * fill - 0.006, z)
+    ice.rotation.set(0.5, 0.7, 0.3)
+  }
   return g
 }
 
@@ -53,6 +61,12 @@ export function makeThali() {
   }
   add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.028, 0.028, 16), M('#9c5a2c')), -0.115, 0.02, -0.09)
   add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.003, 16), M('#a83b1e', { roughness: 0.5 })), -0.115, 0.034, -0.09)
+  // A small katori of dal and a steel spoon complete the thali.
+  add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.03, 0.035, 16), STEEL), 0.11, 0.024, -0.075)
+  add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.003, 16), M('#c8a24a', { roughness: 0.8 })), 0.11, 0.042, -0.075)
+  const spoon = add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.13, 6), STEEL_D), -0.02, 0.018, 0.1)
+  spoon.rotation.y = 0.6
+  add(g, new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), STEEL), -0.055, 0.018, 0.14).scale.set(1, 0.35, 1.4)
   return g
 }
 
@@ -62,6 +76,10 @@ export function makeLassi() {
   cup.material.side = THREE.DoubleSide
   add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.006, 18), M('#c9c2ad')), 0, -0.065, 0)
   add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.004, 18), M('#f0eada')), 0, 0.058, 0)
+  const swirl = add(g, new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.006, 5, 16, Math.PI * 1.6), M('#f6f0dc')), 0, 0.061, 0)
+  swirl.rotation.x = Math.PI / 2
+  const straw = add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.16, 6), M('#d8c9a0')), 0.02, 0.03, 0)
+  straw.rotation.z = -0.18
   return g
 }
 
@@ -72,6 +90,10 @@ export function makeChai() {
   add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.006, 16), M('#6b4a2c')), 0, -0.037, 0)
   add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.003, 16), M('#b08b5c', { roughness: 0.4 })), 0, 0.032, 0)
   add(g, new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.004, 5, 16), M('#7d5233')), 0, -0.034, 0).rotation.x = Math.PI / 2
+  // A proper handle and a small saucer: a kulhad should not look like a cylinder.
+  const handle = add(g, new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.006, 5, 12, Math.PI * 1.4), M('#9c6a45')), 0.048, 0, 0)
+  handle.rotation.y = Math.PI / 2
+  add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.006, 16), M('#c6b59a')), 0, -0.044, 0)
   return g
 }
 
@@ -107,6 +129,12 @@ export function makePetrolCan() {
   const spout = add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.16, 10), STEEL_D), 0.13, 0.12, 0)
   spout.rotation.z = -0.9
   add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.02, 12), STEEL), 0.23, 0.06, 0)
+  // Stamped ribs, a warning label and a cap tether.
+  for (const y of [-0.09, -0.03, 0.03]) add(g, new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.01, 0.18), STEEL_D), 0, y, 0)
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.08), new THREE.MeshBasicMaterial({ map: tex.sign('PETROL\n2L', '#d8a020', '#221a10', 256, 128, '700 44px Inter, sans-serif') }))
+  label.position.set(0, 0.0, 0.088); g.add(label)
+  const tether = add(g, new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.004, 5, 12, Math.PI), STEEL_D), 0.1, 0.19, 0)
+  tether.rotation.z = 0.3
   return g
 }
 
@@ -129,6 +157,12 @@ export function makeCamera() {
   lens.rotation.x = Math.PI / 2
   add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.002, 20), M('#16222c', { metalness: 0.5, roughness: 0.15 })), 0, 0, 0.083).rotation.x = Math.PI / 2
   add(g, new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.016, 0.006), M('#d8c9a0')), 0.05, 0.035, 0.032)
+  // Lens hood, grip and a wrist strap.
+  const hood = add(g, new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.035, 20, 1, true), DARK), 0, 0, 0.082)
+  hood.rotation.x = Math.PI / 2
+  add(g, new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.07, 0.05), M('#22282c')), -0.085, 0, 0)
+  const strap = add(g, new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.004, 5, 14, Math.PI), M('#2c2c2a')), 0.09, 0, 0)
+  strap.rotation.y = Math.PI / 2
   return g
 }
 
@@ -139,6 +173,9 @@ export function makePhone() {
   s.rotation.x = -Math.PI / 2
   add(g, new THREE.Mesh(new THREE.CircleGeometry(0.005, 12), M('#0a0c0f')), 0, 0.0058, 0.066).rotation.x = -Math.PI / 2
   add(g, new THREE.Mesh(new THREE.CircleGeometry(0.006, 12), M('#05070a')), 0, 0.0058, -0.061).rotation.x = -Math.PI / 2
+  // A raised camera bump and a small earpiece slot.
+  add(g, new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.004, 0.024), M('#2b3038')), 0.018, -0.006, -0.056)
+  add(g, new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.002, 0.003), M('#0b0d10')), 0, 0.0057, 0.077)
   return g
 }
 
