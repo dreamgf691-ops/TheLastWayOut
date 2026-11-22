@@ -31,7 +31,11 @@ const nearestCore = (L, x, z) => { let best = null; for (const c of L.core) { co
 
 export function roamUpdate(G, dt) {
   const L = G.level, p = G.player
-  if (G.pit) return updatePit(G, dt)
+  if (G.pit) {
+    // A fault inside the crash/pit scene (this once threw every frame and froze the game)
+    // must end the scene and hand control back, never leave the player stuck.
+    try { return updatePit(G, dt) } catch (e) { console.error('pit scene failed, recovering', e); try { finishPit(G) } catch (e2) { G.pit = null; G.camOverride = null; G.player.canMove = true } return }
+  }
   G.fearBoost = damp(G.fearBoost || 0, G._wantBoost || 0, 1.2, dt)
   if (!L || !L.core || !L.walk.free || !p.canMove || G.camOverride) { G._wantBoost = 0; return }
   G.pitCD = Math.max(0, (G.pitCD || 0) - dt)
@@ -111,11 +115,11 @@ function updatePit(G, dt) {
             h.look(p.pos)
             P.helpers.push(h)
           }
-          caption('[Brakes squeal. Two people from the road run over — "Sab theek ho? Pakdo mera haath."]', 4.5)
+          ui.caption('[Brakes squeal. Two people from the road run over — "Sab theek ho? Pakdo mera haath."]', 4.5)
         }
         if (P.t < 3.4) return // let them actually arrive before recovery ends
         if (sc) { sc.place(p.pos.x + 2.0, p.pos.z + 1.0, sc.yaw); sc.park(); sc.setStand && sc.setStand(true) }
-        caption('[They help you up, set the bike on its stand, then step back to give you room.]', 4)
+        ui.caption('[They help you up, set the bike on its stand, then step back to give you room.]', 4)
         finishPit(G); return
       }
       const n = nearestCore(L, p.pos.x, p.pos.z), dx = n.x - p.pos.x, dz = n.z - p.pos.z, dist = Math.hypot(dx, dz) || 1

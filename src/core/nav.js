@@ -30,13 +30,30 @@ class Grid {
   constructor(L, b, cs = 1.2) {
     this.cs = cs; this.x0 = b.x0; this.z0 = b.z0; this.W = Math.ceil((b.x1 - b.x0) / cs); this.H = Math.ceil((b.z1 - b.z0) / cs)
     this.ok = new Uint8Array(this.W * this.H); const w = L.walk
+    // Pass 1: walkable surface (corridors / discs / rects).
     for (let j = 0; j < this.H; j++) for (let i = 0; i < this.W; i++) {
       const x = this.x0 + (i + 0.5) * cs, z = this.z0 + (j + 0.5) * cs
-      if (w.query(x, z, 0.3).d > 0) continue
-      let bad = false
-      for (const c of w.circles) { const dx = x - c.x, dz = z - c.z, m = c.r + 0.35; if (dx * dx + dz * dz < m * m) { bad = true; break } }
-      if (!bad) for (const q of w.boxes) { if (x > q.x0 - 0.35 && x < q.x1 + 0.35 && z > q.z0 - 0.35 && z < q.z1 + 0.35) { bad = true; break } }
-      if (!bad) this.ok[j * this.W + i] = 1
+      if (w.query(x, z, 0.3).d <= 0) this.ok[j * this.W + i] = 1
+    }
+    // Pass 2: STAMP each obstacle into only the cells it can touch. The old code tested every cell
+    // against every circle and box (cells x obstacles: a single blocking pass of 7+ s on the road
+    // level, which showed up as the game freezing a few seconds into play).
+    const cell = (v, o) => Math.floor((v - o) / cs)
+    for (const c of w.circles) {
+      const m = c.r + 0.35, i0 = Math.max(0, cell(c.x - m, this.x0) - 1), i1 = Math.min(this.W - 1, cell(c.x + m, this.x0) + 1)
+      const j0 = Math.max(0, cell(c.z - m, this.z0) - 1), j1 = Math.min(this.H - 1, cell(c.z + m, this.z0) + 1)
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const x = this.x0 + (i + 0.5) * cs, z = this.z0 + (j + 0.5) * cs, dx = x - c.x, dz = z - c.z
+        if (dx * dx + dz * dz < m * m) this.ok[j * this.W + i] = 0
+      }
+    }
+    for (const q of w.boxes) {
+      const i0 = Math.max(0, cell(q.x0 - 0.35, this.x0) - 1), i1 = Math.min(this.W - 1, cell(q.x1 + 0.35, this.x0) + 1)
+      const j0 = Math.max(0, cell(q.z0 - 0.35, this.z0) - 1), j1 = Math.min(this.H - 1, cell(q.z1 + 0.35, this.z0) + 1)
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const x = this.x0 + (i + 0.5) * cs, z = this.z0 + (j + 0.5) * cs
+        if (x > q.x0 - 0.35 && x < q.x1 + 0.35 && z > q.z0 - 0.35 && z < q.z1 + 0.35) this.ok[j * this.W + i] = 0
+      }
     }
   }
   idx(x, z) { const i = Math.floor((x - this.x0) / this.cs), j = Math.floor((z - this.z0) / this.cs); return (i < 0 || j < 0 || i >= this.W || j >= this.H) ? -1 : j * this.W + i }

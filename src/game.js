@@ -248,6 +248,13 @@ G.preload = function (names) {
   }
   run()
 }
+// Non-blocking shader compile for a level's materials, lit/fogged by the live scene. Never throws and
+// never waits more than 4 s (a driver that cannot report readiness must not hold the game hostage).
+async function precompile(L) {
+  try {
+    await Promise.race([G.renderer.compileAsync(L.group, G.camera, G.scene), new Promise(r => setTimeout(r, 4000))])
+  } catch (e) { console.warn('shader precompile skipped', e) }
+}
 G.loadLevel = async function (name, opts = {}) {
   if (opts.stream) {
     const L = await G.streamLevel(name, opts)
@@ -285,6 +292,12 @@ G.loadLevel = async function (name, opts = {}) {
     if (L.core && L.roam && !L.pits) placePits(L, G); items.scan(G, L); fire.populate(G, L)
     mergeStaticMeshes(L.group, Object.values(L.refs || {}))
     collectVegChunks(L); applyFoliage(L.group)
+    // Compile this level's shaders NOW, behind the loading screen. Left lazy, every new batch of
+    // materials stalled the first frames for 2-3 s each (measured: programs 2 -> 27 -> 42 -> 56 as the
+    // opening scene came into view) which read as the game freezing right after waking up.
+    G.setLoadProgress(0.9, 'roshni · compiling the light')
+    await nextFrame()
+    await precompile(L)
     // Keep interactions the level builder registered (gatekeepers, shopkeepers)
     // Rolling levels provide groundY; flat levels (road, home, tea, hospital)
     // do not — fall back to y=0 instead of throwing.
@@ -318,11 +331,14 @@ G.streamLevel = async function (name, opts = {}) {
   const old = G.level
   const oldActors = G.actors.slice()
   const keep = G.comp
-  const before = { x: G.player.pos.x, y: G.player.pos.y, z: G.player.pos.z, yaw: G.player.yaw }
-  if (old) for (const b of old.bodies) b.collisionFilterMask = 0
   const L = mod.build(G, opts)
   mergeStaticMeshes(L.group, Object.values(L.refs || {}))
   collectVegChunks(L); applyFoliage(L.group)
+  // Compile the incoming level's shaders off-thread before it appears (the rider keeps riding;
+  // the player's state is captured only AFTER the wait so the handoff stays aligned).
+  await precompile(L)
+  const before = { x: G.player.pos.x, y: G.player.pos.y, z: G.player.pos.z, yaw: G.player.yaw }
+  if (old) for (const b of old.bodies) b.collisionFilterMask = 0
   // Put the new area a short walk AHEAD, not on top of the player, and give
   // them a real path into it. No camera cut, no blink — just walking forward.
   // Align the incoming level with the ROAD we are leaving, not with whatever
@@ -710,7 +726,7 @@ G.stopPush = function () { const p = G.player, sc = G.scooter; p.push = false; i
 // ---------------- interaction ----------------
 G.interact = function (pos, label, o = {}) {
   return new Promise((res, rej) => {
-    const it = { pos: pos.isVector3 ? pos : new THREE.Vector3(pos.x, pos.y ?? 1, pos.z), label, r: o.r ?? 2.1, res, rej, once: o.once !== false, cone: o.cone ?? 0.5, key: o.key || 'E', enabled: o.enabled }
+    const it = { pos: pos.isVector3 ? pos : new THREE.Vector3(pos.x, pos.y ?? 1, pos.z), label, r: o.r ?? 2.1, res, rej, once: o.once !== false, cone: o.cone ?? 0.5, key: o.key || 'E', enabled: o.enabled, talk: o.talk !== undefined ? o.talk : /baat|talk/i.test(label) }
     G.interacts.push(it)
     if (G.stopped) return rej('abort')
     // Autoplay must never stall on a prompt nobody will press. Helpers may also
@@ -1167,7 +1183,7 @@ function updateInteract(dt) {
   if (!best && !bestTalk && !tb && p.canMove && p.mode !== 'ride' && !G.pit) fa = fire.near(G)
   const board = !best && !bestTalk && !tb && !fa && G.scooter && p.canMove && p.mode !== 'ride' && !p.push && !G.pit && G.canBoard() && Math.hypot(G.scooter.chassis.position.x - p.pos.x, G.scooter.chassis.position.z - p.pos.z) < 2.6
   if (best) { ui.prompt(best.label, best.key === 'E' ? 'E' : best.key) }
-  else if (bestTalk) ui.prompt(bestTalk.label, 'E')
+  else if (bestTalk) ui.prompt(bestTalk.label, 'T')
   else if (tb) ui.prompt(items.label(G, tb), items.isReturn(G, tb) ? '⇧E' : 'E')
   else if (fa) ui.prompt(fire.label(G, fa), 'E')
   else if (board) ui.prompt('B — bike par baitho · G — dhakelo · Shift+B — helmet', 'B')
