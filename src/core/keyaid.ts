@@ -11,7 +11,7 @@ type CardGroup = [string, Array<[string, string]>]
 const CARD: CardGroup[] = [
   ['Chalna · Move', [['W A S D', 'walk / ride'], ['Mouse', 'look'], ['⇧ W', 'run']]],
   ['Duniya · World', [['E', 'interact'], ['⇧ E', 'put item back'], ['C', 'crouch'], ['X', 'camera'], ['F', 'torch / bike light']]],
-  ['Bike', [['B', 'ride / engine / get off'], ['G', 'push'], ['⇧ B', 'helmet'], ['R', 'build fire'], ['Click', 'horn']]],
+  ['Bike', [['B', 'get on / get off'], ['E', 'engine'], ['G', 'push'], ['⇧ B', 'helmet'], ['R', 'build fire'], ['Click', 'horn']]],
   ['People', [['E', 'talk / interact'], ['T', 'talk (alias)']]],
   ['Bachav · Survive', [['R', 'build fire (3 twigs)'], ['P', 'phone'], ['I', 'inventory'], ['M', 'map'], ['H', 'hint · twice = hop'], ['Esc', 'pause']]]
 ]
@@ -54,7 +54,7 @@ export const keyaid = {
   hints(G: Game): Hint[] {
     const out: Hint[] = [], p = G.player
     if (p.mode === 'ride') {
-      out.push(['B', 'engine / get off'], ['F', 'headlight'], ['Click', 'horn'], ['T', 'talk'], ['E', 'interact'])
+      out.push(['B', 'get off'], ['E', 'engine'], ['F', 'headlight'], ['Click', 'horn'], ['T', 'talk'])
     } else {
       if (p.push) {
         out.push(['⇧W', 'friend helps'], ['G', 'stop pushing'], ['B', 'ride'], ['F', 'bike light'])

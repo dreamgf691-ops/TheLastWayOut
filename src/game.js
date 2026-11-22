@@ -549,7 +549,7 @@ G.mount = function (sc) {
   sc.setStand && sc.setStand(false); sc.light(false); audio.st.engine = 0; audio.st.rpm = 0
   G.keyBusy = false
   // The engine is optional: W/S moves the bike on leg power, E starts it.
-  ui.toast('Bike par baith gaye — W/S: pair se chalo · B: engine chalu', 3)
+  ui.toast('Bike par baith gaye — W/S: pair se chalo · E: engine chalu · B: utro', 3)
   if (G.comp) { G.comp.attach = sc.pillion; G.comp.pose('pillion'); G.comp.path = [] }
   ui.show('speedo', true)
 }
@@ -641,8 +641,7 @@ G.bikeAction = function () {
   if (p.push && p.mode !== 'ride' && !input.down('Shift')) { G.stopPush(); G.noRun = false }   // B while pushing: let go and get on
   if (p.mode === 'ride') {
     if (G._dismountBusy || G.keyBusy) return
-    // B starts the engine when it is off; with the engine running B dismounts.
-    if (!G.engineOn) { G.toggleEngine(); return }
+    // B always means "get off". Starting/stopping the engine is E.
     if (Math.abs(sc.speed) > 2.2) { ui.reason('Pehle bike roko (Space) — tab hi utar sakte ho'); return }
     G.dismount(); return
   }
@@ -1030,7 +1029,7 @@ function playerUpdate(dt) {
   if (G._hornT > 0) G._hornT -= dt
   if (p.mode === 'ride' && !busy) {
     if (input.consumeClick() && G._hornT <= 0 && G.audio.ctx) { G._hornT = 0.65; audio.horn(G.scooter ? G.scooter.chassis.position : p.pos, 'car') }
-    // E is dialogue skip / interact only. B owns the bike.
+    if (input.hit('KeyE')) G.toggleEngine() // E = engine on/off while riding
   } else input.consumeClick()
   if (input.hit('F3')) { G._dbg = !G._dbg; document.getElementById('dbg').classList.toggle('hidden', !G._dbg) }
   if (!busy) {
@@ -1160,7 +1159,7 @@ function updateInteract(dt) {
     if (why && (!G._bikeRoT || performance.now() - G._bikeRoT > 5000)) { G._bikeRoT = performance.now(); ui.reason(why) }
   }
   else if (G.scooter && p.canMove && p.mode !== 'ride' && p.push && !G.pit) ui.prompt('B — bike par baitho · G — handlebar chhodo', 'B')
-  else if (p.mode === 'ride') ui.prompt((G.rideHint ? G.rideHint + '  ·  ' : '') + 'B — engine / utro', 'B')
+  else if (p.mode === 'ride') ui.prompt((G.rideHint ? G.rideHint + '  ·  ' : '') + 'E — engine · B — utro', 'B')
   else ui.prompt(null, 'E')
   // Taking an item: plain E. Putting it back: Shift+E (never a stray E).
   if (tb && input.hit('KeyE')) {

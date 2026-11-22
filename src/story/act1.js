@@ -150,7 +150,7 @@ export async function ch1(s) {
   const sc = G.scooter, proj = L.projDist
   await use(sc.chassis.position, 'Scooter start karo (B)', { r: 3.2 })
   audio.init()
-  G.rideHint = 'W — aage · A/D — mudo · Space — brake · B — engine / utro'
+  G.rideHint = 'W — aage · A/D — mudo · Space — brake · E — engine · B — utro'
   G.mount(sc); setTime(10.5, 0, false, true); G.clockRate = 22
   G.rideMax = 42
   ui.titleCard('CHAPTER 2', 'The Ride', '10:30 AM', 3)

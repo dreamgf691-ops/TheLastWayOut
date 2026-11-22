@@ -386,7 +386,25 @@ export function garlandedPhoto() { const g = new THREE.Group(); const fr = bx(g,
 export function pole(L, x, z, h = 8) { const g = new THREE.Group(); cyl(g, 0.1, 0.14, h, S({ map: tex.cement() }), 0, 0, 0, 8); bx(g, 1.6, 0.08, 0.08, S({ color: '#333' }), 0, h - 0.4, 0); g.position.set(x, 0, z); L.add(g); return g }
 export function wires(L, a, b, sag = 0.5) { const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * sag, a.z + (b.z - a.z) * t)) } const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#111' })); L.add(l) }
 export function streetLight(L, x, z, on = true) { const g = new THREE.Group(); cyl(g, 0.05, 0.08, 6, S({ color: '#444', metalness: 0.5 }), 0, 0, 0, 8); bx(g, 1.2, 0.06, 0.06, S({ color: '#444' }), 0.5, 6, 0); const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.08, 0.2), new THREE.MeshBasicMaterial({ color: on ? '#fff0c0' : '#555' })); lamp.position.set(1.0, 5.95, 0); g.add(lamp); g.position.set(x, 0, z); L.add(g); if (on) { const p = new THREE.PointLight('#ffe0a0', 14, 22, 1.5); p.position.set(x + 1, 5.6, z); L.add(p); track(p, { radius: 22, owner: L }); L.lights.push(p) } return g }
-export function autoRickshaw() { const g = new THREE.Group(), y = S({ color: '#d8b020', roughness: 0.5 }), k = S({ color: '#1a1a1a' }); bx(g, 1.3, 0.7, 2.0, y, 0, 0.35, -0.2); bx(g, 1.3, 0.1, 1.4, k, 0, 1.45, -0.55); bx(g, 0.05, 0.8, 0.05, k, -0.6, 0.7, 0.2); bx(g, 0.05, 0.8, 0.05, k, 0.6, 0.7, 0.2); bx(g, 0.04, 0.5, 0.8, k, -0.62, 0.9, -0.8); bx(g, 0.04, 0.5, 0.8, k, 0.62, 0.9, -0.8); bx(g, 1.2, 0.1, 0.7, S({ color: '#0e2a14' }), 0, 0.6, -0.8); bx(g, 0.5, 0.5, 0.7, y, 0, 0.5, 1.0); for (const [x, z] of [[-0.55, -0.9], [0.55, -0.9], [0, 1.2]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 14), k); w.rotation.z = Math.PI / 2; w.position.set(x, 0.22, z); g.add(w) } return g }
+export function autoRickshaw() {
+  const g = new THREE.Group(), y = S({ color: '#d8b020', roughness: 0.5 }), k = S({ color: '#1a1a1a' })
+  bx(g, 1.3, 0.7, 2.0, y, 0, 0.35, -0.2); bx(g, 1.3, 0.1, 1.4, k, 0, 1.45, -0.55)
+  bx(g, 0.05, 0.8, 0.05, k, -0.6, 0.7, 0.2); bx(g, 0.05, 0.8, 0.05, k, 0.6, 0.7, 0.2)
+  bx(g, 0.04, 0.5, 0.8, k, -0.62, 0.9, -0.8); bx(g, 0.04, 0.5, 0.8, k, 0.62, 0.9, -0.8)
+  bx(g, 1.2, 0.1, 0.7, S({ color: '#0e2a14' }), 0, 0.6, -0.8); bx(g, 0.5, 0.5, 0.7, y, 0, 0.5, 1.0)
+  for (const [x, z] of [[-0.55, -0.9], [0.55, -0.9], [0, 1.2]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 14), k); w.rotation.z = Math.PI / 2; w.position.set(x, 0.22, z); g.add(w) }
+  // Real auto details: headlamp, rear lamps, mirrors, roof board and a fare meter.
+  sph(g, 0.1, new THREE.MeshStandardMaterial({ color: '#fff6d8', emissive: '#ffe3a0', emissiveIntensity: 0.5 }), 0, 0.78, 1.3)
+  for (const s of [-1, 1]) {
+    sph(g, 0.05, S({ color: '#b02020', emissive: '#500000' }), s * 0.45, 0.62, -1.28)
+    const st = cyl(g, 0.012, 0.012, 0.22, k, s * 0.68, 1.12, 0.1, 5); st.rotation.z = s * 0.4
+    sph(g, 0.06, k, s * 0.78, 1.22, 0.1, 0.5, 0.8, 1)
+  }
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.24), new THREE.MeshBasicMaterial({ map: tex.sign('AUTO', '#d8b020', '#111', 256, 96, '700 60px Inter, sans-serif'), side: THREE.DoubleSide }))
+  board.position.set(0, 1.58, -0.55); g.add(board)
+  bx(g, 0.16, 0.12, 0.08, S({ color: '#222b33' }), -0.42, 0.78, 0.78) // fare meter
+  return g
+}
 export function cow() {
   // Indian zebu-style cow: long face, hump, dewlap, horns, drooping ears, patched hide, thin legs, tail
   const g = new THREE.Group(), m = S({ color: '#d9cdb4', roughness: 1 }), sp = S({ color: '#6e4c30', roughness: 1 }), dk = S({ color: '#2a211a', roughness: 1 }), pink = S({ color: '#b98c80', roughness: 1 })
@@ -560,7 +578,21 @@ export function motorbike(color = '#a31d1d', riding = false) {
     const stem = bx(lean, 0.015, 0.16, 0.015, chrome, s * 0.26, 1.08, 0.5)
     stem.rotation.z = s * 0.35
     sph(lean, 0.045, chrome, s * 0.3, 1.18, 0.5, 0.5, 0.8, 1)            // rear-view mirror
+    // Amber blinkers front and rear, on short stalks.
+    const blink = S({ color: '#d98a1e', emissive: '#5a2c00', emissiveIntensity: 0.3 })
+    sph(lean, 0.04, blink, s * 0.3, 0.88, 0.62, 1, 0.7, 0.6)
+    sph(lean, 0.035, blink, s * 0.24, 0.82, -0.7, 1, 0.7, 0.6)
+    bx(lean, 0.06, 0.03, 0.18, dark, s * 0.22, 0.42, -0.12)              // foot peg
   }
+  // Brake disc, chain guard, grab rail and a small speedometer.
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.018, 14), chrome)
+  disc.rotation.z = Math.PI / 2; disc.position.set(0.13, 0.36, 0.62); lean.add(disc)
+  bx(lean, 0.05, 0.13, 0.52, dark, 0.16, 0.42, -0.34)                    // chain case
+  bx(lean, 0.34, 0.03, 0.04, chrome, 0, 1.0, -0.55)                      // grab rail
+  const dial = new THREE.Mesh(new THREE.CircleGeometry(0.07, 12), S({ color: '#12181c', metalness: 0.4 }))
+  dial.position.set(0, 1.04, 0.47); dial.rotation.x = -0.35; lean.add(dial)
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.1), new THREE.MeshBasicMaterial({ map: tex.sign('MP 04 5721', '#f0eee4', '#111', 384, 128, '700 52px Inter, sans-serif'), side: THREE.DoubleSide }))
+  plate.position.set(0, 0.5, -0.74); plate.rotation.y = Math.PI; lean.add(plate)
   g.userData.lean = lean; g.userData.headMesh = hl
   if (!riding) { lean.rotation.z = 0.16; lean.position.x = 0.1 }  // resting on its side stand
   return g
