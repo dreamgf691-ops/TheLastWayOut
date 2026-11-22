@@ -304,6 +304,7 @@ G.loadLevel = async function (name, opts = {}) {
 // continues without a loading screen or a teleport. The old level stays visible
 // briefly, then is disposed; the companion and camera heading are preserved.
 G.streamLevel = async function (name, opts = {}) {
+  if (!G.level) return null // nothing to hand off from — caller falls back to a hard load
   G.levelId++
   const loader = LEVELS['./levels/' + name + '.js']
   if (typeof loader !== 'function') return null
@@ -344,7 +345,7 @@ G.streamLevel = async function (name, opts = {}) {
   ]
   const rg = new THREE.BufferGeometry()
   rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.setIndex([0, 1, 2, 1, 3, 2]); rg.computeVertexNormals()
-  const ribbon = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0x9a7a52, roughness: 1, side: THREE.DoubleSide }))
+  const ribbon = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: tex.mud(), color: 0xf2e6d0, roughness: 1, side: THREE.DoubleSide }))
   G.scene.add(ribbon)
   L.disposers.push(() => { G.scene.remove(ribbon); ribbon.geometry.dispose(); ribbon.material.dispose() })
   G._walkthroughT = 4
@@ -620,6 +621,7 @@ G.pushBlock = function () {
 }
 G.bikeAction = function () {
   const p = G.player, sc = G.scooter
+  if (G.eventBusy && G.eventBusy()) return // never board mid-event
   if (!sc || G.keyBusy || G.camOverride) { const r = G.boardBlock(); if (r) ui.reason(r); return }
   if (p.push && p.mode !== 'ride' && !input.down('Shift')) { G.stopPush(); G.noRun = false }   // B while pushing: let go and get on
   if (p.mode === 'ride') { if (G._dismountBusy) return; if (Math.abs(sc.speed) > 2.2) { ui.reason('Pehle bike roko (Space) — tab hi utar sakte ho'); return } G.dismount(); return }
@@ -632,6 +634,7 @@ G.bikeAction = function () {
 // G: start / stop pushing the bike by hand (rough ground, mud, or when you do not want to ride)
 G.pushToggle = function () {
   const p = G.player, sc = G.scooter
+  if (G.eventBusy && G.eventBusy()) return
   const blocked = G.pushBlock()
   if (blocked) { ui.reason(blocked); return }
   if (p.push) { G.stopPush(); G.noRun = false; ui.toast('Bike chhod di · Let go of the bike', 1.6); return }
@@ -684,7 +687,12 @@ G.interact = function (pos, label, o = {}) {
   })
 }
 G.addInteract = function (it) { G.interacts.push(it); return it }
-G.clearInteracts = function () { G.interacts = [] }
+G.clearInteracts = function () {
+  // Reject promises that were waiting for an E that can never arrive after a
+  // level change — otherwise the old chapter's `await use(...)` hangs forever.
+  for (const it of G.interacts) if (it.rej) try { it.rej('abort') } catch (e) {}
+  G.interacts = []
+}
 
 // ---------------- helpers for story ----------------
 // the phone torch is only "really" on if the bike headlight is not doing the job (pushing the bike)
@@ -880,7 +888,9 @@ G.step = function (dt) {
       const r = G.retired[i]; r.t += dt
       const origin = r.at || r.level.spawn
       const d = Math.hypot(p.pos.x - origin.x, p.pos.z - origin.z)
-      if (r.t > 40 || d > 150) { try { r.level.dispose() } catch (e) {}; G.retired.splice(i, 1) }
+      // Keep the incoming road visible long enough to look back down the
+      // continuous track after the handoff, then release it.
+      if (r.t > 60 || d > 180) { try { r.level.dispose() } catch (e) {}; G.retired.splice(i, 1) }
     }
   }
   L.update(dt)
@@ -970,27 +980,36 @@ function rideBound(sc) {
   const c = sc.chassis, n = nearestOnPoly(L.rideCorr.pts, c.position.x, c.position.z)
   if (n.d > L.rideCorr.hw) { const k = L.rideCorr.hw / n.d; const nx = n.x + (c.position.x - n.x) * k, nz = n.z + (c.position.z - n.z) * k; c.position.x = nx; c.position.z = nz; { const ox = (c.position.x - n.x) / (L.rideCorr.hw || 1), oz = (c.position.z - n.z) / (L.rideCorr.hw || 1), vn = c.velocity.x * ox + c.velocity.z * oz; if (vn > 0) { c.velocity.x -= ox * vn; c.velocity.z -= oz * vn } } if (!G._edgeT || performance.now() - G._edgeT > 1500) { G._edgeT = performance.now(); ui.toast('Raaste par hi raho.', 2) } }
 }
+// One arbiter for "a scripted beat owns the game right now". Player actions
+// must not fire on top of a line, a camera shot or a registered event.
+G.eventBusy = function () {
+  return !!(G.speaking || G._eventBusy || G.camOverride || G._ambientCam ||
+    (typeof document !== 'undefined' && document.getElementById('subs')?.classList.contains('show')))
+}
 function playerUpdate(dt) {
   const p = G.player, L = G.level
+  const busy = G.eventBusy()
   // look
   const lk = input.consumeLook(), s = 0.0022 * input.sens * (input.touch ? 1.1 : 1)
   if (p.mode === 'ride') { p.lookOff = clamp((p.lookOff || 0) - lk.x * s, -1.9, 1.9); p.pitch = clamp(p.pitch - lk.y * s, -0.8, 0.5); if (!lk.x) p.lookOff *= Math.exp(-dt * 0.6) }
   else if (p.canLook && !G.paused) { let dx = -lk.x * s; const LL = G.lookLimit; if (LL) { const rel = angDiff(LL.c, p.yaw); if (Math.abs(rel) > LL.w && Math.sign(dx) === Math.sign(rel)) dx *= 0.12 } p.yaw += dx; p.pitch = clamp(p.pitch - lk.y * s, -1.45, 1.45) }
   // left click = horn while riding; E = engine on/off
   if (G._hornT > 0) G._hornT -= dt
-  if (p.mode === 'ride') {
+  if (p.mode === 'ride' && !busy) {
     if (input.consumeClick() && G._hornT <= 0 && G.audio.ctx) { G._hornT = 0.65; audio.horn(G.scooter ? G.scooter.chassis.position : p.pos, 'car') }
     if (input.hit('KeyE')) G.toggleEngine()
   } else input.consumeClick()
-  if (input.hit('KeyF')) G.toggleLight()
-  if (input.hit('KeyH')) nav.help()
   if (input.hit('F3')) { G._dbg = !G._dbg; document.getElementById('dbg').classList.toggle('hidden', !G._dbg) }
-  if (input.hit('KeyP')) phone.toggle()
-  if (input.hit('KeyV')) G.toggleVisor()
-  if (input.hit('KeyX')) G.toggleCam()
-  if (input.hit('KeyG')) G.pushToggle()
-  if (input.hit('KeyT')) fire.build(G)
-  if (input.hit('KeyB')) { if (input.down('Shift')) G.toggleBikeHelmet(); else G.bikeAction() }
+  if (!busy) {
+    if (input.hit('KeyF')) G.toggleLight()
+    if (input.hit('KeyH')) nav.help()
+    if (input.hit('KeyP')) phone.toggle()
+    if (input.hit('KeyV')) G.toggleVisor()
+    if (input.hit('KeyX')) G.toggleCam()
+    if (input.hit('KeyG')) G.pushToggle()
+    if (input.hit('KeyT')) fire.build(G)
+    if (input.hit('KeyB')) { if (input.down('Shift')) G.toggleBikeHelmet(); else G.bikeAction() }
+  }
   if (input.hit('KeyC') && G.noCrouch) ui.reason('Is scene mein jhukna nahi — pehle scene khatam karo')
   const wantCrouch = input.down('KeyC') && !G.noCrouch
   if (p.mode === 'ride' || !p.canMove) { if (p.mode !== 'ride') { p.vel = damp(p.vel, 0, 8, dt); p.crouch = damp(p.crouch, wantCrouch ? 1 : 0, 8, dt) } return }
@@ -1070,7 +1089,8 @@ function updateInteract(dt) {
   if (G._reconT <= 0) { items.reconcile(G); G._reconT = 0.25 }
   // While a line is playing, E belongs to the dialogue skip, not to the world.
   // Otherwise a stray E re-triggers the nearest NPC's voice in a loop.
-  const talking = !!G.speaking || !!(typeof document !== 'undefined' && document.getElementById('subs')?.classList.contains('show'))
+  const talking = !!(G.speaking || G.camOverride || G._ambientCam ||
+    (typeof document !== 'undefined' && document.getElementById('subs')?.classList.contains('show')))
   if (talking) { ui.prompt(null, 'E'); return }
   const p = G.player; let best = null, bd = 1e9
   if (p.canMove && p.mode !== 'ride') {

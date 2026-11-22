@@ -40,13 +40,22 @@ class UI {
     if (mode === 'en') { $('subs-hi').textContent = en || hi; $('subs-en').textContent = '' }
     else { $('subs-hi').textContent = mode === 'off' ? '' : hi; $('subs-en').textContent = mode === 'hi' || mode === 'off' ? '' : (en || '') }
     $('subs').classList.toggle('show', mode !== 'off')
+    // Mark the line as active for EVERY configuration (voice off, missing clip,
+    // subtitles off). Otherwise the scene guards fail open and a stray E/B can
+    // start another event while this line is still being shown.
+    const line = { who, h: null, pos: opts.pos }
+    this.G.speaking = line
     let clip = null
     if (opts.voice !== false) {
       clip = await this.clipFor(who, hi, opts.id)
-      if (clip) { audio.stopVoice(); this._cur = audio.playClip(clip, opts.pos || null, opts.vol ?? 1); dur = Math.max(clip.duration + 0.25, 0.9); this.G.speaking = { who, h: this._cur, pos: opts.pos } }
+      if (clip) { audio.stopVoice(); this._cur = audio.playClip(clip, opts.pos || null, opts.vol ?? 1); dur = Math.max(clip.duration + 0.25, 0.9); line.h = this._cur; this.G.speaking = line }
       else if (opts.voice !== false && this.voiceLang !== 'off' && audio.ctx && this.lines && !this.lines[opts.id || lineId(who, hi)]) dur = dur
     }
-    try { await this.G.waitSkippable(dur) } finally { if (!opts.keep) $('subs').classList.remove('show'); if (this._cur && this.G.speaking && this.G.speaking.h === this._cur) { this._cur.stop(); this.G.speaking = null } }
+    try { await this.G.waitSkippable(dur) } finally {
+      if (!opts.keep) $('subs').classList.remove('show')
+      if (this._cur) { this._cur.stop(); this._cur = null }
+      if (this.G.speaking === line) this.G.speaking = null
+    }
     if (opts.gap !== 0) await this.G.wait(opts.gap === undefined ? 0.12 : opts.gap)
   }
   hideSubs() { $('subs').classList.remove('show') }

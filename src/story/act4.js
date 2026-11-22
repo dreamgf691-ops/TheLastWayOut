@@ -110,6 +110,8 @@ export async function ch10(s) {
   await gate(() => G.distToPlayer(L.refs.hide.x, L.refs.hide.z) < 1.8, () => snapTo(L.refs.hide.x, L.refs.hide.z), 0, [L.refs.hide.x, L.refs.hide.z, 'Ped ke peeche chhup jao · Hide behind the tree'])
   G.noRun = true
   c.mode = 'hold'; c.holdPos = { x: L.refs.hide.x - 0.8, z: L.refs.hide.z + 0.3 }
+  // All five crowd into the thicket and crouch (script CH10).
+  G.forceCrouch = true; p.crouch = 1; if (c.P) c.P.crouch = 1
   await U('Shhh.', 'Shhh.', { pos: un.pos, dur: 1.2 })
   G.camShake(0.15)
   await wait(3.2)
@@ -155,7 +157,7 @@ export async function ch11(s) {
   c.mode = 'hold'; c.holdPos = { x: L.refs.rest.x + 0.5, z: L.refs.rest.z - 1.5 }
   ui.toast('Ped ke neeche thodi der baith jao', 4.5)
   await gate(() => G.distToPlayer(L.refs.rest.x, L.refs.rest.z) < 4.5, () => snapTo(L.refs.rest.x + 0.6, L.refs.rest.z - 0.4), 0, [L.refs.rest.x, L.refs.rest.z, 'Ped ke neeche baith jao · Rest under the tree'])
-  p.canMove = false; G.noRun = false
+  p.canMove = false; G.noRun = false; G.forceCrouch = false; p.crouch = 0; if (c.P) c.P.crouch = 0
   un.face(p.pos)
   await wait(1.8)
   // the questions
@@ -352,7 +354,7 @@ export async function ch12b(s) {
   const c = G.comp, p = P()
   G.hasSignal = false; G.torchOn = true
   const R = L.refs
-  p.pos.set(R.rest.x + 0.2, 0, R.rest.z - 0.3); p.yaw = -0.4; p.canMove = false
+  p.pos.set(R.rest.x + 0.2, 0, R.rest.z - 0.3); p.yaw = -0.4; p.canMove = false; G.sit(true)
   c.place(R.rest.x, R.rest.z, -0.6); c.pose('sit'); c.mode = 'hold'; c.holdPos = null
   G.scooter || G.addScooter(L, R.rest.x + 2, R.rest.z - 2.6, 0.9); G.stopPush && G.stopPush()
   // dim light near the samadhi being struck (so it is visible at distance)
@@ -396,7 +398,7 @@ export async function ch12b(s) {
   await wait(8)
   // a hand on the shoulder from behind
   p.canMove = false
-  c.setVisible(true); c.pose('stand'); c.place(p.pos.x - 0.9, p.pos.z - 0.7, 0.8)
+  c.setVisible(true); c.place(p.pos.x - 0.9, p.pos.z - 0.7, 0.8); c.pose('crouch'); if (c.P) c.P.crouch = 1
   audio.thud(null, 0.4); G.camShake(0.5); ui.flash(0.4)
   await wait(0.4)
   G.lookLimit = { c: Math.atan2(R.target.x - p.pos.x, R.target.z - p.pos.z), w: 0.9 }
@@ -430,7 +432,7 @@ export async function ch12b(s) {
     fig.look(p.pos)
     await wait(1.0)
     await T('Bhaag!!', 'RUN!!', { dur: 1.2 })
-    G.noRun = false; p.canMove = true; ui.fear(1)
+    G.noRun = false; p.canMove = true; G.sit(false); ui.fear(1)
     c.mode = 'hold'; c.holdPos = null
     c.walkTo(R.rest.x - 10, R.rest.z - 14, 4.2)
     ui.toast('Daudo! Shift + W · Run! Hold Shift + W', 5)

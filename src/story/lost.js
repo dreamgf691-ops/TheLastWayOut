@@ -203,6 +203,11 @@ export async function ch6(s) {
   await gate(() => G.distToPlayer(pos[0], pos[1]) < 2.6, () => snapTo(pos[0] - 1.6, pos[1] + 0.4), 0)
   await wait(1.2)
   p.canMove = false
+  // The script has them sit close, backs against the bamboo. The old version
+  // froze both of them standing through the whole warm scene.
+  const prevMode = c.mode, prevHold = c.holdPos
+  c.mode = 'hold'; c.holdPos = { x: pos[0] - 1.1, z: pos[1] - 0.8 }; c.pose('sit'); G.sit(true)
+  try {
   await T('Bhai, bachpan mein main andhere se bahut darr jaata tha. Mat bata kisi ko.', 'As a kid I was terrified of the dark. Do not tell anyone.', { dur: 4 })
   await N('Nahi bataunga. Mujhe paani se darr lagta tha. Talab ke paas jaane se.', 'I will not. I was scared of water. Of going near the pond.', { dur: 3.6 })
   await T('Haan, yaad hai. Tu ab bhi nahi tairta.', 'I remember. You still do not swim.', { dur: 2.4 })
@@ -217,6 +222,9 @@ export async function ch6(s) {
   caption('[beyond the bamboo, a woman hums the same tune back. Very faint. Then gone]', 4)
   G.camShake(0.15); fear(0.45)
   await wait(3)
+  } finally {
+    G.sit(false); c.pose('stand'); c.mode = prevMode; c.holdPos = prevHold
+  }
   p.canMove = true
   const choice = await choose('Aag kab tak? Agle kadam ka faisla', ['Subah tak aag ke paas rukein', 'Jalti hui lakdi ko mashaal banake abhi aage badhein', 'Ek ghanta ruk ke dekhein aur sunein'], 0)
   s.fire.choice = choice
@@ -238,8 +246,8 @@ export async function ch6(s) {
   { const sh = spawn('shadow', pos[0] + (pos[0] - p.pos.x) * 0.9, pos[1] + (pos[1] - p.pos.z) * 0.9, 0); sh.pose('sit'); caption('[a shadow sits across the fire, with no source]', 3); await G.until(() => G.auto || !lookedAway(sh.pos, 0.93), 9); G.removeActor(sh) }
   await wait(3)
   caption('[the stacked sticks shift, one at a time, as though something were slowly counting them]', 4); audio.rustle(pit.g.position, 0.6); await wait(4)
-  { const q = around(5, -1.3, 0.2); audio.crack && audio.crack(q, 1); caption('[a branch snaps loudly to the left]', 2.4); G.horrorTurn(V(q.x, 1, q.z), 1.2, 0.5, 0.35); await wait(1.4) }
-  await T('Hawa kahan hai bhai?', 'Where is the wind, brother?', { dur: 2 }); caption('[when he sits back down, the branch lies across his own shoe]', 3.4); await N('...Haan.', '...Yes.', { dur: 1.4 })
+  { const q = around(5, -1.3, 0.2); audio.crack && audio.crack(q, 1); caption('[a branch snaps loudly to the left]', 2.4); c.pose('stand'); G.horrorTurn(V(q.x, 1, q.z), 1.2, 0.5, 0.35); await wait(1.4) }
+  await T('Hawa kahan hai bhai?', 'Where is the wind, brother?', { dur: 2 }); c.pose('sit'); caption('[when he sits back down, the branch lies across his own shoe]', 3.4); await N('...Haan.', '...Yes.', { dur: 1.4 })
   await wait(3)
   G.horrorTurn(V(pos[0] - 8, 1.4, pos[1] - 6), 3.5, 1.1, 0.15)
   await say('Mummy', 'Nishaan... aag se door aaja beta... thand lag jayegi...', 'Nishan... come away from the fire, beta... you will catch a chill...', { pos: V(pos[0] - 8, 1.4, pos[1] - 6), dur: 4.4 })
@@ -308,23 +316,11 @@ export async function ch6(s) {
   L.mirage.auto = false // no third silent relocation during the uncle scene
   G.batteryOverride = 40; audio.clang(P().pos, 1.6); caption('[the phone\'s battery drops suddenly to 40%. A single distant bell rings once]', 5)
   reveal('light', 'again')
-  // The SECOND time the village returns, someone is finally standing in it.
-  // He walks out of that same village right here — no cut, no teleport back to
-  // the village entrance. If they turn away again, the village is simply there.
-  {
-    const mp = L.mirage.group.position, p = P()
-    const d = Math.hypot(mp.x - p.pos.x, mp.z - p.pos.z) || 1
-    const q = { x: p.pos.x + (mp.x - p.pos.x) / d * 9, z: p.pos.z + (mp.z - p.pos.z) / d * 9 }
-    const un = spawn('uncle', q.x, q.z, Math.atan2(p.pos.x - q.x, p.pos.z - q.z))
-    un.pose('stand'); un.face(p.pos)
-    caption('[a man in a dry coat steps out of the village that is not there. He looks as tired as they feel]', 4.4)
-    dread(0.22)
-    await say('Uncle', 'Beta? Tum dono yahan kya kar rahe ho? Itna andhera ho gaya.', 'Son? What are you two doing out here? It is so late.', { pos: un.pos, dur: 3.8 })
-    await N('...Uncle?', '...Uncle?', { dur: 2 })
-    await say('Uncle', 'Chalo, andar chalte hain. Raat baarish se pehle nikalna padega.', 'Come. Let us go inside. We must be in before the rain.', { pos: un.pos, dur: 3.4 })
-    un.walkTo(p.pos.x, p.pos.z + 2, 1.3)
-    await wait(1.8); G.removeActor(un)
-  }
+  // The script has NO uncle in the forest — the village simply reappears and
+  // they choose to walk into it. He belongs at the door in the next chapter;
+  // the forest version used to spawn here and vanish, which read as a glitch.
+  caption('[the village is simply there now, lamps in the windows, the road leading in]', 4.4)
+  dread(0.18)
   await N('Do hi raaste hain. Jungle mein ghoomte rahein, ya gaon mein jaayein.', 'There are only two ways. Keep wandering the forest, or go in.', { dur: 4 })
   await T('Kam se kam chhat toh milegi.', 'At least there will be a roof.', { dur: 2.4 })
   L.mirage.auto = false

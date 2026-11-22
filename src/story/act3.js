@@ -80,10 +80,11 @@ export async function ch7(s) {
   un.walkTo(L.refs.uncleSpot.x, L.refs.uncleSpot.z, 1.2)
   await gate(() => H.inside(p.pos.x, p.pos.z), () => snapTo(L.refs.doorIn.x, L.refs.doorIn.z), 0, [L.refs.doorIn.x, L.refs.doorIn.z, 'Ghar ke andar chalo · Go inside'])
   await wait(0.5)
+  un.pose('sit') // the uncle lowers himself into his chair before the talk
   ui.titleCard('CHAPTER 8', 'Ghar ke andar', '3:30 AM', 3)
   G.clockRate = 5
   const dg = spawn('daughter', L.refs.daughterSpot.x, L.refs.daughterSpot.z, Math.PI * 0.7)
-  c.mode = 'hold'; c.holdPos = { x: L.refs.sit1.x, z: L.refs.sit1.z }
+  c.mode = 'hold'; c.holdPos = { x: L.refs.sit1.x, z: L.refs.sit1.z }; c.pose('sit'); G.sit(true)
   un.face(p.pos)
   await wait(2.4)
   p.canMove = false
@@ -104,7 +105,7 @@ export async function ch7(s) {
   g1.position.set(L.refs.tray.x - 0.08, L.refs.tray.y, L.refs.tray.z); g2.position.set(L.refs.tray.x + 0.1, L.refs.tray.y, L.refs.tray.z + 0.04)
   L.group.add(g1, g2)
   p.canMove = true
-  dg.face(null)
+  dg.face(null); dg.pose('sit') // she sits at her father's feet with the tray
   ui.toast('E — gilaas uthao', 4)
   await use(L.refs.tray, 'Sharbat lo', { r: 3.2, cone: -1 })
   g2.visible = false
@@ -147,6 +148,8 @@ export async function ch7(s) {
   await say('Beti', 'Jaldi aana.', 'Come back soon.', { pos: dg.pos, dur: 2 })
   await N('Kya?', 'What?', { dur: 1.2 })
   await say('Beti', 'Kuch nahi.', 'Nothing.', { pos: dg.pos, dur: 1.6 })
+  dg.pose('stand'); dg.walkTo(L.refs.daughterSpot.x - 2, L.refs.daughterSpot.z - 4, 1.2) // slips back into the room
+  G.sit(false)
   p.canMove = true
   await wait(1.2)
   await endScene(1.8)

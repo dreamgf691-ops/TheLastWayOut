@@ -161,8 +161,8 @@ export async function ch1(s) {
   // optional stops along the road (get off with B, then E)
   let busy = false; const done = new Set(); let lunch = false
   const act = (id, pos, label, fn, r = 9) => G.addInteract({ pos, label, r, cone: -1, key: 'E', once: false, enabled: () => !busy && !done.has(id), onUse: () => {
-    if (busy || done.has(id)) return; busy = true; const pp = G.player; pp.canMove = false
-    ;(async () => { try { await fn(); done.add(id) } finally { busy = false; pp.canMove = true } })().catch(e => { if (e !== 'abort') console.error(e) })
+    if (busy || done.has(id)) return; busy = true; G._eventBusy = true; const pp = G.player; pp.canMove = false
+    ;(async () => { try { await fn(); done.add(id) } finally { busy = false; G._eventBusy = false; if (!G.eventBusy()) pp.canMove = true } })().catch(e => { if (e !== 'abort') console.error(e) })
   } })
   act('selfie', L.refs.jam, 'Selfie lo (jam mein)', async () => {
     const cam = makeCamera(); c.P.hold(cam, 1, [0, -0.3, 0.14]); c.pose('photo')

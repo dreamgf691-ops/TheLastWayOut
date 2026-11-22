@@ -20,12 +20,12 @@ export async function ch2(s) {
   const FP = L.refs.firePit, bike = L.refs.bikePos, sc = G.scooter
   // the crew
   const arunab = spawn('arunab', -2.6, 58.4, 1.4), karan = spawn('karan', 2.8, 64.4, 3.6), aman = spawn('aman', 5.2, 62.0, 4.4), rohan = spawn('rohan', -1.2, 65.6, 0.3)
-  arunab.pose('sit'); karan.pose('sit'); rohan.pose('sit')
+  arunab.pose('sit'); karan.pose('sit'); rohan.pose('sit'); aman.pose('sit') // all four crew sit, as in the script
   // two visitors wait by their bikes on the approach — the camp is already
   // occupied before the player takes the last few steps into the clearing
   const biker1 = spawn('farmer', -7.6, 46, 1.1), biker2 = spawn('chaiwala', 7.2, 50, -0.7)
   biker1.pose('stand'); biker2.pose('stand')
-  G.addInteract({ pos: biker1.pos, label: 'Bike wale se baat karo · Talk to the biker', r: 2.8, cone: -1, once: false,
+  const bikerStation = G.addInteract({ pos: biker1.pos, label: 'Bike wale se baat karo · Talk to the biker', r: 2.8, cone: -1, once: false,
     onUse: () => ui.say('Biker', 'Camp thoda aage hai. Shaam se pehle wapas aa jaana.', 'The camp is just ahead. Get back before evening.', { pos: biker1.pos }) })
   compHold(-3, 8); c.mode = 'follow'
   await startScene(1.2)
@@ -41,7 +41,7 @@ export async function ch2(s) {
   await N('Bike yahin, raaste se hata kar. Ab wapas trail par.', 'Bike is here, well off the track. Back to the trail now.', { dur: 3.4 })
   ui.objective('B se utro · Dismount (B)')
   await gate(() => G.player.mode !== 'ride', () => {}, 0)
-  caption('[Walking back to the earth track. The bike stays hidden in the trees behind you.]', 4)
+  caption('[Walking back to the earth track. The bike stays in plain sight under the sal tree, beside the others.]', 4)
   await gate(() => G.distToPlayer(4, 10) < 6, () => snapTo(4, 10), 0, [4, 10, 'Wapas trail par · Back to the track'])
   caption('[The trail bends between the trunks. A motorbike hums somewhere ahead, then voices.]', 5)
   await N('Sun raha hai? Koi hai.', 'Can you hear that? Someone is here.', { dur: 2.6 })
@@ -91,8 +91,8 @@ export async function ch2(s) {
   const done = new Set(); let busy = false
   const act = (id, pos, label, fn, r = 2.6) => G.addInteract({ pos, label, r, cone: -1, key: 'E', once: false, enabled: () => !busy && !done.has(id), onUse: () => {
     if (busy || done.has(id)) return
-    busy = true; p.canMove = false
-    ;(async () => { try { await fn(); done.add(id) } finally { busy = false; p.canMove = true } })().catch(e => { if (e !== 'abort') console.error(e) })
+    busy = true; G._eventBusy = true; p.canMove = false
+    ;(async () => { try { await fn(); done.add(id) } finally { busy = false; G._eventBusy = false; if (!G.eventBusy()) p.canMove = true } })().catch(e => { if (e !== 'abort') console.error(e) })
   } })
   act('arunab', arunab.pos, 'Arunab se poochho: raat mein kaise bachein?', async () => {
     await N('Uncle, agar andhera ho jaye toh kaise bachein?', 'Uncle, how do we stay safe if it gets dark?', { dur: 3 })
@@ -113,11 +113,13 @@ export async function ch2(s) {
     // Only an in-world cinematic: everyone turns to the buzz and poses, then
     // one shutter click. Nothing is captured from the real device.
     const crowd = [arunab, karan, aman, rohan, c].filter(Boolean)
+    const beforePose = new Map(crowd.map(a => [a, a.P && a.P.pose]))
     for (const a of crowd) { a.look({ x: aman.pos.x, y: 7, z: aman.pos.z }); a.face(aman.pos); a.pose('photo') }
     await wait(1.4)
     audio.click(); G.photos++; ui.toast('Group photo li gayi [ic:camera] · Group photo taken', 3)
     await wait(1.2)
-    for (const a of crowd) a.pose('stand')
+    // Put everyone back the way they were — the crew were sitting, not standing.
+    for (const a of crowd) { a.pose(beforePose.get(a) || 'sit'); a.look(null); a.face(null) }
   })
   act('rohan', rohan.pos, 'Rohan se baat karo', async () => {
     await wait(0.4)
@@ -188,15 +190,33 @@ export async function ch2(s) {
   await K('Chalo bhai log, hum nikalte hain. Raasta lamba hai.', 'Right, we are off. It is a long way.', { dur: 3 })
   await M('Tum log bhi jaldi niklo, yaar.', 'You two leave soon as well.', { dur: 2.2 })
   setTime(17.17, 0, false, true)
-  for (const a of [karan, aman, rohan]) { a.pose('stand'); a.walkTo(0, 14, 1.9); await wait(1.4) }
+  // Leave one by one as the script blocks it: Karan waves from his bike,
+  // Aman has already called back, Rohan pauses once at the tree line.
+  karan.pose('stand'); karan.face(p.pos); karan.pose('wave'); await wait(1.0)
+  karan.pose('stand'); karan.walkTo(0, 14, 1.9)
+  aman.pose('stand'); aman.walkTo(0, 14, 1.9)
+  await wait(1.4)
+  rohan.pose('stand'); rohan.walkTo(-6, 24, 1.8)
   caption('[Karan waves from the track, still humming that half-remembered tune. Rohan looks once more at the bamboo, then goes]', 5)
-  await wait(4.2)
+  await G.until(() => Math.hypot(rohan.pos.x + 6, rohan.pos.z - 24) < 1.4, 6)
+  rohan.stop()
+  rohan.face({ x: -20, z: 40 }); rohan.look({ x: -20, y: 1.4, z: 40 }); await wait(1.6)
+  rohan.look(null); rohan.walkTo(0, 14, 1.9)
+  await wait(2.6)
   setTime(17.42, 0, false, true)
   await A('Yaad hai na? Shaam se pehle.', 'You remember? Before evening.', { dur: 2.4 })
   await T('Haan uncle. Bas aag bujha ke nikalte hain.', 'Yes, uncle. We will put the fire out and leave.', { dur: 3 })
   arunab.pose('stand'); arunab.walkTo(0, 14, 1.6)
-  await wait(5)
+  // Let them actually walk out of the clearing before removing them; the old
+  // version deleted them after 5 s, mid-stride, in full view of the player.
+  await G.until(() => [arunab, karan, aman, rohan].every(a => Math.hypot(a.pos.x, a.pos.z - 14) < 3), 26)
+  if (audio.passBy && audio.ctx) {
+    for (const a of [karan, aman, arunab]) audio.passBy({ x: a.pos.x, y: 1, z: a.pos.z }, { x: a.pos.x, y: 1, z: a.pos.z - 90 }, 4)
+  }
   for (const a of [arunab, karan, aman, rohan]) G.removeActor(a)
+  // The visitors by the approach leave with them — the clearing is empty.
+  if (bikerStation) { const i = G.interacts.indexOf(bikerStation); if (i >= 0) G.interacts.splice(i, 1) }
+  for (const a of [biker1, biker2]) G.removeActor(a)
   caption('[the engines fade down the track. The clearing is empty for the first time all day. Somewhere behind the bench, unseen, one dry leaf drops]', 6)
   // a slow curved drift back toward the empty bench — the warmth is gone
   try {
@@ -297,10 +317,9 @@ async function loopScene(L, c, p, s) {
   await N('Matlab... ya toh ye humein bike tak le jayega, ya bike ki jagah le jayega.', 'Either it leads us to the bike... or to wherever the bike is meant to be.', { dur: 4.6 })
   await T('Bhai, ye options kaun deta hai?', 'Who gives these options?', { dur: 2.2 })
   await N('Koi nahi. Aur koi doosra option bhi nahi hai.', 'Nobody. And there is no other option.', { dur: 3 })
-  // The sound leads away from the clearing: the bike is not where they left
-  // it. It waits deeper in the forest, where the footsteps finally stop.
+  // The bike never moves — it stays visible under the sal tree. It is the
+  // PATH that refuses to reach it. The footsteps lead away into the forest.
   const deep = { x: -34, z: 104 }
-  if (G.scooter) { G.scooter.place(deep.x, deep.z, 0.6); G.scooter.park() }
   ui.objective('Awaaz ke peeche, dheere dheere · Follow the footsteps, slowly'); ui.toast('Daudo mat. Awaaz ke peeche chalo', 5)
   baseGoalTo(new THREE.Vector3(deep.x, 1, deep.z), 'Bike andar jungle mein · Bike deeper in the forest')
   caption('[the sal tree and the clearing are behind them. The bike stands alone under a dark canopy]', 6)

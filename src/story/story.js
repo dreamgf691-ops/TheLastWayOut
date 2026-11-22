@@ -39,8 +39,11 @@ export async function play(idx, { onEnd }) {
       const c = CHAPTERS[i]
       if (c.branch && c.branch !== s.branch) continue
       if (my !== token) return
-      G._streamArmed = LEVEL_OF[i + 1] || null
       s.idx = i; await c.run(s)
+      // Arm the NEXT chapter only after this one finishes. Arming before the
+      // chapter ran meant its own load() cleared the flag, so ch1 -> ch2 fell
+      // back to a hard load and teleported the player to the camp spawn.
+      G._streamArmed = LEVEL_OF[i + 1] || null
     }
   } catch (e) { if (e !== 'abort') throw e }
 }

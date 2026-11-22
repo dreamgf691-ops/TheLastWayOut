@@ -81,8 +81,10 @@ export function build(G, opts = {}) {
   // When streamed in from the road the player is still riding; the scooter is
   // carried in world space and the story parks it at this spot. Only a direct
   // chapter-2 start needs a bike created here.
-  L.refs.bikePos = new THREE.Vector3(18, 0.8, 12)
-  if (!G.scooter) G.addScooter(L, 3, 22, 0)
+  // The script keeps the bike in plain sight under the sal tree beside the
+  // crew's bikes. The old hidden parking bay made the later loop a cheap trick.
+  L.refs.bikePos = new THREE.Vector3(36, 0.8, 92)
+  if (!G.scooter) G.addScooter(L, 36, 92, 0.5)
   L.spawn = { x: 0, z: -20, yaw: 0 }
   L.surface = (x, z) => (Math.hypot(x, z - 62) < 15 ? 'dirt' : 'grass')
   L.ambient = (S) => { const d = G.env.name === 'day' || G.env.name === 'evening'; S.birds = d ? 0.8 : 0; S.insects = d ? 0.3 : 0.9 }

@@ -22,7 +22,9 @@ export const reveal = (...ids) => ids.forEach(id => unlock(id))
 
 export async function load(name, opts = {}, comp = { x: 0, z: 0, outfit: 'nishant' }) {
   ui.show('hud', true)
-  const stream = G._streamArmed === name
+  // Only stream when there is a different, already-built level to stream from.
+  // A chapter started directly from the menu has no old world and must hard-load.
+  const stream = G._streamArmed === name && !!G.level && G.level.name !== name
   if (stream && G.level && G.level.name === name) { G._streamArmed = null; G._streamed = true; return G.level }
   const L = await G.loadLevel(name, stream ? { ...opts, stream: true } : opts)
   G._streamArmed = null
