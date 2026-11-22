@@ -1,0 +1,127 @@
+// Swappable, graphics-tiered model slots. Each slot ("bike", "car", "truck", "sofa", "table") has a
+// low / med / high GLB in public/models/ (made by tools/models/convert.mjs, or your own: forward = +Z,
+// metres, origin at the bottom centre). Low graphics loads the cheapest variant; High/Ultra the finest.
+// If a slot, tier or file is missing or fails to load, the PROCEDURAL model is used instead, so a bad
+// file can never break the game.
+//
+// Switches: public/models/manifest.json  { slots: { bike: { file, enabled, variants } } }
+//           ?models=off  (URL)  |  localStorage tlwo_models = "off"
+// Variants: make(slot, { color, tier }) recolours the `paint` part; other parts keep their role material.
+//           G.setGfx() calls setTier() + refresh(), so geometry swaps live without a level rebuild.
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { markShared } from '../core/resources.js'
+import { MODEL_TIERS, modelTier } from '../core/quality.js'
+
+const state = { loaded: new Map(), manifest: null, promise: null, off: false, errors: [], tier: 'med' }
+const roleMats = new Map(), paintMats = new Map()
+
+// Flat, cheap materials. `paint` is the colour-variant part (body paint, dress, skin ...).
+function roleMaterial(role, src) {
+  let m = roleMats.get(role)
+  if (!m) { m = markShared(new THREE.MeshStandardMaterial({ color: src.color.clone(), roughness: src.roughness, metalness: src.metalness })); roleMats.set(role, m) }
+  return m
+}
+function paintMaterial(color, src) {
+  const key = String(new THREE.Color(color).getHexString())
+  let m = paintMats.get(key)
+  if (!m) { m = markShared(new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: src ? src.roughness : 0.4, metalness: src ? src.metalness : 0.3 })); paintMats.set(key, m) }
+  return m
+}
+
+function switchedOff() {
+  try { if (new URLSearchParams(location.search).get('models') === 'off') return true } catch (e) {}
+  try { if (localStorage.getItem('tlwo_models') === 'off') return true } catch (e) {}
+  return false
+}
+
+function groupFrom(slot, parts, size, color) {
+  const g = new THREE.Group(); g.name = 'model:' + slot
+  for (const p of parts) {
+    const mat = p.role === 'paint' && color ? paintMaterial(color, p.src) : roleMaterial(p.role, p.src)
+    const m = new THREE.Mesh(p.geometry, mat); m.castShadow = true; m.receiveShadow = true; m.userData.role = p.role; g.add(m)
+  }
+  g.userData.modelSlot = slot; g.userData.modelSize = size
+  return g
+}
+
+export const assets = {
+  state,
+  // Load the manifest and every enabled slot/tier once. Never throws; failures are recorded in state.errors.
+  preload() {
+    if (state.promise) return state.promise
+    state.off = switchedOff()
+    state.promise = (async () => {
+      if (state.off) return
+      let man
+      try { const r = await fetch('./models/manifest.json'); if (!r.ok) return; man = await r.json() } catch (e) { return }
+      state.manifest = man
+      const loader = new GLTFLoader()
+      await Promise.all(Object.entries(man.slots || {}).map(async ([slot, def]) => {
+        if (!def || def.enabled === false) return
+        // Old manifests have a single `file`; treat it as every tier. New ones
+        // list `variants`. Missing tiers simply fall back to the next best one.
+        const files = def.variants && Object.keys(def.variants).length
+          ? def.variants
+          : Object.fromEntries(MODEL_TIERS.map(t => [t, { file: def.file }]))
+        const tiers = {}
+        await Promise.all(Object.entries(files).map(async ([tier, v]) => {
+          if (!MODEL_TIERS.includes(tier) || !v || !v.file) return
+          try {
+            const r = await fetch('./models/' + v.file); if (!r.ok) throw new Error('HTTP ' + r.status)
+            const buf = await r.arrayBuffer()
+            const gltf = await new Promise((res, rej) => loader.parse(buf, '', res, rej))
+            const root = gltf.scene.children[0] || gltf.scene
+            const parts = []
+            root.traverse(o => {
+              if (!o.isMesh) return
+              const role = (Array.isArray(o.material) ? o.material[0] : o.material).name || 'dark'
+              markShared(o.geometry)
+              parts.push({ geometry: o.geometry, role, src: Array.isArray(o.material) ? o.material[0] : o.material })
+            })
+            if (parts.length) tiers[tier] = { parts, size: v.size || def.size || null }
+          } catch (e) { state.errors.push(`${slot}/${tier}: ${e.message}`); console.warn(`model slot "${slot}" (${tier}) not loaded, using the fallback:`, e.message) }
+        }))
+        if (Object.keys(tiers).length) state.loaded.set(slot, { tiers, size: def.size || null })
+      }))
+    })()
+    return state.promise
+  },
+  has(slot) { return !state.off && state.loaded.has(slot) },
+  setTier(tier) {
+    const t = MODEL_TIERS.includes(tier) ? tier : 'high'
+    if (t === state.tier) return false
+    state.tier = t; return true
+  },
+  tierFor(preset) { return modelTier(preset) },
+  // A fresh Group per call (geometry and materials are shared, so many instances are nearly free).
+  make(slot, o = {}) {
+    const def = state.loaded.get(slot); if (!def) return null
+    const want = o.tier || state.tier
+    const t = def.tiers[want] ? want : MODEL_TIERS.find(x => def.tiers[x])
+    if (!t) return null
+    return groupFrom(slot, def.tiers[t].parts, def.tiers[t].size || def.size, o.color)
+  },
+  // Swap the geometry of every live model instance after a graphics change.
+  // Materials/roles are identical across tiers, so only geometry changes (no
+  // shader recompile). Groups already merged into a level's static batch have
+  // no meshes of their own and keep their tier until the next level build.
+  refresh(root) {
+    if (!root || state.off) return 0
+    let n = 0
+    root.traverse(o => {
+      const slot = o.userData && o.userData.modelSlot
+      if (!slot) return
+      const def = state.loaded.get(slot); if (!def) return
+      const t = def.tiers[state.tier] ? state.tier : MODEL_TIERS.find(x => def.tiers[x])
+      if (!t) return
+      const parts = def.tiers[t].parts
+      const meshes = o.children.filter(c => c.isMesh)
+      if (!meshes.length || meshes.length !== parts.length) return
+      for (let i = 0; i < meshes.length; i++) meshes[i].geometry = parts[i].geometry
+      o.userData.modelTier = t
+      n++
+    })
+    return n
+  }
+}

@@ -1,0 +1,141 @@
+# 3D model inventory, graphics tiers, rigs and mouse default
+
+## Source folders (`models/`)
+
+Everything was renamed to simple camelCase names. `tools/models/slots.json` maps sources to game
+slots; `tools/models/convert.mjs` decimates each into tiny flat-PBR GLBs in `public/models/<tier>/`.
+At runtime `src/world/assets.js` loads them and `src/world/build.js` swaps them in for the procedural
+model — **if a file is missing or fails, the procedural model is used instead**, so a bad file can
+never break the game.
+
+| Slot | Source in `models/` | Source tris | Used for |
+|---|---|---:|---|
+| `bike` | `motorcycle/motorcycle.blend` → `converted/bike/bike.obj` | 26,588 | parked / prop / traffic bikes (richer moto1 model; old `bike/` source is now `bikeSimple`) |
+| `car` | `car/car.obj` (+ `.mtl`, `.fbx`, `.3ds`, `.c4d`, `carUnpainted.*`) | 11,786 | cars |
+| `truck` | `truck/truck.obj` (+ `.mtl`, `truckQuad.*`, `preview.png`) | 34,904 | trucks |
+| `sofa` | `sofa/sofa.obj` (+ `.blend`, `.3ds`, `sofaAlt.fbx`, previews) | 1,732 | sofas |
+| `table` | `table/table.fbx` | 2,918 | tables |
+| `helmet` | `helmet/helmet.blend` → `converted/helmet/helmet.obj` | 255,888 | Arai RX7GP: rack, bike, worn on head, in hands |
+| `lighter` | `lighter/lighter.blend` → `converted/lighter/lighter.obj` | 179,500 | BIC lighter beside every fire pit |
+| `tyre` | `wheel.blend` → `converted/tyre/tyre.obj` | 27,284 | puncture shop + petrol service bay |
+| `mug` | `teaMug/teaMug.blend` → `converted/mug/mug.obj` | 59,328 | tea stop bench |
+| `cow` | `cows.blend` → `converted/cow/cow.obj` | 17,554 | village + home street cows |
+| `dog` | `dog/dog.blend` → `converted/dog/dog.obj` | 2,836 | street dogs in home / road / village |
+| `key` | `motorbikeKey.usdz` → `converted/key/key.obj` | 1,048 | scooter key: hand, hook, ignition, pocket |
+
+`.blend` / `.usdz` sources are exported to OBJ once with
+`blender --background --python tools/models/export_blend.py` (portable Blender, no system install
+needed). The rideable **scooter stays procedural** (`motorbike(..., riding=true)`) because it needs
+spinning wheels, a steering fork and a key attachment; only its *key* is the imported model.
+
+Extra slots added from the same sources:
+
+| Slot | Source | Used for |
+|---|---|---|
+| `tv` | `philipsMonitor/monitor.fbx` | living-room TV in the home (replaces `tvSet()`) |
+| `street` | `street/street.obj` | flat bitumen strips on the road near the petrol forecourt |
+| `carAlt` | `carAlt/carAlt.blend` | SUV traffic variant (`vehicle({kind:'car',variant:'suv'})`) |
+| `carUnpainted` | `car/carUnpainted.obj` | hatch traffic variant (`variant:'hatch'`) |
+| `bikeSimple` | `bike/bike.obj` | every other parked crew bike at the campsite |
+| `sofaAlt` | `sofa/sofaAlt.fbx` | living-room sofa in the home |
+
+Traffic cars/trucks now use the imported GLBs in `src/world/variety.js`; bikes stay procedural while
+ridden (spinning wheels + rider seat) but use `bikeSimple` when parked at camp.
+
+The only unused 3D source left is `laptop/laptop.dxf` (a low-poly laptop with texture JPGs) — DXF
+needs an extra conversion step because Blender 4.2 here has no DXF importer. The loose archives
+(`bike.zip`, `car.rar`, `motorcycle.zip`, …) are duplicates of the extracted sources.
+
+## Graphics tiers — low poly at Low, detail at High
+
+`convert.mjs` writes **`public/models/<tier>/<slot>.glb`** for `low`, `med`, `high`. Budgets come from
+`slots.json` → `_lod` (0.24 / 0.52 / 0.9 of each slot's `tris`). Measured totals across all eighteen slots:
+**8,760 tris (Low) / 13,898 (Med) / 21,469 (High)**. Per slot:
+
+| Slot | Low | Med | High |
+|---|---:|---:|---:|
+| bike (moto1) | 2,961 | 4,856 | 7,534 |
+| car | 1,081 | 1,271 | 1,694 |
+| truck | 530 | 878 | 996 |
+| sofa | 165 | 349 | 574 |
+| table | 114 | 236 | 432 |
+| helmet | 400 | 783 | 1,345 |
+| lighter | 104 | 168 | 265 |
+| tyre | 166 | 257 | 627 |
+| mug | 100 | 213 | 377 |
+| cow | 216 | 468 | 810 |
+| dog | 120 | 260 | 449 |
+| key | 39 | 62 | 176 |
+| tv | 216 | 467 | 792 |
+| street | 12 | 12 | 12 |
+| carAlt | 456 | 859 | 1,469 |
+| carUnpainted | 1,081 | 1,264 | 1,700 |
+| bikeSimple | 817 | 1,159 | 1,612 |
+| sofaAlt | 182 | 336 | 605 |
+
+`public/models/README.md` documents the folder layout; `public/models/low|med|high/<slot>.glb` is the
+quality separation.
+
+`G.setGfx()` resolves the preset (`low` / `med` / `high` / `ultra` → `modelTier()` in
+`src/core/quality.js`), calls `assets.setTier()` then `assets.refresh(G.scene)`, swapping geometry
+**in place** — no shader recompile, no level reload. Ultra reuses High. Missing tiers fall back to
+the next best one; `?models=off` or `tlwo_models = "off"` uses procedural models everywhere.
+
+### Quality optimisation
+
+Decimation now welds and clusters by **position + normal direction**. Hard edges and thin panels
+cannot be collapsed into a neighbouring face pointing another way, so silhouettes and shading stay
+close to the source at a lower triangle count. A second, position-only pass is used only when the
+normal-aware pass cannot reach the budget, so a dense mesh never silently blows the tri budget.
+
+Regenerate with `bun tools/models/convert.mjs` (optionally pass slot names). To use your own model,
+replace the matching `.glb` or edit `public/models/manifest.json`.
+
+## Rigs
+
+Most exported sources (OBJ / FBX / 3DS) have **no rig**: 0 skinned meshes, 0 bones, 0 animation clips.
+Two `.blend` sources **do** have real armatures: `cows.blend` (10 cow variants, 36 bones each) and
+`dog/dog.blend` (47 bones, jack russell). Neither has animation actions. `tools/models/export_blend.py`
+**bakes the armature modifiers into the rest pose** and exports one static low-poly mesh per slot,
+because the converter emits static GLBs, not skinned ones. The converter still detects skinned meshes
+/ bones / morph targets and reports `RIG DETECTED (baked static)` plus a `rig: true` manifest flag if
+one ever reaches it. No animation is available from these files, so a static baked pose is the honest
+result — the animals in this game are static anyway.
+
+Characters use the real procedural joint rig in `src/world/humanRig.js` with NEAR / MID / FAR LOD,
+driven by `src/world/lod.js`. That is the rig used by the player, companion and every NPC.
+
+## Mouse default
+
+`mouselook` defaults to `auto` — **free look: move the mouse, no button held** (pointer lock). A
+one-time migration in `src/main.js` pulls old `drag` / `right` / invalid saves back to that default;
+afterwards the player's choice is respected. `right` (right-click + hold, cursor visible) and `drag`
+(left-click + hold) remain selectable in Settings → Controls.
+
+## Visual polish (bike, furniture, people)
+
+- **Playable scooter** (`motorbikeProcedural` in `build.js`): sculpted tank with filler cap, stepped
+  rider + pillion saddle with stitching, spoked wheels with tread blocks and brake discs, raked fork,
+  curved mudguard/fairing, a real handlebar (clamp, bent tubes, grips, levers, switch pods, two dials,
+  mirrors), a finned engine, exhaust with muffler and chain case. The static wheels are tagged
+  `staticWheel` so `Scooter` hides them and substitutes its own spinning physics wheels (also given
+  tread, spokes and discs).
+- **Sofa**: rounded seat/back cushions, armrests and piping are added on top of the imported GLB.
+- **TV**: the flat monitor GLB now has a bezel, a curved rear housing, a neck and a base.
+- **Wall key**: moved onto the inner face of the `x=5` partition (`x=4.87`) and scaled up; the
+  ignition key on the bike sits on the right switch pod so the start/stop animation reads clearly.
+- **Ride camera**: free-look pitch widened to `[-1.15, 0.7]` so you can look down at the road/bike.
+- **Bookcases**: open side panels, thin back, real shelf boards, and books resting on every shelf
+  with visible cream page edges (previously a solid slab with floating books).
+- **Kitchen**: tiled backsplash, loft cabinets with handles, a chimney hood, a fridge, utensils and
+  a plate added around the existing counter and chulha.
+- **People** (`humanRig.js`, near LOD only): eyebrow lines, eye whites with pupils over the painted
+  face, and sleeve cuffs.
+
+## Startup stall in the morning bed scene
+
+Character rigs are created **after** the level's shader precompile (companion in `load()` →
+`spawnCompanion()`, mother in `ch1`), so their material programs compiled lazily on first appearance
+— the 0.4–1.2 s freezes in the opening bed scene. `precompile()` in `src/game.js` now also warms one
+cached human rig (plus helmet) in parallel with the level compile, behind the loading screen. No
+gameplay/timing change. See `docs/PERFORMANCE.md`.

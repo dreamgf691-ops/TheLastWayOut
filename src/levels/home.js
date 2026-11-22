@@ -1,7 +1,7 @@
 // Home + street. opts.night: Ending A homecoming (family is up, tiffin on the table)
 import * as THREE from 'three'
 import { withPBR } from '../world/pbr.js'
-import { Level, buildHouse, sofa, table, chair, stool, charpai, tvSet, shelf, rack as bookRack, cupboard, laptop, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph } from '../world/build.js'
+import { Level, buildHouse, sofa, sofaAlt, table, chair, stool, charpai, tvSet, shelf, rack as bookRack, cupboard, laptop, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph } from '../world/build.js'
 import { makeTiffin, makeSteelGlass } from '../world/people.js'
 import { makePhone } from '../world/props.js'
 import { tex } from '../world/textures.js'
@@ -46,7 +46,7 @@ export function populateHome(G, L, night, o = {}) {
   fan(L, house.group, 0, 2.95, 0.5)
   // furniture (house-local x lateral, z depth; +z = door side)
   // Family room: big pieces against the walls, not stranded in the middle.
-  furnish(sofa(), 2.4, -6.45, 0, 0, 0.95, 0.45)                       // back wall
+  furnish(sofaAlt(), 2.4, -6.45, 0, 0, 0.95, 0.45)                    // back wall (imported alternate sofa)
   const tvStand = table(1.2, 0.45, 0.55); furnish(tvStand, 3.8, -0.42, 0, Math.PI, 0.6, 0.25)
   const tv = tvSet(!night); house.place(tv, 3.8, -0.42, 0.55, Math.PI) // cross wall, facing the sofa
   furnish(table(1.1, 0.7, 0.45), 2.2, -4.2, 0, 0, 0.55, 0.35)         // low coffee table
@@ -92,7 +92,9 @@ export function populateHome(G, L, night, o = {}) {
   const mt = matka(); furnish(mt, -4.4, 3.2, 0, 0, 0.24, 0.24)
   const helmetStand = helmetRack()
   furnish(helmetStand, 4.85, 2.6, 0, -Math.PI / 2, 0.3, 0.14) // wall-mounted shelf, no legs
-  const hook = keyHook(); house.place(hook, 4.38, 1.1, 1.45, -Math.PI / 2); L.refs.keyHook = house.local(4.3, 1.45, 1.1)
+  // x=4.87 is the inner face of the x=5 partition (wall thickness 0.22), so the
+  // plank actually touches the wall instead of hanging half a metre in the room.
+  const hook = keyHook(); house.place(hook, 4.87, 1.1, 1.5, -Math.PI / 2); L.refs.keyHook = house.local(4.85, 1.5, 1.1)
   L.refs.helmetPos = house.local(4.7, 1.45, 2.6); L.refs.rack = helmetStand
   // phone now starts on the low coffee table by the sofa, not the kitchen table
   L.refs.homeTable = house.local(2.2, 0.75, -4.2)
@@ -178,6 +180,25 @@ export function populateHome(G, L, night, o = {}) {
   bx(L.group, 0.7, 0.16, 0.5, metalM, 13.3, 0.83, -11.55)
   cyl(L.group, 0.025, 0.025, 0.32, metalM, 13.3, 0.95, -11.8, 8)
   bx(L.group, 1.1, 0.7, 0.32, woodM, 15.2, 1.6, -11.8)
+  // Modern finishing: tiled backsplash, loft cabinets with handles, a chimney
+  // over the stove, a fridge, and a few utensils so the kitchen reads as lived in.
+  const tileM = withPBR(new THREE.MeshStandardMaterial({ color: '#e9e4d6', roughness: 0.3, metalness: 0.05 }))
+  bx(L.group, 2.8, 0.95, 0.02, tileM, 14, 0.9, -11.86)
+  for (const x of [13.2, 14.7]) {
+    bx(L.group, 1.3, 0.62, 0.34, woodM, x, 1.95, -11.72)
+    bx(L.group, 1.2, 0.52, 0.02, tileM, x, 2.0, -11.54)
+    bx(L.group, 0.18, 0.02, 0.03, metalM, x + 0.45, 1.98, -11.5)
+  }
+  // chimney hood above the chulha
+  bx(L.group, 1.0, 0.22, 0.8, metalM, 14, 1.75, -8.8)
+  bx(L.group, 0.35, 0.4, 0.35, metalM, 14, 1.97, -8.8)
+  // fridge, with a handle and a small top shelf
+  bx(L.group, 0.7, 1.7, 0.7, tileM, 16.2, 0, -10.2)
+  bx(L.group, 0.03, 0.5, 0.03, metalM, 15.83, 1.0, -10.0)
+  bx(L.group, 0.7, 0.04, 0.7, metalM, 16.2, 1.7, -10.2)
+  // utensils on the counter
+  for (const x of [13.5, 14.1, 14.7]) { cyl(L.group, 0.09, 0.07, 0.11, metalM, x, 0.96, -11.55, 12); sph(L.group, 0.085, metalM, x, 1.08, -11.55, 1, 0.5, 1) }
+  bx(L.group, 0.32, 0.02, 0.24, tileM, 15.3, 0.96, -11.5) // a plate
   const kc = chulha(); kc.position.set(14, 0, -8.8); L.add(kc)
   // bathroom: sink, tap, mirror and toilet
   bx(L.group, 0.8, 0.45, 0.6, metalM, -14, 0, -11.5)

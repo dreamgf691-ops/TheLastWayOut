@@ -27,7 +27,7 @@ const defaults = {
   master: 0.8, voice: 1, amb: 0.8, sfx: 1, sens: 1, mouselook: 'auto', subs: 'both', caps: true,
   gfx: 'med', antialias: 'auto', presetInAuto: 'med', renderScale: 1, shadows: '', shadowSize: '', foliage: '',
   effects: '', viewDistance: '', anisotropy: '', lightBudget: '', textureQuality: 'high',
-  shake: false, flash: false, vpack: 'original', vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off'
+  shake: false, flash: false, vpack: 'original', vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off', _mouseMigrated: false
 }
 const GFX_LABEL = GFX_LABELS
 // Capability-first recommendation; renderer name is only a hint.
@@ -42,6 +42,10 @@ let S = validateSettings({ ...defaults, ...(() => { try { return JSON.parse(loca
 // One-time migration: old saves had 'context' as the default, which kept the
 // bottom key hints on screen. Players can still re-enable them in Settings.
 if (S.keyaid === 'context' && !S._keyaidMigrated) { S.keyaid = 'off'; S._keyaidMigrated = true }
+// Default mouse is free-look (pointer lock, no button). A one-time migration
+// pulls old click-and-hold saves back to that default; afterwards the player's
+// choice is respected.
+if (!S._mouseMigrated) { S.mouselook = 'auto'; S._mouseMigrated = true }
 let inGame = false, screenStack = [], pausedNow = false
 
 // ---------- screens ----------

@@ -9,16 +9,16 @@ const cyl = (rt, rb, h, seg = 10) => new THREE.CylinderGeometry(rt, rb, h, seg)
 export const OUTFITS = {
   nishan: { skin: '#9a6544', hair: '#14100d', hairStyle: 'short', top: ['#27424a', '#8aa0a6', 'check'], long: true, bottom: '#2a3f66', shoes: '#e8e8e8', h: 1.74, face: { stache: false, beard: 0.1, brow: '#17100b' } },
   nishant: { skin: '#a46d49', hair: '#120d0a', hairStyle: 'short', top: ['#b5532a', '#d9a06a', 'stripe'], long: false, bottom: '#6d6347', shoes: '#2a2a2a', h: 1.77, glasses: true, face: { stache: true, brow: '#17100b' } },
-  uncle: { skin: '#8a5a3b', hair: '#b9b4a8', hairStyle: 'thin', top: ['#e8e0cc', '#e8e0cc', 'plain'], long: true, kurta: true, bottom: '#efe9d8', shoes: '#4a3a2a', h: 1.68, gamchha: true, face: { stache: true, brow: '#8c877c', age: 2, beard: 0.15 }, age: 2 },
+  uncle: {build: 'heavy',  skin: '#8a5a3b', hair: '#b9b4a8', hairStyle: 'thin', top: ['#e8e0cc', '#e8e0cc', 'plain'], long: true, kurta: true, bottom: '#efe9d8', shoes: '#4a3a2a', h: 1.68, gamchha: true, face: { stache: true, brow: '#8c877c', age: 2, beard: 0.15 }, age: 2 },
   daughter: { skin: '#9c6a48', hair: '#0e0a08', hairStyle: 'braids', top: ['#d8a62a', '#b0581e', 'print'], long: true, kurta: true, bottom: '#b0581e', shoes: null, h: 1.2, female: true, bangles: true, face: { male: false, bindi: true, brow: '#120c08' } },
   mother: { skin: '#9a6746', hair: '#171210', hairStyle: 'bun', saree: ['#8b1d2c', '#e0b13a'], top: ['#5a1620', '#8b1d2c', 'plain'], bottom: '#8b1d2c', h: 1.6, female: true, bangles: true, face: { male: false, bindi: true, brow: '#120c08', age: 1 } },
-  chacha: { skin: '#8d5b3b', hair: '#6c6a66', hairStyle: 'short', top: ['#6e8aa0', '#dde3e8', 'stripe'], long: false, bottom: '#35352f', shoes: '#3a2f25', h: 1.7, glasses: true, face: { stache: true, brow: '#4a4844', age: 1 } },
+  chacha: {build: 'slim',  skin: '#8d5b3b', hair: '#6c6a66', hairStyle: 'short', top: ['#6e8aa0', '#dde3e8', 'stripe'], long: false, bottom: '#35352f', shoes: '#3a2f25', h: 1.7, glasses: true, face: { stache: true, brow: '#4a4844', age: 1 } },
   father: { skin: '#8a5838', hair: '#4a4744', hairStyle: 'short', top: ['#cdd5c4', '#cdd5c4', 'plain'], long: false, bottom: '#2a2f3a', shoes: '#3a2f25', h: 1.72, face: { stache: true, brow: '#33302d', age: 1 } },
-  man1: { skin: '#7d4d31', hair: '#d8d2c4', hairStyle: 'turban', top: ['#d9d2bc', '#d9d2bc', 'plain'], long: true, kurta: true, bottom: '#e6dfcb', shoes: '#4a3a2a', h: 1.66, face: { stache: true, brow: '#a6a095', age: 2 }, turban: '#c4572a' },
-  man2: { skin: '#86563a', hair: '#1a1410', hairStyle: 'short', top: ['#4a5d3a', '#a6b190', 'check'], long: true, bottom: '#2f3d6e', lungi: true, shoes: null, h: 1.7, face: { stache: true, brow: '#1a120c', beard: 0.3, age: 1 }, thin: 0.85 },
+  man1: {build: 'heavy',  skin: '#7d4d31', hair: '#d8d2c4', hairStyle: 'turban', top: ['#d9d2bc', '#d9d2bc', 'plain'], long: true, kurta: true, bottom: '#e6dfcb', shoes: '#4a3a2a', h: 1.66, face: { stache: true, brow: '#a6a095', age: 2 }, turban: '#c4572a' },
+  man2: {build: 'slim',  skin: '#86563a', hair: '#1a1410', hairStyle: 'short', top: ['#4a5d3a', '#a6b190', 'check'], long: true, bottom: '#2f3d6e', lungi: true, shoes: null, h: 1.7, face: { stache: true, brow: '#1a120c', beard: 0.3, age: 1 }, thin: 0.85 },
   stranger: { skin: '#8c5a3a', hair: '#17110d', hairStyle: 'short', top: ['#7b6a52', '#d8d0b8', 'check'], long: true, bottom: '#3a3a36', shoes: '#5a4a38', h: 1.7, gamchha: true, face: { stache: true, brow: '#1a120c', age: 1, beard: 0.2 } },
   chaiwala: { skin: '#85553a', hair: '#26201a', hairStyle: 'short', top: ['#b9b2a0', '#b9b2a0', 'plain'], long: false, bottom: '#2b2f4a', shoes: null, h: 1.66, apron: true, gamchha: true, face: { stache: true, brow: '#1a120c', age: 1 } },
-  farmer: { skin: '#7c4b2e', hair: '#d0cabb', hairStyle: 'turban', top: ['#d9d2bc', '#d9d2bc', 'plain'], long: false, bottom: '#e6dfcb', shoes: null, h: 1.62, face: { stache: true, brow: '#a6a095', age: 2 }, turban: '#e9e2d0' },
+  farmer: {build: 'athletic',  skin: '#7c4b2e', hair: '#d0cabb', hairStyle: 'turban', top: ['#d9d2bc', '#d9d2bc', 'plain'], long: false, bottom: '#e6dfcb', shoes: null, h: 1.62, face: { stache: true, brow: '#a6a095', age: 2 }, turban: '#e9e2d0' },
   kid: { skin: '#996444', hair: '#0e0a08', hairStyle: 'short', top: ['#2f6a9a', '#e8e8e8', 'stripe'], long: false, bottom: '#243040', shoes: '#c8c8c8', h: 1.25, face: { brow: '#120c08' } },
   neighbor: { skin: '#946141', hair: '#201a14', hairStyle: 'short', top: ['#8a3a3a', '#d6b8a0', 'check'], long: false, bottom: '#3a3a3a', shoes: '#3a2f25', h: 1.7, face: { stache: true, brow: '#1a120c' } },
   shadow: { skin: '#050505', hair: '#000', hairStyle: 'short', top: ['#050505', '#050505', 'plain'], long: true, bottom: '#050505', shoes: null, h: 1.74, flat: true, face: { brow: '#000' } },
@@ -26,7 +26,7 @@ export const OUTFITS = {
   karan: { skin: '#a06a46', hair: '#120d0a', hairStyle: 'short', top: ['#222426', '#46494c', 'plain'], long: false, bottom: '#3a4a6a', shoes: '#c8c8c8', h: 1.76, face: { stache: false, beard: 0.1, brow: '#17100b' } },
   aman: { skin: '#9a6544', hair: '#14100d', hairStyle: 'short', top: ['#b04a2a', '#e0b090', 'stripe'], long: false, bottom: '#4a4a3a', shoes: '#2a2a2a', h: 1.72, glasses: true, face: { stache: false, brow: '#17100b' } },
   rohan: { skin: '#a46d49', hair: '#0e0a08', hairStyle: 'short', top: ['#2f6a9a', '#e8e8e8', 'stripe'], long: false, bottom: '#243040', shoes: '#c8c8c8', h: 1.62, face: { brow: '#120c08' } },
-  tall: { skin: '#a8a094', hair: '#0a0a0a', hairStyle: 'thin', top: ['#3a3630', '#2a2724', 'plain'], long: true, bottom: '#2d2a26', shoes: null, h: 2.55, thin: 0.52, tallFace: true }
+  tall: {build: 'slim',  skin: '#a8a094', hair: '#0a0a0a', hairStyle: 'thin', top: ['#3a3630', '#2a2724', 'plain'], long: true, bottom: '#2d2a26', shoes: null, h: 2.55, thin: 0.52, tallFace: true }
 }
 
 

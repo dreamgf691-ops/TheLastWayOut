@@ -164,7 +164,12 @@ export function buildHuman(o = {}) {
   const age = o.age || 'adult'
   const h = o.h || ({ child: 1.15, teen: 1.55, adult: 1.72, elder: 1.63 }[age] || 1.7)
   const s = h / 1.72
-  const fat = o.fat || (age === 'elder' ? 1.05 : 1)
+  let fat = o.fat || (age === 'elder' ? 1.05 : 1)
+  // Body types: a real spread of builds, not one scaled mannequin.
+  const build = o.build || 'regular'
+  if (build === 'heavy') fat = Math.max(fat, 1.16)
+  if (build === 'slim') fat = Math.min(fat, 0.88)
+  const limb = build === 'heavy' ? 1.1 : build === 'slim' ? 0.87 : 1
   let skin = o.skin || pick(SKIN)
   const female = !!o.female
   let top = o.top || pick(TOPS), bottom = o.bottom || pick(BOTTOMS)
@@ -238,7 +243,7 @@ export function buildHuman(o = {}) {
   }
 
   // arms: shoulder ball → upper sleeve → forearm → hand
-  const upperLen = 0.29 * s, foreLen = 0.27 * s, armR = 0.043 * s
+  const upperLen = 0.29 * s, foreLen = 0.27 * s, armR = 0.043 * s * limb
   const arms = [], fingers = []
   for (const side of [-1, 1]) {
     const shoulderW = 0.19 * s * fat + 0.018 * s
@@ -260,7 +265,7 @@ export function buildHuman(o = {}) {
   }
 
   // legs: thigh → knee → shin → flattened foot. Hips sit just under the pelvis taper.
-  const thighLen = legL * 0.5, shinLen = legL * 0.5 - 0.06 * s, legR = 0.072 * s
+  const thighLen = legL * 0.5, shinLen = legL * 0.5 - 0.06 * s, legR = 0.072 * s * limb
   const legs = []
   for (const side of [-1, 1]) {
     const thigh = joint(hips, side * 0.095 * s * fat, -0.04 * s)
@@ -330,6 +335,33 @@ export function buildHuman(o = {}) {
       const lace = add(leg.ankle, boxGeo(0.035 * s, 0.005 * s, 0.006 * s), material('#d8d0bc'), 0, -0.01 * s, (0.11 + i * 0.03) * s, 'hi')
       lace.rotation.y = i ? 0.6 : -0.6
     }
+    // An open overshirt over patterned tops: two hanging panels and a hem,
+    // giving the figure a clothing layer instead of one printed cylinder.
+    if (top[2] !== 'plain' && !o.kurta && !o.saree && age !== 'child') {
+      const over = material(o.jacket || '#6a5040', { ...clothOpts })
+      for (const side of [-1, 1]) {
+        const panel = add(chest, boxGeo(0.095 * s, torsoL * 0.82, 0.02 * s), over, side * 0.115 * s, torsoL * 0.5, 0.135 * s, 'hi')
+        panel.rotation.y = -side * 0.15
+      }
+      add(chest, boxGeo(0.42 * s, 0.035 * s, 0.02 * s), over, 0, torsoL * 0.2, 0.133 * s, 'hi')
+    }
+    // Trouser side seams, a daypack for travellers, and a wool scarf for elders.
+    for (const leg of legs) add(leg.thigh, boxGeo(0.006 * s, thighLen * 0.9, 0.006 * s), trimM, legR * 0.95, -thighLen * 0.5, 0, 'hi')
+    if (o.backpack) {
+      const bp = material(o.backpack)
+      add(chest, boxGeo(0.24 * s, 0.3 * s, 0.12 * s), bp, 0, torsoL * 0.55, -0.16 * s, 'hi')
+      for (const side of [-1, 1]) add(chest, boxGeo(0.02 * s, torsoL * 0.8, 0.015 * s), bp, side * 0.1 * s, torsoL * 0.5, 0.09 * s, 'hi')
+    }
+    if (age === 'elder') add(neck, new THREE.TorusGeometry(0.07 * s, 0.02 * s, 6, 14), material('#b8a88c'), 0, 0.02 * s, 0, 'hi').rotation.x = Math.PI / 2
+    // A little more life in the near LOD: eyebrow lines, eye whites with pupils
+    // over the painted face, and a cuff at the end of each sleeve.
+    for (const side of [-1, 1]) {
+      const brow = add(head, boxGeo(headR * 0.3, headR * 0.04, headR * 0.025), hairM, side * headR * 0.34, headR * 1.36, headR * 0.85, 'hi')
+      brow.rotation.z = -side * 0.12
+      add(head, sphereGeo(headR * 0.07), material('#efe9dc'), side * headR * 0.33, headR * 1.15, headR * 0.87, 'hi').scale.set(1.3, 0.72, 0.45)
+      add(head, sphereGeo(headR * 0.032), material('#16110d'), side * headR * 0.33, headR * 1.15, headR * 0.905, 'hi').scale.set(1, 1, 0.55)
+    }
+    for (const a of arms) add(a.elbow, new THREE.TorusGeometry(armR * 0.86, 0.008 * s, 5, 12), shirtM, 0, -foreLen * 0.86, 0, 'hi').rotation.x = Math.PI / 2
     if (female) {
       for (const s2 of [-1, 1]) add(head, new THREE.TorusGeometry(0.012 * s, 0.003 * s, 4, 10), material('#d8a83c', { metalness: 0.6 }), s2 * 0.105 * s, -0.02 * s, 0.01 * s, 'hi')
       add(chest, new THREE.TorusGeometry(0.09 * s, 0.004 * s, 4, 14, Math.PI), material('#d8a83c', { metalness: 0.6 }), 0, torsoL * 0.92, 0.06 * s, 'hi')

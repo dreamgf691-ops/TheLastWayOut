@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { forestLevel, clearing, nightTick, smoothPts, polyLen } from '../world/common.js'
 import { scatterBamboo, makeSiris, makeLog } from '../world/nature.js'
-import { signboard, bx, motorbike } from '../world/build.js'
+import { signboard, bx, cyl, sph, motorbike, bikeSimpleModel, teaStall, stool } from '../world/build.js'
 import { tex } from '../world/textures.js'
 
 
@@ -76,9 +76,38 @@ export function build(G, opts = {}) {
   const wood = new THREE.Group(); for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.9, 7), new THREE.MeshStandardMaterial({ color: '#6a4a2a', roughness: 1 })); m.rotation.z = Math.PI / 2; m.position.set(0, 0.08 + Math.floor(i / 3) * 0.14, (i % 3) * 0.17); wood.add(m) } wood.position.set(3.4, 0, 62.5); L.add(wood)
   const bench = new THREE.Group(); bx(bench, 1.8, 0.07, 0.4, new THREE.MeshStandardMaterial({ color: '#6b4a2a', roughness: 1 }), 0, 0.42, 0); for (const x of [-0.8, 0.8]) bx(bench, 0.07, 0.42, 0.35, new THREE.MeshStandardMaterial({ color: '#4a331c' }), x, 0, 0); bench.position.set(-4.5, 0, 63.5); bench.rotation.y = 1.2; L.add(bench); L.walk.circle(-4.5, 63.5, 0.8); L.refs.bench = new THREE.Vector3(-4.5, 0.5, 63.5)
   for (const [x, z, a] of [[-2.4, 59, 0.4], [2.6, 64.6, 2.4], [-1, 65.5, 1.6]]) { const lg = makeLog(1.2, 0.18); lg.position.set(x, 0.18, z); lg.rotation.y = a; L.add(lg) }
-  // tents
-  const tent = (x, z, ry, col) => { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, side: THREE.DoubleSide }); const c = new THREE.Mesh(new THREE.ConeGeometry(1.9, 1.5, 4), m); c.rotation.y = Math.PI / 4; c.scale.set(1.15, 1, 0.85); c.position.y = 0.75; g.add(c); g.position.set(x, 0, z); g.rotation.y = ry; L.add(g); L.walk.circle(x, z, 1.5) }
+  // Tents: A-frame canvas with ridgepole, end panels, door flap, groundsheet
+  // and guy ropes — they read as places to sleep, not coloured cones.
+  const tent = (x, z, ry, col) => {
+    const g = new THREE.Group()
+    const canvas = new THREE.MeshStandardMaterial({ color: col, roughness: 0.95, side: THREE.DoubleSide })
+    const poleM = new THREE.MeshStandardMaterial({ color: '#70502e', roughness: 1 })
+    const ropeM = new THREE.MeshStandardMaterial({ color: '#cfc3a4', roughness: 1 })
+    for (const s of [-1, 1]) {
+      const roof = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.5), canvas)
+      roof.position.set(0, 1.0, s * 1.05); roof.rotation.x = s * 0.78; g.add(roof)
+      const shape = new THREE.Shape(); shape.moveTo(-1.4, 0); shape.lineTo(1.4, 0); shape.lineTo(0, 1.85); shape.closePath()
+      const end = new THREE.Mesh(new THREE.ShapeGeometry(shape), canvas)
+      end.position.set(s * 1.38, 0, 0); end.rotation.y = Math.PI / 2; g.add(end)
+      // guy rope from the ridge end to a peg in the ground
+      const rope = cyl(g, 0.006, 0.006, 2.1, ropeM, s * 1.7, 0.02, 0, 5); rope.rotation.z = s * 0.85
+    }
+    const ridge = cyl(g, 0.035, 0.035, 2.9, poleM, 0, 1.82, 0, 6); ridge.rotation.z = Math.PI / 2
+    const flap = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.5), canvas); flap.position.set(0, 0.75, 1.12); g.add(flap)
+    const mat = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.0), new THREE.MeshStandardMaterial({ color: '#8a7352', roughness: 1 })); mat.rotation.x = -Math.PI / 2; mat.position.y = 0.02; g.add(mat)
+    g.position.set(x, 0, z); g.rotation.y = ry; L.add(g); L.walk.circle(x, z, 1.8)
+  }
   tent(-11, 55, 0.4, '#c8602a'); tent(-12.5, 67, -0.3, '#3f7a4a'); tent(11, 56, 0.2, '#3a5a9a')
+  tent(-9.5, 72, -0.5, '#b8a24a'); tent(13, 70, 0.35, '#7a4a7a')
+  // A little chai stall at the edge of the clearing, with a vendor and a stool.
+  const stall = teaStall(); stall.position.set(9.5, 0, 66); stall.rotation.y = -Math.PI / 2; L.add(stall)
+  L.walk.circle(9.5, 66, 1.8)
+  const st3 = stool(); st3.position.set(8.4, 0, 66.4); L.add(st3)
+  const vendor = G.addActor('chaiwala'); vendor.place(10.8, 65.6, -1.2); vendor.sfx = false; vendor.collide = true
+  // A couple of other visitors so the camp feels lived in, not a film set.
+  const v1 = G.addActor('man2'); v1.place(-8.4, 61, 0.9); v1.sfx = false; v1.pose('sit')
+  const v2 = G.addActor('kid'); v2.place(-10.2, 58.5, 1.6); v2.sfx = false; v2.pose('stand')
+  const v3 = G.addActor('neighbor'); v3.place(12.4, 60.5, 2.6); v3.sfx = false; v3.pose('sit')
   // the stream, flowing away from the camp downhill to the bamboo
   const st = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 78), new THREE.MeshStandardMaterial({ color: '#5d8394', roughness: 0.08, metalness: 0.6, transparent: true, opacity: 0.82 })); st.rotation.x = -Math.PI / 2; st.rotation.z = 0.58; st.position.set(-26, 0.03, 80); L.add(st); L.refs.stream = new THREE.Vector3(-22, 0.1, 70)
   // the bamboo grove behind the clearing
@@ -87,7 +116,7 @@ export function build(G, opts = {}) {
   // the sal tree (far edge, ~sixty steps away) with other visitors' bikes, and ours
   const sal = makeSiris(1.9); sal.position.set(38, 0, 94); L.add(sal); L.walk.circle(38, 94, 0.7); L.refs.salTree = new THREE.Vector3(38, 0, 94)
   const cols = ['#2a2a2e', '#a37a1d', '#1d4a7a']
-  cols.forEach((c, i) => { const bk = motorbike(c); bk.position.set(33 + i * 1.5, 0, 90 - i * 0.8); bk.rotation.y = 0.5 + i * 0.1; L.add(bk); L.walk.circle(bk.position.x, bk.position.z, 0.7); bk.userData.crew = true; (L.refs.crewBikes = L.refs.crewBikes || []).push(bk) })
+  cols.forEach((c, i) => { const bk = i % 2 ? bikeSimpleModel(c) : motorbike(c); bk.position.set(33 + i * 1.5, 0, 90 - i * 0.8); bk.rotation.y = 0.5 + i * 0.1; L.add(bk); L.walk.circle(bk.position.x, bk.position.z, 0.7); bk.userData.crew = true; (L.refs.crewBikes = L.refs.crewBikes || []).push(bk) })
   // (No parked bikes or visitors on the approach: it stays a quiet forest road; the crew's bikes are at the sal tree.)
   // When streamed in from the road the player is still riding; the scooter is
   // carried in world space and the story parks it at this spot. Only a direct

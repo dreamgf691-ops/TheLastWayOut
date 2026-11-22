@@ -89,3 +89,11 @@ From the village chapter on, title-card times in code run ~6 h off the document'
   Remaining: four short stalls (0.4-1.2 s) in the first ~6 s while the opening scene's characters appear.
 - Crash scene: `caption` was undefined in `core/roam.js`; the helpers' arrival threw every frame and hung the
   game. Fixed, and the pit scene now recovers from faults. Measured: crash scene max frame gap 117 ms.
+
+## Remaining bed-scene stalls (this session)
+- The four 0.4-1.2 s stalls in the first ~6 s were the character rigs: the companion is created in
+  `load() -> spawnCompanion()` and the mother in `ch1`, both AFTER `precompile(L)`, so their shared
+  material programs compiled lazily on first render. `precompile()` now warms one cached human rig
+  (plus helmet) in parallel with the level compile, behind the loading screen. No timing/gameplay change.
+- Models are now tiered (low/med/high GLB per slot) and swapped in place on `G.setGfx()`, so Low really
+  draws fewer triangles. See `docs/MODELS.md` for the measured budgets and source inventory.

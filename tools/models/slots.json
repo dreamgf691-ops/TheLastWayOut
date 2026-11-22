@@ -1,0 +1,313 @@
+{
+  "_about": "Source model -> game slot. roles: first matching regex wins, else defaultRole. Source formats: OBJ/FBX/3DS only (export .blend/.c4d/.dxf to glb/obj first).",
+  "_lod": {
+    "low": 0.24,
+    "med": 0.52,
+    "high": 0.9
+  },
+  "bike": {
+    "file": "converted/bike/bike.obj",
+    "drop": [
+      "^road$"
+    ],
+    "front": "^Front_wheel$",
+    "rear": "^back_wheel$",
+    "length": 1.9,
+    "tris": 8000,
+    "minPart": 60,
+    "caps": [
+      [
+        "wheel",
+        700
+      ]
+    ],
+    "roles": [
+      [
+        "tank|Gas_Tank",
+        "paint"
+      ],
+      [
+        "wheel",
+        "tire"
+      ],
+      [
+        "seat",
+        "seat"
+      ],
+      [
+        "Headlight|light|turnlights",
+        "light"
+      ],
+      [
+        "gauge",
+        "chrome"
+      ],
+      [
+        "engine",
+        "engine"
+      ],
+      [
+        "frame|bumper|shaft|exhaust|steering|mirrors|trademark|water|numberPlate",
+        "chrome"
+      ]
+    ],
+    "defaultRole": "engine",
+    "note": "motorbike (moto1) from motorcycle.blend; 31 named parts, bigger budget and visible materials so no pieces disappear at Low",
+    "floors": [
+      [
+        "tank|seat|Headlight|gauge",
+        180
+      ]
+    ]
+  },
+  "car": {
+    "file": "car/car.obj",
+    "drop": [
+      "^Plane$"
+    ],
+    "length": 4.2,
+    "tris": 1500,
+    "minPart": 20,
+    "roles": [
+      [
+        "^Cube\\.1_2$",
+        "paint"
+      ]
+    ],
+    "defaultRole": "dark"
+  },
+  "truck": {
+    "file": "truck/truck.obj",
+    "front": "Truck_head",
+    "rear": "Truck_body",
+    "length": 8.0,
+    "tris": 1800,
+    "minPart": 16,
+    "caps": [
+      [
+        "^wheels_Circle$",
+        520
+      ],
+      [
+        "^wheel_Circle",
+        120
+      ]
+    ],
+    "roles": [
+      [
+        "Truck_head|Truck_body|Truck_door",
+        "paint"
+      ],
+      [
+        "wheel",
+        "dark"
+      ]
+    ],
+    "defaultRole": "dark"
+  },
+  "sofa": {
+    "file": "sofa/sofa.obj",
+    "width": 1.9,
+    "tris": 700,
+    "minPart": 12,
+    "roles": [
+      [
+        "^Cylinder",
+        "wood"
+      ]
+    ],
+    "defaultRole": "cloth"
+  },
+  "table": {
+    "file": "table/table.fbx",
+    "drop": [
+      "^Plane"
+    ],
+    "scale": 0.01,
+    "tris": 500,
+    "minPart": 12,
+    "roles": [],
+    "defaultRole": "wood"
+  },
+  "helmet": {
+    "file": "converted/helmet/helmet.obj",
+    "height": 0.3,
+    "tris": 1500,
+    "minPart": 16,
+    "caps": [
+      [
+        "msh_visorBumps",
+        180
+      ]
+    ],
+    "roles": [
+      [
+        "msh_visor$|msh_visorBumps",
+        "glass"
+      ],
+      [
+        "msh_visorEars|msh_visorRubber|msh_visorBolts|msh_visorThingie",
+        "dark"
+      ],
+      [
+        "msh_wing|msh_mouthPiece|msh_vent",
+        "paint"
+      ]
+    ],
+    "defaultRole": "paint",
+    "note": "Arai RX7GP; shell is recoloured at runtime, visor meshes are grouped into a pivot by build.js"
+  },
+  "lighter": {
+    "file": "converted/lighter/lighter.obj",
+    "height": 0.085,
+    "tris": 280,
+    "minPart": 12,
+    "roles": [
+      [
+        "pulsante",
+        "red"
+      ],
+      [
+        "ruota|lamiera|striscia",
+        "chrome"
+      ],
+      [
+        "corpo|fondo",
+        "paint"
+      ]
+    ],
+    "defaultRole": "dark",
+    "note": "BIC lighter; body recoloured at runtime, red strike button stays red"
+  },
+  "tyre": {
+    "file": "converted/tyre/tyre.obj",
+    "height": 0.62,
+    "tris": 700,
+    "minPart": 24,
+    "defaultRole": "dark",
+    "note": "wheel/tyre for the puncture shop"
+  },
+  "mug": {
+    "file": "converted/mug/mug.obj",
+    "height": 0.11,
+    "tris": 420,
+    "minPart": 20,
+    "defaultRole": "ceramic",
+    "note": "tea mug for the tea stop"
+  },
+  "cow": {
+    "file": "converted/cow/cow.obj",
+    "width": 1.7,
+    "tris": 900,
+    "minPart": 24,
+    "defaultRole": "hide",
+    "note": "rigged source (36 bones); rest pose baked into a static low-poly GLB"
+  },
+  "dog": {
+    "file": "converted/dog/dog.obj",
+    "length": 0.55,
+    "tris": 500,
+    "minPart": 20,
+    "defaultRole": "fur",
+    "note": "rigged jack russell (47 bones); rest pose baked into a static low-poly GLB"
+  },
+  "key": {
+    "file": "converted/key/key.obj",
+    "length": 0.06,
+    "tris": 200,
+    "minPart": 16,
+    "defaultRole": "chrome",
+    "note": "motorbike key from USDZ; source textures ignored, flat chrome role"
+  },
+  "tv": {
+    "file": "philipsMonitor/monitor.fbx",
+    "height": 0.85,
+    "tris": 900,
+    "minPart": 24,
+    "defaultRole": "dark",
+    "note": "flat-screen monitor for the home living room"
+  },
+  "street": {
+    "file": "street/street.obj",
+    "width": 12,
+    "tris": 120,
+    "minPart": 12,
+    "defaultRole": "road",
+    "note": "bitumen strip from the street kit"
+  },
+  "carAlt": {
+    "file": "converted/carAlt/carAlt.obj",
+    "rotY": -1.5707963267948966,
+    "length": 4.2,
+    "tris": 1600,
+    "minPart": 20,
+    "defaultRole": "paint",
+    "note": "second car body for traffic variety"
+  },
+  "carUnpainted": {
+    "file": "car/carUnpainted.obj",
+    "drop": [
+      "^Plane$"
+    ],
+    "length": 4.2,
+    "tris": 1500,
+    "minPart": 20,
+    "defaultRole": "paint",
+    "note": "unpainted car body for traffic variety"
+  },
+  "bikeSimple": {
+    "file": "bike/bike.obj",
+    "drop": [
+      "^Plane"
+    ],
+    "front": "Front_wheel_Cylinder",
+    "rear": "Rear_wheel_Cylinder",
+    "length": 1.9,
+    "tris": 1700,
+    "minPart": 30,
+    "caps": [
+      [
+        "wheel_Cylinder",
+        380
+      ]
+    ],
+    "roles": [
+      [
+        "Gas_Tank",
+        "paint"
+      ],
+      [
+        "Seat",
+        "seat"
+      ],
+      [
+        "Rear_light|Headlight|Front_lights",
+        "light"
+      ],
+      [
+        "wheel_Cylinder",
+        "tire"
+      ],
+      [
+        "Exhaust|Steering|Brake|bumper|water",
+        "chrome"
+      ]
+    ],
+    "defaultRole": "engine",
+    "note": "older simple motorbike, parked at camp and in traffic"
+  },
+  "sofaAlt": {
+    "file": "sofa/sofaAlt.fbx",
+    "width": 1.9,
+    "tris": 700,
+    "minPart": 12,
+    "roles": [
+      [
+        "^Cylinder",
+        "wood"
+      ]
+    ],
+    "defaultRole": "cloth",
+    "note": "alternate sofa for the home"
+  }
+}

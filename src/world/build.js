@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { tex, worldUV } from './textures.js'
 import { Walk } from './walk.js'
 import { R } from '../core/util.js'
+import { assets } from './assets.js'
 import { disposeResource, disposeTree } from '../core/resources.js'
 import { track, untrack } from '../core/lights.js'
 
@@ -355,8 +356,21 @@ export function buildHouse(L, o) {
 
 // ---------- furniture & props ----------
 const wood = () => S({ map: tex.wood('#6b4a30') })
-export function sofa() { const g = new THREE.Group(), m = S({ map: tex.cloth('#7a2e2a', '#a8544c', 'stripe') }); bx(g, 1.9, 0.4, 0.85, m, 0, 0.15, 0); bx(g, 1.9, 0.5, 0.2, m, 0, 0.5, -0.33); bx(g, 0.2, 0.3, 0.85, m, -0.95, 0.5, 0); bx(g, 0.2, 0.3, 0.85, m, 0.95, 0.5, 0); return g }
-export function table(w = 1.4, d = 0.8, h = 0.75) { const g = new THREE.Group(), m = wood(); g.userData.table = { w, d, h }; bx(g, w, 0.06, d, m, 0, h - 0.06, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, 0.06, h - 0.06, 0.06, m, sx * (w / 2 - 0.06), 0, sz * (d / 2 - 0.06)); return g }
+// Rounded, slightly squashed cushions turn a flat sofa into something you can
+// see someone sitting on. Shared with the imported GLB sofa.
+function addSofaCushions(g) {
+  const seat = S({ color: '#a35148', roughness: 0.95 })
+  const back = S({ color: '#84392f', roughness: 0.95 })
+  const piping = S({ color: '#d8b49b', roughness: 0.9 })
+  for (const x of [-0.6, 0, 0.6]) {
+    sph(g, 0.3, seat, x, 0.57, 0.03, 1.02, 0.2, 1.25)
+    sph(g, 0.29, back, x, 0.78, -0.16, 1.0, 0.62, 0.36)
+  }
+  bx(g, 1.86, 0.018, 0.018, piping, 0, 0.6, 0.46)
+  for (const s of [-1, 1]) sph(g, 0.16, back, s * 0.73, 0.7, -0.1, 0.45, 0.9, 1.1) // arm rests
+}
+function sofaProcedural() { const g = new THREE.Group(), m = S({ map: tex.cloth('#7a2e2a', '#a8544c', 'stripe') }); bx(g, 1.9, 0.4, 0.85, m, 0, 0.15, 0); bx(g, 1.9, 0.5, 0.2, m, 0, 0.5, -0.33); bx(g, 0.2, 0.3, 0.85, m, -0.95, 0.5, 0); bx(g, 0.2, 0.3, 0.85, m, 0.95, 0.5, 0); addSofaCushions(g); return g }
+function tableProcedural(w = 1.4, d = 0.8, h = 0.75) { const g = new THREE.Group(), m = wood(); g.userData.table = { w, d, h }; bx(g, w, 0.06, d, m, 0, h - 0.06, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, 0.06, h - 0.06, 0.06, m, sx * (w / 2 - 0.06), 0, sz * (d / 2 - 0.06)); return g }
 export function chair() { const g = new THREE.Group(), m = wood(); bx(g, 0.42, 0.05, 0.42, m, 0, 0.44, 0); bx(g, 0.42, 0.5, 0.04, m, 0, 0.5, -0.19); for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, 0.04, 0.44, 0.04, m, sx * 0.18, 0, sz * 0.18); return g }
 export function stool() { const g = new THREE.Group(); bx(g, 0.32, 0.04, 0.32, wood(), 0, 0.28, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, 0.035, 0.28, 0.035, wood(), sx * 0.12, 0, sz * 0.12); return g }
 export function charpai() { const g = new THREE.Group(), m = wood(), rope = S({ map: tex.cloth('#6a5a3a', '#b8a070', 'check') }); bx(g, 1.0, 0.04, 1.9, m, 0, 0.38, 0); bx(g, 0.9, 0.02, 1.8, rope, 0, 0.4, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, 0.07, 0.4, 0.07, m, sx * 0.47, 0, sz * 0.92); return g }
@@ -384,10 +398,43 @@ export function bed() {
 }
 export function fan(L, parent, x, y, z) { const g = new THREE.Group(); g.position.set(x, y, z); const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 10), S({ color: '#ddd' })); g.add(hub); const blades = new THREE.Group(); for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.012, 0.13), S({ color: '#e8e4d8' })); b.position.x = 0.38; const p = new THREE.Group(); p.rotation.y = i * 2.094; p.add(b); blades.add(p) } g.add(blades); const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.25, 6), S({ color: '#444' })); rod.position.y = 0.15; g.add(rod); parent.add(g); L.updaters.push((dt) => { blades.rotation.y += dt * 9 }); return g }
 export function tubeLight(L, parent, x, y, z, ry = 0) { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.03, 0.06), new THREE.MeshBasicMaterial({ color: '#f4f7ff' })); g.add(m); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); return g }
-export function tvSet(on = false) { const g = new THREE.Group(); bx(g, 1.3, 0.55, 0.06, S({ color: '#111' }), 0, 0.0, 0); const scr = bx(g, 1.22, 0.47, 0.01, new THREE.MeshBasicMaterial({ color: on ? '#587a96' : '#080a0c' }), 0, 0.04, 0.035); g.userData.screen = scr; return g }
-export function shelf() { const g = new THREE.Group(), m = wood(); bx(g, 1.1, 1.7, 0.35, m, 0, 0, 0); for (let i = 0; i < 4; i++) bx(g, 1.0, 0.03, 0.3, S({ color: '#2a1a10' }), 0, 0.28 + i * 0.4, 0.03); const cols = ['#9a3a2a', '#2a5a7a', '#c0a030', '#3a6a3a']; for (let i = 0; i < 12; i++) bx(g, 0.07, 0.25, 0.2, S({ color: cols[i % 4] }), -0.42 + (i % 6) * 0.14, 0.31 + Math.floor(i / 6) * 0.4, 0.14); return g }
-// Open book rack — reads as furniture, not a solid slab, and fits along a wall.
-export function rack() { const g = new THREE.Group(), m = wood(); for (const sx of [-1, 1]) bx(g, 0.05, 1.5, 0.34, m, sx * 0.52, 0, 0); for (let i = 0; i < 4; i++) bx(g, 1.1, 0.04, 0.34, m, 0, 0.06 + i * 0.42, 0); const cols = ['#8a3a2a', '#2a5a7a', '#c0a030', '#3a6a3a', '#6a4a7a']; for (let i = 0; i < 10; i++) bx(g, 0.09, 0.3, 0.24, S({ color: cols[i % cols.length] }), -0.44 + (i % 5) * 0.22, 0.08 + Math.floor(i / 5) * 0.84, 0.02); return g }
+function tvSetProcedural(on = false) { const g = new THREE.Group(); bx(g, 1.3, 0.55, 0.06, S({ color: '#111' }), 0, 0.0, 0); const scr = bx(g, 1.22, 0.47, 0.01, new THREE.MeshBasicMaterial({ color: on ? '#587a96' : '#080a0c' }), 0, 0.04, 0.035); g.userData.screen = scr; return g }
+// Book colours and a cream page edge, shared by the bookcase and the low rack.
+const BOOK_COLS = ['#9a3a2a', '#2a5a7a', '#c0a030', '#3a6a3a', '#6a3a5a', '#8a5a2a']
+const bookMats = BOOK_COLS.map(c => S({ color: c, roughness: 0.9 }))
+const pageM = S({ color: '#e2d6b6', roughness: 0.95 })
+// A book standing ON a shelf: `base` is the shelf top, not the shelf bottom.
+function standBook(g, x, base, z, h, pick) {
+  const bk = bx(g, 0.072, h, 0.19, bookMats[pick % bookMats.length], x, base, z)
+  bx(g, 0.052, h - 0.035, 0.003, pageM, x + 0.008, base + 0.018, z + 0.098)
+  if (pick % 7 === 0) bk.rotation.z = 0.11
+  return bk
+}
+// Open bookcase: side panels, thin back, real shelf boards, books on every level.
+export function shelf() {
+  const g = new THREE.Group(), m = wood()
+  for (const s of [-1, 1]) bx(g, 0.06, 1.7, 0.34, m, s * 0.52, 0, 0)
+  bx(g, 1.1, 1.7, 0.02, S({ color: '#3d2c1c', roughness: 1 }), 0, 0, -0.16)
+  bx(g, 1.1, 0.05, 0.34, m, 0, 0, 0); bx(g, 1.1, 0.05, 0.34, m, 0, 1.65, 0)
+  for (let i = 0; i < 4; i++) {
+    const sy = 0.05 + i * 0.4
+    bx(g, 1.0, 0.035, 0.32, m, 0, sy, 0)
+    for (let b = 0; b < 6; b++) standBook(g, -0.4 + b * 0.145, sy + 0.035, 0.02, 0.2 + ((i + b) % 3) * 0.045, i * 6 + b)
+  }
+  return g
+}
+// Low open rack — books rest on each board instead of hovering mid-shelf.
+export function rack() {
+  const g = new THREE.Group(), m = wood()
+  for (const sx of [-1, 1]) bx(g, 0.05, 1.5, 0.34, m, sx * 0.52, 0, 0)
+  bx(g, 1.1, 1.5, 0.02, S({ color: '#3d2c1c', roughness: 1 }), 0, 0, -0.16)
+  for (let i = 0; i < 4; i++) {
+    const sy = 0.06 + i * 0.42
+    bx(g, 1.1, 0.04, 0.34, m, 0, sy, 0)
+    for (let b = 0; b < 5; b++) standBook(g, -0.42 + b * 0.21, sy + 0.04, 0.02, 0.22 + ((i + b) % 3) * 0.04, i * 5 + b)
+  }
+  return g
+}
 // Steel almirah / cupboard with two doors and handles.
 export function cupboard() {
   const g = new THREE.Group(), m = S({ color: '#8d9aa0', metalness: 0.55, roughness: 0.5 })
@@ -451,7 +498,7 @@ export function autoRickshaw() {
   bx(g, 0.16, 0.12, 0.08, S({ color: '#222b33' }), -0.42, 0.78, 0.78) // fare meter
   return g
 }
-export function cow() {
+function cowProcedural() {
   // Indian zebu-style cow: long face, hump, dewlap, horns, drooping ears, patched hide, thin legs, tail
   const g = new THREE.Group(), m = S({ color: '#d9cdb4', roughness: 1 }), sp = S({ color: '#6e4c30', roughness: 1 }), dk = S({ color: '#2a211a', roughness: 1 }), pink = S({ color: '#b98c80', roughness: 1 })
   sph(g, 0.48, m, 0, 1.05, 0, 0.95, 0.85, 1.75)                       // barrel
@@ -474,7 +521,7 @@ export function cow() {
   g.traverse(o => { if (o.isMesh) { o.castShadow = true } })
   return g
 }
-export function dogModel() {
+function dogProceduralModel() {
   // A street dog with a proper silhouette: muzzle, ears, tail and a patched coat.
   const g = new THREE.Group(), m = S({ color: '#8a6a3a' }), dark = S({ color: '#3b2a1c' }), pink = S({ color: '#a86b62' })
   sph(g, 0.2, m, 0, 0.42, 0, 0.9, 0.8, 1.9)                    // body
@@ -493,7 +540,7 @@ export function dogModel() {
   g.traverse(o => { if (o.isMesh) o.castShadow = true })
   return g
 }
-export function truck() {
+function truckProcedural() {
   const g = new THREE.Group(), body = S({ color: '#c94a1a', roughness: 0.5 }), blue = S({ color: '#1f5fa8' }), k = S({ color: '#161616' })
   bx(g, 2.4, 1.7, 2.0, body, 0, 0.7, 3.4); bx(g, 2.4, 0.9, 0.1, new THREE.MeshBasicMaterial({ color: '#202830' }), 0, 1.4, 4.42)
   bx(g, 2.5, 0.25, 6.4, blue, 0, 0.7, -1.2); bx(g, 2.5, 1.6, 0.14, S({ map: tex.cloth('#d8a020', '#a02818', 'stripe') }), 0, 0.95, -4.45); bx(g, 0.14, 1.6, 6.4, S({ map: tex.cloth('#d8a020', '#a02818', 'stripe') }), 1.2, 0.95, -1.2); bx(g, 0.14, 1.6, 6.4, S({ map: tex.cloth('#d8a020', '#a02818', 'stripe') }), -1.2, 0.95, -1.2)
@@ -543,7 +590,7 @@ export function bush(s = 1) { const g = new THREE.Group(), m = S({ map: tex.leaf
 // men's/unisex road helmet: oval crown, cheek guards, projecting chin bar,
 // top/side vents, neck roll and a shield that pivots up at the side hinges.
 // Reused on the rack, on the player's head and on the bike.
-export function ridingHelmet(color = '#c02020') {
+function ridingHelmetProcedural(color = '#c02020') {
   const g = new THREE.Group()
   const shell = S({ color, roughness: 0.24, metalness: 0.16 })
   const darker = S({ color: new THREE.Color(color).multiplyScalar(0.7), roughness: 0.32, metalness: 0.12 })
@@ -591,6 +638,21 @@ export function ridingHelmet(color = '#c02020') {
   g.userData.shield = shield
   return g
 }
+// The imported Arai helmet keeps the same footprint and the same hinged-visor
+// interface as the procedural one, so every caller (rack, bike, head, hands)
+// works unchanged. The `glass` parts from the GLB are grouped under a pivot.
+export function ridingHelmet(color = '#c02020') {
+  const m = assets.make('helmet', { color })
+  if (!m) return ridingHelmetProcedural(color)
+  const parts = m.children.filter(c => c.isMesh && c.userData.role === 'glass')
+  if (parts.length) {
+    const pivot = new THREE.Group(); pivot.position.set(0, 0.21, 0.09)
+    for (const p of parts) { p.position.sub(pivot.position); pivot.add(p) }
+    m.add(pivot)
+    m.userData.visor = pivot; m.userData.shield = parts[0]
+  }
+  return m
+}
 export function helmetRack() {
   const g = new THREE.Group()
   bx(g, 0.6, 0.05, 0.2, wood(), 0, 1.4, 0)
@@ -605,45 +667,108 @@ export function helmetRack() {
 }
 
 // ---------- vehicles (forward = +z) ----------
-export function motorbike(color = '#a31d1d', riding = false) {
-  const g = new THREE.Group(), body = S({ color, roughness: 0.35, metalness: 0.4 }), dark = S({ color: '#141414', roughness: 0.8 }), chrome = S({ color: '#b8bcc0', metalness: 0.9, roughness: 0.25 })
+// A proper commuter bike, not a stack of boxes: sculpted tank, stepped saddle,
+// spoked wheels, a raked fork, a real handlebar with grips/levers/switches and a
+// curved fairing. Keeps the three anchors the riding code relies on: `lean`,
+// `headMesh`, and static wheels tagged `staticWheel` (the Scooter hides those
+// and substitutes its own spinning physics wheels).
+function motorbikeProcedural(color = '#a31d1d', riding = false) {
+  const g = new THREE.Group()
+  // Small shared palette so mergeStaticMeshes can collapse the little details.
+  const paint = S({ color, roughness: 0.3, metalness: 0.45 })
+  const paintDark = S({ color: new THREE.Color(color).multiplyScalar(0.55), roughness: 0.4, metalness: 0.4 })
+  const frame = S({ color: '#20252a', roughness: 0.55, metalness: 0.6 })
+  const engine = S({ color: '#515861', roughness: 0.45, metalness: 0.75 })
+  const chrome = S({ color: '#c8cdd2', metalness: 0.92, roughness: 0.2 })
+  const rubber = S({ color: '#14171a', roughness: 0.96 })
+  const leather = S({ color: '#3d3632', roughness: 0.95 })
+  const glass = S({ color: '#1b2733', roughness: 0.12, metalness: 0.7 })
+  const amber = S({ color: '#e0952b', emissive: '#6b3500', emissiveIntensity: 0.4 })
+  const red = S({ color: '#a81c1c', emissive: '#4a0000', emissiveIntensity: 0.5 })
+  const lamp = S({ color: '#fff4dc', emissive: '#fff0c8', emissiveIntensity: 0.55, roughness: 0.2 })
+
   const lean = new THREE.Group(); g.add(lean)
-  for (const z of [-0.62, 0.62]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.07, 8, 18), dark); w.rotation.y = Math.PI / 2; w.position.set(0, 0.36, z); lean.add(w); const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.1, 10), chrome); hub.rotation.z = Math.PI / 2; hub.position.set(0, 0.36, z); lean.add(hub) }
-  bx(lean, 0.16, 0.12, 1.1, dark, 0, 0.42, 0)                       // frame
-  bx(lean, 0.22, 0.26, 0.5, body, 0, 0.7, 0.2)                      // tank
-  bx(lean, 0.2, 0.08, 0.6, S({ color: '#1a1a1a' }), 0, 0.8, -0.35)  // seat
-  bx(lean, 0.18, 0.3, 0.2, dark, 0, 0.35, 0)                         // engine block
-  const fork = bx(lean, 0.05, 0.62, 0.05, chrome, 0, 0.36, 0.62); fork.rotation.x = -0.25
-  bx(lean, 0.6, 0.03, 0.03, chrome, 0, 1.02, 0.5)                    // handlebar
-  const hl = sph(lean, 0.075, new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#ffe9b0', emissiveIntensity: 0.4 }), 0, 0.95, 0.66)
-  const pipe = bx(lean, 0.07, 0.07, 0.8, chrome, 0.16, 0.3, -0.25)
-  // small, cheap details that read as a real commuter bike
-  bx(lean, 0.32, 0.03, 0.2, dark, 0, 0.62, 0.68).rotation.x = -0.25        // front mudguard
-  sph(lean, 0.035, new THREE.MeshStandardMaterial({ color: '#8a1414', emissive: '#500000' }), 0, 0.82, -0.72) // tail lamp
-  for (const s of [-1, 1]) {
-    const stem = bx(lean, 0.015, 0.16, 0.015, chrome, s * 0.26, 1.08, 0.5)
-    stem.rotation.z = s * 0.35
-    sph(lean, 0.045, chrome, s * 0.3, 1.18, 0.5, 0.5, 0.8, 1)            // rear-view mirror
-    // Amber blinkers front and rear, on short stalks.
-    const blink = S({ color: '#d98a1e', emissive: '#5a2c00', emissiveIntensity: 0.3 })
-    sph(lean, 0.04, blink, s * 0.3, 0.88, 0.62, 1, 0.7, 0.6)
-    sph(lean, 0.035, blink, s * 0.24, 0.82, -0.7, 1, 0.7, 0.6)
-    bx(lean, 0.06, 0.03, 0.18, dark, s * 0.22, 0.42, -0.12)              // foot peg
+  const wheelMesh = (geo, mat, x, y, z) => {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true
+    m.userData.staticWheel = true; lean.add(m); return m
   }
-  // Brake disc, chain guard, grab rail and a small speedometer.
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.018, 14), chrome)
-  disc.rotation.z = Math.PI / 2; disc.position.set(0.13, 0.36, 0.62); lean.add(disc)
-  bx(lean, 0.05, 0.13, 0.52, dark, 0.16, 0.42, -0.34)                    // chain case
-  bx(lean, 0.34, 0.03, 0.04, chrome, 0, 1.0, -0.55)                      // grab rail
-  const dial = new THREE.Mesh(new THREE.CircleGeometry(0.07, 12), S({ color: '#12181c', metalness: 0.4 }))
-  dial.position.set(0, 1.04, 0.47); dial.rotation.x = -0.35; lean.add(dial)
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.1), new THREE.MeshBasicMaterial({ map: tex.sign('MP 04 5721', '#f0eee4', '#111', 384, 128, '700 52px Inter, sans-serif'), side: THREE.DoubleSide }))
+  // ---- wheels: tyre + tread + rim + disc + spokes + hub --------------------
+  for (const z of [-0.62, 0.62]) {
+    const tyre = wheelMesh(new THREE.TorusGeometry(0.285, 0.075, 12, 28), rubber, 0, 0.36, z); tyre.rotation.y = Math.PI / 2
+    for (let i = 0; i < 14; i++) {
+      const a = i / 14 * Math.PI * 2
+      const t = wheelMesh(new THREE.BoxGeometry(0.115, 0.022, 0.032), rubber, 0, 0.36 + Math.sin(a) * 0.345, z + Math.cos(a) * 0.345)
+      t.rotation.x = -a
+    }
+    const rim = wheelMesh(new THREE.CylinderGeometry(0.212, 0.212, 0.085, 18), chrome, 0, 0.36, z); rim.rotation.z = Math.PI / 2
+    const disc = wheelMesh(new THREE.CylinderGeometry(0.16, 0.16, 0.012, 16), chrome, 0.055, 0.36, z); disc.rotation.z = Math.PI / 2
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2
+      const sp = wheelMesh(new THREE.BoxGeometry(0.028, 0.022, 0.28), chrome, 0, 0.36 + Math.sin(a) * 0.11, z + Math.cos(a) * 0.11); sp.rotation.x = -a
+    }
+    const hub = wheelMesh(new THREE.CylinderGeometry(0.055, 0.055, 0.13, 12), frame, 0, 0.36, z); hub.rotation.z = Math.PI / 2
+  }
+  // ---- chassis -------------------------------------------------------------
+  bx(lean, 0.13, 0.1, 0.85, frame, 0, 0.42, 0.05)                     // spine
+  const down = cyl(lean, 0.045, 0.055, 0.63, frame, 0, 0.44, 0.42); down.rotation.x = 0.5
+  for (const s of [-1, 1]) bx(lean, 0.035, 0.05, 0.56, frame, s * 0.11, 0.34, -0.34) // swingarm
+  // engine with cooling fins and a sump
+  sph(lean, 0.18, engine, 0, 0.36, 0.02, 1.0, 0.95, 1.15)
+  for (let i = 0; i < 5; i++) bx(lean, 0.29, 0.012, 0.2, engine, 0, 0.3 + i * 0.045, 0.02)
+  sph(lean, 0.12, frame, 0, 0.25, 0.02, 1.15, 0.55, 1.2)             // sump
+  // ---- fuel tank: rounded, tapered, with a filler cap and side panels -----
+  sph(lean, 0.23, paint, 0, 0.72, 0.24, 1.12, 0.72, 1.55)
+  sph(lean, 0.16, paint, 0, 0.68, 0.46, 0.9, 0.6, 1.1)               // taper toward the bars
+  cyl(lean, 0.045, 0.05, 0.03, chrome, 0, 0.86, 0.21, 12)            // filler cap
+  for (const s of [-1, 1]) sph(lean, 0.1, paintDark, s * 0.23, 0.68, 0.18, 0.35, 0.9, 1.5)
+  // ---- saddle: rider + pillion + stepped tail cowl + stitching ------------
+  sph(lean, 0.17, leather, 0, 0.85, -0.24, 0.92, 0.26, 1.55)
+  sph(lean, 0.15, leather, 0, 0.9, -0.52, 0.9, 0.28, 1.1)            // pillion pad
+  sph(lean, 0.18, paint, 0, 0.83, -0.62, 1.0, 0.6, 1.15)             // tail cowl
+  bx(lean, 0.012, 0.006, 0.42, chrome, 0, 0.9, -0.32)                // stitching
+  // ---- front end: raked fork, fairing, headlight, mudguard ----------------
+  for (const s of [-1, 1]) {
+    const leg = cyl(lean, 0.024, 0.028, 0.7, chrome, s * 0.09, 0.36, 0.58); leg.rotation.x = -0.22
+    const boot = cyl(lean, 0.032, 0.032, 0.16, rubber, s * 0.09, 0.44, 0.53); boot.rotation.x = -0.22
+  }
+  sph(lean, 0.2, paintDark, 0, 0.95, 0.59, 1.0, 1.0, 0.85)           // headlamp cowl
+  const hl = sph(lean, 0.12, lamp, 0, 0.96, 0.72, 1.0, 0.9, 0.4)     // lamp lens (headMesh)
+  const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.012, 8, 20), chrome)
+  bezel.position.set(0, 0.96, 0.75); bezel.scale.set(1, 0.92, 1); lean.add(bezel)
+  const fender = sph(lean, 0.3, paint, 0, 0.7, 0.62, 1.0, 0.18, 0.62); fender.rotation.x = -0.15
+  // ---- handlebar: a real steering group, so the bars/mirrors/dials actually
+  //      turn with the fork instead of staying frozen while the front wheel does.
+  const bars = new THREE.Group(); bars.position.set(0, 1.03, 0.5); lean.add(bars)
+  cyl(bars, 0.05, 0.05, 0.1, frame, 0, -0.03, 0, 12)                 // clamp
+  for (const s of [-1, 1]) {
+    const bar = cyl(bars, 0.018, 0.02, 0.34, chrome, s * 0.16, 0, 0); bar.rotation.z = s * 1.35
+    const grip = cyl(bars, 0.028, 0.026, 0.1, rubber, s * 0.3, 0.03, 0); grip.rotation.z = s * 1.35
+    const lever = bx(bars, 0.012, 0.012, 0.1, chrome, s * 0.26, -0.01, 0.05); lever.rotation.y = s * 0.3
+    bx(bars, 0.05, 0.035, 0.04, frame, s * 0.19, 0.025, 0)           // switch pod
+    const stalk = cyl(bars, 0.01, 0.01, 0.18, chrome, s * 0.3, 0.09, 0); stalk.rotation.z = s * 0.35
+    sph(bars, 0.05, glass, s * 0.35, 0.23, 0, 0.55, 0.85, 1)         // mirror
+    sph(lean, 0.035, amber, s * 0.31, 0.92, 0.63, 1, 0.7, 0.6)        // front indicator
+    sph(lean, 0.03, amber, s * 0.22, 0.82, -0.7, 1, 0.7, 0.6)         // rear indicator
+    bx(lean, 0.06, 0.025, 0.16, frame, s * 0.21, 0.4, -0.12)          // footpeg
+  }
+  // instrument cluster: dial faces the rider from behind the bars
+  bx(bars, 0.24, 0.13, 0.08, frame, 0, -0.03, -0.09)
+  const dial = new THREE.Mesh(new THREE.CircleGeometry(0.052, 16), glass); dial.position.set(-0.06, 0.025, -0.135); dial.rotation.y = Math.PI; bars.add(dial)
+  const dial2 = new THREE.Mesh(new THREE.CircleGeometry(0.04, 16), glass); dial2.position.set(0.07, 0.02, -0.135); dial2.rotation.y = Math.PI; bars.add(dial2)
+  // ---- exhaust, chain case, grab rail, tail lamp, number plate -------------
+  const pipe = cyl(lean, 0.045, 0.05, 0.72, chrome, 0.19, 0.3, -0.16); pipe.rotation.x = Math.PI / 2 - 0.12
+  const can = cyl(lean, 0.07, 0.08, 0.28, chrome, 0.2, 0.32, -0.52); can.rotation.x = Math.PI / 2
+  bx(lean, 0.05, 0.13, 0.5, frame, 0.16, 0.4, -0.34)                 // chain case
+  bx(lean, 0.3, 0.03, 0.04, chrome, 0, 1.0, -0.58)                   // grab rail
+  bx(lean, 0.1, 0.06, 0.03, red, 0, 0.8, -0.74)                      // tail lamp
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.1), new THREE.MeshBasicMaterial({ map: tex.sign('MP 04 5721', '#f0eee4', '#111', 384, 128, '700 52px Inter, sans-serif'), side: THREE.DoubleSide }))
   plate.position.set(0, 0.5, -0.74); plate.rotation.y = Math.PI; lean.add(plate)
-  g.userData.lean = lean; g.userData.headMesh = hl
-  if (!riding) { lean.rotation.z = 0.16; lean.position.x = 0.1 }  // resting on its side stand
+
+  g.userData.lean = lean; g.userData.headMesh = hl; g.userData.bars = bars
+  if (!riding) { lean.rotation.z = 0.16; lean.position.x = 0.1 }       // side stand
   return g
 }
-export function carModel(color = '#c8c8c8') {
+function carModelProcedural(color = '#c8c8c8') {
   const g = new THREE.Group(), body = S({ color, roughness: 0.3, metalness: 0.5 }), glass = new THREE.MeshStandardMaterial({ color: '#0e1318', roughness: 0.1, metalness: 0.6 }), dark = S({ color: '#111' })
   bx(g, 1.7, 0.55, 3.9, body, 0, 0.35, 0); bx(g, 1.5, 0.5, 2.0, glass, 0, 0.9, -0.2); bx(g, 1.46, 0.06, 1.9, body, 0, 1.4, -0.2)
   for (const x of [-0.8, 0.8]) for (const z of [-1.25, 1.25]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.24, 12), dark); w.rotation.z = Math.PI / 2; w.position.set(x, 0.33, z); g.add(w) }
@@ -669,10 +794,91 @@ export function keyHook() {
   const plank = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.1, 0.02), wd); g.add(plank)
   const nail = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.07, 6), iron); nail.rotation.x = Math.PI / 2; nail.position.set(0, 0, 0.045); g.add(nail)
   const head = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 8), iron); head.rotation.x = Math.PI / 2; head.position.set(0, 0, 0.08); g.add(head)
-  const key = new THREE.Group(); key.position.set(0, 0, 0.06)
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.003, 6, 12), iron); ring.position.y = 0.0; key.add(ring)
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.07, 0.004), iron); blade.position.y = -0.05; key.add(blade)
-  const bow = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.01), new THREE.MeshStandardMaterial({ color: '#c0161c', roughness: 0.6 })); bow.position.y = -0.095; key.add(bow)
+  const key = keyModel() || new THREE.Group()
+  if (!key.children.length) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.003, 6, 12), iron); ring.position.y = 0.0; key.add(ring)
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.07, 0.004), iron); blade.position.y = -0.05; key.add(blade)
+    const bow = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.01), new THREE.MeshStandardMaterial({ color: '#c0161c', roughness: 0.6 })); bow.position.y = -0.095; key.add(bow)
+  }
+  key.position.set(0, -0.05, 0.075); key.scale.setScalar(1.3) // hang off the nail, large enough to read
   g.add(key); g.userData.hook = true; g.userData.keyMesh = key
   return g
 }
+
+// ---- swappable models (see world/assets.js): a GLB in public/models/ replaces the procedural model; the
+// procedural one is always the fallback. Wrappers keep every caller's signature and footprint unchanged.
+const fitTo = (g, w, h, d) => { const z = g.userData.modelSize; if (!z) return g; g.scale.set(w ? w / z[0] : 1, h ? h / z[1] : 1, d ? d / z[2] : 1); return g }
+export function sofa() { const m = assets.make('sofa'); if (!m) return sofaProcedural(); m.userData.modelFit = true; return m }
+export function table(w = 1.4, d = 0.8, h = 0.75) {
+  const m = assets.make('table'); if (!m) return tableProcedural(w, d, h)
+  fitTo(m, w, h, d); m.userData.table = { w, d, h }; return m
+}
+export function truck() { const m = assets.make('truck'); if (!m) return truckProcedural(); return m }
+export function carModel(color = '#c8c8c8') { const m = assets.make('car', { color }); return m || carModelProcedural(color) }
+// The rideable scooter (riding = true) must keep its own spinning wheels / fork / key, so it stays procedural.
+export function motorbike(color = '#a31d1d', riding = false) {
+  if (!riding) { const m = assets.make('bike', { color }); if (m) { m.userData.lean = m; m.userData.headMesh = null; return m } }
+  return motorbikeProcedural(color, riding)
+}
+
+// ---- small props from /models (same fallback rule as above) ------------------------------------
+function lighterProcedural() {
+  const g = new THREE.Group(), body = S({ color: '#1857a8', roughness: 0.45, metalness: 0.2 }), steel = S({ color: '#b9bec2', metalness: 0.85, roughness: 0.3 }), red = S({ color: '#c62828' })
+  bx(g, 0.024, 0.07, 0.014, body, 0, 0.035, 0)
+  bx(g, 0.022, 0.012, 0.013, steel, 0, 0.076, 0)
+  bx(g, 0.009, 0.009, 0.008, red, 0, 0.085, 0.006)
+  const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.005, 10), steel); wheel.rotation.z = Math.PI / 2; wheel.position.set(0, 0.082, -0.005); g.add(wheel)
+  return g
+}
+export function lighter() { return assets.make('lighter', { color: '#1857a8' }) || lighterProcedural() }
+
+function tyreProcedural() {
+  const g = new THREE.Group(), rubber = S({ color: '#141414', roughness: 0.95 })
+  const m = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.09, 8, 18), rubber); m.rotation.x = Math.PI / 2; g.add(m)
+  return g
+}
+export function tyreModel() { return assets.make('tyre') || tyreProcedural() }
+
+function mugProcedural() {
+  const g = new THREE.Group(), c = S({ color: '#d8d2c2', roughness: 0.5 })
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.042, 0.1, 14), c); m.position.y = 0.05; g.add(m)
+  const h = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.007, 6, 12, Math.PI * 1.4), c); h.position.set(0.055, 0.055, 0); h.rotation.y = Math.PI / 2; g.add(h)
+  return g
+}
+export function mugModel() { return assets.make('mug') || mugProcedural() }
+export function tvSet(on = false) {
+  const m = assets.make('tv'); if (!m) return tvSetProcedural(on)
+  // The source monitor is a thin slab. Give it a bezel, a deep rear housing and
+  // a stand so it reads as a TV sitting on the table rather than a flat panel.
+  const shell = S({ color: '#101418', roughness: 0.45, metalness: 0.35 })
+  bx(m, 1.34, 0.05, 0.15, shell, 0, 0.83, -0.01)   // top bezel
+  bx(m, 1.34, 0.05, 0.15, shell, 0, 0.0, -0.01)    // bottom bezel
+  for (const s of [-1, 1]) bx(m, 0.05, 0.85, 0.15, shell, s * 0.645, 0.0, -0.01)
+  sph(m, 0.42, shell, 0, 0.42, -0.09, 1.55, 1.0, 0.45) // curved rear housing
+  cyl(m, 0.06, 0.08, 0.14, shell, 0, -0.14, -0.02, 12)  // neck
+  bx(m, 0.52, 0.022, 0.22, shell, 0, -0.16, -0.02)      // base
+  const scr = bx(m, 1.14, 0.71, 0.012, new THREE.MeshBasicMaterial({ color: on ? '#587a96' : '#080a0c' }), 0, 0.075, 0.062)
+  m.userData.screen = scr
+  return m
+}
+export function sofaAlt() { const m = assets.make('sofaAlt'); if (!m) return sofaProcedural(); addSofaCushions(m); return m }
+export function streetModel() { return assets.make('street') || new THREE.Group() }
+
+// Extra vehicle bodies for traffic variety. All fall back to the primary slot.
+export function carAltModel(color = '#c8c8c8') { return assets.make('carAlt', { color }) || assets.make('car', { color }) || carModelProcedural(color) }
+export function carUnpaintedModel(color = '#c8c8c8') { return assets.make('carUnpainted', { color }) || assets.make('car', { color }) || carModelProcedural(color) }
+export function bikeSimpleModel(color = '#a31d1d') { return assets.make('bikeSimple', { color }) || assets.make('bike', { color }) || motorbikeProcedural(color, false) }
+
+// Imported animals. Both sources are rigged, but the converter bakes the rest
+// pose into a static low-poly GLB (the game's existing animals are static too),
+// so the joint hierarchy is not needed at runtime.
+export function cow() {
+  const m = assets.make('cow'); if (!m) return cowProcedural()
+  m.rotation.y = -Math.PI / 2 // source length is on X; every caller expects +Z like the procedural cow
+  return m
+}
+export function dogModel() { return assets.make('dog') || dogProceduralModel() }
+
+// Scooter / pocket key from the USDZ source. makeKeyMesh() in viewmodel.js uses
+// the same slot so the hook, ignition, pocket and hand all show one key model.
+export function keyModel() { return assets.make('key') || null }

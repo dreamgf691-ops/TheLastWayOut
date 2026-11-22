@@ -26,9 +26,10 @@ export class Scooter {
     const mk = (geo, mat, x, y, z, p = this.lean_g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m }
     // forward = +Z — the player rides the same motorbike model Chacha works on.
     const bike = motorbike(color, true)
-    bike.userData.lean.children.slice(0, 4).forEach(c => { c.visible = false }) // hide static wheels; spinning physics wheels below
+    bike.userData.lean.children.forEach(c => { if (c.userData && c.userData.staticWheel) c.visible = false }) // hide static wheels; spinning physics wheels below
     mergeStaticMeshes(bike, [bike.userData.headMesh]) // collapse the small body details into a few draw calls
     this.lean_g.add(bike)
+    this.bars = bike.userData.bars || null // handlebars + mirrors turn with the fork
     this.headMesh = bike.userData.headMesh
     if (this.headMesh) this.headMesh.material.emissiveIntensity = 0
     // number plate + tail light
@@ -51,7 +52,8 @@ export class Scooter {
     this.lean_g.add(st); this.stand = st
     this.standT = 1; this.standTarget = 1 // parked on its stand until mounted / pushed
     // ignition key (shown while the key is in)
-    { const fx = this.keyFix = new THREE.Group(); fx.position.set(0, 1.03, 0.34); fx.rotation.y = Math.PI; const inner = new THREE.Group(); inner.add(makeKeyMesh()); fx.add(inner); fx.userData.inner = inner; fx.visible = false; this.lean_g.add(fx) }
+    // Ignition sits on the right switch pod, not floating above the bars.
+    { const fx = this.keyFix = new THREE.Group(); fx.position.set(0.19, 1.1, 0.5); fx.scale.setScalar(1.15); fx.rotation.set(0, 0, -0.25); const inner = new THREE.Group(); inner.add(makeKeyMesh()); fx.add(inner); fx.userData.inner = inner; fx.visible = false; this.lean_g.add(fx) }
     // hook for tiffin/bag
     mk(new THREE.BoxGeometry(0.02, 0.06, 0.04), chrome, 0, 0.75, 0.3)
     // front fork + wheel
@@ -87,11 +89,28 @@ export class Scooter {
   }
   _wheel(parent, x, y, z) {
     const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g)
-    const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.052, 10, 24), M({ color: '#111', roughness: 0.95 })); tyre.rotation.y = Math.PI / 2; tyre.castShadow = true; g.add(tyre)
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.07, 14), M({ color: '#8d9298', metalness: 0.8, roughness: 0.35 })); rim.rotation.z = Math.PI / 2; g.add(rim)
-    for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.025, 0.12), M({ color: '#222' })); s.rotation.x = (i / 5) * Math.PI * 2; s.position.set(0, 0, 0); g.add(s) }
-    const inner = new THREE.Group(); inner.add(tyre, rim); g.children.filter(c => c !== inner && c !== tyre && c !== rim).forEach(c => inner.add(c)); g.add(inner)
-    g.userData.inner = inner; return g
+    const rubber = M({ color: '#14171a', roughness: 0.96 })
+    const metal = M({ color: '#aab0b6', metalness: 0.85, roughness: 0.3 })
+    const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.052, 14, 30), rubber); tyre.rotation.y = Math.PI / 2; tyre.castShadow = true; g.add(tyre)
+    // tread blocks so the wheel does not read as a smooth doughnut
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2
+      const t = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.018, 0.024), rubber)
+      t.position.set(0, Math.sin(a) * 0.213, Math.cos(a) * 0.213); t.rotation.x = -a; g.add(t)
+    }
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.128, 0.128, 0.075, 18), metal); rim.rotation.z = Math.PI / 2; g.add(rim)
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.008, 16), metal); disc.rotation.z = Math.PI / 2; disc.position.x = 0.045; g.add(disc)
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.016, 0.19), metal)
+      sp.position.set(0, Math.sin(a) * 0.07, Math.cos(a) * 0.07); sp.rotation.x = -a; g.add(sp)
+    }
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.1, 12), M({ color: '#31363c', metalness: 0.6 })); hub.rotation.z = Math.PI / 2; g.add(hub)
+    // Everything except the rim/hub spins; `inner` is rotated by the speed code.
+    const inner = new THREE.Group()
+    for (const c of [...g.children]) inner.add(c)
+    g.add(inner); g.userData.inner = inner
+    return g
   }
   setHelmet(on) { if (this.bikeHelmet) this.bikeHelmet.visible = !!on }
   setStand(on) {
@@ -237,6 +256,7 @@ export class Scooter {
     this.lean_g.position.y = -0.34 - 0.0; this.lean_g.rotation.z = this.lean
     if (this.stand) { this.standT = damp(this.standT, this.standTarget || 0, 7, dt); this.stand.rotation.z = -0.15 + this.standT * 1.05 }
     this.fork.rotation.y = this.steerValue * 0.9
+    if (this.bars) this.bars.rotation.y = this.steerValue * 0.9
     this.wheelSpin += (this.speed / 0.21) * dt
     this.wheelF.userData.inner.rotation.x = this.wheelSpin; this.wheelR.userData.inner.rotation.x = this.wheelSpin
     // suspension compression visual on front fork (cheap)

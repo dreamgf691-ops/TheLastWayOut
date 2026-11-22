@@ -3,6 +3,7 @@
 // metres, ready to be dropped into a level or a character's hand.
 import * as THREE from 'three'
 import { tex } from './textures.js'
+import { lighter } from './build.js'
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.06, envMapIntensity: 0.8, ...o })
 const STEEL = M('#9aa2a3', { metalness: 0.78, roughness: 0.32, envMapIntensity: 1.4 })
@@ -109,6 +110,9 @@ export function makeMatchbox() {
   add(g, new THREE.Mesh(new THREE.SphereGeometry(0.005, 8, 6), M('#b3261e', { roughness: 0.4 })), 0.039, 0.099, 0.005)
   return g
 }
+
+// The real BIC lighter from /models (flat-PBR GLB, procedural fallback in build.js).
+export function makeLighter() { return lighter() }
 
 export function makeTwigs(n = 5) {
   const g = new THREE.Group()

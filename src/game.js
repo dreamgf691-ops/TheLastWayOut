@@ -1,6 +1,7 @@
 // Game core: renderer, physics, player, companion, interaction, timing, level switching
 import * as THREE from 'three'
 import { preloadPBR } from './world/pbr.js'
+import { assets } from './world/assets.js'
 import * as CANNON from 'cannon-es'
 import { audio } from './core/audio.js'
 import { input } from './core/input.js'
@@ -11,6 +12,7 @@ import { lod } from './world/lod.js'
 import { clamp, damp, lerp, angDiff, fmtClock, R, nearestOnPoly, smoothstep } from './core/util.js'
 import { Scooter } from './world/scooter.js'
 import { motorbike, mergeStaticMeshes, ridingHelmet } from './world/build.js'
+import { humanFromOutfit } from './world/humanRig.js'
 import { tex } from './world/textures.js'
 import { nav } from './core/nav.js'
 import { phone } from './core/phone.js'
@@ -24,7 +26,7 @@ import { companionAI } from './core/companion-ai.js'
 import { keyaid } from './core/keyaid.js'
 import { chat } from './core/chat.js'
 import { el, setOpacity, setText, setClass, setChildWidth } from './core/dom.js'
-import { PRESETS, detectCapabilities, wantAntialias } from './core/quality.js'
+import { PRESETS, detectCapabilities, wantAntialias, modelTier } from './core/quality.js'
 import * as lightRegistry from './core/lights.js'
 import * as adaptive from './core/adaptive.js'
 import * as perf from './core/perf.js'
@@ -178,6 +180,12 @@ G.setGfx = function (q = 'med', overrides = {}) {
   const auto = q === 'auto'
   const key = auto ? (PRESETS[G.cfg.presetInAuto] ? G.cfg.presetInAuto : 'med') : (PRESETS[q] ? q : 'med')
   const P = PRESETS[key], o = { ...P, ...(overrides || {}) }
+  // Geometry fidelity follows the resolved preset. The three GLB variants are
+  // swapped in place, so a graphics change needs no level rebuild.
+  if (assets.setTier(modelTier(key))) {
+    if (G.scene) assets.refresh(G.scene)
+    if (G.loadingScene) assets.refresh(G.loadingScene)
+  }
   G.cfg.gfx = q; G.cfg.preset = key; G.cfg.auto = auto
   G.cfg.density = o.density; G.cfg.rain = o.rain; G.cfg.effects = o.effects
   G.cfg.viewDistance = o.viewDistance; G.cfg.lightBudget = o.lightBudget
@@ -248,12 +256,30 @@ G.preload = function (names) {
   }
   run()
 }
+// Character rigs are created AFTER the level is built (companion in load(),
+// mother in ch1) and all rigs share one cached set of materials. Compiling one
+// representative rig here, while the loading screen is still up, removes the
+// 0.4-1.2 s first-appearance stalls that froze the opening bed scene.
+let _rigWarm = null, _rigWarmDone = false
+function warmRigRoot() {
+  if (_rigWarm) return _rigWarm
+  const P = humanFromOutfit('nishan')
+  const hm = ridingHelmet('#b02020'); hm.position.set(0, 0.12, 0.005); hm.scale.setScalar(0.86); hm.visible = false
+  if (P.head) P.head.add(hm)
+  return (_rigWarm = P.root) // detached: compile only, never added to / rendered by the scene
+}
 // Non-blocking shader compile for a level's materials, lit/fogged by the live scene. Never throws and
 // never waits more than 4 s (a driver that cannot report readiness must not hold the game hostage).
 async function precompile(L) {
-  try {
-    await Promise.race([G.renderer.compileAsync(L.group, G.camera, G.scene), new Promise(r => setTimeout(r, 4000))])
-  } catch (e) { console.warn('shader precompile skipped', e) }
+  const jobs = []
+  try { jobs.push(G.renderer.compileAsync(L.group, G.camera, G.scene)) }
+  catch (e) { console.warn('shader precompile skipped', e) }
+  if (!_rigWarmDone) {
+    try { jobs.push(G.renderer.compileAsync(warmRigRoot(), G.camera, G.scene).then(() => { _rigWarmDone = true })) }
+    catch (e) { console.warn('character shader precompile skipped', e) }
+  }
+  try { await Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 4000))]) }
+  catch (e) { console.warn('shader precompile failed', e) }
 }
 G.loadLevel = async function (name, opts = {}) {
   if (opts.stream) {
@@ -270,7 +296,9 @@ G.loadLevel = async function (name, opts = {}) {
     ld.classList.remove('hidden'); G.loadingVisible = true
     G.setLoadProgress(0.04, 'raasta tayyar ho raha hai · preparing the road')
     await nextFrame()
-    await preloadPBR()
+    await preloadPBR(); await assets.preload()
+    // Hand/key and third-person helmet were built before preload; refresh them now.
+    vm.rebuildModels(); body.rebuildHelmet()
     G.setLoadProgress(0.32, 'textures · loading surfaces')
     await nextFrame()
     // Keep the old level reference until the new one is ready; the loop skips
@@ -327,7 +355,8 @@ G.streamLevel = async function (name, opts = {}) {
   if (typeof loader !== 'function') return null
   const mod = G.levels[name] || await loader()
   G.levels[name] = mod
-  await preloadPBR()
+  await preloadPBR(); await assets.preload()
+  vm.rebuildModels(); body.rebuildHelmet()
   const old = G.level
   const oldActors = G.actors.slice()
   const keep = G.comp
@@ -449,7 +478,9 @@ G.spawnCompanion = function (x, z, yaw = 0, outfit) {
   // bike (or when a story beat explicitly asks for it). Wearing it indoors
   // and around the house looked wrong.
   if (a.P && a.P.head && !a.P.friendHelmet) {
-    const hm = ridingHelmet('#b02020'); hm.position.set(0, 0.12, 0.005); hm.scale.setScalar(0.86); hm.visible = false
+    // Imported helmet has its origin at the BOTTOM (0.30 m tall). Sitting it at
+    // y=0.12 left it floating above the head; -0.02 wraps it over the skull.
+    const hm = ridingHelmet('#b02020'); hm.position.set(0, -0.02, 0.005); hm.scale.setScalar(0.86); hm.visible = false
     a.P.head.add(hm); a.P.friendHelmet = hm
   }
   a.mode = 'follow'; a.alertT = 0; a.idleLookT = 3; a.sideSign = 1; a.holdPos = null; a.catchup = false; a.torchOn = false
@@ -1051,7 +1082,7 @@ function playerUpdate(dt) {
     // looking around does not steer the bike or orbit the companion, and the
     // view stays where the player left it instead of recentring every frame.
     p.lookOff = clamp((p.lookOff || 0) - lk.x * s, -1.9, 1.9)
-    p.ridePitch = clamp((p.ridePitch || 0) - lk.y * s, -0.55, 0.45)
+    p.ridePitch = clamp((p.ridePitch || 0) - lk.y * s, -1.15, 0.7)
   }
   else if (p.canLook && !G.paused) { let dx = -lk.x * s; const LL = G.lookLimit; if (LL) { const rel = angDiff(LL.c, p.yaw); if (Math.abs(rel) > LL.w && Math.sign(dx) === Math.sign(rel)) dx *= 0.12 } p.yaw += dx; p.pitch = clamp(p.pitch - lk.y * s, -1.45, 1.45) }
   // left click = horn while riding; E = engine on/off
@@ -1239,7 +1270,7 @@ function updateCameraBase(dt) {
     setOpacity('speedfx', +(fast * 0.55 * wind).toFixed(3))
     p.rideYaw = e.y; p.yaw = e.y // heading stays the bike's; look is camera-only
     cam.rotation.order = 'YXZ'; eyeBlend(v.x, v.y + bump, v.z)
-    cam.rotation.set(clamp(p.ridePitch || 0, -0.55, 0.45), e.y + (p.lookOff || 0) + Math.PI, -sc.lean * 0.5)
+    cam.rotation.set(clamp(p.ridePitch || 0, -1.15, 0.7), e.y + (p.lookOff || 0) + Math.PI, -sc.lean * 0.5)
     // Shake is felt on the bike too (impacts, horror beats, story cues).
     const sh = G.shake; G.shake = Math.max(0, G.shake - dt * 1.2)
     if (sh > 0.001) { cam.rotation.x += (Math.random() - 0.5) * sh * 0.02; cam.rotation.y += (Math.random() - 0.5) * sh * 0.02; cam.position.y += (Math.random() - 0.5) * sh * 0.05 }

@@ -2,6 +2,7 @@
 // Fire burns out faster in the open rain; a bamboo shelter or a tree keeps it alive. Warmth eases tiredness and fear.
 import * as THREE from 'three'
 import { tex } from '../world/textures.js'
+import { makeLighter } from '../world/props.js'
 import { audio } from './audio.js'
 import { ui } from './ui.js'
 import { clamp, damp, RNG } from './util.js'
@@ -29,6 +30,8 @@ export const fire = {
     const ember = sprite('#ff3a10', 0.9, 0.6); ember.position.y = 0.14; ember.visible = false; g.add(ember)
     const smoke = []
     for (let i = 0; i < 5; i++) { const s = smokeSprite(); s.visible = false; g.add(s); smoke.push(s) }
+    // Nishant's lighter, lying on the apron beside the pit — the model from /models.
+    const li = makeLighter(); li.position.set(0.44, 0.012, 0.3); li.rotation.set(0, 0.3, 1.45); g.add(li)
     L.group.add(g); L.walk.circle(x, z, 0.6)
     const f = { x, z, g, flames, ember, smoke, logs, state: 'unlit', fuel: 0, t: Math.random() * 9, cr: 0 }; this.fires.push(f); return f
   },

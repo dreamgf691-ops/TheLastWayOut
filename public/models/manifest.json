@@ -1,0 +1,514 @@
+{
+ "_about": "slot -> graphics tier -> glb. Replace a file with your own .glb of the same slot (forward +Z, metres, origin at the bottom centre); missing tiers fall back to the next best one.",
+ "tiers": [
+  "low",
+  "med",
+  "high"
+ ],
+ "slots": {
+  "bike": {
+   "file": "low/bike.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/bike.glb",
+     "tris": 2961,
+     "kb": 93.7
+    },
+    "med": {
+     "file": "med/bike.glb",
+     "tris": 4856,
+     "kb": 141.9
+    },
+    "high": {
+     "file": "high/bike.glb",
+     "tris": 7534,
+     "kb": 219.1
+    }
+   },
+   "size": [
+    0.63,
+    1.04,
+    1.9
+   ],
+   "tris": 7534,
+   "kb": 219.1
+  },
+  "car": {
+   "file": "low/car.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/car.glb",
+     "tris": 1081,
+     "kb": 54.4
+    },
+    "med": {
+     "file": "med/car.glb",
+     "tris": 1271,
+     "kb": 55.6
+    },
+    "high": {
+     "file": "high/car.glb",
+     "tris": 1694,
+     "kb": 64.2
+    }
+   },
+   "size": [
+    1.96,
+    1.23,
+    4.2
+   ],
+   "tris": 1694,
+   "kb": 64.2
+  },
+  "truck": {
+   "file": "low/truck.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/truck.glb",
+     "tris": 530,
+     "kb": 14.2
+    },
+    "med": {
+     "file": "med/truck.glb",
+     "tris": 878,
+     "kb": 20.1
+    },
+    "high": {
+     "file": "high/truck.glb",
+     "tris": 996,
+     "kb": 22.7
+    }
+   },
+   "size": [
+    1.62,
+    2.21,
+    8
+   ],
+   "tris": 996,
+   "kb": 22.7
+  },
+  "sofa": {
+   "file": "low/sofa.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/sofa.glb",
+     "tris": 165,
+     "kb": 6.9
+    },
+    "med": {
+     "file": "med/sofa.glb",
+     "tris": 349,
+     "kb": 10.4
+    },
+    "high": {
+     "file": "high/sofa.glb",
+     "tris": 574,
+     "kb": 15.7
+    }
+   },
+   "size": [
+    1.9,
+    0.72,
+    0.81
+   ],
+   "tris": 574,
+   "kb": 15.7
+  },
+  "table": {
+   "file": "low/table.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/table.glb",
+     "tris": 114,
+     "kb": 3.8
+    },
+    "med": {
+     "file": "med/table.glb",
+     "tris": 236,
+     "kb": 5.7
+    },
+    "high": {
+     "file": "high/table.glb",
+     "tris": 432,
+     "kb": 8.9
+    }
+   },
+   "size": [
+    0.7,
+    0.35,
+    0.7
+   ],
+   "tris": 432,
+   "kb": 8.9
+  },
+  "helmet": {
+   "file": "low/helmet.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/helmet.glb",
+     "tris": 400,
+     "kb": 13.3
+    },
+    "med": {
+     "file": "med/helmet.glb",
+     "tris": 783,
+     "kb": 20.7
+    },
+    "high": {
+     "file": "high/helmet.glb",
+     "tris": 1345,
+     "kb": 30.9
+    }
+   },
+   "size": [
+    0.26,
+    0.3,
+    0.32
+   ],
+   "tris": 1345,
+   "kb": 30.9
+  },
+  "lighter": {
+   "file": "low/lighter.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/lighter.glb",
+     "tris": 104,
+     "kb": 5.7
+    },
+    "med": {
+     "file": "med/lighter.glb",
+     "tris": 168,
+     "kb": 7
+    },
+    "high": {
+     "file": "high/lighter.glb",
+     "tris": 265,
+     "kb": 8.4
+    }
+   },
+   "size": [
+    0.03,
+    0.09,
+    0.01
+   ],
+   "tris": 265,
+   "kb": 8.4
+  },
+  "tyre": {
+   "file": "low/tyre.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/tyre.glb",
+     "tris": 166,
+     "kb": 4.4
+    },
+    "med": {
+     "file": "med/tyre.glb",
+     "tris": 257,
+     "kb": 5.4
+    },
+    "high": {
+     "file": "high/tyre.glb",
+     "tris": 627,
+     "kb": 11
+    }
+   },
+   "size": [
+    0.62,
+    0.62,
+    0.23
+   ],
+   "tris": 627,
+   "kb": 11
+  },
+  "mug": {
+   "file": "low/mug.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/mug.glb",
+     "tris": 100,
+     "kb": 3
+    },
+    "med": {
+     "file": "med/mug.glb",
+     "tris": 213,
+     "kb": 4.8
+    },
+    "high": {
+     "file": "high/mug.glb",
+     "tris": 377,
+     "kb": 7.4
+    }
+   },
+   "size": [
+    0.11,
+    0.11,
+    0.12
+   ],
+   "tris": 377,
+   "kb": 7.4
+  },
+  "cow": {
+   "file": "low/cow.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/cow.glb",
+     "tris": 216,
+     "kb": 5.1
+    },
+    "med": {
+     "file": "med/cow.glb",
+     "tris": 468,
+     "kb": 9.4
+    },
+    "high": {
+     "file": "high/cow.glb",
+     "tris": 810,
+     "kb": 15.5
+    }
+   },
+   "size": [
+    1.7,
+    0.99,
+    0.6
+   ],
+   "tris": 810,
+   "kb": 15.5
+  },
+  "dog": {
+   "file": "low/dog.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/dog.glb",
+     "tris": 120,
+     "kb": 3.5
+    },
+    "med": {
+     "file": "med/dog.glb",
+     "tris": 260,
+     "kb": 6
+    },
+    "high": {
+     "file": "high/dog.glb",
+     "tris": 449,
+     "kb": 9.3
+    }
+   },
+   "size": [
+    0.14,
+    0.49,
+    0.55
+   ],
+   "tris": 449,
+   "kb": 9.3
+  },
+  "key": {
+   "file": "low/key.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/key.glb",
+     "tris": 39,
+     "kb": 2.3
+    },
+    "med": {
+     "file": "med/key.glb",
+     "tris": 62,
+     "kb": 2.8
+    },
+    "high": {
+     "file": "high/key.glb",
+     "tris": 176,
+     "kb": 6.3
+    }
+   },
+   "size": [
+    0.03,
+    0,
+    0.06
+   ],
+   "tris": 176,
+   "kb": 6.3
+  },
+  "tv": {
+   "file": "low/tv.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/tv.glb",
+     "tris": 216,
+     "kb": 7.1
+    },
+    "med": {
+     "file": "med/tv.glb",
+     "tris": 467,
+     "kb": 16
+    },
+    "high": {
+     "file": "high/tv.glb",
+     "tris": 792,
+     "kb": 27.1
+    }
+   },
+   "size": [
+    1.28,
+    0.85,
+    0.12
+   ],
+   "tris": 792,
+   "kb": 27.1
+  },
+  "street": {
+   "file": "low/street.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/street.glb",
+     "tris": 12,
+     "kb": 1.8
+    },
+    "med": {
+     "file": "med/street.glb",
+     "tris": 12,
+     "kb": 1.8
+    },
+    "high": {
+     "file": "high/street.glb",
+     "tris": 12,
+     "kb": 1.8
+    }
+   },
+   "size": [
+    12,
+    0.11,
+    1.64
+   ],
+   "tris": 12,
+   "kb": 1.8
+  },
+  "carAlt": {
+   "file": "low/carAlt.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/carAlt.glb",
+     "tris": 456,
+     "kb": 10.6
+    },
+    "med": {
+     "file": "med/carAlt.glb",
+     "tris": 859,
+     "kb": 17.9
+    },
+    "high": {
+     "file": "high/carAlt.glb",
+     "tris": 1469,
+     "kb": 28.8
+    }
+   },
+   "size": [
+    1.94,
+    1.38,
+    4.2
+   ],
+   "tris": 1469,
+   "kb": 28.8
+  },
+  "carUnpainted": {
+   "file": "low/carUnpainted.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/carUnpainted.glb",
+     "tris": 1081,
+     "kb": 53.7
+    },
+    "med": {
+     "file": "med/carUnpainted.glb",
+     "tris": 1264,
+     "kb": 54.9
+    },
+    "high": {
+     "file": "high/carUnpainted.glb",
+     "tris": 1700,
+     "kb": 63.4
+    }
+   },
+   "size": [
+    1.96,
+    1.23,
+    4.2
+   ],
+   "tris": 1700,
+   "kb": 63.4
+  },
+  "bikeSimple": {
+   "file": "low/bikeSimple.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/bikeSimple.glb",
+     "tris": 817,
+     "kb": 36.8
+    },
+    "med": {
+     "file": "med/bikeSimple.glb",
+     "tris": 1159,
+     "kb": 46.3
+    },
+    "high": {
+     "file": "high/bikeSimple.glb",
+     "tris": 1612,
+     "kb": 55.2
+    }
+   },
+   "size": [
+    0.69,
+    0.92,
+    1.9
+   ],
+   "tris": 1612,
+   "kb": 55.2
+  },
+  "sofaAlt": {
+   "file": "low/sofaAlt.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/sofaAlt.glb",
+     "tris": 182,
+     "kb": 6.8
+    },
+    "med": {
+     "file": "med/sofaAlt.glb",
+     "tris": 336,
+     "kb": 10.3
+    },
+    "high": {
+     "file": "high/sofaAlt.glb",
+     "tris": 605,
+     "kb": 15.9
+    }
+   },
+   "size": [
+    1.9,
+    0.72,
+    0.8
+   ],
+   "tris": 605,
+   "kb": 15.9
+  }
+ }
+}

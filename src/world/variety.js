@@ -2,7 +2,7 @@
 // Everything is lightweight geometry + shared materials, safe for software WebGL.
 import * as THREE from 'three'
 import { withPBR } from './pbr.js'
-import { bx, cyl, sph, buildHouse, signboard, motorbike, carModel } from './build.js'
+import { bx, cyl, sph, buildHouse, signboard, motorbike, carModel, truck, carAltModel, carUnpaintedModel } from './build.js'
 
 
 import { buildHuman } from './humanRig.js'
@@ -60,21 +60,20 @@ export function vehicle(o = {}) {
   const col = o.color || pick(['#c8c8c8', '#8a1c1c', '#1d3f7a', '#e0d8c0', '#2d5a3a', '#3a3a3e', '#b8892a'])
   let g
   if (kind === 'car') {
-    g = carModel(col)
-    if (variant === 'suv') g.scale.set(1.1, 1.35, 1.05)
-    if (variant === 'hatch') g.scale.set(0.9, 0.92, 0.85)
+    // Three real bodies from /models: sedan (car), SUV (carAlt), hatch (unpainted).
+    g = variant === 'suv' ? carAltModel(col) : variant === 'hatch' ? carUnpaintedModel(col) : carModel(col)
+    if (variant === 'suv') g.scale.set(1.05, 1.22, 1.0)
+    if (variant === 'hatch') g.scale.set(0.95, 0.95, 0.9)
   } else if (kind === 'truck') {
-    g = new THREE.Group()
-    bx(g, 2.4, 1.7, 2.0, mat(col), 0, 0.7, 3.4)
-    if (variant === 'tanker') {
+    if (variant === 'cargo') g = truck() // imported low-poly truck with a flat PBR body
+    else {
+      g = new THREE.Group()
+      bx(g, 2.4, 1.7, 2.0, mat(col), 0, 0.7, 3.4)
       const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 5.4, 14), mat('#c9c4b4'))
       tank.rotation.x = Math.PI / 2; tank.position.set(0, 1.3, -1.2); g.add(tank)
       for (const z of [1.2, -1.2, -3.6]) { const band = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.04, 5, 14), mat('#5a5a54')); band.position.set(0, 1.3, z); g.add(band) }
-    } else {
-      bx(g, 2.5, 0.25, 6.4, mat('#1f5fa8'), 0, 0.7, -1.2)
-      bx(g, 2.3, 1.9, 5.8, mat(col), 0, 1.7, -1.4)
+      for (const z of [-1.2, -3.6]) for (const s of [-1, 1]) wheel(g, s * 1.1, 0.5, z, 0.5, 0.35)
     }
-    for (const z of [3.2, -0.5, -2.2, -3.8]) for (const s of [-1, 1]) wheel(g, s * 1.1, 0.5, z, 0.5, 0.35)
   } else if (kind === 'auto') {
     // three-wheeled auto-rickshaw: green lower body, yellow canopy
     g = new THREE.Group()

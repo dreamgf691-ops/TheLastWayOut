@@ -2,7 +2,7 @@
 // Along the road: town traffic, a stuck truck, a petrol pump, a puncture shop, a roadside temple, the dhaba, the forest-edge board.
 import * as THREE from 'three'
 import { withPBR } from '../world/pbr.js'
-import { Level, pole, wires, teaStall, signboard, buildHouse, truck, table, charpai, stool, fan, bush, bx, cyl, sph, motorbike, cow, dogModel } from '../world/build.js'
+import { Level, pole, wires, teaStall, signboard, buildHouse, truck, table, charpai, stool, fan, bush, bx, cyl, sph, motorbike, cow, dogModel, tyreModel, streetModel } from '../world/build.js'
 import { scatterForest, makePalm } from '../world/nature.js'
 import { makeTraffic } from '../world/traffic.js'
 import { placePits } from '../core/roam.js'
@@ -274,45 +274,58 @@ export function build(G, opts = {}) {
     const vc = new THREE.Group(); bx(vc, 1.7, 0.1, 0.9, M('#6a4a2a'), 0, 0.7, 0); for (const sg of [-1, 1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.04, 6, 14), M('#1a1a1a')); w.position.set(0, 0.36, sg * 0.5); w.rotation.y = Math.PI / 2; vc.add(w) } for (let i = 0; i < 7; i++) sph(vc, 0.16, M(['#c83', '#6a4', '#b33'][i % 3]), -0.6 + i * 0.2, 0.9, 0); put(vc, 195, hwAt(195) + 1.2); L.walk.circle(vc.position.x, vc.position.z, 1.1) }
 
   // ---- POI: petrol pump (d = 270, right side) ----
-  // A real forecourt: set back behind the footpath, three dispensers under a
-  // wider canopy, a concrete apron, and a separate entry and exit drive.
+  // A bigger forecourt: wide canopy on six columns, four dispensers, a shop,
+  // a concrete apron and separate entry/exit drives.
   {
     const g = new THREE.Group(), red = M('#b3261e'), white = M('#e8e6dc')
-    const cols = [[-5.2, -2.8], [5.2, -2.8], [-5.2, 2.8], [5.2, 2.8]]
-    bx(g, 12, 0.32, 7, white, 0, 4.5, 0)
-    for (const [x, z] of cols) cyl(g, 0.14, 0.14, 4.5, M('#9a9890'), x, 0, z, 10)
-    bx(g, 12, 0.12, 7, red, 0, 4.25, 0)
-    bx(g, 10, 0.18, 3.4, M('#8a877e'), 0, 0, 0)
-    // the apron markings: a bay line in front of each pump
-    for (const x of [-3.4, 0, 3.4]) bx(g, 0.08, 0.02, 2.4, M('#e6e2d2'), x, 0.19, 0)
-    for (const x of [-3.4, 0, 3.4]) {
-      bx(g, 0.85, 1.7, 0.65, red, x, 0.18, 0); bx(g, 0.65, 0.55, 0.06, M('#111c26'), x, 1.15, 0.34)
-      cyl(g, 0.032, 0.032, 0.95, M('#222'), x + 0.5, 0.45, 0.22, 6)
-      const hose = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.028, 6, 14, Math.PI * 1.25), M('#1c1c1c', { roughness: 0.85 }))
-      hose.position.set(x + 0.34, 1.0, 0.48); hose.rotation.set(0, Math.PI / 2, -0.35); g.add(hose)
+    const cols = [[-8, -4], [0, -4], [8, -4], [-8, 4], [0, 4], [8, 4]]
+    bx(g, 19, 0.35, 10, white, 0, 5.2, 0)
+    bx(g, 19, 0.14, 10, red, 0, 4.92, 0)
+    for (const [x, z] of cols) cyl(g, 0.16, 0.16, 5.0, M('#9a9890'), x, 0, z, 10)
+    bx(g, 16, 0.2, 5.5, M('#8a877e'), 0, 0, 0)
+    for (const x of [-5.4, -1.8, 1.8, 5.4]) bx(g, 0.09, 0.02, 3.2, M('#e6e2d2'), x, 0.2, 0)
+    for (const x of [-5.4, -1.8, 1.8, 5.4]) {
+      bx(g, 0.9, 1.8, 0.7, red, x, 0.19, 0); bx(g, 0.7, 0.6, 0.06, M('#111c26'), x, 1.2, 0.38)
+      cyl(g, 0.035, 0.035, 1.0, M('#222'), x + 0.52, 0.48, 0.24, 6)
+      const hose = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.03, 6, 14, Math.PI * 1.25), M('#1c1c1c', { roughness: 0.85 }))
+      hose.position.set(x + 0.36, 1.05, 0.52); hose.rotation.set(0, Math.PI / 2, -0.35); g.add(hose)
     }
-    const board = signboard('PETROL PUMP\nOPEN 24 HOURS', '#b3261e', '#f4f0e0', 3.6, 1.3); board.position.set(0, 0, 4.8); g.add(board)
+    // shop / air & water bay behind the canopy
+    bx(g, 7, 3, 4, white, 0, 1.5, -7)
+    bx(g, 7.4, 0.18, 4.4, red, 0, 3.05, -7)
+    bx(g, 3.6, 1.7, 0.08, M('#8093a4', { metalness: 0.2, roughness: 0.25 }), 0, 1.7, -4.94)
+    bx(g, 0.9, 2.1, 0.1, M('#3a5a8a'), 2.6, 1.05, -4.9)
+    // real tyres stacked at the service bay
+    for (let i = 0; i < 3; i++) { const t = tyreModel(); t.rotation.x = Math.PI / 2; t.position.set(-4.8, 0.11 + i * 0.22, -5.6); g.add(t) }
+    const board = signboard('PETROL PUMP\nOPEN 24 HOURS', '#b3261e', '#f4f0e0', 5.2, 1.7); board.position.set(0, 0, 6.2); g.add(board)
     put(g, 270, hwAt(270) + 8)
     L.refs.pump = world(g, 0, 0.9, 2.4)
     for (const [x, z] of cols) { const w = world(g, x, 0, z); L.walk.circle(w.x, w.z, 0.2) }
-    for (const x of [-3.4, 0, 3.4]) { const w = world(g, x, 0, 0); L.walk.circle(w.x, w.z, 0.32) }
+    for (const x of [-5.4, -1.8, 1.8, 5.4]) { const w = world(g, x, 0, 0); L.walk.circle(w.x, w.z, 0.32) }
     // entry and exit drives — one in, one out, both joining the carriageway
-    const driveIn = [side(256, hwAt(256) + 0.5), side(261, hwAt(261) + 5), side(268, hwAt(268) + 8)]
-    const driveOut = [side(274, hwAt(274) + 8), side(281, hwAt(281) + 5), side(286, hwAt(286) + 0.5)]
+    const driveIn = [side(254, hwAt(254) + 0.5), side(260, hwAt(260) + 6), side(268, hwAt(268) + 8)]
+    const driveOut = [side(274, hwAt(274) + 8), side(282, hwAt(282) + 6), side(288, hwAt(288) + 0.5)]
     for (const drive of [driveIn, driveOut]) {
       const pts = drive.map(p => ({ x: p.x, z: p.z }))
-      L.ribbon(pts, () => 1.7, 'cement', 2, 0.012, 0xffffff, false)
-      L.walk.corridor(pts, 1.7, 'cement')
+      L.ribbon(pts, () => 2.2, 'cement', 2, 0.012, 0xffffff, false)
+      L.walk.corridor(pts, 2.2, 'cement')
     }
-    const at = G.addActor('chaiwala'); const w = world(g, 5.8, 0, 2.0); at.place(w.x, w.z, g.rotation.y + Math.PI); at.sfx = false; L.refs.pumpMan = at
+    // Bitumen strips from the street kit, laid flat over the approach to the forecourt.
+    for (const d of [252, 288]) {
+      const s = side(d, 0), strip = streetModel()
+      strip.scale.y = 0.02; strip.position.set(s.x, 0.014, s.z); strip.rotation.y = s.yaw
+      L.add(strip)
+    }
+    const at = G.addActor('chaiwala'); const w = world(g, 7.6, 0, 2.0); at.place(w.x, w.z, g.rotation.y + Math.PI); at.sfx = false; L.refs.pumpMan = at
   }
 
   // ---- POI: puncture / tyre shop (d = 380, left side) ----
   { const g = new THREE.Group()
     bx(g, 5.2, 2.6, 0.2, M('#8a7a62'), 0, 0, -1.6); bx(g, 0.2, 2.6, 3.2, M('#8a7a62'), -2.6, 0, 0); bx(g, 0.2, 2.6, 3.2, M('#8a7a62'), 2.6, 0, 0)
     const roof = bx(g, 5.8, 0.1, 3.8, new THREE.MeshStandardMaterial({ map: tex.tin(), roughness: 0.8, metalness: 0.4 }), 0, 2.6, 0); roof.rotation.x = 0.08
-    for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.12, 8, 14), M('#111')); t.rotation.x = Math.PI / 2; t.position.set(-1.8, 0.14 + i * 0.26, -0.8); g.add(t) }
-    for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.12, 8, 14), M('#151515')); t.position.set(1.0 + i * 0.5, 0.4, 0.5 + i * 0.2); t.rotation.y = i; g.add(t) }
+    // Real tyres from /models: a flat stack and a few leaning against the wall.
+    for (let i = 0; i < 6; i++) { const t = tyreModel(); t.rotation.x = Math.PI / 2; t.position.set(-1.8, 0.12 + i * 0.23, -0.8); g.add(t) }
+    for (let i = 0; i < 3; i++) { const t = tyreModel(); t.position.set(1.0 + i * 0.52, 0, 0.5 + i * 0.2); t.rotation.set(0, i * 0.6, 0.12 + i * 0.05); g.add(t) }
     bx(g, 0.9, 0.7, 0.6, M('#3a5a8a'), 1.8, 0, -1.0)    // air compressor
     const board = signboard('PUNCTURE · TYRE REPAIR\nAIR FREE', '#d8b020', '#1a1a1a', 3, 1.0); board.position.set(0, 0, 2.5); g.add(board)
     put(g, 380, -(hwAt(380) + 3)); L.refs.tyre = world(g, 0, 0.8, 1.3)

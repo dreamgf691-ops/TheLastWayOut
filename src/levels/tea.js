@@ -1,6 +1,6 @@
 // Ending B: the road in early morning with a tea stall.
 import * as THREE from 'three'
-import { Level, teaStall, table, stool, pole, wires } from '../world/build.js'
+import { Level, teaStall, table, stool, pole, wires, mugModel } from '../world/build.js'
 import { scatterForest } from '../world/nature.js'
 
 
@@ -18,6 +18,8 @@ export function build(G, opts = {}) {
   for (let z = 0; z < 260; z += 26) wires(L, { x: -5.6, y: 7.6, z }, { x: -5.6, y: 7.6, z: z + 26 }, 0.8)
   const st = teaStall(); st.position.set(6.3, 0, 180); st.rotation.y = -Math.PI / 2; L.add(st); L.walk.box(5.0, 178.2, 7.6, 181.8); L.refs.stall = new THREE.Vector3(6.3, 1, 180)
   const bench = table(1.6, 0.4, 0.45); bench.position.set(4.2, 0, 176.6); L.add(bench)
+  // real tea mugs from /models on the bench
+  for (const [x, z] of [[-0.45, 0], [0.05, 0.06], [0.5, -0.04]]) { const mug = mugModel(); mug.position.set(4.2 + x, 0.45, 176.6 + z); L.add(mug) }
   const s1 = stool(); s1.position.set(3.2, 0, 178.8); L.add(s1); const s2 = stool(); s2.position.set(3.2, 0, 180.2); L.add(s2)
   L.refs.sit1 = new THREE.Vector3(3.2, 0, 178.8); L.refs.sit2 = new THREE.Vector3(3.2, 0, 180.2)
   L.refs.chaiPos = new THREE.Vector3(5.6, 1.1, 180.3)

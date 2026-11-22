@@ -3,17 +3,20 @@
 import * as THREE from 'three'
 import { phone } from '../core/phone.js'
 import { damp, smoothstep as smooth } from '../core/util.js'
-import { ridingHelmet } from './build.js'
+import { ridingHelmet, keyModel } from './build.js'
 
 const SKIN = '#9a6544', SLEEVE = '#27424a'
 const mat = (c, o = {}) => { const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, emissive: new THREE.Color(c).multiplyScalar(0.3), depthTest: false, ...o }); return m }
 
-export function makeKeyMesh() {
+function makeKeyMeshProcedural() {
   const g = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: '#c9ccd0', metalness: 0.9, roughness: 0.3, emissive: '#303236' })
   const blade = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.004, 0.036), steel); blade.position.z = -0.018; g.add(blade)
   const bow = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.004, 0.016), new THREE.MeshStandardMaterial({ color: '#222', roughness: 0.6, emissive: '#111' })); bow.position.z = 0.008; g.add(bow)
   return g
 }
+// Every key in the game (hand, hook, ignition, pocket) uses the same slot from
+// models/Motorbike_key.usdz. The procedural key is the fallback.
+export function makeKeyMesh() { return keyModel() || makeKeyMeshProcedural() }
 
 // keyframes: [t, px,py,pz, rx,ry,rz, keyInHand(1/0)]
 const POCKET = [0.34, -0.9, -0.12, 0.4, 0, 0.5]
@@ -53,13 +56,28 @@ export const vm = {
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.158, 0.009), mat('#15181c', { metalness: 0.4 })); ph.add(body)
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.068, 0.148), new THREE.MeshBasicMaterial({ color: '#7fa6d6', depthTest: false })); scr.position.z = 0.0047; ph.add(scr)
     const lens = this.lens = new THREE.Mesh(new THREE.CircleGeometry(0.011, 12), new THREE.MeshBasicMaterial({ color: '#fff6d0', depthTest: false })); lens.position.set(-0.02, 0.06, -0.0047); lens.rotation.y = Math.PI; ph.add(lens)
-    const key = this.keyM = makeKeyMesh(); key.position.set(0, 0.0, -0.05); key.visible = false; hand.add(key)
-    // a helmet in the hands for the take-off / put-on sequence
-    const hm = this.helmetM = ridingHelmet('#c02020'); hm.scale.setScalar(0.58)
-    hm.position.set(0, 0.16, -0.06); hm.visible = false; hand.add(hm)
+    this._buildHandModels()
     root.traverse(o => { if (o.isMesh) o.renderOrder = 999 })
     this.pos = new THREE.Vector3(...POCKET.slice(0, 3)); this.rot = new THREE.Vector3(...POCKET.slice(3))
   },
+  // init() runs before assets.preload(), so the first key/helmet are procedural.
+  // Rebuild them once the GLBs are ready — otherwise the hands never show the
+  // imported models. Also make them draw over the hand (viewmodel convention).
+  _buildHandModels() {
+    if (this.keyM) this.hand.remove(this.keyM)
+    if (this.helmetM) this.hand.remove(this.helmetM)
+    const key = this.keyM = makeKeyMesh(); key.position.set(0, 0.0, -0.05); key.visible = false
+    const hm = this.helmetM = ridingHelmet('#c02020'); hm.scale.setScalar(0.58)
+    hm.position.set(0, 0.16, -0.06); hm.visible = false
+    this.hand.add(key, hm)
+    for (const m of [key, hm]) m.traverse(o => {
+      if (!o.isMesh) return
+      o.renderOrder = 999
+      o.material = o.material.clone() // do not turn depthTest off on shared world materials
+      o.material.depthTest = false
+    })
+  },
+  rebuildModels() { this._buildHandModels() },
   reset() {
     // Resolve outstanding keyframe promises. Without this an aborted/paused
     // mount or dismount leaves G.dismount() awaiting forever, which locks input
