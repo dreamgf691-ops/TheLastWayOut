@@ -320,6 +320,20 @@ export function buildHuman(o = {}) {
     add(hips, boxGeo(0.04 * s, 0.035 * s, 0.018 * s), material('#b8a15c', { metalness: 0.5, roughness: 0.4 }), 0, 0.015 * s, 0.12 * s, 'hi') // buckle
     for (const side of [-1, 1]) add(hips, boxGeo(0.055 * s, 0.075 * s, 0.012 * s), pantM, side * 0.085 * s, -0.09 * s, 0.115 * s, 'hi') // pockets
     add(arms[0].wrist, new THREE.TorusGeometry(0.048 * s, 0.008 * s, 5, 12), trimM, 0, 0.02 * s, 0, 'hi').rotation.x = Math.PI / 2 // watch
+    // A shirt pocket with a pen, belt loops and laces on the shoes: small parts
+    // that read as real clothing without adding meaningful polygons.
+    add(chest, boxGeo(0.07 * s, 0.075 * s, 0.006 * s), shirtM, 0.075 * s, torsoL * 0.66, 0.132 * s, 'hi')
+    add(chest, boxGeo(0.075 * s, 0.012 * s, 0.008 * s), trimM, 0.075 * s, torsoL * 0.71, 0.137 * s, 'hi')
+    add(chest, new THREE.Mesh(new THREE.CylinderGeometry(0.004 * s, 0.004 * s, 0.07 * s, 6), trimM), 0.075 * s, torsoL * 0.7, 0.142 * s, 'hi')
+    for (const x of [-0.12, -0.04, 0.04, 0.12]) add(hips, boxGeo(0.012 * s, 0.03 * s, 0.008 * s), trimM, x * s, 0.02 * s, 0.12 * s, 'hi')
+    for (const leg of legs) for (let i = 0; i < 2; i++) {
+      const lace = add(leg.ankle, boxGeo(0.035 * s, 0.005 * s, 0.006 * s), material('#d8d0bc'), 0, -0.01 * s, (0.11 + i * 0.03) * s, 'hi')
+      lace.rotation.y = i ? 0.6 : -0.6
+    }
+    if (female) {
+      for (const s2 of [-1, 1]) add(head, new THREE.TorusGeometry(0.012 * s, 0.003 * s, 4, 10), material('#d8a83c', { metalness: 0.6 }), s2 * 0.105 * s, -0.02 * s, 0.01 * s, 'hi')
+      add(chest, new THREE.TorusGeometry(0.09 * s, 0.004 * s, 4, 14, Math.PI), material('#d8a83c', { metalness: 0.6 }), 0, torsoL * 0.92, 0.06 * s, 'hi')
+    }
   }
 
   // ---- FAR LOD: three cached meshes, no joints, no animation ----------------
