@@ -60,3 +60,22 @@ Single run per configuration. Tune final Low/Medium thresholds on a real windowe
 - New: antialiasing setting (`auto|on|off`, restart-time, `?aa=0|1` override). Default unchanged.
 - Not measured yet (experiment script written, run did not finish): shadow filter type, anisotropy,
   and MSAA cost on the HD 620. Expected lever per earlier data: GPU time follows pixel count.
+
+## GPU experiments (HD 620, road level, GPU timer query, median ms; single run each)
+| Change | High (1280x720, shadows) | Medium (896x503) | Low (640x360) |
+|---|---|---|---|
+| baseline | 35.0 | 18.4 | 13.2 |
+| render scale x0.8 | 22.0 | 14.4 | - |
+| render scale x0.64 | 16.5 | 12.2 | - |
+| shadows off | 29.0 | - | - |
+| shadow filter PCF / Basic | 35.4 / 32.5 | - | - |
+| anisotropy 8 -> 1 | 36.1 -> 32.4 | 17.6 -> 17.9 | - |
+| MSAA off | - | 18.2 | 12.9 |
+Conclusions: render scale is the only large lever; shadows ~6 ms; anisotropy, shadow filter and MSAA
+are within ~2-3 ms noise, so defaults were left unchanged. The adaptive steps (1, .85, .7, .6, .5)
+match the measured curve.
+
+## Known story/timeline mismatch (not changed: it touches voiced lines)
+From the village chapter on, title-card times in code run ~6 h off the document's fixed timeline
+(code 3:20 AM / 4:00 AM vs document ~9:50 PM / midnight) and chapter numbers differ by one
+(code "CHAPTER 7 Gaon" vs document Chapter 8). Needs a decision on which is canonical.
