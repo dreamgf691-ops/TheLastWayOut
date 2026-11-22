@@ -160,11 +160,41 @@ export class Level {
     if (Array.isArray(this.pits)) for (const p of this.pits) apply(p)
     apply(this.house)
     if (Array.isArray(this.doorHouses)) for (const h of this.doorHouses) apply(h)
+    // House helpers close over the BUILD-time frame: local(), inside() and doorWorld went stale
+    // once the level was moved (the mother and chacha spawned ~350 m from the home they live in).
+    // Re-express them through this level's placement (identity when never placed).
+    const fixHouse = (h) => {
+      if (!h || h._framed) return
+      h._framed = true
+      const local0 = h.local, b0 = h.bounds && { x0: h.bounds.x0, x1: h.bounds.x1, z0: h.bounds.z0, z1: h.bounds.z1 }
+      if (local0) h.local = (lx, ly, lz) => { const q = local0(lx, ly, lz), w = this.toWorld(q.x, q.z); return new THREE.Vector3(w.x, ly, w.z) }
+      if (b0) h.inside = (px, pz) => { const l = this.toLocal(px, pz); return l.x > b0.x0 && l.x < b0.x1 && l.z > b0.z0 && l.z < b0.z1 }
+      if (h.doorWorld) apply(h.doorWorld)
+    }
+    fixHouse(this.house)
+    if (Array.isArray(this.doorHouses)) for (const h of this.doorHouses) fixHouse(h)
     for (const v of Object.values(this.refs || {})) { if (Array.isArray(v)) points(v); else apply(v) }
     if (yaw !== undefined) this.spawn.yaw = yaw
     this.placed = { x, z, yaw: this.spawn.yaw, ry, dx, dz }
     return this
   }
+  // Story code authors positions in the level's OWN frame (e.g. "the bamboo at 5.6, 46").
+  // A streamed level is moved/rotated by place(), so those literals must be mapped into
+  // world space or goals, spawns and interactions land far from the level (measured: the
+  // camp's (4,10) gate was 1100 m from the rider after the road -> camp handoff).
+  // Identity for levels that were hard-loaded (never placed).
+  toWorld(lx, lz) {
+    const pl = this.placed; if (!pl) return { x: lx, z: lz }
+    const c = Math.cos(pl.ry), s = Math.sin(pl.ry)
+    return { x: lx * c + lz * s + pl.dx, z: -lx * s + lz * c + pl.dz }
+  }
+  // Inverse of toWorld(): world -> this level's own frame.
+  toLocal(wx, wz) {
+    const pl = this.placed; if (!pl) return { x: wx, z: wz }
+    const c = Math.cos(pl.ry), s = Math.sin(pl.ry), lx = wx - pl.dx, lz = wz - pl.dz
+    return { x: lx * c - lz * s, z: lx * s + lz * c }
+  }
+  yawToWorld(yaw) { return yaw + (this.placed ? this.placed.ry : 0) }
   translate(dx, dz) { return this.place(this.spawn.x + dx, this.spawn.z + dz) }
   dispose() {
     if (this._disposed) return

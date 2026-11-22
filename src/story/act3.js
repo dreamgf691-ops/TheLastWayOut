@@ -1,5 +1,5 @@
 // Chapters 5-8: deeper into the forest, the peepal + the light, the village, inside the house.
-import { G, ui, audio, THREE, N, T, U, say, wait, load, startScene, endScene, setTime, reveal, fear, tired, use, gate, snapTo, go, trailD, spawn, caption, pushOff, apparition, dread } from './helpers.js'
+import { G, ui, audio, THREE, N, T, U, say, wait, load, startScene, endScene, setTime, reveal, fear, tired, use, gate, snapTo, go, trailD, spawn, caption, pushOff, apparition, dread , lw, xz } from './helpers.js'
 import { makeSharbat } from '../world/props.js'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
@@ -38,7 +38,7 @@ export async function ch7(s) {
   }
   await N('Gaon hi hai. Ghar, gali, lalten.', 'It is a village. Houses, lanes, lanterns.', { dur: 3 })
   await T('Na khambe, na taar. Bijli nahi lagti yahan.', 'No poles, no wires. They don\'t seem to have electricity.', { dur: 3.2 })
-  await gate(() => trailD(L.lanePts) > 20, () => snapTo(0, 22), 0, [0, 22, 'Gali mein aage chalo · Walk down the lane'])
+  await gate(() => trailD(L.lanePts) > 20, () => snapTo(...xz(0, 22)), 0, [...xz(0, 22), 'Gali mein aage chalo · Walk down the lane'])
   caption('[no traffic, no TV, no dogs - only the dripping of rain from the roofs]', 3.6)
   await wait(2)
   apparition('eyes', { dist: 12, life: 4 }); dread(0.18)

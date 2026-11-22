@@ -1,5 +1,5 @@
 // Chapter 3-4 of the final script: the campsite (warm, funny, ordinary) and then THE LOOP (the bike is in plain sight and unreachable).
-import { G, ui, audio, THREE, N, T, say, wait, load, startScene, setTime, reveal, fear, gate, snapTo, go, use, caption, spawn, choose, compHold, apparition, dread } from './helpers.js'
+import { G, ui, audio, THREE, N, T, say, wait, load, startScene, setTime, reveal, fear, gate, snapTo, go, use, caption, spawn, choose, compHold, apparition, dread , lw, lv, xz } from './helpers.js'
 import { fire } from '../core/fire.js'
 import { makeBiscuit, makeChai, makeMatchbox, makeGuitar, makeDroneCase, makeEarphones, makeFlask } from '../world/props.js'
 
@@ -31,20 +31,8 @@ export async function ch2(s) {
   if (karan.P) karan.P.hold(makeGuitar(), 1, [0, -0.45, 0.28])
   if (aman.P) aman.P.hold(makeDroneCase(), 1, [0, -0.32, 0.16])
   if (rohan.P) { const ep = makeEarphones(); ep.position.set(0, 0.06, 0); rohan.P.head.add(ep); rohan.P.earphones = ep }
-  // two visitors wait by their bikes on the approach — the camp is already
-  // occupied before the player takes the last few steps into the clearing
-  const biker1 = spawn('farmer', FP.x - 7.6, FP.z - 14, 1.1), biker2 = spawn('chaiwala', FP.x + 7.2, FP.z - 10, -0.7)
-  biker1.pose('stand'); biker2.pose('stand')
-  // A few people along the approach so the camp is alive the moment the road
-  // streams in, instead of an empty stretch of trees.
-  const approach = [L.entryPts?.[2], L.entryPts?.[3], L.entryPts?.[4]].filter(Boolean)
-  approach.forEach((pt, i) => {
-    const off = i % 2 ? 4.5 : -4.5
-    const v = spawn(['man2', 'neighbor', 'farmer'][i], pt.x + off, pt.z, i * 1.2)
-    v.pose('stand'); v.collide = false; v.approachVisitor = true
-  })
-  const bikerStation = G.addInteract({ pos: biker1.pos, label: 'Bike wale se baat karo · Talk to the biker', r: 2.8, cone: -1, once: false,
-    onUse: () => ui.say('Biker', 'Camp thoda aage hai. Shaam se pehle wapas aa jaana.', 'The camp is just ahead. Get back before evening.', { pos: biker1.pos }) })
+  // The approach is a quiet forest road: nobody waits there. Only the four campsite
+  // crew (spawned above, at the clearing) are present when the player arrives.
   compHold(-3, 8); c.mode = 'follow'
   await startScene(1.2)
   if (!G._streamed) ui.titleCard('CHAPTER 3', 'Campsite', '2:45 PM', 3.2)
@@ -60,12 +48,12 @@ export async function ch2(s) {
   ui.objective('B se utro · Dismount (B)')
   await gate(() => G.player.mode !== 'ride', () => {}, 0)
   caption('[Walking back to the earth track. The bike stays in plain sight under the sal tree, beside the others.]', 4)
-  await gate(() => G.distToPlayer(4, 10) < 6, () => snapTo(4, 10), 0, [4, 10, 'Wapas trail par · Back to the track'])
+  await gate(() => G.distToPlayer(...xz(4, 10)) < 6, () => snapTo(...xz(4, 10)), 0, [...xz(4, 10), 'Wapas trail par · Back to the track'])
   caption('[The trail bends between the trunks. A motorbike hums somewhere ahead, then voices.]', 5)
   await N('Sun raha hai? Koi hai.', 'Can you hear that? Someone is here.', { dur: 2.6 })
   ui.objective('Andar tak · Follow the forest trail')
-  await gate(() => G.distToPlayer(0, 46) < 12, () => snapTo(0, 46), 0, [0, 46, 'Andar tak · Follow the trail'])
-  caption('[An arrow on a wooden plank: CAMP SITE →. Two parked bikes by the path, their owners resting in the shade.]', 5.5)
+  await gate(() => G.distToPlayer(...xz(0, 46)) < 12, () => snapTo(...xz(0, 46)), 0, [...xz(0, 46), 'Andar tak · Follow the trail'])
+  caption('[An arrow on a wooden plank: CAMP SITE →. The track bends on between the trunks; the camp is just ahead.]', 5.5)
   await T('Wahi camp hai. Log bhi hain, bikes bhi.', 'That is the camp. People and bikes, both.', { dur: 3.2 })
   ui.objective('Camp tak chalo · Walk up to the campsite')
   await gate(() => G.distToPlayer(FP.x, FP.z) < 8, () => snapTo(FP.x, FP.z - 6), 0, [FP.x, FP.z, 'Crew ke paas · Over to the crew'])
@@ -155,7 +143,7 @@ export async function ch2(s) {
     await N('Ye kisne banaya? Ek gaon... ek kuan... bargad ka ped.', 'Who drew this? A village... a well... a banyan tree.', { dur: 4 })
     audio.click(); G.photos++; G.drawingPhoto = true; ui.toast('Photo li gayi [ic:camera]', 2.4)
   })
-  act('antakshari', new THREE.Vector3(0, 1, 62.4), 'Antakshari khelo', async () => {
+  act('antakshari', lv(0, 1, 62.4), 'Antakshari khelo', async () => {
     await K('Chalo antakshari! Karan aur Nishant ek team. Aman aur Nishan doosri. Arunab bhaiya judge.', 'Antakshari! Karan and Nishant one team, Aman and Nishan the other. Arunab is the judge.', { dur: 5 })
     await T('(gaata hai, galat gaana)', '(sings, wrong song)', { voice: false, dur: 2.4 })
     await A('Galat gaana! Ek point kata!', 'Wrong song! A point off!', { dur: 2 })
@@ -194,7 +182,7 @@ export async function ch2(s) {
   for (const [x, z] of [[-2.4, 59.1], [2.5, 63.2], [-0.5, 63.3], [3.4, 60.9]]) {
     const cup = makeChai(); cup.position.set(x, 0.44, z); L.group.add(cup)
   }
-  G.addInteract({ pos: V3(2.5, 0.5, 63.2), label: 'Chai piyo · Drink a cup of tea', r: 2.3, cone: -1, key: 'E', once: false,
+  G.addInteract({ pos: lv(2.5, 0.5, 63.2), label: 'Chai piyo · Drink a cup of tea', r: 2.3, cone: -1, key: 'E', once: false,
     onUse: () => { if (audio.gulp) audio.gulp(2); caption('[the tea is too hot, but the warmth is worth it]', 3) } })
   await K('(guitar bajata hai) Sab saath mein! Wahi purana gaana!', '(plays) Everyone together! The old song!', { dur: 3 })
   caption('[six people singing in six different keys. Nishant is the loudest]', 4.6)
@@ -211,34 +199,31 @@ export async function ch2(s) {
   // Leave one by one as the script blocks it: Karan waves from his bike,
   // Aman has already called back, Rohan pauses once at the tree line.
   karan.pose('stand'); karan.face(p.pos); karan.pose('wave'); await wait(1.0)
-  karan.pose('stand'); karan.walkTo(0, 14, 1.9)
-  aman.pose('stand'); aman.walkTo(0, 14, 1.9)
+  karan.pose('stand'); karan.walkTo(...xz(0, 14), 1.9)
+  aman.pose('stand'); aman.walkTo(...xz(0, 14), 1.9)
   await wait(1.4)
-  rohan.pose('stand'); rohan.walkTo(-6, 24, 1.8)
+  rohan.pose('stand'); rohan.walkTo(...xz(-6, 24), 1.8)
   caption('[Karan waves from the track, still humming that half-remembered tune. Rohan looks once more at the bamboo, then goes]', 5)
   await G.until(() => Math.hypot(rohan.pos.x + 6, rohan.pos.z - 24) < 1.4, 6)
   rohan.stop()
   rohan.face({ x: -20, z: 40 }); rohan.look({ x: -20, y: 1.4, z: 40 }); await wait(1.6)
-  rohan.look(null); rohan.walkTo(0, 14, 1.9)
+  rohan.look(null); rohan.walkTo(...xz(0, 14), 1.9)
   await wait(2.6)
   setTime(17.42, 0, false, true)
   await A('Yaad hai na? Shaam se pehle.', 'You remember? Before evening.', { dur: 2.4 })
   await T('Haan uncle. Bas aag bujha ke nikalte hain.', 'Yes, uncle. We will put the fire out and leave.', { dur: 3 })
-  arunab.pose('stand'); arunab.walkTo(0, 14, 1.6)
+  arunab.pose('stand'); arunab.walkTo(...xz(0, 14), 1.6)
   // Let them actually walk out of the clearing before removing them; the old
   // version deleted them after 5 s, mid-stride, in full view of the player.
-  await G.until(() => [arunab, karan, aman, rohan].every(a => Math.hypot(a.pos.x, a.pos.z - 14) < 3), 26)
+  await G.until(() => [arunab, karan, aman, rohan].every(a => Math.hypot(a.pos.x - xz(0, 14)[0], a.pos.z - xz(0, 14)[1]) < 3), 26)
   if (audio.passBy && audio.ctx) {
     for (const a of [karan, aman, arunab]) audio.passBy({ x: a.pos.x, y: 1, z: a.pos.z }, { x: a.pos.x, y: 1, z: a.pos.z - 90 }, 4)
   }
   for (const a of [arunab, karan, aman, rohan]) G.removeActor(a)
-  // The visitors by the approach leave with them — the clearing is empty.
-  if (bikerStation) { const i = G.interacts.indexOf(bikerStation); if (i >= 0) G.interacts.splice(i, 1) }
-  for (const a of [biker1, biker2]) G.removeActor(a)
   caption('[the engines fade down the track. The clearing is empty for the first time all day. Somewhere behind the bench, unseen, one dry leaf drops]', 6)
   // a slow curved drift back toward the empty bench — the warmth is gone
   try {
-    await G.shot({ from: V3(-6.4, 1.65, 66.8), to: V3(-3.1, 1.38, 64.6), lookFrom: V3(0, 0.95, 60), lookTo: V3(-4.5, 0.85, 63.5), dur: 3.0, fov: 52, fov1: 62, arc: { x: 0.55, y: 0.3, z: -0.35 }, handheld: 0.22, ease: 'out' })
+    await G.shot({ from: lv(-6.4, 1.65, 66.8), to: lv(-3.1, 1.38, 64.6), lookFrom: lv(0, 0.95, 60), lookTo: lv(-4.5, 0.85, 63.5), dur: 3.0, fov: 52, fov1: 62, arc: { x: 0.55, y: 0.3, z: -0.35 }, handheld: 0.22, ease: 'out' })
   } finally { G.endShot() }
   G.horrorTurn(L.refs.bench, 1.6, 0.9, 0.12)
   apparition('shadow', { dist: 16, life: 5 }); dread(0.2)

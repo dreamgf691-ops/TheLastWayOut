@@ -47,7 +47,12 @@ export async function play(idx, { onEnd }) {
       // Arm the NEXT chapter only after this one finishes. Arming before the
       // chapter ran meant its own load() cleared the flag, so ch1 -> ch2 fell
       // back to a hard load and teleported the player to the camp spawn.
-      G._streamArmed = LEVEL_OF[i + 1] || null
+      // The next chapter that will actually run: branch chapters of other endings are skipped,
+      // and s.branch may have just been decided by this chapter. Arming LEVEL_OF[i + 1] pointed at
+      // the wrong level for Branch B/C, which forced a hard reload (teleport).
+      let j = i + 1
+      while (j < CHAPTERS.length && CHAPTERS[j].branch && CHAPTERS[j].branch !== s.branch) j++
+      G._streamArmed = LEVEL_OF[j] || null
     }
   } catch (e) { if (e !== 'abort') throw e }
 }

@@ -1,5 +1,5 @@
 // Chapters 9-11 (escort, shadow, cremation ground + branch) and both endings.
-import { G, ui, audio, THREE, N, T, U, say, wait, load, startScene, endScene, setTime, compHold, reveal, fear, tired, use, gate, snapTo, go, goTrail, trailLen, lookFor, lookedAway, around, stepsAt, spawn, caption, followAlong, stopFollow, pushOff, choose } from './helpers.js'
+import { G, ui, audio, THREE, N, T, U, say, wait, load, startScene, endScene, setTime, compHold, reveal, fear, tired, use, gate, snapTo, go, goTrail, trailLen, lookFor, lookedAway, around, stepsAt, spawn, caption, followAlong, stopFollow, pushOff, choose , lw, xz, lyaw } from './helpers.js'
 import { ptAt, sideAt } from '../world/common.js'
 import { makePickaxe, makeSteelGlass } from '../world/people.js'
 import { makeChai } from '../world/props.js'
@@ -28,7 +28,7 @@ export async function ch9(s) {
   const L = await load('escort', { scooter: true }, { dx: 1.2 })
   const c = G.comp, W = L.pathPts
   G.hasSignal = false; G.torchOn = true
-  const un = spawn('uncle', 0.9, -10.5, 0), m1 = spawn('man1', -1.0, -12.8, 0), m2 = spawn('man2', 1.2, -14, 0)
+  const un = spawn('uncle', ...xz(0.9, -10.5), lyaw(0)), m1 = spawn('man1', ...xz(-1.0, -12.8), lyaw(0)), m2 = spawn('man2', ...xz(1.2, -14), lyaw(0))
   un.collide = m1.collide = m2.collide = false
   const crew = [{ a: un, off: 3.0 }, { a: m1, off: 5.2 }, { a: m2, off: -3.2 }]
   followAlong(W, crew, 1.5)
@@ -143,14 +143,14 @@ export async function ch11(s) {
   G.hasSignal = false; G.torchOn = true; G.mudSlow = 0
   G.scooter || G.addScooter(L, 0.4, -4.6, 0)
   G.startPush(); G.noRun = true
-  const un = spawn('uncle', 0.9, -9.5, 0); followAlong(L.trails[0].pts, [{ a: un, off: 2.6 }], 1.4)
+  const un = spawn('uncle', ...xz(0.9, -9.5), lyaw(0)); followAlong(L.trails[0].pts, [{ a: un, off: 2.6 }], 1.4)
   await startScene(1.8)
   ui.titleCard('CHAPTER 11', 'Shamshan', '4:00 AM', 3.8)
   G.clockRate = 0; fear(0.35); tired(1)
   // from here on: the clock stays at 4:00
-  await go(0, 24, 5)
+  await go(...xz(0, 24), 5)
   stopFollow(); pushOff()
-  G.scooter.place(-3.0, 37, 0.5)
+  G.scooter.place(...xz(-3.0, 37), lyaw(0.5))
   await T('Ye toh... shamshan hai. Mukti Dham.', 'This is... a cremation ground. Mukti Dham.', { dur: 3 })
   await N('Kam se kam jaani-pehchaani jagah. Road paas hi hogi.', 'At least a known kind of place. The road must be near.', { dur: 3.4 })
   un.walkTo(L.refs.rest.x + 2.6, L.refs.rest.z + 0.3, 1.3)
@@ -278,8 +278,8 @@ export async function ch12a(s) {
   await N('Kapde phat gaye, haath chheel gaye. Chalte raho. Road paas hi hai.', 'Clothes torn, hands scraped. Keep going. The road must be close.', { dur: 4 })
   await goTrail(W, len - 3)
   // the road
-  await go(0, 345, 4)
-  pushOff(); L.setDawn(); sc.place(-5.5, 343, 1.2)
+  await go(...xz(0, 345), 4)
+  pushOff(); L.setDawn(); sc.place(...xz(-5.5, 343), lyaw(1.2))
   await wait(1.5)
   G.hasSignal = true; audio.signalUp(); audio.phoneRing()
   ui.toast('[ic:network] Network aa gaya!', 3)
@@ -360,7 +360,7 @@ export async function ch12b(s) {
   // dim light near the samadhi being struck (so it is visible at distance)
   const wl = new THREE.PointLight('#ffa860', 7, 16, 1.6); wl.position.set(29, 2.4, 59); L.group.add(wl)
   const pick = makePickaxe()
-  const fig = G.addActor('shadow'); fig.sfx = false; fig.place(29.2, 60.2, Math.PI); fig.pose('strike'); fig.P.hold(pick, 1, [0.0, -0.1, 0.0])
+  const fig = G.addActor('shadow'); fig.sfx = false; fig.place(...xz(29.2, 60.2), lyaw(Math.PI)); fig.pose('strike'); fig.P.hold(pick, 1, [0.0, -0.1, 0.0])
   fig.setVisible(false)
   await startScene(1.8)
   ui.titleCard('ENDING B', 'Shamshan ki raat', '4:00 AM', 3.4)
@@ -584,15 +584,15 @@ export async function ch14b(s) {
   await startScene(2)
   ui.titleCard('ENDING B', 'Chai', '6:00 AM', 3)
   ui.toast('Road par seedha chalte raho', 4)
-  await go(0, 40, 4)
+  await go(...xz(0, 40), 4)
   G.hasSignal = true; audio.signalUp(); audio.phoneRing(); ui.toast('[ic:network] Network aa gaya', 3)
   await T('Network aa gaya! Ghar pe phone kar.', 'Network is back! Call home.', { dur: 2.4 })
   await wait(1)
   await N('Mummy, hum theek hain. Bas aa rahe hain. Aake sab batayenge.', 'Mom, we\'re fine. We\'re on our way. We\'ll explain everything when we arrive.', { dur: 4.2 })
   await say('Mummy', 'Kahan the tum log?! Seedhe ghar aao!', 'Where were you?! Come straight home!', { dur: 3 })
   reveal('lost')
-  await go(3.2, 176.6, 5)
-  const cw = spawn('chaiwala', 5.9, 180.2, -Math.PI / 2); cw.pose('stand')
+  await go(...xz(3.2, 176.6), 5)
+  const cw = spawn('chaiwala', ...xz(5.9, 180.2), lyaw(-Math.PI / 2)); cw.pose('stand')
   await wait(1)
   await say('Chaiwala', 'Aao bhaiya, baitho. Do chai?', 'Come, sit, brothers. Two teas?', { pos: cw.pos, dur: 2.8 })
   await N('Haan bhaiya, do chai — ek Nishant ke liye bhi.', 'Yes, two teas — one for Nishant too.', { dur: 2.2 })

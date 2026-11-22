@@ -20,12 +20,39 @@ export const say = (who, hi, en, o) => ui.say(who, hi, en, o)
 // reality unlocks are silent: shown in the report after the story
 export const reveal = (...ids) => ids.forEach(id => unlock(id))
 
+// Level-local -> world coordinates for the CURRENT level (identity unless it was streamed in).
+export const lw = (x, z) => (G.level && G.level.toWorld ? G.level.toWorld(x, z) : { x, z })
+// [x, z] spread form for go()/spawn()/walkTo()/place(): go(...xz(0, 24), 5)
+export const xz = (x, z) => { const p = lw(x, z); return [p.x, p.z] }
+export const lyaw = (yaw) => (G.level && G.level.yawToWorld ? G.level.yawToWorld(yaw) : yaw)
+export const lv = (x, y, z) => { const p = lw(x, z); return new THREE.Vector3(p.x, y, p.z) }
+// Reset everything a chapter expects to be fresh when it begins in a world that is already built.
+function chapterReset(opts) {
+  G.torchOn = false; G.fearT = 0
+  G.player.canMove = true; G.player.canLook = true
+  G.camOverride = null; G.clearInteracts(); G.lookLimit = null; G.noRun = false; G.goal = null; G.skipFn = null
+}
 export async function load(name, opts = {}, comp = { x: 0, z: 0, outfit: 'nishant' }) {
   ui.show('hud', true)
-  // Only stream when there is a different, already-built level to stream from.
+  const armed = G._streamArmed === name
+  const same = !!G.level && G.level.name === name
+  // Same level, next chapter: the player is already standing in it. Continue in place
+  // (no loading screen, no reposition) instead of rebuilding and resetting the world.
+  if (armed && same) {
+    G._streamArmed = null; G._streamed = true
+    for (const a of G.actors.slice()) if (a !== G.comp) G.removeActor(a) // story-owned extras of the last chapter
+    if (opts.env) G.env.set(opts.env) // the mood eases in; a rebuild would have snapped it
+    chapterReset(opts)
+    G.tiredT = opts.tired ?? G.tiredT
+    G.sit(false); G.player.crouch = 0; G.pit = null; G.showBody = false; G.bodyPose = null
+    const k = G.comp // the friend carries on from wherever the last chapter left him, standing and following
+    if (k) { k.attach = null; k.path = []; k.holdPos = null; k.mode = 'follow'; k.setVisible(true); k.pose('stand'); if (k.P) { k.P.crouch = 0; k.P.hold(null) } }
+    if (opts.scooter && !G.scooter) { const sp = G.level.spawn; G.addScooter(G.level, sp.x, sp.z, sp.yaw) }
+    return G.level
+  }
+  // Stream only when there is a DIFFERENT, already-built level to stream from.
   // A chapter started directly from the menu has no old world and must hard-load.
-  const stream = G._streamArmed === name && !!G.level && G.level.name !== name
-  if (stream && G.level && G.level.name === name) { G._streamArmed = null; G._streamed = true; return G.level }
+  const stream = armed && !!G.level && !same
   const L = await G.loadLevel(name, stream ? { ...opts, stream: true } : opts)
   G._streamArmed = null
   if (!stream && comp !== false) {
@@ -38,7 +65,6 @@ export async function load(name, opts = {}, comp = { x: 0, z: 0, outfit: 'nishan
   // player can stay on the bike and ride straight into the next chapter.
   if (!stream) { G.player.mode = 'walk'; G.player.push = false }
   G.camOverride = null; G.clearInteracts(); G.lookLimit = null; G.noRun = false; G.goal = null; G.skipFn = null
-  if (ui.objText) ui.objective(null) // never inherit the previous area's objective
   if (opts.scooter && !G.scooter) {
     const sp = L.spawn, f = { x: Math.sin(sp.yaw), z: Math.cos(sp.yaw) }
     G.addScooter(L, sp.x + f.x * 1.3, sp.z + f.z * 1.3, sp.yaw)

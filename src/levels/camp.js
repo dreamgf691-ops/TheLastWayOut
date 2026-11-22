@@ -78,13 +78,7 @@ export function build(G, opts = {}) {
   const sal = makeSiris(1.9); sal.position.set(38, 0, 94); L.add(sal); L.walk.circle(38, 94, 0.7); L.refs.salTree = new THREE.Vector3(38, 0, 94)
   const cols = ['#2a2a2e', '#a37a1d', '#1d4a7a']
   cols.forEach((c, i) => { const bk = motorbike(c); bk.position.set(33 + i * 1.5, 0, 90 - i * 0.8); bk.rotation.y = 0.5 + i * 0.1; L.add(bk); L.walk.circle(bk.position.x, bk.position.z, 0.7); bk.userData.crew = true; (L.refs.crewBikes = L.refs.crewBikes || []).push(bk) })
-  // Two more visitors' bikes right by the approach, with their owners spawned
-  // in ch2 — so the place is already inhabited when the player walks in.
-  L.refs.visitorBikes = []
-  ;[[-6.5, 46, 0.8], [6.2, 50, -0.5]].forEach(([x, z, ry], i) => {
-    const bk = motorbike(cols[i % cols.length]); bk.position.set(x, 0, z); bk.rotation.y = ry
-    L.add(bk); L.walk.circle(x, z, 0.7); L.refs.visitorBikes.push(bk)
-  })
+  // (No parked bikes or visitors on the approach: it stays a quiet forest road; the crew's bikes are at the sal tree.)
   // When streamed in from the road the player is still riding; the scooter is
   // carried in world space and the story parks it at this spot. Only a direct
   // chapter-2 start needs a bike created here.

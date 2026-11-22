@@ -345,6 +345,15 @@ G.streamLevel = async function (name, opts = {}) {
     target = { x: before.x - ax + sx, z: before.z - az + sz }
   }
   L.place(target.x, target.z, alignYaw)
+  // Actors the level created while building (Chacha, Mother, the village uncle) were positioned in the
+  // level's own frame; bring them into world space along with everything else Level.place() moved.
+  for (const a of G.actors) {
+    if (oldActors.includes(a) || a === keep || !a.pos) continue
+    const w = L.toWorld(a.pos.x, a.pos.z)
+    a.pos.set(w.x, a.pos.y, w.z); a.yaw = L.yawToWorld(a.yaw || 0); if (a.root) a.root.rotation.y = a.yaw
+    if (a.path && a.path.length) a.path = a.path.map(q => { const t = L.toWorld(q.x, q.z); return { ...q, x: t.x, z: t.z } })
+    if (a.holdPos) { const t = L.toWorld(a.holdPos.x, a.holdPos.z); a.holdPos = { x: t.x, z: t.z } }
+  }
   // Streamed levels need the same world systems as hard-loaded ones. Skipping
   // these left the camp with no fire pits, so its first fire beat threw and the
   // chapter stalled with the player stuck in ride mode.

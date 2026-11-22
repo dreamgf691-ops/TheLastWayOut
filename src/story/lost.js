@@ -1,5 +1,5 @@
 // Chapters 5-7 of the final script: riding into the lost forest, THE FIRE (twigs, petrol, plug, spark) and the village that returns.
-import { G, ui, audio, THREE, N, T, say, wait, load, startScene, endScene, setTime, reveal, fear, tired, use, gate, snapTo, go, goTrail, trailD, trailLen, lookedAway, around, stepsAt, spawn, caption, choose, dread } from './helpers.js'
+import { G, ui, audio, THREE, N, T, say, wait, load, startScene, endScene, setTime, reveal, fear, tired, use, gate, snapTo, go, goTrail, trailD, trailLen, lookedAway, around, stepsAt, spawn, caption, choose, dread , lw, xz, lyaw } from './helpers.js'
 import { fire } from '../core/fire.js'
 import { makeTorch, makeSparkPlug, makePetrolCan } from '../world/props.js'
 
@@ -33,8 +33,8 @@ export async function ch5(s) {
   else { await wait(0.6); caption('[a tunnel of close-leaning trees]', 3.4) }
   await N('Bhai, wapas chalte hain. Ye theek nahi lag raha.', 'Let us go back. This does not feel right.', { dur: 2.8 })
   ui.toast('Chahe toh wapas jaake dekho · Try turning back if you like', 4)
-  await G.until(() => G.auto || G.distToPlayer(0, -4) < 36 || trailD(W) > 112)
-  if (!G.auto && G.distToPlayer(0, -4) < 36) {
+  await G.until(() => G.auto || G.distToPlayer(...xz(0, -4)) < 36 || trailD(W) > 112)
+  if (!G.auto && G.distToPlayer(...xz(0, -4)) < 36) {
     caption('[behind you, where the track plainly was thirty seconds ago, there is only a solid wall of trees and undisturbed mud. No tyre marks]', 6)
     await T('Wo raasta... abhi yahin tha.', 'That track... was right here.', { dur: 2.4 })
     await N('Haan... raasta yahin tha, ab kahan gaya?', 'Yeah... the track was right here. Where did it go?', { dur: 2 })
@@ -92,8 +92,8 @@ export async function ch6(s) {
   ui.objective('Scooter ko bamboo ke jhund tak dhakelo · Push the bike up to the bamboo grove')
   ui.toast('Akele dhakka dheere lagta hai. Shift+W dabao to Nishant bhi dhakka lagayega. F — bike ki headlight', 6)
   await T('Bhai, ye bahut bhaari hai. Dhakka lagate hain, dono milkar.', 'This is heavy. Let us push together.', { dur: 3 })
-  await gate(() => G.distToPlayer(5.6, 46) < 4.5, () => { snapTo(5.6, 44); }, 0, [5.6, 46, 'Bamboo ke paas, ooncha pakka zameen · Up onto the firm ground by the bamboo'])
-  G.stopPush(); G.noRun = false; sc.place(7.6, 52.4, 0.8); sc.park(); G.torchOn = true; ui.objective(null)
+  await gate(() => G.distToPlayer(...xz(5.6, 46)) < 4.5, () => { snapTo(...xz(5.6, 44)); }, 0, [...xz(5.6, 46), 'Bamboo ke paas, ooncha pakka zameen · Up onto the firm ground by the bamboo'])
+  G.stopPush(); G.noRun = false; sc.place(...xz(7.6, 52.4), lyaw(0.8)); sc.park(); G.torchOn = true; ui.objective(null)
   caption('[a natural shelter of leaning bamboo, a dry patch of ground just inside. Rain hammers on the leaves above]', 5)
   await T('Bhai, mujhe bahut thand lag rahi hai.', 'I am so cold.', { dur: 2.2 })
   await N('Aag chahiye.', 'We need a fire.', { dur: 1.6 })
@@ -114,7 +114,7 @@ export async function ch6(s) {
   for (const [x, z] of [[-4.7, 44.6], [-5.4, 46.4], [-3.9, 43.2]]) pick('tinder', 'Sookhi bhusi uthao', x, z)
   for (const [x, z] of [[-3.6, 49.4], [-2.6, 48.6], [-3.4, 50.6]]) pick('kindling', 'Patli sookhi lakdi uthao', x, z)
   for (const [x, z] of [[-10.3, 62.5], [-8.8, 61.4], [-9.5, 63.3]]) pick('fuel', 'Moti sookhi lakdi uthao', x, z)
-  await gate(() => got.tinder >= 3 && got.kindling >= 3 && got.fuel >= 3, () => { got.tinder = got.kindling = got.fuel = 3; fire.count = 9 }, 0, [-6, 47, 'Bamboo ke neeche, log aur khokhle tane ke paas · Under the bamboo, the log and the stump'])
+  await gate(() => got.tinder >= 3 && got.kindling >= 3 && got.fuel >= 3, () => { got.tinder = got.kindling = got.fuel = 3; fire.count = 9 }, 0, [...xz(-6, 47), 'Bamboo ke neeche, log aur khokhle tane ke paas · Under the bamboo, the log and the stump'])
   G.interacts = []
   await T('Bhai, ye itni dry kaise hai? Kisi ne yahan rakhi hain kya?', 'How is this so dry? Did someone put it here?', { dur: 3.4 })
   await N('Jungle hai yaar. Utha, chal.', 'It is a forest. Pick it up, come on.', { dur: 2.2 })
