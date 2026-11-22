@@ -335,6 +335,11 @@ G.streamLevel = async function (name, opts = {}) {
     target = { x: before.x - ax + sx, z: before.z - az + sz }
   }
   L.place(target.x, target.z, before.yaw)
+  // Streamed levels need the same world systems as hard-loaded ones. Skipping
+  // these left the camp with no fire pits, so its first fire beat threw and the
+  // chapter stalled with the player stuck in ride mode.
+  if (L.core && L.roam && !L.pits) placePits(L, G)
+  items.scan(G, L); fire.populate(G, L)
   L.walk.corridor([{ x: before.x, z: before.z }, { x: target.x, z: target.z }], 2.6, 'handoff')
   const nx = -fwd.z, nz = fwd.x, hw = 2.4
   const rp = [
@@ -1141,7 +1146,7 @@ function updateInteract(dt) {
     if (why && (!G._bikeRoT || performance.now() - G._bikeRoT > 5000)) { G._bikeRoT = performance.now(); ui.reason(why) }
   }
   else if (G.scooter && p.canMove && p.mode !== 'ride' && p.push && !G.pit) ui.prompt('B — bike par baitho · G — handlebar chhodo', 'B')
-  else if (p.mode === 'ride') ui.prompt((G.rideHint ? G.rideHint + '  ·  ' : '') + 'B — utro / band karo', 'B')
+  else if (p.mode === 'ride') ui.prompt((G.rideHint ? G.rideHint + '  ·  ' : '') + 'B — engine / utro', 'B')
   else ui.prompt(null, 'E')
   // Taking an item: plain E. Putting it back: Shift+E (never a stray E).
   if (tb && input.hit('KeyE')) {
