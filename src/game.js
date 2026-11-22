@@ -24,7 +24,7 @@ import { companionAI } from './core/companion-ai.js'
 import { keyaid } from './core/keyaid.js'
 import { chat } from './core/chat.js'
 import { el, setOpacity, setText, setClass, setChildWidth } from './core/dom.js'
-import { PRESETS, detectCapabilities } from './core/quality.js'
+import { PRESETS, detectCapabilities, wantAntialias } from './core/quality.js'
 import * as lightRegistry from './core/lights.js'
 import * as adaptive from './core/adaptive.js'
 import * as perf from './core/perf.js'
@@ -58,7 +58,11 @@ ui.G = G
 G.init = function (canvas) {
   nav.init(G); G.nav = nav
   G.canvas = canvas
-  const r = (G.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }))
+  // MSAA cannot change after the context exists, so decide it now from the saved setting.
+  let aa = true
+  try { aa = wantAntialias(JSON.parse(localStorage.getItem('tlwo_settings_v1') || '{}'), new URLSearchParams(location.search).get('aa')) } catch (e) {}
+  G.cfg.antialias = aa
+  const r = (G.renderer = new THREE.WebGLRenderer({ canvas, antialias: aa, powerPreference: 'high-performance' }))
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.outputColorSpace = THREE.SRGBColorSpace
   G.scene = new THREE.Scene()
   G.scene.environment = tex.envMap()

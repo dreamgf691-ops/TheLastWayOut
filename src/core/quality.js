@@ -6,6 +6,18 @@ export const PRESET_KEYS = ['low', 'med', 'high', 'ultra']
 export const GFX_KEYS = ['auto', ...PRESET_KEYS]
 // Voice packs. 'original' = the Sarvam Hindi (Hinglish) clips in public/voice/hi.
 export const VOICE_PACKS = ['original', 'original-en', 'heygen', 'off']
+export const AA_MODES = ['auto', 'on', 'off']
+// Antialiasing is fixed when the WebGL context is created, so it is read ONCE at startup
+// (restart required). 'auto' = on for High/Ultra, otherwise follow `autoDefault`.
+// `query` is the optional ?aa=0|1 URL override used for measuring.
+export function wantAntialias(saved, query, autoDefault = true) {
+  if (query === '0' || query === '1') return query === '1'
+  const mode = oneOf(saved && saved.antialias, AA_MODES, 'auto')
+  if (mode === 'on') return true
+  if (mode === 'off') return false
+  const g = saved && saved.gfx
+  return (g === 'high' || g === 'ultra') ? true : autoDefault
+}
 export const GFX_LABELS = ['Auto', 'Low', 'Medium', 'High', 'Ultra']
 
 // Initial policy values. Calibrate against real Intel HD 620 measurements later.
@@ -84,6 +96,7 @@ export function validateSettings(raw, defaults) {
     if (k === 'gfx') s.gfx = oneOf(v, GFX_KEYS, defaults.gfx)
     // Unknown / retired packs (e.g. the removed 'bhojpuri') fall back to the Hindi original.
     else if (k === 'vpack') s.vpack = oneOf(v, VOICE_PACKS, defaults.vpack)
+    else if (k === 'antialias') s.antialias = oneOf(v, AA_MODES, defaults.antialias)
     else if (k === 'mouselook' || k === 'subs' || k === 'vlang' || k === 'nav' || k === 'keyaid' || k === 'playerChar' || k === 'preset') s[k] = typeof v === 'string' ? v : defaults[k]
     else if (ranges[k]) s[k] = clamp(v, ranges[k][0], ranges[k][1], defaults[k])
     else s[k] = typeof v === 'boolean' ? v : defaults[k]

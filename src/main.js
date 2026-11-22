@@ -25,7 +25,7 @@ const $ = (id) => document.getElementById(id)
 const SKEY = 'tlwo_settings_v1'
 const defaults = {
   master: 0.8, voice: 1, amb: 0.8, sfx: 1, sens: 1, mouselook: 'auto', subs: 'both', caps: true,
-  gfx: 'med', presetInAuto: 'med', renderScale: 1, shadows: '', shadowSize: '', foliage: '',
+  gfx: 'med', antialias: 'auto', presetInAuto: 'med', renderScale: 1, shadows: '', shadowSize: '', foliage: '',
   effects: '', viewDistance: '', anisotropy: '', lightBudget: '', textureQuality: 'high',
   shake: false, flash: false, vpack: 'original', vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off'
 }
@@ -101,7 +101,7 @@ function applySettings() {
 }
 function bindSettings() {
   const map = { 's-master': 'master', 's-voice': 'voice', 's-amb': 'amb', 's-sfx': 'sfx', 's-sens': 'sens', 's-mouselook': 'mouselook', 's-subs': 'subs', 's-caps': 'caps', 's-shake': 'shake', 's-flash': 'flash', 's-vpack': 'vpack', 's-nav': 'nav', 's-fov': 'fov', 's-subsz': 'subsz', 's-keyaid': 'keyaid',
-    's-preset-auto': 'presetInAuto', 's-render-scale': 'renderScale', 's-shadows': 'shadows', 's-shadow-size': 'shadowSize', 's-foliage': 'foliage', 's-effects': 'effects', 's-view-distance': 'viewDistance', 's-anisotropy': 'anisotropy', 's-light-budget': 'lightBudget', 's-texture-quality': 'textureQuality' }
+    's-preset-auto': 'presetInAuto', 's-render-scale': 'renderScale', 's-shadows': 'shadows', 's-shadow-size': 'shadowSize', 's-foliage': 'foliage', 's-effects': 'effects', 's-view-distance': 'viewDistance', 's-anisotropy': 'anisotropy', 's-antialias': 'antialias', 's-light-budget': 'lightBudget', 's-texture-quality': 'textureQuality' }
   for (const [id, k] of Object.entries(map)) {
     const el = $(id); if (el.type === 'checkbox') el.checked = !!S[k]; else el.value = S[k]
     el.addEventListener('input', () => { S[k] = el.type === 'checkbox' ? el.checked : (el.tagName === 'SELECT' ? el.value : +el.value); applySettings() })
