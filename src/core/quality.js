@@ -4,6 +4,8 @@
 
 export const PRESET_KEYS = ['low', 'med', 'high', 'ultra']
 export const GFX_KEYS = ['auto', ...PRESET_KEYS]
+// Voice packs. 'original' = the Sarvam Hindi (Hinglish) clips in public/voice/hi.
+export const VOICE_PACKS = ['original', 'original-en', 'heygen', 'off']
 export const GFX_LABELS = ['Auto', 'Low', 'Medium', 'High', 'Ultra']
 
 // Initial policy values. Calibrate against real Intel HD 620 measurements later.
@@ -80,7 +82,9 @@ export function validateSettings(raw, defaults) {
     if (!(k in raw)) continue
     const v = raw[k]
     if (k === 'gfx') s.gfx = oneOf(v, GFX_KEYS, defaults.gfx)
-    else if (k === 'mouselook' || k === 'subs' || k === 'vlang' || k === 'vpack' || k === 'nav' || k === 'keyaid' || k === 'playerChar' || k === 'preset') s[k] = typeof v === 'string' ? v : defaults[k]
+    // Unknown / retired packs (e.g. the removed 'bhojpuri') fall back to the Hindi original.
+    else if (k === 'vpack') s.vpack = oneOf(v, VOICE_PACKS, defaults.vpack)
+    else if (k === 'mouselook' || k === 'subs' || k === 'vlang' || k === 'nav' || k === 'keyaid' || k === 'playerChar' || k === 'preset') s[k] = typeof v === 'string' ? v : defaults[k]
     else if (ranges[k]) s[k] = clamp(v, ranges[k][0], ranges[k][1], defaults[k])
     else s[k] = typeof v === 'boolean' ? v : defaults[k]
   }

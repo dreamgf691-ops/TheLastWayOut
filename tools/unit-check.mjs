@@ -1,7 +1,7 @@
 // Pure-module tests (bun tools/unit-check.mjs). No renderer, DOM or dependencies.
 import * as THREE from 'three'
 import * as adaptive from '../src/core/adaptive.js'
-import { validateSettings, recommendPreset, PRESETS, SETTING_CLASS } from '../src/core/quality.js'
+import { validateSettings, recommendPreset, PRESETS, SETTING_CLASS, VOICE_PACKS } from '../src/core/quality.js'
 import * as lights from '../src/core/lights.js'
 import * as perf from '../src/core/perf.js'
 import { markShared, disposeResource, disposeTree, isDisposed } from '../src/core/resources.js'
@@ -51,6 +51,10 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   check('valid gfx kept', validateSettings({ gfx: 'auto' }, defaults).gfx === 'auto')
   check('out-of-range number uses default (no edge clamp)', validateSettings({ fov: 500, renderScale: -3 }, defaults).fov === 70 && validateSettings({ renderScale: -3 }, defaults).renderScale === 1)
   check('NaN / wrong types rejected', validateSettings({ master: 'loud', shake: 'yes' }, defaults).master === 0.8 && validateSettings({ shake: 'yes' }, defaults).shake === false)
+  const vd = { vpack: 'original', vlang: 'hi' }
+  check('retired bhojpuri pack migrates to Hindi original', validateSettings({ vpack: 'bhojpuri' }, vd).vpack === 'original' && validateSettings({ vpack: 'bhojpuri-en' }, vd).vpack === 'original')
+  check('valid voice packs kept', VOICE_PACKS.every(p => validateSettings({ vpack: p }, vd).vpack === p))
+  check('garbage voice pack rejected', validateSettings({ vpack: 42 }, vd).vpack === 'original' && validateSettings({ vpack: '../x' }, vd).vpack === 'original')
   check('unknown keys dropped', !('evil' in validateSettings({ evil: 1, __proto__: { x: 1 } }, defaults)))
   check('null / array input safe', validateSettings(null, defaults).gfx === 'med' && validateSettings([1, 2], defaults).gfx === 'med')
   check('software renderer recommends low', recommendPreset({ webgl2: true, software: true, maxTextureSize: 16384, rendererName: 'llvmpipe' }) === 'low')

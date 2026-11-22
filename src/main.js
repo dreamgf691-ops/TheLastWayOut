@@ -27,7 +27,7 @@ const defaults = {
   master: 0.8, voice: 1, amb: 0.8, sfx: 1, sens: 1, mouselook: 'auto', subs: 'both', caps: true,
   gfx: 'med', presetInAuto: 'med', renderScale: 1, shadows: '', shadowSize: '', foliage: '',
   effects: '', viewDistance: '', anisotropy: '', lightBudget: '', textureQuality: 'high',
-  shake: false, flash: false, vpack: 'bhojpuri', vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off'
+  shake: false, flash: false, vpack: 'original', vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off'
 }
 const GFX_LABEL = GFX_LABELS
 // Capability-first recommendation; renderer name is only a hint.
@@ -66,13 +66,12 @@ function applySettings() {
   S = validateSettings(S, defaults)
   audio.vol.master = +S.master; audio.vol.voice = +S.voice; audio.vol.amb = +S.amb; audio.vol.sfx = +S.sfx; audio.applyVolumes()
   input.sens = +S.sens; input.mouseMode = S.mouselook || 'auto'; if (input.mouseMode !== 'auto') input.unlock(); document.body.classList.toggle('right-look', input.mouseMode === 'right'); document.body.classList.toggle('show-actionbar', input.mouseMode !== 'auto'); ui.subMode = S.subs; ui.caps = !!S.caps
-  // Voice pack is the single source of truth. Bhojpuri is the default; the
-  // original Hinglish voices are still available as an explicit choice.
+  // Voice pack is the single source of truth. Default: the original Hindi (Hinglish)
+  // clips. 'original-en' plays the English clips; 'heygen' is an optional Hindi pack.
   const qVoice = new URLSearchParams(location.search).get('voice')
-  const pack = (qVoice === 'heygen' || qVoice === 'bhojpuri') ? qVoice : S.vpack
-  const source = pack === 'bhojpuri' || pack === 'bhojpuri-en' || pack === 'heygen' ? pack : ''
-  const lang = pack === 'off' ? 'off' : pack === 'bhojpuri-en' ? 'en'
-    : pack === 'heygen' ? 'hi' : (S.vlang === 'off' ? 'off' : (S.vlang || 'hi'))
+  const pack = qVoice === 'heygen' ? 'heygen' : S.vpack
+  const source = pack === 'heygen' ? 'heygen' : ''
+  const lang = pack === 'off' ? 'off' : pack === 'original-en' ? 'en' : 'hi'
   ui.setVoicePack(source, lang)
   ui.playerChar = S.playerChar === 'Nishant' ? 'Nishant' : 'Nishan'
   document.querySelectorAll('.cs-card').forEach(c => c.classList.toggle('selected', c.dataset.char === ui.playerChar))
