@@ -1,6 +1,7 @@
 // Chapters 5-7 of the final script: riding into the lost forest, THE FIRE (twigs, petrol, plug, spark) and the village that returns.
-import { G, ui, audio, THREE, N, T, say, wait, load, startScene, endScene, setTime, reveal, fear, tired, use, gate, snapTo, go, goTrail, trailD, trailLen, lookedAway, around, stepsAt, spawn, caption, choose, dread , lw, xz, lyaw } from './helpers.js'
+import { G, ui, audio, THREE, N, T, say, wait, load, startScene, endScene, setTime, reveal, fear, tired, use, gate, snapTo, go, goTrail, trailD, trailLen, baseGoal, lookedAway, around, stepsAt, spawn, caption, choose, dread , lw, xz, lyaw } from './helpers.js'
 import { fire } from '../core/fire.js'
+import { ptAt } from '../world/common.js'
 import { makeTorch, makeSparkPlug, makePetrolCan } from '../world/props.js'
 
 const P = () => G.player
@@ -33,6 +34,8 @@ export async function ch5(s) {
   else { await wait(0.6); caption('[a tunnel of close-leaning trees]', 3.4) }
   await N('Bhai, wapas chalte hain. Ye theek nahi lag raha.', 'Let us go back. This does not feel right.', { dur: 2.8 })
   ui.toast('Chahe toh wapas jaake dekho · Try turning back if you like', 4)
+  // Keep a waypoint on screen while the story waits: riding on is the default; turning back stays possible.
+  { const q = ptAt(W, 112); baseGoal(q.x, q.z, 'Aage chalo · Ride on', W, 112) }
   await G.until(() => G.auto || G.distToPlayer(...xz(0, -4)) < 36 || trailD(W) > 112)
   if (!G.auto && G.distToPlayer(...xz(0, -4)) < 36) {
     caption('[behind you, where the track plainly was thirty seconds ago, there is only a solid wall of trees and undisturbed mud. No tyre marks]', 6)

@@ -291,6 +291,9 @@ async function loopScene(L, c, p, s) {
   await N('Seedha toh chale the.', 'We walked straight.', { dur: 2 })
   // ATTEMPT 2
   ui.toast('Dobara. Is baar gin ke chalo', 4)
+  // The marker from attempt 1 still points at the fire you are standing at; the story is now waiting
+  // for you to walk toward the bike again, so point it there.
+  baseGoalTo(bike, 'Bike tak jao · To the bike')
   c.mode = 'hold'; c.holdPos = { x: FP.x - 1.2, z: FP.z - 2.8 }
   await trig(24); await back()
   await T('Bhai, tu wahan se kyun aaya? Main toh tujhe udhar dekh raha tha!', 'Why did you come from there? I was watching you the other way!', { dur: 4 })
