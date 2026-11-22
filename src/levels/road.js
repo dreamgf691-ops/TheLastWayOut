@@ -380,13 +380,29 @@ export function build(G, opts = {}) {
       [s0.x + 30, s0.z + 72], [s0.x + 44, s0.z + 96], [s0.x + 36, s0.z + 124],
       [s0.x + 54, s0.z + 152], [s0.x + 62, s0.z + 176], [s0.x + 68, s0.z + 194]
     ], 6)
-    // Mud-brown forest track: wide packed shoulders and a darker wheel path.
-    // White multipliers: the mud texture is already dark, and tinting it with
-    // another brown made the forest approach a near-black patch. Keeping the
-    // same natural tone on both sides makes the road read as one continuous
-    // stretch of raw earth into the campsite.
-    L.ribbon(spur, () => 7.2, 'mud', 5, 0.010, 0xffffff, false)
-    L.ribbon(spur, () => 3.4, 'mud', 4, 0.013, 0xf2e6d0, false)
+    // The junction must READ as a turn onto a rougher road, not a second carriageway:
+    //  - the mouth flares out of the tarmac edge, then the track narrows as the forest closes in
+    //    (ribbon() takes a HALF-width, so the old constant 7.2 made a 14 m wide orange plain);
+    //  - the surface darkens gradually from dry packed dirt to damp, then wet mud (vertex colours,
+    //    no material swap), so tarmac -> dirt -> mud is one continuous change;
+    //  - two shallow wheel ruts, puddles and leaf litter appear only once the ground is wet.
+    const spurLen = polyLen(spur)
+    const taper = (i, d) => { const k = Math.min(1, d / spurLen); return 5.6 - 2.6 * Math.min(1, k * 1.6) + (d < 14 ? (1 - d / 14) * 2.6 : 0) }
+    const dirtToMud = (i, d) => { const k = Math.min(1, d / (spurLen * 0.75)); return new THREE.Color(0xffe6c8).lerp(new THREE.Color(0x8a6c52), k).getHex() }
+    L.ribbon(spur, taper, 'mud', 5, 0.010, dirtToMud, false)
+    {
+      // wheel ruts: two darker strips offset either side of the centreline, appearing after ~25 m
+      for (const sgn of [-1, 1]) {
+        const ruts = spur.map((q, i) => { const a = spur[Math.max(0, i - 1)], b2 = spur[Math.min(spur.length - 1, i + 1)]; const dx = b2.x - a.x, dz = b2.z - a.z, ll = Math.hypot(dx, dz) || 1; return { x: q.x - dz / ll * sgn * 0.85, z: q.z + dx / ll * sgn * 0.85 } }).slice(4)
+        const rutLen = polyLen(ruts), trackEnd = new THREE.Color(0x8a6c52)
+        // Fade in from the dry colour, darken as the ground gets wetter, and dissolve back into the
+        // track colour over the last 28 m so the strip has no visible end cap at the level boundary.
+        L.ribbon(ruts, (i) => 0.03 + Math.min(1, i / 18) * 0.15, 'mud', 3, 0.016, (i, d) => {
+          const wet = new THREE.Color(0xb59a80).lerp(new THREE.Color(0x4d3a2c), Math.min(1, d / 90))
+          return wet.lerp(trackEnd, Math.max(0, Math.min(1, (d - (rutLen - 28)) / 28))).getHex()
+        }, false)
+      }
+    }
     L.walk.corridor(spur, 3.6, 'kaccha')
     L.kaccha = spur
     if (L.core) L.core.push(spur) // show the dirt track on the minimap / full map
@@ -420,22 +436,20 @@ export function build(G, opts = {}) {
       if (!q) continue
       const sg = signboard(label, '#7a5a2a', '#f4eed8', 2.6, 0.9); sg.position.set(q.x + 4.8, 0, q.z); sg.rotation.y = -0.6; L.add(sg)
     }
-    for (const q of [spur[6], spur[14], spur[30], spur[46]]) {
-      if (!q) continue
-      const st = teaStall(); st.position.set(q.x + 5.2, 0, q.z); st.rotation.y = -0.5; L.add(st)
+    // Wet-ground details, only where the track is wet: puddles in the ruts and leaf litter.
+    for (const idx of [18, 26, 34, 42, 50]) {
+      const q = spur[idx], a2 = spur[idx - 1], b2 = spur[idx + 1]; if (!q || !a2 || !b2) continue
+      const dx = b2.x - a2.x, dz = b2.z - a2.z, ll = Math.hypot(dx, dz) || 1, off = (idx % 2 ? 0.85 : -0.85)
+      L.puddle(q.x - dz / ll * off, q.z + dx / ll * off, 0.5 + (idx % 3) * 0.18)
     }
-    // A few animals in the trees so the ride into the forest feels inhabited.
-    for (const [idx, kind] of [[10, 'cow'], [28, 'cow'], [40, 'dog']]) {
-      const q = spur[idx]; if (!q) continue
-      const a = kind === 'cow' ? cow() : dogModel()
-      a.position.set(q.x - 6.5, 0, q.z + 2.5); a.rotation.y = R.range(0, 6.28); L.add(a)
-      L.walk.circle(a.position.x, a.position.z, 0.9)
+    const leafMat = new THREE.MeshStandardMaterial({ color: '#5a4a2a', roughness: 1, side: THREE.DoubleSide })
+    for (let i = 0; i < 40; i++) {
+      const q = spur[Math.floor(R.range(8, spur.length - 2))]; if (!q) continue
+      const lf = new THREE.Mesh(new THREE.CircleGeometry(R.range(0.08, 0.18), 5), leafMat)
+      lf.rotation.x = -Math.PI / 2; lf.rotation.z = R.range(0, 6.28); lf.position.set(q.x + R.range(-2.6, 2.6), 0.02, q.z + R.range(-2.6, 2.6)); L.add(lf)
     }
-    const gate = G.addActor('chaiwala'); gate.place(s0.x + 2.4, s0.z + 2, Math.PI); gate.sfx = false; gate.key = 'gatekeeper' // unlocks his dedicated chat topics
-    const guard1 = G.addActor('farmer'); guard1.place(s0.x + 6, s0.z + 6, -0.8); guard1.sfx = false
-    const guard2 = G.addActor('farmer'); guard2.place(s0.x - 2, s0.z + 8, 0.6); guard2.sfx = false
-    G.addInteract({ pos: new THREE.Vector3(s0.x + 2.4, 1, s0.z + 2), label: 'Gatekeeper se baat karo · T', talk: true, key: 'T', r: 3, cone: -1, once: false,
-      onUse: () => G.ui.say('Gatekeeper', 'Bike le kar jao. Kaccha raasta seedha camp tak hai, dhyaan se chalana.', 'Take the bike in. The dirt track goes straight to the camp — ride carefully.', { pos: gate.pos }) })
+    // No gatekeeper, guards, animals or stalls here: the junction is a quiet forest road with a
+    // signboard (the crowd belongs at the campsite, not on the approach).
     // Dry twigs on the track — visible markers for the way back.
     for (let i = 0; i < 24; i++) {
       const q = spur[Math.floor(R.range(1, spur.length - 1))]

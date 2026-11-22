@@ -1,7 +1,7 @@
 // The campsite: a clearing with a stone fireplace, tents, a bench, a stream, a bamboo grove behind it and a big sal tree
 // (with the bikes) sixty steps away at the far edge. Day first; the story turns the weather.
 import * as THREE from 'three'
-import { forestLevel, clearing, nightTick, smoothPts } from '../world/common.js'
+import { forestLevel, clearing, nightTick, smoothPts, polyLen } from '../world/common.js'
 import { scatterBamboo, makeSiris, makeLog } from '../world/nature.js'
 import { signboard, bx, motorbike } from '../world/build.js'
 import { tex } from '../world/textures.js'
@@ -24,7 +24,8 @@ export function build(G, opts = {}) {
   const L = forestLevel(G, {
     name: 'camp',
     trails: [
-      { pts: entry, hw: 3.4, tex: 'mud', color: 0xffffff, name: 'entry' },
+      // noRibbon: the visible track is the custom ribbon below (matched to the road's spur at the handoff)
+      { pts: entry, hw: 3.4, tex: 'mud', color: 0xffffff, name: 'entry', noRibbon: true },
       // The visible shoulder is 6.8 m wide, but the walk corridor is only 3.4.
       // Keep trees off the whole shoulder so the approach reads as one road.
       { pts: entry, hw: 7.8, name: 'entryClear', noRibbon: true, noWalk: true },
@@ -38,7 +39,16 @@ export function build(G, opts = {}) {
   L.entryPts = L.trails[0].pts
   // Wide packed shoulder under the wheel path, matching the forest-road look
   // of the road level so the two halves read as one continuous mud track.
-  L.ribbon(L.entryPts, 6.8, 'mud', 3, 0.010, 0xffffff, false)
+  // Match the road level's dirt spur EXACTLY where it hands over (half-width 3.0 m, dark wet mud:
+  // see road.js taper/dirtToMud), so the rider sees one continuous track. Only after the handoff
+  // does it open up and dry out toward the clearing. (It used to start as a 13.6 m wide bright
+  // orange plain, a visible seam right under the rider.)
+  {
+    const dAnchor = polyLen(entry.slice(0, 4).map(p => ({ x: p[0], z: p[1] })))
+    const open = (d) => Math.max(0, Math.min(1, (d - dAnchor) / 90))
+    L.ribbon(L.entryPts, (i, d) => 3.0 + open(d) * 2.4, 'mud', 3, 0.010,
+      (i, d) => new THREE.Color(0x8a6c52).lerp(new THREE.Color(0xe9d2b4), open(d)).getHex(), false)
+  }
   clearing(L, 0, 62, 16, 'camp', 'mud', 5)
   // Parking bay, off the road and behind the trees.
   clearing(L, 18, 12, 6, 'park', 'mud', 4)

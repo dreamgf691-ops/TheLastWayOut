@@ -40,7 +40,6 @@ export async function ch2(s) {
   // The ride does not cut here: the same bike carries them down the forest
   // dirt road. It ends at a small parking bay outside the camp.
   caption('[The reserve board is behind you. The dirt track runs on between the trees, soil bright in the headlight.]', 5.5)
-  await T('Kaccha raasta seedha camp tak hai. Chalo.', 'The dirt track goes straight to the camp. Come on.', { dur: 2.8 })
   ui.objective('Camp ke paas parking tak · Ride to the parking spot')
   await gate(() => G.distToPlayer(L.refs.park.x, L.refs.park.z) < 10, () => snapTo(L.refs.park.x, L.refs.park.z), 0, [L.refs.park.x, L.refs.park.z, 'Parking · Park the bike'])
   if (G.scooter) { G.scooter.park(); if (G.comp) { G.comp.attach = null } }

@@ -287,14 +287,7 @@ export async function ch1(s) {
   await T('Board likha hai — paanch baje tak entry. Uske baad andar nahi jaate.', 'The board says entry till five. After that they do not let anyone in.', { dur: 3 })
   await N('Hum chaar tak wapas nikal jayenge. Aaram se. Yahi rasta camp site tak jata hai.', 'We will be out by four. Easily. This road leads to the campsite.', { dur: 3.2 })
   await T('Haan haan, chaar se pehle. Chalo.', 'Yes yes, before four. Come on.', { dur: 2 })
-  // Both slow at the board. The gatekeeper waves them down the dirt track —
-  // this time they stay on the bike and ride it all the way to the camp.
-  await gate(() => G.player.mode !== 'ride' || Math.abs(G.scooter.speed) < 4, () => {
-    if (G.player.mode === 'ride' && G.scooter) G.scooter.chassis.velocity.scale(0.4, G.scooter.chassis.velocity)
-    G.player.vel = 0
-  }, 0)
-  await T('Ruko, gatekeeper kuch keh raha hai.', 'Stop — the gatekeeper is saying something.', { dur: 2.6 })
-  await say('Gatekeeper', 'Bike le kar jao. Kaccha raasta seedha camp tak hai, bas dhyaan se chalana.', 'Take the bike in. The dirt track goes straight to the camp — ride carefully.', { pos: L.refs.edge, dur: 5 })
+  // No gatekeeper and no forced stop: the board is the cue. The rider just turns right onto the dirt.
   if (L.kaccha && L.kaccha.length) {
     const k0 = L.kaccha[0], kEnd = L.kaccha[L.kaccha.length - 1]
     ui.objective('Kacche raaste se camp tak · Ride the dirt track to the camp')
@@ -302,6 +295,7 @@ export async function ch1(s) {
     ui.toast('Right turn — kaccha road. Bike ke saath andar jao.', 4)
     caption('[A yellow dirt track turns right between the trees. Branches scrape overhead. The tarmac noise is gone.]', 6)
     await gate(() => G.distToPlayer(k0.x, k0.z) < 9, () => snapTo(k0.x, k0.z), 0, [k0.x, k0.z, 'Kaccha raasta · Dirt track'])
+    await T('Kaccha raasta seedha camp tak hai. Chalo.', 'The dirt track goes straight to the camp. Come on.', { dur: 2.8 })
     caption('[Soil under the wheels, a sign for the camp, then more trees. The track bends but does not end.]', 5)
     await gate(() => G.distToPlayer(kEnd.x, kEnd.z) < 4, () => snapTo(kEnd.x, kEnd.z), 0, [kEnd.x, kEnd.z, 'Camp ki taraf · Toward the camp'])
     await N('Thoda aur. Camp yahin aage hoga.', 'A little further. The camp should be just ahead.', { dur: 3 })

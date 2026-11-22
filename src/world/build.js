@@ -69,7 +69,15 @@ export class Level {
       if (i < P.length - 1) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals()
-    const t = tex[texKey]().clone(); t.needsUpdate = true; this.own(t); const m = new THREE.Mesh(g, S({ map: t, color, side: THREE.DoubleSide })); m.receiveShadow = true; this.group.add(m); return m
+    // `color` may be a function (i, distanceAlong) -> hex: the surface then blends smoothly along
+    // the ribbon (dry dirt -> wet mud) through vertex colours instead of a hard material swap.
+    const tint = typeof color === 'function'
+    if (tint) {
+      const col = [], c = new THREE.Color(); let a2 = 0
+      for (let i = 0; i < P.length; i++) { if (i > 0) a2 += Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z); c.set(color(i, a2)); col.push(c.r, c.g, c.b, c.r, c.g, c.b) }
+      g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+    }
+    const t = tex[texKey]().clone(); t.needsUpdate = true; this.own(t); const m = new THREE.Mesh(g, S({ map: t, color: tint ? 0xffffff : color, vertexColors: tint, side: THREE.DoubleSide })); m.receiveShadow = true; this.group.add(m); return m
   }
   puddle(x, z, r) {
     const m = new THREE.Mesh(new THREE.CircleGeometry(r, 18), new THREE.MeshStandardMaterial({ color: '#1b2430', roughness: 0.04, metalness: 0.85, transparent: true, opacity: 0.8 })); m.rotation.x = -Math.PI / 2; m.position.set(x, (this.groundY ? this.groundY(x, z) : 0) + 0.02, z); m.scale.y = 0.7; m.rotation.z = R.range(0, 3); this.group.add(m); this.puddles.push({ x, z, r }); return m
