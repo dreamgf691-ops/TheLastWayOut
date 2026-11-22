@@ -2,6 +2,23 @@
 import { clamp, lerp, R } from './util.js'
 
 const VOWELS = { a: [800, 1150], e: [450, 1900], i: [300, 2300], o: [480, 900], u: [330, 800] }
+// Adaptive score per environment: calm major at home, mellow minor at dusk,
+// low uneasy chords at night/rain, and a near-silent drone in the still/deep dark.
+const SCORES = {
+  day:      { notes: [130.81, 164.81, 196.00, 261.63], vol: 0.022, rate: 1.0 },
+  homeDay:  { notes: [130.81, 164.81, 196.00, 261.63], vol: 0.026, rate: 1.1 },
+  dawn:     { notes: [146.83, 174.61, 220.00, 293.66], vol: 0.020, rate: 0.9 },
+  evening:  { notes: [110.00, 138.59, 164.81, 220.00], vol: 0.020, rate: 0.8 },
+  dusk:     { notes: [98.00, 116.54, 146.83, 196.00],  vol: 0.018, rate: 0.7 },
+  night:    { notes: [98.00, 116.54, 146.83, 196.00],  vol: 0.016, rate: 0.65 },
+  rain:     { notes: [92.50, 110.00, 138.59, 185.00],  vol: 0.015, rate: 0.6 },
+  drizzle:  { notes: [98.00, 116.54, 146.83, 196.00],  vol: 0.016, rate: 0.65 },
+  storm:    { notes: [87.31, 103.83, 130.81, 174.61],  vol: 0.018, rate: 0.55 },
+  deep:     { notes: [92.50, 110.00, 138.59, 185.00],  vol: 0.014, rate: 0.5 },
+  still:    { notes: [92.50, 110.00, 138.59, 185.00],  vol: 0.012, rate: 0.45 },
+  predawn:  { notes: [98.00, 116.54, 146.83, 196.00],  vol: 0.014, rate: 0.55 },
+  indoor:   { notes: [110.00, 130.81, 164.81, 220.00],  vol: 0.012, rate: 0.5 }
+}
 
 class AudioEngine {
   constructor() {
@@ -10,6 +27,8 @@ class AudioEngine {
     this.st = { rain: 0, wind: 0.1, gust: 0, insects: 0, birds: 0, frogs: 0, room: 0, fan: 0, traffic: 0, tin: 0, bamboo: 0, hush: 0, fear: 0, engine: 0, rpm: 0, breathRate: 0.25, breathDepth: 0.2, indoors: 0, owl: 0 }
     this.cur = { ...this.st }
     this._hb = 0; this._hbOn = 0; this._breathT = 0; this._birdT = 0; this._dripT = 0
+    this.scene = 'day'          // current env name, drives the adaptive score
+    this._noteT = 0; this._noteI = 0
     this.captions = []; this.onCaption = null
   }
 
@@ -22,6 +41,7 @@ class AudioEngine {
     this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -16; this.comp.ratio.value = 4
     this.master.connect(this.comp); this.comp.connect(c.destination)
     this.busAmb = c.createGain(); this.busSfx = c.createGain(); this.busVoice = c.createGain()
+    this.busMusic = c.createGain(); this.busMusic.gain.value = 0.9; this.busMusic.connect(this.master)
     // Ambience passes through a tension low-pass: the world goes muffled as dread rises.
     this.ambLP = c.createBiquadFilter(); this.ambLP.type = 'lowpass'; this.ambLP.frequency.value = 20000
     this.busAmb.connect(this.ambLP); this.ambLP.connect(this.master)
@@ -38,6 +58,7 @@ class AudioEngine {
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2) }
     this.verb.buffer = ir; this.verbIn = c.createGain(); this.verbIn.gain.value = 0.5
     this.verbIn.connect(this.verb); const vg = c.createGain(); vg.gain.value = 0.7; this.verb.connect(vg); vg.connect(this.master)
+    this.busMusic.connect(this.verbIn) // a little tail so the score breathes with the world
     this._buildLayers()
     this.applyVolumes()
   }
@@ -104,6 +125,22 @@ class AudioEngine {
       o1.connect(am); o2.connect(am); this._chain(am, lp, g, this.busSfx); o1.start(); o2.start(); L.eng = { g, o1, o2, lp, tr } }
     // breath bus + heartbeat bus
     { const s = this._loop(this.nPink, 1.3), bp = this._f('bandpass', 1100, 0.9), g = this._g(0); this._chain(s, bp, g, this.busSfx); L.breath = g; L.breathF = bp.frequency }
+    // ---- adaptive score: four soft voices that follow the scene and the fear level.
+    // A continuous bed means the game is never truly silent; the motif gives it melody.
+    this.score = { voices: [], fearGain: this._g(0) }
+    for (let i = 0; i < 4; i++) {
+      const o = c.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'
+      const g = this._g(0), lp = this._f('lowpass', 900)
+      o.connect(lp); lp.connect(g); g.connect(this.busMusic); o.start()
+      this.score.voices.push({ o, g, lp })
+    }
+    // dissonant dread pair (a semitone/tritone apart) fades in with horror
+    for (const f of [110, 155.6]) {
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f
+      const g = this._g(0), lp = this._f('lowpass', 600)
+      o.connect(lp); lp.connect(g); g.connect(this.score.fearGain); o.start()
+    }
+    this.score.fearGain.connect(this.busMusic)
   }
 
   // ---------- per-frame ----------
@@ -127,6 +164,18 @@ class AudioEngine {
     this._breathT += dt * C.breathRate * 2 * Math.PI
     const br = Math.max(0, Math.sin(this._breathT)) ** 2
     set(L.breath, (br * C.breathDepth * 0.12) * (S.engine > 0.5 ? 0.2 : 1), 0.05); L.breathF.setTargetAtTime(700 + C.breathRate * 900, t, 0.2)
+    // adaptive score
+    if (this.score) {
+      const sc = SCORES[this.scene] || SCORES.day, fear = clamp(C.fear, 0, 1)
+      this.score.voices.forEach((v, i) => {
+        v.o.frequency.setTargetAtTime(sc.notes[i] * (fear > 0.4 ? 0.97 : 1), t, 0.7)
+        v.g.gain.setTargetAtTime(sc.vol * (1 - fear * 0.5) * (1 - clamp(C.hush, 0, 1) * 0.8), t, 0.6)
+        v.lp.frequency.setTargetAtTime(420 + fear * 260, t, 0.6)
+      })
+      this.score.fearGain.gain.setTargetAtTime(fear * 0.018, t, 0.6)
+      this._noteT -= dt
+      if (this._noteT <= 0) { this._noteT = R.range(1.6, 3.4) / sc.rate; this._motif(sc.notes, sc.vol, t) }
+    }
     // random birds / owl / drips
     if (C.birds > 0.05) { this._birdT -= dt; if (this._birdT <= 0) { this._birdT = R.range(1.2, 4.5) / C.birds; this.bird(new this._V(R.range(-30, 30), 6 + R.range(0, 6), R.range(-30, 30))) } }
     if (C.rain > 0.05 || C.frogs > 0.1) { this._dripT -= dt; if (this._dripT <= 0) { this._dripT = R.range(0.08, 0.4) / (0.3 + C.rain + C.frogs * 0.5); this.drip(C.frogs > C.rain ? 0.5 : 1) } }
@@ -138,6 +187,14 @@ class AudioEngine {
     else { l.setPosition(listenerPos.x, listenerPos.y, listenerPos.z); l.setOrientation(fwd.x, fwd.y, fwd.z, up.x, up.y, up.z) }
   }
   setVec3(V) { this._V = V }
+  // Scene name drives the score's chord and tempo; fear adds a dissonant layer.
+  setScene(name) { this.scene = name || 'day' }
+  _motif(notes, vol, t) {
+    // A soft, sparse melody note so the bed feels composed rather than a drone.
+    const i = this._noteI++ % notes.length
+    const f = notes[i] * (this._noteI % 8 === 0 ? 2 : 1)
+    this._tone(f, f * 0.995, 1.6, 'sine', vol * 0.55, this.busMusic, t)
+  }
 
   // ---------- one-shots ----------
   _tone(f0, f1, dur, type, vol, out, t0) {

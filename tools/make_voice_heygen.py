@@ -23,16 +23,24 @@ LIMIT = None
 if '--limit' in sys.argv:
     LIMIT = int(sys.argv[sys.argv.index('--limit') + 1])
 
+# One consistent voice per character, with the correct gender. Nishan and
+# Nishant are both young men; only Mummy / Awaaz / the daughter are women.
+_MALE = '9252544abbc04ed48ecb2e7394cdf5f3'      # Braith
+_FEMALE = '4270665fc47f44aa989c093bb3dc2b99'    # Janet
+_OLDER = 'b5c5b28db1ea408abc7d851202983bdb'     # Roderic
 PUBLIC = {
-    'male': '9252544abbc04ed48ecb2e7394cdf5f3',      # Braith
-    'female': '4270665fc47f44aa989c093bb3dc2b99',    # Janet
-    'Awaaz': '84bc506c91674034aa1d32e22903f627',     # Deirdre
-    'Chacha': 'b5c5b28db1ea408abc7d851202983bdb',    # Roderic
-    'Uncle': 'b5c5b28db1ea408abc7d851202983bdb',
-    'Mummy': 'e0f19302aa394eea8090b45ba677fcbc',     # Tarni
-    'Nishant': 'c30ecab014cb4a8d816d07f6b2b625c8',   # Brodie
+    'male': _MALE, 'female': _FEMALE,
+    'Nishan': _MALE, 'Nishant': 'c30ecab014cb4a8d816d07f6b2b625c8',  # Brodie
+    'Uncle': _OLDER, 'Chacha': _OLDER,
+    'Awaaz': '84bc506c91674034aa1d32e22903f627',   # Deirdre
+    'Mummy': 'e0f19302aa394eea8090b45ba677fcbc',   # Tarni
+    'Beti': _FEMALE, 'Daughter': _FEMALE,
+    'Arunab': _MALE, 'Karan': 'c30ecab014cb4a8d816d07f6b2b625c8',
+    'Aman': _OLDER, 'Rohan': _MALE,
+    'Chaiwala': _MALE, 'Farmer': _OLDER, 'Padosi': _MALE,
+    'Ajnabi': _OLDER, 'Stranger': _OLDER, 'Dost': _MALE,
 }
-FEMALE = {'Mummy', 'Beti', 'Daughter', 'Awaaz', 'Nishan'}  # Nishan can be played female
+FEMALE = {'Mummy', 'Beti', 'Daughter', 'Awaaz'}
 
 def voice_for(who):
     if CLONE: return CLONE

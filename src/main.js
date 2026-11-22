@@ -27,7 +27,7 @@ const defaults = {
   master: 0.8, voice: 1, amb: 0.8, sfx: 1, sens: 1, mouselook: 'auto', subs: 'both', caps: true,
   gfx: 'med', antialias: 'auto', presetInAuto: 'med', renderScale: 1, shadows: '', shadowSize: '', foliage: '',
   effects: '', viewDistance: '', anisotropy: '', lightBudget: '', textureQuality: 'high',
-  shake: false, flash: false, vpack: 'original', vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off', _mouseMigrated: false
+  shake: false, flash: false, vpack: 'heygen', vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off', _mouseMigrated: false
 }
 const GFX_LABEL = GFX_LABELS
 // Capability-first recommendation; renderer name is only a hint.

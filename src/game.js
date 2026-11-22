@@ -1328,6 +1328,7 @@ function updateAudioState(dt) {
   S.rain = env.rainAmt; S.tin = indoor > 0.5 && env.rainAmt > 0.1 && L.tinRoof ? env.rainAmt : 0
   S.wind = env.windV; S.gust = 0
   const now = env.name, night = ['night', 'storm', 'rain', 'drizzle', 'deep', 'still', 'predawn'].includes(now)
+  audio.setScene(now) // adaptive score follows the scene mood
   S.insects = (now === 'dusk' || now === 'night' || now === 'drizzle' || now === 'predawn') && env.rainAmt < 0.5 ? 1 : (now === 'evening' ? 0.4 : 0)
   S.birds = (now === 'day' || now === 'homeDay' || now === 'evening' || now === 'dawn') ? 0.7 : 0
   S.frogs = env.rainAmt > 0.15 || now === 'drizzle' ? 0.5 : 0
