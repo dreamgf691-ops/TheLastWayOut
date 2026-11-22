@@ -79,3 +79,13 @@ match the measured curve.
 From the village chapter on, title-card times in code run ~6 h off the document's fixed timeline
 (code 3:20 AM / 4:00 AM vs document ~9:50 PM / midnight) and chapter numbers differ by one
 (code "CHAPTER 7 Gaon" vs document Chapter 8). Needs a decision on which is canonical.
+
+## Start-of-game freeze (measured with long-task observer + CPU profiler, HD 620)
+- Cause 1 (largest): `Grid` in `core/nav.js` tested every 1.2 m cell against every collision circle/box.
+  One blocking pass of ~7.4 s on the road level, hit the first time a waypoint needed routing.
+  Fix: obstacles are stamped into the cells they cover (output verified identical: 0 of 21,800 cells differ).
+- Cause 2: shaders compiled lazily as each new material type appeared (programs 2 -> 27 -> 42 -> 56 -> 77,
+  stalls of 2-3 s). `G.renderer.compileAsync` now runs behind the loading screen / before a stream handoff.
+  Remaining: four short stalls (0.4-1.2 s) in the first ~6 s while the opening scene's characters appear.
+- Crash scene: `caption` was undefined in `core/roam.js`; the helpers' arrival threw every frame and hung the
+  game. Fixed, and the pit scene now recovers from faults. Measured: crash scene max frame gap 117 ms.
