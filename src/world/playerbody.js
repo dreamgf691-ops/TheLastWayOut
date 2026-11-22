@@ -10,8 +10,8 @@ export const body = {
     this.G = G; this.P = humanFromOutfit('nishan'); this.root = this.P.root; this.root.visible = false; G.scene.add(this.root)
     // Helmet is worn on the HEAD joint, so it follows every look/turn animation.
     this.helmet = ridingHelmet('#c02020')
-    this.helmet.position.set(0, -0.02, 0.005)
-    this.helmet.scale.setScalar(0.86)
+    this.helmet.position.set(0, -0.04, 0.005)
+    this.helmet.scale.setScalar(0.8)
     this.helmet.visible = false
     this.P.head.add(this.helmet)
   },
@@ -20,8 +20,8 @@ export const body = {
     if (!this.P || !this.P.head) return
     if (this.helmet) this.P.head.remove(this.helmet)
     this.helmet = ridingHelmet('#c02020')
-    this.helmet.position.set(0, -0.02, 0.005)
-    this.helmet.scale.setScalar(0.86)
+    this.helmet.position.set(0, -0.04, 0.005)
+    this.helmet.scale.setScalar(0.8)
     this.helmet.visible = !!this.G.hasHelmet
     this.P.head.add(this.helmet)
   },

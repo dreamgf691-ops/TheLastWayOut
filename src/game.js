@@ -480,7 +480,7 @@ G.spawnCompanion = function (x, z, yaw = 0, outfit) {
   if (a.P && a.P.head && !a.P.friendHelmet) {
     // Imported helmet has its origin at the BOTTOM (0.30 m tall). Sitting it at
     // y=0.12 left it floating above the head; -0.02 wraps it over the skull.
-    const hm = ridingHelmet('#b02020'); hm.position.set(0, -0.02, 0.005); hm.scale.setScalar(0.86); hm.visible = false
+    const hm = ridingHelmet('#b02020'); hm.position.set(0, -0.04, 0.005); hm.scale.setScalar(0.8); hm.visible = false
     a.P.head.add(hm); a.P.friendHelmet = hm
   }
   a.mode = 'follow'; a.alertT = 0; a.idleLookT = 3; a.sideSign = 1; a.holdPos = null; a.catchup = false; a.torchOn = false
@@ -913,6 +913,7 @@ function loop(now) {
 }
 G.step = function (dt) {
   const p = G.player, L = G.level
+  assets.update(dt) // advance rigged-model AnimationMixers (bike stand/key/wheels)
   if (!L) return
   // Safety valve: if a scripted beat leaves movement disabled with no line
   // playing, no camera override and no key animation, hand control back rather

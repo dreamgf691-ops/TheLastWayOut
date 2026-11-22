@@ -31,8 +31,12 @@ export class Scooter {
     mergeStaticMeshes(bike, [bike.userData.headMesh]) // collapse the small body details into a few draw calls
     this.lean_g.add(bike)
     this.bars = bike.userData.bars || null // handlebars + mirrors turn with the fork
+    this.bones = bike.userData.bones || null // rigged bike: Steer / Wheels / Stand / Key
+    this.parts = bike.userData.parts || {}
+    this.rigged = !!this.bones
     this.headMesh = bike.userData.headMesh
     if (this.headMesh) this.headMesh.material.emissiveIntensity = 0
+    this.headGlow = this.parts.HeadlightGlow || null
     // number plate + tail light
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.09), new THREE.MeshStandardMaterial({ map: tex.sign('MP 04 NN 5721', '#f3f3f0', '#111', 512, 128, '700 62px Inter, sans-serif') })); plate.position.set(0, 0.33, -0.705); plate.rotation.y = Math.PI; this.lean_g.add(plate)
     mk(new THREE.BoxGeometry(0.07, 0.07, 0.03), new THREE.MeshStandardMaterial({ color: '#600', emissive: '#f00', emissiveIntensity: 0.25 }), 0, 0.5, -0.7)
@@ -61,6 +65,13 @@ export class Scooter {
     this.fork = new THREE.Group(); this.fork.position.set(0, 0.95, 0.5); this.lean_g.add(this.fork)
     mk(new THREE.CylinderGeometry(0.018, 0.018, 0.78, 8), chrome, 0.08, -0.4, 0.04, this.fork); mk(new THREE.CylinderGeometry(0.018, 0.018, 0.78, 8), chrome, -0.08, -0.4, 0.04, this.fork)
     this.wheelF = this._wheel(this.fork, 0, -0.74, 0.06); this.wheelR = this._wheel(this.lean_g, 0, 0.21, -0.62)
+    // The rigged bike has its own wheels/fork/stand/key — hide the procedural
+    // duplicates (they still exist for the physics suspension raycasts).
+    if (this.rigged) {
+      this.fork.visible = false; this.wheelF.visible = false; this.wheelR.visible = false
+      st.visible = false; this.keyFix.visible = false
+      if (this.headGlow) this.headGlow.visible = false
+    }
     // physics
     const w = G.world, g = G.groups || { GROUND: 1, STATIC: 2, VEHICLE: 4, PROP: 8 }
     this.chassis = new CANNON.Body({ mass: 150, material: G.mat.vehicle, allowSleep: false, linearDamping: 0.03, angularDamping: 0.45, collisionFilterGroup: g.VEHICLE, collisionFilterMask: g.GROUND | g.STATIC | g.PROP })
@@ -119,7 +130,15 @@ export class Scooter {
     this.standTarget = on ? 1 : 0
     if (this.G && this.G.audio && this.G.audio.metalClack) this.G.audio.metalClack(this.chassis.position)
   }
-  light(on) { this.headLight.intensity = on ? 18 : 0; this.headMesh.material.emissiveIntensity = on ? 2 : 0; this.lightOn = on }
+  light(on) {
+    this.headLight.intensity = on ? 18 : 0
+    if (this.headMesh) this.headMesh.material.emissiveIntensity = on ? 2 : 0
+    if (on) this.flashHeadlight()
+    else if (this.headGlow) this.headGlow.visible = false
+    this.lightOn = on
+  }
+  // A short flicker when the ignition/light comes on, like a real bulb warming.
+  flashHeadlight() { this._flashT = 0.42 }
   place(x, z, yaw = 0) {
     const c = this.chassis; c.position.set(x, 0.62, z); c.velocity.set(0, 0, 0); c.angularVelocity.set(0, 0, 0); c.quaternion.setFromEuler(0, yaw, 0); this.steer = 0; this.lean = 0
     // Reset the swept-collision ray origin too — otherwise the next drive()
@@ -258,6 +277,19 @@ export class Scooter {
     if (this.stand) { this.standT = damp(this.standT, this.standTarget || 0, 7, dt); this.stand.rotation.z = -0.15 + this.standT * 1.05 }
     this.fork.rotation.y = this.steerValue * 0.9
     if (this.bars) this.bars.rotation.y = this.steerValue * 0.9
+    // Headlight flicker on ignition.
+    if (this.headGlow) {
+      if (this._flashT > 0) { this._flashT -= dt; this.headGlow.visible = Math.floor(this._flashT * 14) % 2 === 0 || !this.lightOn }
+      else this.headGlow.visible = !!this.lightOn
+    }
+    // Rigged bike controls: steering, wheel spin, stand and ignition key.
+    if (this.bones) {
+      if (this.bones.Steer) this.bones.Steer.rotation.y = this.steerValue * 0.9
+      if (this.bones.FrontWheel) this.bones.FrontWheel.rotation.y = this.wheelSpin
+      if (this.bones.RearWheel) this.bones.RearWheel.rotation.y = this.wheelSpin
+      if (this.bones.Stand) this.bones.Stand.rotation.x = damp(this.bones.Stand.rotation.x, this.standTarget ? 0.95 : 0, 9, dt)
+      if (this.bones.Key) this.bones.Key.rotation.y = damp(this.bones.Key.rotation.y, this.G.engineOn ? 1.1 : 0, 10, dt)
+    }
     this.wheelSpin += (this.speed / 0.21) * dt
     this.wheelF.userData.inner.rotation.x = this.wheelSpin; this.wheelR.userData.inner.rotation.x = this.wheelSpin
     // suspension compression visual on front fork (cheap)

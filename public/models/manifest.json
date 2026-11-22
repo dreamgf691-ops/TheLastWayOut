@@ -512,7 +512,7 @@
   },
   "bikeRigged": {
    "file": "bikeRigged.glb",
-   "enabled": false,
+   "enabled": true,
    "variants": {
     "low": {
      "file": "bikeRigged.glb"
@@ -529,7 +529,9 @@
     1.1,
     1.9
    ],
-   "note": "Optional rigged/animated GLB for the rideable bike. Drop the file and set enabled=true; procedural stays the fallback."
+   "note": "Rigged Tripo bike: Body/Steer/FrontWheel/RearWheel/Stand/Key bones + HeadlightGlow mesh",
+   "tris": 15066,
+   "kb": 1400
   }
  }
 }

@@ -829,7 +829,13 @@ export function motorbike(color = '#a31d1d', riding = false) {
   // when present; the procedural model below stays the fallback in every case.
   if (riding && assets.hasAnimated('bikeRigged')) {
     const a = assets.makeAnimated('bikeRigged')
-    if (a) { a.root.userData.lean = a.root; a.root.userData.headMesh = null; return a.root }
+    if (a) {
+      // Source GLB is long on X; the game's bikes face +Z.
+      a.root.rotation.y = -Math.PI / 2
+      a.root.userData.lean = a.root; a.root.userData.headMesh = null
+      a.root.userData.bones = a.bones; a.root.userData.parts = a.parts
+      return a.root
+    }
   }
   if (!riding) { const m = assets.make('bike', { color }); if (m) { m.userData.lean = m; m.userData.headMesh = null; return m } }
   return motorbikeProcedural(color, riding)

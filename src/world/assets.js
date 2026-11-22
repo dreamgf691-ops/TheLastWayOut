@@ -105,7 +105,12 @@ export const assets = {
     const root = skeletonClone(def.scene)
     const mixer = new THREE.AnimationMixer(root)
     for (const clip of def.animations) mixer.clipAction(clip).play()
-    const handle = { root, mixer, size: def.size }
+    const bones = {}, parts = {}
+    root.traverse(o => {
+      if (o.isBone) bones[o.name] = o
+      else if (o.isMesh && o.name) parts[o.name.replace(/_\d+$/, '')] = o
+    })
+    const handle = { root, mixer, bones, parts, size: def.size }
     state.mixers.push(handle)
     return handle
   },

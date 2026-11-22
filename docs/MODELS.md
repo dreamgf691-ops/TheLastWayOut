@@ -131,6 +131,19 @@ afterwards the player's choice is respected. `right` (right-click + hold, cursor
 - **People** (`humanRig.js`, near LOD only): eyebrow lines, eye whites with pupils over the painted
   face, and sleeve cuffs.
 
+## Rigged bike (bikeRigged)
+
+`models/bike/bikeTripo.glb` is the unrigged Tripo bike source (38 MB, 20.9 k tris). Run
+`blender --background --python tools/models/rig_bike.py` to produce
+`models/bike/bikeRigged.glb`, copied to `public/models/bikeRigged.glb`. The optimisation/decimation
+is **bike-only**: ~15 k tris and 1.4 MB (512 px textures), with six bones —
+`Body`, `Steer`, `FrontWheel`, `RearWheel`, `Stand`, `Key` — and a named `HeadlightGlow` mesh.
+No clips are baked; `Scooter` drives the bones directly (steer, wheel spin, stand deploy, ignition
+key turn) and flashes the headlight on ignition. The procedural scooter stays the fallback.
+
+The discarded `models/bike/bikeTripo_badRig.glb` had a humanoid rig (Mixamo-style bone names on a
+bike mesh) and no useful animation.
+
 ## Mobile controls (landscape only)
 
 `index.html` has a touch layer with an analog joystick, a switchable D-pad (`PAD` button), a
