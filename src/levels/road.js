@@ -74,16 +74,44 @@ export function build(G, opts = {}) {
   const put = (obj, d, off) => { const s = side(d, off); obj.position.set(s.x, 0, s.z); obj.rotation.y = s.yaw + (off > 0 ? Math.PI / 2 : -Math.PI / 2); L.add(obj); return s }
   const world = (obj, lx, ly, lz) => { obj.updateMatrixWorld(true); return obj.localToWorld(new THREE.Vector3(lx, ly, lz)) }
 
+  // A second kaccha road branches off on the right just past the house lane and
+  // curves away into the trees. It is part of this same level — no new map — so
+  // both roads are always drivable and the branch simply thins into forest.
+  const bStart = side(86, hwAt(86) + 1.6)
+  const branch = [
+    { x: bStart.x, z: bStart.z },
+    { x: bStart.x + 12, z: bStart.z + 20 },
+    { x: bStart.x + 20, z: bStart.z + 48 },
+    { x: bStart.x + 46, z: bStart.z + 82 },
+    { x: bStart.x + 88, z: bStart.z + 116 },
+  ]
+  const branchPts = branch.map(p => ({ x: p.x, z: p.z }))
+
   // ---- our house and lane at the start (populateHome also places the scooter, chacha, props and spawn) ----
   const house = populateHome(G, L, false, { inRoad: true })
   // Trees everywhere EXCEPT inside buildings: a tight exclusion around our
   // house and the township. The old r=110 bubble erased the entire horizon.
-  const NO_TREES = [{ x: 0, z: 4, r: 26 }, { x: 60, z: 15, r: 34 }]
+  const boardSpot = side(Math.max(0, len - 75), hwAt(Math.max(0, len - 75)) + 2)
+  const NO_TREES = [{ x: 0, z: 4, r: 26 }, { x: 60, z: 15, r: 34 }, { x: boardSpot.x, z: boardSpot.z, r: 24 }]
+  // Reserve the plots beside the right-hand branch before any forest is scattered.
+  const branchHomes = []
+  for (let i = 0; i < 3; i++) {
+    const q = branch[1], sg = i % 2 ? 1 : -1
+    const hp = { x: q.x + sg * (9 + i * 3), z: q.z + 5 + i * 13 }
+    branchHomes.push(hp); NO_TREES.push({ x: hp.x, z: hp.z, r: 10 })
+  }
   // forest density grows with distance, but the first stretch already has trees
-  const segs = [[45, 180, 0.010], [180, 320, 0.014], [320, 450, 0.018], [450, 600, 0.024], [600, 880, 0.028], [880, 1100, 0.030]]
+  // A visible gradient: sparse near town, thickest in the middle stretch, then
+  // easing off again at the reserve board so the sign and the road stay legible
+  // instead of being swallowed by a solid wall of trunks.
+  const segs = [[45, 180, 0.010], [180, 320, 0.014], [320, 450, 0.018], [450, 600, 0.024], [600, 880, 0.021], [880, 1100, 0.018]]
   for (const [a, b, d] of segs) {
     const A = side(a, 0), B = side(Math.min(len, b), 0)
-    L.add(scatterForest(G, { bounds: [Math.min(A.x, B.x) - 95, Math.min(A.z, B.z) - 95, Math.max(A.x, B.x) + 95, Math.max(A.z, B.z) + 95], trails: [{ pts, hw: HW4 }], density: d * 0.95, seed: Math.floor(a) + 5, walk: L.walk, allTrees: true, avoid: NO_TREES, mode: 'natural', level: L }))
+    const clear = a > 830 ? HW4 + 5 : HW4
+    // Only the early segments overlap the right-hand branch — no reason to
+    // make the far forest pay for an extra polyline in every distance check.
+    const branchTrail = a < 320 ? [{ pts: branchPts, hw: 3.2 }] : []
+    L.add(scatterForest(G, { bounds: [Math.min(A.x, B.x) - 95, Math.min(A.z, B.z) - 95, Math.max(A.x, B.x) + 95, Math.max(A.z, B.z) + 95], trails: [{ pts, hw: clear }, ...branchTrail], density: d * 0.95, seed: Math.floor(a) + 5, walk: L.walk, allTrees: true, avoid: NO_TREES, mode: 'natural', level: L }))
   }
   // ---- vivid countryside: pavements, lanes into the fields, crops, orchards and homes ----
   {
@@ -95,8 +123,22 @@ export function build(G, opts = {}) {
     for (let d = 200, n = 0; d < 1010; d += 95, n++) {
       const sgn = n % 2 ? 1 : -1
       const lane = [side(d, 0), side(d + 8, sgn * 18), side(d + 22, sgn * 44)]
-      L.ribbon(lane.map(p => ({ x: p.x, z: p.z })), () => 1.5, 'mud', 2, 0.011, 0xffffff, false)
+      const lp = lane.map(p => ({ x: p.x, z: p.z }))
+      L.ribbon(lp, () => 1.5, 'mud', 2, 0.011, 0xffffff, false)
+      L.walk.corridor(lp, 1.5, 'kaccha')
+      // a hut or two at the end of some field tracks
+      if (n % 2 === 0) {
+        const end = lane[2]
+        buildHouse(L, { x: end.x, z: end.z, w: 5, d: 4.4, h: 2.7, rot: sgn > 0 ? 0 : Math.PI, interior: false, roof: n % 4 === 0 ? 'tile' : 'tin' })
+        NO_TREES.push({ x: end.x, z: end.z, r: 8 })
+      }
     }
+    // the right-hand branch: drivable muddy track, a few roadside homes at the
+    // near end, then houses give way to trees so it reads as forest on approach.
+    L.ribbon(branchPts, () => 2.6, 'mud', 2, 0.011, 0xffffff, false)
+    L.walk.corridor(branchPts, 2.6, 'kaccha')
+    branchHomes.forEach((hp, i) => buildHouse(L, { x: hp.x, z: hp.z, w: 5.5 + i, d: 4.8, h: 2.8, rot: Math.PI / 2, interior: false, roof: ['tile', 'tin', 'flat'][i], windows: [{ side: 's', x: -1, y: 1.2, w: 0.8, h: 0.8, lit: true }] }))
+    L.add(scatterForest(G, { bounds: [bStart.x - 30, bStart.z + 8, bStart.x + 140, bStart.z + 150], trails: [{ pts: branchPts, hw: 3.2 }], density: 0.022, seed: 4242, walk: L.walk, allTrees: true, avoid: NO_TREES, mode: 'natural', level: L }))
     const cropCols = ['#7d9a3a', '#b6a24c', '#5f8f46', '#c2a24e']
     const tree = (x, z, s = 1) => {
       const g = new THREE.Group()
@@ -115,8 +157,9 @@ export function build(G, opts = {}) {
         const g = varietyTree({ kind: kinds[(k + t) % kinds.length], s: 0.8 + R.next() * 0.7 })
         g.position.set(q.x, 0, q.z); L.add(g)
       }
-      // homes only along the low-density town stretch, well inside the tree line
-      if (d < 440 && k % 3 === 0) {
+      // Homes thin out as the trees take over: every other plot near town,
+      // then one in three, then one in five before the forest proper.
+      if (d < 620 && k % (d < 360 ? 2 : d < 500 ? 3 : 5) === 0) {
         const hp = side(d + R.range(-8, 8), sgn * (hwAt(d) + R.range(7, 15)))
         buildHouse(L, { x: hp.x, z: hp.z, w: 6 + R.next() * 2.5, d: 5 + R.next(), h: 2.8 + R.next() * 0.6, rot: hp.yaw, col: ['#e2cfa8', '#cbb9a0', '#d8c2a8'][k % 3], roof: ['tile', 'flat', 'tin'][k % 3], interior: false, windows: [{ side: 's', x: -1.5, y: 1.2, w: 0.9, h: 0.9, lit: true }] })
       }
@@ -199,7 +242,10 @@ export function build(G, opts = {}) {
       if (sgn > 0 && d > 252 && d < 290) continue          // petrol pump
       if (sgn < 0 && d > 365 && d < 400) continue          // tyre shop
       const w = 7 + R.range(0, 5), fl = 1 + Math.floor(R.range(0, 3.99)), blk = cityBlock(w, fl, shopCols[(i + (sgn > 0 ? 0 : 3)) % shopCols.length], SHOPS[(i * 2 + (sgn > 0 ? 0 : 1)) % SHOPS.length], signCols[(i + (sgn > 0 ? 1 : 4)) % signCols.length])
-      put(blk, d, sgn * (hwAt(d) + 1.4 + 3.7))
+      // Set blocks back behind the footpath (hw+1.3). The old 3.7 m setback
+      // put the 7 m-deep facade — and its projecting awning — on the pavement
+      // and even over the carriageway edge.
+      put(blk, d, sgn * (hwAt(d) + 1.4 + 6.8))
       const bb = new THREE.Box3().setFromObject(blk); L.walk.box(bb.min.x, bb.min.z, bb.max.x, bb.max.z)
       if (R.next() < 0.55) { const bk = motorbike(['#a31d1d', '#1d3f7a', '#2a2a2e'][i % 3]); const q = side(d + R.range(-2, 2), sgn * (hwAt(d) + 1.0)); bk.position.set(q.x, 0, q.z); bk.rotation.y = q.yaw + sgn * Math.PI / 2; L.add(bk); L.walk.circle(q.x, q.z, 0.6) }
     }
@@ -212,19 +258,38 @@ export function build(G, opts = {}) {
     const vc = new THREE.Group(); bx(vc, 1.7, 0.1, 0.9, M('#6a4a2a'), 0, 0.7, 0); for (const sg of [-1, 1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.04, 6, 14), M('#1a1a1a')); w.position.set(0, 0.36, sg * 0.5); w.rotation.y = Math.PI / 2; vc.add(w) } for (let i = 0; i < 7; i++) sph(vc, 0.16, M(['#c83', '#6a4', '#b33'][i % 3]), -0.6 + i * 0.2, 0.9, 0); put(vc, 195, hwAt(195) + 1.2); L.walk.circle(vc.position.x, vc.position.z, 1.1) }
 
   // ---- POI: petrol pump (d = 270, right side) ----
-  { const g = new THREE.Group(), red = M('#b3261e'), white = M('#e8e6dc')
-    bx(g, 8, 0.3, 5, white, 0, 4.2, 0); for (const [x, z] of [[-3.6, -2.2], [3.6, -2.2], [-3.6, 2.2], [3.6, 2.2]]) cyl(g, 0.12, 0.12, 4.3, M('#9a9890'), x, 0, z, 8)
-    bx(g, 8, 0.1, 5, red, 0, 4.0, 0)
-    bx(g, 5, 0.18, 1.1, M('#8a877e'), 0, 0, 0)
-    for (const x of [-1.6, 1.6]) {
-      bx(g, 0.8, 1.7, 0.6, red, x, 0.18, 0); bx(g, 0.6, 0.5, 0.05, M('#111c26'), x, 1.1, 0.32)
-      cyl(g, 0.03, 0.03, 0.9, M('#222'), x + 0.45, 0.4, 0.2, 6)
-      const hose = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.025, 6, 14, Math.PI * 1.25), M('#1c1c1c', { roughness: 0.85 }))
-      hose.position.set(x + 0.3, 0.95, 0.45); hose.rotation.set(0, Math.PI / 2, -0.35); g.add(hose)
+  // A real forecourt: set back behind the footpath, three dispensers under a
+  // wider canopy, a concrete apron, and a separate entry and exit drive.
+  {
+    const g = new THREE.Group(), red = M('#b3261e'), white = M('#e8e6dc')
+    const cols = [[-5.2, -2.8], [5.2, -2.8], [-5.2, 2.8], [5.2, 2.8]]
+    bx(g, 12, 0.32, 7, white, 0, 4.5, 0)
+    for (const [x, z] of cols) cyl(g, 0.14, 0.14, 4.5, M('#9a9890'), x, 0, z, 10)
+    bx(g, 12, 0.12, 7, red, 0, 4.25, 0)
+    bx(g, 10, 0.18, 3.4, M('#8a877e'), 0, 0, 0)
+    // the apron markings: a bay line in front of each pump
+    for (const x of [-3.4, 0, 3.4]) bx(g, 0.08, 0.02, 2.4, M('#e6e2d2'), x, 0.19, 0)
+    for (const x of [-3.4, 0, 3.4]) {
+      bx(g, 0.85, 1.7, 0.65, red, x, 0.18, 0); bx(g, 0.65, 0.55, 0.06, M('#111c26'), x, 1.15, 0.34)
+      cyl(g, 0.032, 0.032, 0.95, M('#222'), x + 0.5, 0.45, 0.22, 6)
+      const hose = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.028, 6, 14, Math.PI * 1.25), M('#1c1c1c', { roughness: 0.85 }))
+      hose.position.set(x + 0.34, 1.0, 0.48); hose.rotation.set(0, Math.PI / 2, -0.35); g.add(hose)
     }
-    const board = signboard('PETROL PUMP\nOPEN 24 HOURS', '#b3261e', '#f4f0e0', 3.2, 1.2); board.position.set(0, 0, 3.4); g.add(board)
-    const s = put(g, 270, hwAt(270) + 3); L.refs.pump = world(g, 0, 0.9, 1.9); for (const [x, z] of [[-3.6, -2.2], [3.6, -2.2], [-3.6, 2.2], [3.6, 2.2]]) { const w = world(g, x, 0, z); L.walk.circle(w.x, w.z, 0.2) }
-    const at = G.addActor('chaiwala'); const w = world(g, 0, 0, 1.4); at.place(w.x, w.z, g.rotation.y + Math.PI); at.sfx = false; L.refs.pumpMan = at }
+    const board = signboard('PETROL PUMP\nOPEN 24 HOURS', '#b3261e', '#f4f0e0', 3.6, 1.3); board.position.set(0, 0, 4.8); g.add(board)
+    put(g, 270, hwAt(270) + 8)
+    L.refs.pump = world(g, 0, 0.9, 2.4)
+    for (const [x, z] of cols) { const w = world(g, x, 0, z); L.walk.circle(w.x, w.z, 0.2) }
+    for (const x of [-3.4, 0, 3.4]) { const w = world(g, x, 0, 0); L.walk.circle(w.x, w.z, 0.32) }
+    // entry and exit drives — one in, one out, both joining the carriageway
+    const driveIn = [side(256, hwAt(256) + 0.5), side(261, hwAt(261) + 5), side(268, hwAt(268) + 8)]
+    const driveOut = [side(274, hwAt(274) + 8), side(281, hwAt(281) + 5), side(286, hwAt(286) + 0.5)]
+    for (const drive of [driveIn, driveOut]) {
+      const pts = drive.map(p => ({ x: p.x, z: p.z }))
+      L.ribbon(pts, () => 1.7, 'cement', 2, 0.012, 0xffffff, false)
+      L.walk.corridor(pts, 1.7, 'cement')
+    }
+    const at = G.addActor('chaiwala'); const w = world(g, 5.8, 0, 2.0); at.place(w.x, w.z, g.rotation.y + Math.PI); at.sfx = false; L.refs.pumpMan = at
+  }
 
   // ---- POI: puncture / tyre shop (d = 380, left side) ----
   { const g = new THREE.Group()
@@ -311,8 +376,11 @@ export function build(G, opts = {}) {
     // Trees close in around the track but keep the riding corridor clear.
     L.add(scatterForest(G, {
       bounds: [Math.min(s0.x, kEnd.x) - 90, Math.min(s0.z, kEnd.z) - 90, Math.max(s0.x, kEnd.x) + 90, Math.max(s0.z, kEnd.z) + 90],
-      trails: [{ pts: spur, hw: 3.6 }], density: 0.07, seed: 913,
-      avoid: [{ x: s0.x, z: s0.z, r: 16 }], walk: L.walk, allTrees: true, mode: 'natural', level: L
+      // The spur forest also overlaps the last stretch of the tarmac. Without
+      // the main-road trail here, trunks grew right out of the carriageway and
+      // the approach to the reserve board became a wall of trees.
+      trails: [{ pts: spur, hw: 3.6 }, { pts, hw: HW4 + 6 }], density: 0.07, seed: 913,
+      avoid: [{ x: s0.x, z: s0.z, r: 16 }, { x: boardSpot.x, z: boardSpot.z, r: 22 }], walk: L.walk, allTrees: true, mode: 'natural', level: L
     }))
     // Bare earth patches where the forest floor has been torn up — the orange
     // soil should read as raw ground, not a neatly painted road.
@@ -358,7 +426,7 @@ export function build(G, opts = {}) {
     }
   }
 
-  makeTraffic(L, G, ext, { count: 14, lanesAt: (d) => hwAt(Math.max(0, d)) > 9 ? [3.5, 10.5] : [2.0], obstacles: [{ d: 215, lat: 2.2, len: 7.5 }] })
+  makeTraffic(L, G, ext, { count: 10, lanesAt: (d) => hwAt(Math.max(0, d)) > 9 ? [3.5, 10.5] : [2.0], obstacles: [{ d: 215, lat: 2.2, len: 7.5 }] })
   placePits(L, G)
   // surfaces + sound
   L.surface = (x, z) => {

@@ -10,7 +10,7 @@ import { Actor } from './world/actors.js'
 import { lod } from './world/lod.js'
 import { clamp, damp, lerp, angDiff, fmtClock, R, nearestOnPoly, smoothstep } from './core/util.js'
 import { Scooter } from './world/scooter.js'
-import { motorbike, mergeStaticMeshes } from './world/build.js'
+import { motorbike, mergeStaticMeshes, ridingHelmet } from './world/build.js'
 import { tex } from './world/textures.js'
 import { nav } from './core/nav.js'
 import { phone } from './core/phone.js'
@@ -46,10 +46,10 @@ export const G = {
     renderScale: 1, effects: 1, viewDistance: 600, lightBudget: 8, anisotropy: 4,
     foliage: true, shadowSize: 512, overrides: {}, pendingRebuild: [], adaptiveStatus: 'manual', adaptiveStep: 0
   },
-  input, ui, audio, THREE, CANNON, running: false, paused: false, stopped: false, runId: 0,
+  input, ui, audio, THREE, CANNON, running: false, paused: false, stopped: false, runId: 0, levelId: 0,
   timers: [], untils: [], interacts: [], lastDt: 0.016, time: 19.7, clockFrozen: false, clockShow: false, shake: 0,
   level: null, levels: {}, actors: [], flags: {}, camOverride: null, forceLook: null,
-  helmetOnBike: false, visorDown: false, engineOn: true, _hornT: 0
+  helmetOnBike: false, visorDown: false, friendHelmetOn: false, engineOn: true, _hornT: 0
 }
 audio.setVec3(THREE.Vector3)
 ui.G = G
@@ -114,7 +114,7 @@ G.init = function (canvas) {
   G.torchFill = new THREE.PointLight('#ffe9c0', 0, 7, 2); G.torchFill.position.set(0, 0, -0.6); G.camera.add(G.torchFill)
   G.torchOn = false; G.torchPow = 1
   // player
-  G.player = { pos: new THREE.Vector3(), yaw: 0, pitch: 0, eyeH: 1.62, crouch: 0, stamina: 1, bobT: 0, stepT: 0, mode: 'walk', canMove: true, canLook: true, speedMul: 1, vel: 0, roll: 0, lookX: 0, push: false, tired: 0, headDip: 0 }
+  G.player = { pos: new THREE.Vector3(), yaw: 0, pitch: 0, eyeH: 1.52, crouch: 0, stamina: 1, bobT: 0, stepT: 0, mode: 'walk', canMove: true, canLook: true, speedMul: 1, vel: 0, roll: 0, lookX: 0, push: false, tired: 0, headDip: 0 }
   G.fear = 0; G.fearT = 0; G.tiredT = 0
   vm.init(G); body.init(G); fire.init(G)
   addEventListener('resize', G.resize); G.resize()
@@ -212,13 +212,13 @@ G.until = (fn, timeout = 0) => new Promise((res, rej) => { if (G.stopped) return
 G.waitSkippable = (s) => new Promise((res, rej) => { if (G.stopped) return rej('abort'); G.timers.push({ t: s, res, rej, skippable: true, el: 0 }) })
 G.abort = function () {
   G.stopped = true; G.runId++
-  G._walkthroughT = 0
+  G._walkthroughT = 0; G._ambientCam = null
   if (G.retired) { for (const r of G.retired) { try { r.level.dispose() } catch (e) {} } G.retired = [] }
   const rej = [...G.timers, ...G.untils]; G.timers = []; G.untils = []
   rej.forEach(x => x.rej('abort')); if (G._choiceRej) G._choiceRej('abort')
   G.interacts.forEach(i => i.rej && i.rej('abort')); G.interacts = []
 }
-G.beginRun = function () { G.stopped = false; vm.reset(); horror.reset(); G._qaDone = false; G._qa = null; G._frameTimes = null; G.lastRaw = 0; G.resetAdaptive() }
+G.beginRun = function () { G.stopped = false; G.runId++; G._ambientCam = null; vm.reset(); horror.reset(); G._qaDone = false; G._qa = null; G._frameTimes = null; G.lastRaw = 0; G.resetAdaptive() }
 
 // ---------------- clock ----------------
 G.setClock = function (h, frozen = false, show = true) { G.time = h; G.clockFrozen = frozen; G.clockShow = show; ui.clock(fmtClock(h), frozen, show) }
@@ -250,7 +250,8 @@ G.loadLevel = async function (name, opts = {}) {
     if (L) return L
   }
   G._loading = true
-  G._walkthroughT = 0
+  G.levelId++
+  G._walkthroughT = 0; G._ambientCam = null
   vm.reset()
   const ld = document.getElementById('loading')
   const closeLoading = () => { ld.classList.add('hidden'); G.loadingVisible = false }
@@ -303,6 +304,7 @@ G.loadLevel = async function (name, opts = {}) {
 // continues without a loading screen or a teleport. The old level stays visible
 // briefly, then is disposed; the companion and camera heading are preserved.
 G.streamLevel = async function (name, opts = {}) {
+  G.levelId++
   const loader = LEVELS['./levels/' + name + '.js']
   if (typeof loader !== 'function') return null
   const mod = G.levels[name] || await loader()
@@ -398,12 +400,26 @@ G.spawnCompanion = function (x, z, yaw = 0, outfit) {
   const other = ui.playerChar === 'Nishant' ? 'nishan' : 'nishant'
   const key = (outfit === 'nishan' || outfit === 'nishant' || !outfit) ? other : outfit
   const a = G.addActor(key); a.place(x, z, yaw, G.level && G.level.groundY ? G.level.groundY(x, z) : 0); a.collide = true; G.comp = a
+  // The friend has his own helmet, but only wears it while actually on the
+  // bike (or when a story beat explicitly asks for it). Wearing it indoors
+  // and around the house looked wrong.
+  if (a.P && a.P.head && !a.P.friendHelmet) {
+    const hm = ridingHelmet('#b02020'); hm.position.set(0, 0.12, 0.005); hm.scale.setScalar(0.86); hm.visible = false
+    a.P.head.add(hm); a.P.friendHelmet = hm
+  }
   a.mode = 'follow'; a.alertT = 0; a.idleLookT = 3; a.sideSign = 1; a.holdPos = null; a.catchup = false; a.torchOn = false
   companionAI.onSpawn(a, ui.playerChar)
   return a
 }
 function companionUpdate(dt) {
-  const c = G.comp; if (!c || c.attach) return
+  const c = G.comp; if (!c) return
+  if (c.P && c.P.friendHelmet) {
+    const wear = !!(c.attach || G.friendHelmetOn)
+    c.P.friendHelmet.visible = wear
+    const v = c.P.friendHelmet.userData && c.P.friendHelmet.userData.visor
+    if (v) v.rotation.x += (((G.visorDown && wear) ? 0 : -0.95) - v.rotation.x) * Math.min(1, dt * 8)
+  }
+  if (c.attach) return
   const p = G.player, pf = { x: Math.sin(p.yaw), z: Math.cos(p.yaw) }, pr = { x: -pf.z, z: pf.x }
   const dxp = p.pos.x - c.pos.x, dzp = p.pos.z - c.pos.z, dp = Math.hypot(dxp, dzp)
   // Autonomous steering: look ahead and pick a clear detour instead of walking
@@ -489,34 +505,52 @@ G.addScooter = function (L, x, z, yaw = 0, color = '#a31d1d') {
 // E — the ONLY place the ignition key animation plays: on start and on stop.
 G.toggleEngine = function () {
   if (G.player.mode !== 'ride' || G.keyBusy || !G.scooter) return
-  const sc = G.scooter
+  const sc = G.scooter, myRun = G.runId, myLevel = G.levelId
+  const fresh = () => G.runId === myRun && G.levelId === myLevel
   G.keyBusy = true
   if (!G.engineOn) {
     vm.keyStart(sc, () => {
+      if (!fresh()) return
       G.engineOn = true; audio.st.engine = 1; sc.light(true); audio.ignition(true)
       ui.toast('Engine chalu · Engine on', 1.8)
-    }).then(() => { G.keyBusy = false })
+    }).then(() => { if (fresh()) G.keyBusy = false })
   } else {
     vm.keyStop(sc, () => {
+      if (!fresh()) return
       G.engineOn = false; audio.st.engine = 0; audio.st.rpm = 0; sc.light(false); audio.ignition(false)
       ui.toast('Engine band · Engine off', 1.8)
-    }).then(() => { G.keyBusy = false })
+    }).then(() => { if (fresh()) G.keyBusy = false })
   }
 }
+// Camera easing for the walk <-> saddle eye-line change. Without this the view
+// teleports between two eye heights and reads as a hitch on mount/dismount.
+G.blendCamera = function (dur = 0.35) {
+  if (!G.camera) return
+  G._camBlend = { t: dur, dur, from: G.camera.position.clone() }
+}
 G.mount = function (sc) {
-  const p = G.player; p.mode = 'ride'; G.scooter = sc; G.engineOn = false; sc.parked = false; G.rideThrottle = 0
+  const p = G.player; G.blendCamera(); p.mode = 'ride'; G.scooter = sc; G.engineOn = false; G.legRiding = false; sc.parked = false; G.rideThrottle = 0
   sc.setStand && sc.setStand(false); sc.light(false); audio.st.engine = 0; audio.st.rpm = 0
   G.keyBusy = false
-  // mounting does NOT start the engine — the player presses E to turn the key
-  ui.toast('Bike par baith gaye — E se engine chalu karo', 2.6)
+  // The engine is optional: W/S moves the bike on leg power, E starts it.
+  ui.toast('Bike par baith gaye — W/S: pair se chalo · E: engine chalu', 3)
   if (G.comp) { G.comp.attach = sc.pillion; G.comp.pose('pillion'); G.comp.path = [] }
   ui.show('speedo', true)
 }
 G.dismount = function (x, z) {
   const p = G.player, sc = G.scooter
   if (!sc || G._dismountBusy) return
+  const myRun = G.runId, myLevel = G.levelId
   G._dismountBusy = true; G.keyBusy = true; p.canMove = false
   const finish = () => {
+    // A level load or a new run can resolve a pending viewmodel animation. Do
+    // not let that stale continuation move the player or tear down a bike that
+    // belongs to the old level.
+    if (G.runId !== myRun || G.levelId !== myLevel) {
+      G._dismountBusy = false; G.keyBusy = false; p.canMove = true; G.legRiding = false
+      return
+    }
+    G.blendCamera(); G.legRiding = false
     p.mode = 'walk'; audio.st.engine = 0; audio.st.rpm = 0; ui.show('speedo', false)
     sc.park(); sc.setStand && sc.setStand(true)
     const f = sc.fwd(); const px = x ?? sc.chassis.position.x - f.z * 0.9, pz = z ?? sc.chassis.position.z + f.x * 0.9
@@ -524,10 +558,11 @@ G.dismount = function (x, z) {
     if (G.comp && G.comp.attach) { const c = G.comp; c.attach = null; c.pose('stand'); c.place(sc.chassis.position.x + f.z * 0.9, sc.chassis.position.z - f.x * 0.9, sc.yaw) }
     G._dismountBusy = false; G.keyBusy = false; p.canMove = true
   }
-  // engine first, then the leg-swing / step-down, and only then leave the bike
+  // Cut the engine immediately (the key-out keyframes added ~2 s of dead time
+  // before the player could move again), then play only the leg swing.
   ;(async () => {
     try {
-      if (G.engineOn) await vm.keyStop(sc, () => { sc.light(false); G.engineOn = false })
+      if (G.engineOn) { sc.light(false); G.engineOn = false; audio.ignition && audio.ignition(false) }
       else sc.light(false)
       await vm.dismount(sc, () => G.camShake(0.12))
     } catch (e) { if (e !== 'abort') console.error(e) }
@@ -675,37 +710,51 @@ G.turnTo = async function (pos, dur = 0.9) {
 G.shot = async function (sh) {
   // At a chapter handoff the camera belongs to the player: no crane move.
   if (G._walkthroughT > 0) return
-  const o = G.camOverride = { pos: sh.from.clone(), look: sh.lookFrom.clone(), fov: sh.fov || 62, snap: true }
+  const o = { pos: sh.from.clone(), look: sh.lookFrom.clone(), fov: sh.fov || 62, snap: true }
+  // `ambient` shots run underneath dialogue. They must NOT use camOverride:
+  // that flag blocks every interaction for the whole shot, which reads as the
+  // game freezing during a long conversation.
+  if (sh.ambient) G._ambientCam = o; else G.camOverride = o
   const fov0 = sh.fov || 62, fov1 = sh.fov1 || fov0; let el = 0
   const from = sh.from.clone(), to = sh.to.clone()
   const ctrl = sh.arc ? from.clone().add(to).multiplyScalar(0.5).add(new THREE.Vector3(sh.arc.x || 0, sh.arc.y || 0, sh.arc.z || 0)) : null
   const ease = (k) => sh.ease === 'linear' ? k : sh.ease === 'in' ? k * k : sh.ease === 'out' ? 1 - (1 - k) * (1 - k) : smoothstep(k)
-  await G.until(() => {
-    el += G.lastDt
-    if (el > 0.8 && (input.hit('Space') || input.hit('Enter'))) el = sh.dur
-    const k = Math.min(1, el / sh.dur), e = ease(k)
-    if (ctrl) {
-      const u = 1 - e
-      o.pos.copy(from).multiplyScalar(u * u).addScaledVector(ctrl, 2 * u * e).addScaledVector(to, e * e)
-    } else o.pos.lerpVectors(from, to, e)
-    if (sh.handheld && k < 1) { o.pos.x += Math.sin(el * 7.3) * sh.handheld * 0.02; o.pos.y += Math.cos(el * 5.1) * sh.handheld * 0.015 }
-    o.look.lerpVectors(sh.lookFrom, sh.lookTo, e)
-    o.fov = lerp(fov0, fov1, e)
-    return k >= 1
-  })
+  try {
+    await G.until(() => {
+      el += G.lastDt
+      if (el > 0.8 && (input.hit('Space') || input.hit('Enter'))) el = sh.dur
+      const k = Math.min(1, el / sh.dur), e = ease(k)
+      if (ctrl) {
+        const u = 1 - e
+        o.pos.copy(from).multiplyScalar(u * u).addScaledVector(ctrl, 2 * u * e).addScaledVector(to, e * e)
+      } else o.pos.lerpVectors(from, to, e)
+      if (sh.handheld && k < 1) { o.pos.x += Math.sin(el * 7.3) * sh.handheld * 0.02; o.pos.y += Math.cos(el * 5.1) * sh.handheld * 0.015 }
+      o.look.lerpVectors(sh.lookFrom, sh.lookTo, e)
+      o.fov = lerp(fov0, fov1, e)
+      return k >= 1
+    })
+  } finally {
+    // Own the cleanup so a shot can never leave the camera locked, even when
+    // the caller forgets endShot or the run is aborted.
+    if (G.camOverride === o) G.endShot()
+    if (G._ambientCam === o) G._ambientCam = null
+  }
 }
 // hand the camera back to the player, facing where the last shot looked
 G.endShot = function () {
   const o = G.camOverride, p = G.player; if (!o) return
   const d = new THREE.Vector3().subVectors(o.look, o.pos)
-  p.yaw = Math.atan2(d.x, d.z); p.pitch = clamp(Math.atan2(d.y, Math.hypot(d.x, d.z)), -1.2, 1.2)
+  p.yaw = Math.atan2(d.x, d.z)
+  // Cinematic shots often look up at props or down at tables. Do not hand that
+  // steep tilt back to first-person — level the view when the shot ends.
+  p.pitch = clamp(Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.16, 0.16)
   G.camOverride = null
 }
 // horror beat: the player's head is pulled round to a sound / shape, held a moment, then released (never during transitions)
 G.horrorTurn = async function (pos, hold = 1.2, dur = 0.75, shake = 0.25) {
   const p = G.player; if (p.mode === 'ride' || G.camOverride || G.pit) return
   const was = p.canMove; p.canMove = false
-  try { await G.turnTo(pos.isVector3 ? pos : new THREE.Vector3(pos.x, pos.y ?? 1.4, pos.z), dur); if (shake) G.camShake(shake); await G.wait(hold) } finally { p.canMove = was }
+  try { await G.turnTo(pos.isVector3 ? pos : new THREE.Vector3(pos.x, pos.y ?? 1.4, pos.z), dur); if (shake) G.camShake(shake); await G.wait(hold) } finally { p.canMove = was; p.pitch = 0 }
 }
 G.camShake = (a = 0.5) => { G.shake = Math.max(G.shake, a * (G.cfg.reduceShake ? 0.25 : 1)) }
 
@@ -774,9 +823,14 @@ G.step = function (dt) {
   // Safety valve: if a scripted beat leaves movement disabled with no line
   // playing, no camera override and no key animation, hand control back rather
   // than trapping the player in a "stuck at start" state.
-  if (!p.canMove && !G.speaking && !G.keyBusy && !G._dismountBusy && !G._helmetBusy && !G.camOverride && !document.getElementById('subs')?.classList.contains('show')) {
+  const animLive = !!(vm.anim || vm.hat)
+  if (!p.canMove && !G.speaking && !G.keyBusy && !G._dismountBusy && !G._helmetBusy && !G.camOverride && !G._ambientCam && !animLive && !document.getElementById('subs')?.classList.contains('show')) {
     G._noControlT = (G._noControlT || 0) + dt
-    if (G._noControlT > 10) { p.canMove = true; G._noControlT = 0; ui.toast('Control wapas mil gaya · Control restored', 2) }
+    if (G._noControlT > 10) {
+      p.canMove = true; G.keyBusy = false; G._dismountBusy = false; G._helmetBusy = false; G.legRiding = false
+      if (vm.reset) vm.reset()
+      G._noControlT = 0; ui.toast('Control wapas mil gaya · Control restored', 2)
+    }
   } else G._noControlT = 0
   if (G._walkthroughT > 0) G._walkthroughT -= dt
   // timers
@@ -800,10 +854,21 @@ G.step = function (dt) {
   G.world.step(1 / PHYSICS.hz, dt, PHYSICS.maxSub)
   if (G.scooter) { const sc = G.scooter; if (p.mode === 'ride') {
     const ax = input.axis()
-    const want = (G.engineOn === false || G.keyBusy) ? 0 : ax.y
-    G.rideThrottle = damp(G.rideThrottle || 0, want, want > (G.rideThrottle || 0) ? 1.6 : 3.4, dt)
-    sc.drive(dt, G.rideThrottle, ax.x, input.down('Space') || !!G.keyBusy, Math.min(G.rideMax || 42, G.surfaceCap(sc.chassis.position))); sc.uprightCheck(dt); rideBound(sc)
-  } else if (p.push) pushScooter(dt); else sc.park(); sc.sync(dt); audio.st.rpm = clamp(Math.abs(sc.speed) / 42, 0, 1); setClass('speedo', 'hidden', !(p.mode === 'ride')); if (p.mode === 'ride') setText('speedo-v', Math.round(Math.abs(sc.speed) * 3.6)) }
+    const braking = input.down('Space')
+    // With the engine off you can still shuffle the bike on leg power. This is
+    // deliberately slow and clutch/brake-aware — no key start required.
+    if (G.engineOn === false && !G.keyBusy) {
+      G.legRiding = true
+      G.rideThrottle = damp(G.rideThrottle || 0, ax.y, 4, dt)
+      sc.push(dt, G.rideThrottle, ax.x, braking)
+    } else {
+      G.legRiding = false
+      const want = G.keyBusy ? 0 : ax.y
+      G.rideThrottle = damp(G.rideThrottle || 0, want, want > (G.rideThrottle || 0) ? 1.6 : 3.4, dt)
+      sc.drive(dt, G.rideThrottle, ax.x, braking || !!G.keyBusy, Math.min(G.rideMax || 42, G.surfaceCap(sc.chassis.position)))
+    }
+    sc.uprightCheck(dt); rideBound(sc)
+  } else if (p.push) { G.legRiding = false; pushScooter(dt) } else { G.legRiding = false; sc.park() }; sc.sync(dt); audio.st.rpm = clamp(Math.abs(sc.speed) / 42, 0, 1); setClass('speedo', 'hidden', !(p.mode === 'ride')); if (p.mode === 'ride') setText('speedo-v', Math.round(Math.abs(sc.speed) * 3.6)) }
   // Retired (already streamed-through) levels stay visible until the player is
   // well away from them, so the handoff reads as one continuous world.
   if (G.retired && G.retired.length) {
@@ -836,6 +901,17 @@ G.step = function (dt) {
     }
     lod.focus = (who && who.P) ? who.P : null // the speaker always renders at full detail
     for (const a of G.actors) a.P.mouth = a === who ? lv : a.P.mouth * 0.7
+    // If the player rides away from a positioned speaker mid-line, cut the
+    // voice and subtitles instead of following them down the whole road.
+    const lp = G.speaking && G.speaking.pos
+    if (lp) {
+      const dx = lp.x - p.pos.x, dz = lp.z - p.pos.z
+      if (dx * dx + dz * dz > 35 * 35) {
+        if (G.speaking.h && G.speaking.h.stop) G.speaking.h.stop()
+        G.speaking = null
+        document.getElementById('subs')?.classList.remove('show')
+      }
+    }
   }
   companionUpdate(dt)
   companionAI.update(dt, G, horror)
@@ -914,6 +990,8 @@ function playerUpdate(dt) {
   const wantCrouch = input.down('KeyC') && !G.noCrouch
   if (p.mode === 'ride' || !p.canMove) { if (p.mode !== 'ride') { p.vel = damp(p.vel, 0, 8, dt); p.crouch = damp(p.crouch, wantCrouch ? 1 : 0, 8, dt) } return }
   const ax = input.axis(), run = input.down('Shift') || (input.touch && input.down('ShiftLeft'))
+  // While standing at the bars, A/D steer the bike instead of strafing sideways.
+  if (p.push && Math.abs(ax.x) > 0.05) p.yaw += ax.x * dt * 1.5
   const tiredF = 1 - p.tired * 0.28
   let sp = 1.55 * tiredF
   // stamina with hysteresis: after exhaustion you must regain 30% before sprinting again (no flicker)
@@ -937,7 +1015,8 @@ function playerUpdate(dt) {
   p.crouch = damp(p.crouch, (wantCrouch || G.forceCrouch) && !p.push ? 1 : 0, 9, dt); sp *= 1 - p.crouch * 0.55
   sp *= p.speedMul
   const f = { x: Math.sin(p.yaw), z: Math.cos(p.yaw) }, r = { x: -f.z, z: f.x }
-  let mx = f.x * ax.y + r.x * ax.x, mz = f.z * ax.y + r.z * ax.x
+  const strafe = p.push ? 0 : ax.x
+  let mx = f.x * ax.y + r.x * strafe, mz = f.z * ax.y + r.z * strafe
   const mag = Math.hypot(mx, mz); if (mag > 0.001) { mx /= Math.max(1, mag); mz /= Math.max(1, mag) }
   const tv = Math.hypot(mx, mz) * sp; p.vel = damp(p.vel, tv, 10, dt)
   const nx = p.pos.x + mx * sp * dt, nz = p.pos.z + mz * sp * dt
@@ -946,7 +1025,7 @@ function playerUpdate(dt) {
   // intro / a stationary clamp, which produced a spurious red warning at start.
   if (p.canMove && mag > 0.001 && L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.reason('Aage ghana andhera jungle hai — is raaste se aage koi rasta nahi, wapas chalna padega') }
   if (G.scooter && p.push) { /* scooter is a collider while pushing */ }
-  else if (G.scooter && !p.push) { const c = G.scooter.chassis.position; const dx = np.x - c.x, dz = np.z - c.z, d = Math.hypot(dx, dz); if (d < 1.05) { const k = 1.05 / (d || 1e-3); np.x = c.x + dx * k; np.z = c.z + dz * k } }
+  else if (G.scooter && !p.push) { const c = G.scooter.chassis.position; const dx = np.x - c.x, dz = np.z - c.z, d = Math.hypot(dx, dz); const R2 = 0.75; if (d < R2) { const k = R2 / (d || 1e-3); np.x = c.x + dx * k; np.z = c.z + dz * k } }
   p.pos.x = np.x; p.pos.z = np.z
   if (L.groundY) p.pos.y = L.groundY(p.pos.x, p.pos.z)
   // head bob + footsteps
@@ -1036,7 +1115,18 @@ function updateCameraBase(dt) {
   setClass('visor', 'down', !!(G.hasHelmet && G.visorDown))
   if (!G.player || G.player.mode !== 'ride' || G.camOverride) setOpacity('speedfx', '0')
   const p = G.player, cam = G.camera
-  if (G.camOverride) { const o = G.camOverride; if (o.snap) cam.position.copy(o.pos); else cam.position.lerp(o.pos, Math.min(1, dt * 4)); cam.lookAt(o.look); cam.fov = lerp(cam.fov, o.fov || 62, 0.1); cam.updateProjectionMatrix(); return }
+  const followCam = G.camOverride || G._ambientCam
+  if (followCam) { const o = followCam; if (o.snap) cam.position.copy(o.pos); else cam.position.lerp(o.pos, Math.min(1, dt * 4)); cam.lookAt(o.look); cam.fov = lerp(cam.fov, o.fov || 62, 0.1); cam.updateProjectionMatrix(); return }
+  // Ease the eye-line across mount/dismount so the camera does not jump between
+  // the walking view and the lower saddle view in a single frame.
+  const eyeBlend = (tx, ty, tz) => {
+    const b = G._camBlend
+    if (!b || b.t <= 0) { cam.position.set(tx, ty, tz); return }
+    b.t = Math.max(0, b.t - dt)
+    const k = 1 - b.t / b.dur
+    cam.position.set(lerp(b.from.x, tx, k), lerp(b.from.y, ty, k), lerp(b.from.z, tz, k))
+    if (!b.t) G._camBlend = null
+  }
   let ex, ey, ez, yaw = p.yaw, pitch = p.pitch, roll = 0
   if (p.mode === 'ride' && G.scooter) {
     const sc = G.scooter, v = _va; sc.eye.getWorldPosition(v)
@@ -1047,7 +1137,7 @@ function updateCameraBase(dt) {
     const bump = Math.sin(performance.now() * 0.021) * 0.007 * fast * wind
     setOpacity('speedfx', +(fast * 0.85 * wind).toFixed(3))
     p.rideYaw = e.y; p.yaw = e.y + (p.lookOff || 0)
-    cam.rotation.order = 'YXZ'; cam.position.set(v.x, v.y + bump, v.z); cam.rotation.set(p.pitch, p.yaw + Math.PI, -sc.lean * 0.5)
+    cam.rotation.order = 'YXZ'; eyeBlend(v.x, v.y + bump, v.z); cam.rotation.set(p.pitch, p.yaw + Math.PI, -sc.lean * 0.5)
     { const px = sc.chassis.position.x, pz = sc.chassis.position.z; p.pos.set(px, G.level && G.level.groundY ? G.level.groundY(px, pz) : 0, pz) }
     const helmFov = G.hasHelmet ? (G.visorDown ? -9 : -5) : 0
     cam.fov = lerp(cam.fov, ((G.cfg.fov || 70) + helmFov + fast * (G.visorDown ? 5 : 10)) * horror.fovFactor(), 0.05); cam.updateProjectionMatrix(); return
@@ -1056,7 +1146,7 @@ function updateCameraBase(dt) {
   const bob = Math.sin(p.bobT) * 0.035 * (1 - p.crouch * 0.4) * (1 + p.tired * 0.4), sway = Math.cos(p.bobT * 0.5) * 0.02
   ex = p.pos.x; ez = p.pos.z; ey = p.pos.y + eye + bob
   const sh = G.shake; G.shake = Math.max(0, G.shake - dt * 1.2)
-  cam.position.set(ex + Math.cos(p.yaw) * sway, ey + (Math.random() - 0.5) * sh * 0.05, ez - Math.sin(p.yaw) * sway)
+  eyeBlend(ex + Math.cos(p.yaw) * sway, ey + (Math.random() - 0.5) * sh * 0.05, ez - Math.sin(p.yaw) * sway)
   cam.rotation.order = 'YXZ'; cam.rotation.set(p.pitch + (Math.random() - 0.5) * sh * 0.02, p.yaw + Math.PI + (Math.random() - 0.5) * sh * 0.02, p.roll + Math.sin(p.bobT * 0.5) * 0.004 * (1 + p.tired))
   const helmFov = G.hasHelmet ? (G.visorDown ? -9 : -5) : 0
   cam.fov = lerp(cam.fov, ((G.cfg.fov || 70) + helmFov - p.crouch * 4 + (input.down('Shift') && p.vel > 2.5 ? 4 : 0)) * horror.fovFactor(), 0.08); cam.updateProjectionMatrix()
@@ -1074,7 +1164,7 @@ function updateCamera(dt) {
   updateCameraBase(dt)
   const p = G.player, cam = G.camera, c = G.cine
   vm.update(dt); body.update(dt)
-  if (G.camOverride) return
+  if (G.camOverride || G._ambientCam) return
   if (G.tpp) {
     const dir = _va; cam.getWorldDirection(dir)
     const right = _vb.crossVectors(dir, _up).normalize(), ride = p.mode === 'ride'

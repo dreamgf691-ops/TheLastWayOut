@@ -111,7 +111,7 @@ export async function use(pos, label, o) {
 }
 // race two interactions; returns 0 or 1
 // freeze movement, turn the camera to a point, run fn, release
-export async function focus(pos, fn, dur = 0.9) { const p = G.player; p.canMove = false; await G.turnTo(pos, dur); try { await fn() } finally { p.canMove = true } }
+export async function focus(pos, fn, dur = 0.9) { const p = G.player; p.canMove = false; await G.turnTo(pos, dur); try { await fn() } finally { p.canMove = true; p.pitch = 0 } }
 // wait while the player is looking toward pos (3D cone) for sec seconds
 export async function lookFor(pos, sec = 1.2, cos = 0.93) {
   if (auto()) { await wait(0.5); return }

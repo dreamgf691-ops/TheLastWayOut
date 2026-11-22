@@ -23,7 +23,7 @@ export const sph = (p, r, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = n
 export class Level {
   constructor(G, name) {
     this.G = G; this.name = name; this.group = new THREE.Group(); this.walk = new Walk(); this.updaters = []; this.bodies = []; this.flick = []; this.puddles = []
-    this.ripples = []; this.spawn = { x: 0, z: 0, yaw: 0 }; this.lights = []; this.swayers = []; this.pods = []; this.t = 0; this.doors = []; this.cams = []; this.disposers = []; this.refs = {}
+    this.ripples = []; this.spawn = { x: 0, z: 0, yaw: 0 }; this.lights = []; this.swayers = []; this.pods = []; this.t = 0; this.doors = []; this.cams = []; this.disposers = []; this.refs = {}; this.doorHouses = []
     // Resources this level created and owns (cloned textures/materials). Shared
     // cached resources are never registered here.
     this.owned = []
@@ -300,6 +300,10 @@ export function buildHouse(L, o) {
   house.inside = (px, pz) => px > house.bounds.x0 && px < house.bounds.x1 && pz > house.bounds.z0 && pz < house.bounds.z1
   house.addLight = (lx, ly, lz, color, int, dist) => { const p = rotPt(rot, x, z, lx, lz); const Lt = new THREE.PointLight(color, int, dist, 1.4); Lt.position.set(p[0], ly, p[1]); L.group.add(Lt); track(Lt, { radius: dist || 12, owner: L }); house.light.push(Lt); L.lights.push(Lt); return Lt }
   house.place = (obj, lx, lz, ly = 0, ry = 0) => { const p = rotPt(rot, x, z, lx, lz); obj.position.set(p[0], ly, p[1]); obj.rotation.y = rot + ry; L.add(obj); return obj }
+  // Every house registers itself so forest scattering can keep trees out of
+  // yards and doorways, not just out of the one "player house".
+  if (!Array.isArray(L.doorHouses)) L.doorHouses = []
+  L.doorHouses.push(house)
   return house
 }
 

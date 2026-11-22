@@ -21,6 +21,12 @@ class UI {
   }
   show(id, on = true) { $(id).classList.toggle('hidden', !on) }
   async say(who, hi, en, opts = {}) {
+    // A speaker left far behind (e.g. Chacha after the player has ridden down
+    // the road) must not keep showing subtitles or playing a dubbed line.
+    if (opts.pos && this.G && this.G.player && this.G.player.pos) {
+      const dx = opts.pos.x - this.G.player.pos.x, dz = opts.pos.z - this.G.player.pos.z
+      if (dx * dx + dz * dz > 30 * 30) return
+    }
     const mode = this.subMode, len = (hi || '').length
     let dur = opts.dur || Math.max(1.6, 0.9 + len * 0.05)
     // Character selection swaps the two friends' on-screen names only;
@@ -37,7 +43,7 @@ class UI {
     let clip = null
     if (opts.voice !== false) {
       clip = await this.clipFor(who, hi, opts.id)
-      if (clip) { audio.stopVoice(); this._cur = audio.playClip(clip, opts.pos || null, opts.vol ?? 1); dur = Math.max(clip.duration + 0.25, 0.9); this.G.speaking = { who, h: this._cur } }
+      if (clip) { audio.stopVoice(); this._cur = audio.playClip(clip, opts.pos || null, opts.vol ?? 1); dur = Math.max(clip.duration + 0.25, 0.9); this.G.speaking = { who, h: this._cur, pos: opts.pos } }
       else if (opts.voice !== false && this.voiceLang !== 'off' && audio.ctx && this.lines && !this.lines[opts.id || lineId(who, hi)]) dur = dur
     }
     try { await this.G.waitSkippable(dur) } finally { if (!opts.keep) $('subs').classList.remove('show'); if (this._cur && this.G.speaking && this.G.speaking.h === this._cur) { this._cur.stop(); this.G.speaking = null } }
@@ -80,15 +86,32 @@ class UI {
   }
   choose(q, opts) {
     return new Promise((res, rej) => {
+      const G = this.G, input = G.input
       $('choice-q').textContent = q; const box = $('choice-opts'); box.innerHTML = ''
       let done = false
-      const cleanup = () => { removeEventListener('keydown', kd); this.show('choice', false) }
-      const pick = (i) => { if (done) return; done = true; cleanup(); this.G.input.enabled = true; this.G.input.lock(); this.G._choiceRej = null; res(i) }
-      this.G._choiceRej = (e) => { if (done) return; done = true; cleanup(); rej(e) }
+      // Unlocking the pointer to click an option also fires pointerlockchange,
+      // which normally opens the pause screen over the choice and leaves the
+      // game frozen after the pick. Disable input while the overlay is up so
+      // that handler stays quiet, and restore the exact prior state on exit.
+      const wasEnabled = input.enabled, wasPaused = !!G.paused
+      const cleanup = (aborted = false) => {
+        removeEventListener('keydown', kd); this.show('choice', false)
+        if (!aborted) {
+          input.enabled = wasEnabled; G.paused = wasPaused
+          if (!wasPaused && input.lock) input.lock()
+        } else {
+          // Abort means the menu is taking over; never re-lock the pointer or
+          // overwrite the menu's paused state from this stale overlay.
+          input.enabled = false
+        }
+      }
+      const pick = (i) => { if (done) return; done = true; cleanup(); G._choiceRej = null; res(i) }
+      G._choiceRej = (e) => { if (done) return; done = true; cleanup(true); G._choiceRej = null; rej(e) }
       opts.forEach((o, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}.  ${o}`; b.onclick = () => pick(i); box.appendChild(b) })
       const kd = (e) => { const n = parseInt(e.key); if (n >= 1 && n <= opts.length) pick(n - 1) }
       addEventListener('keydown', kd)
-      this.show('choice', true); this.G.input.unlock()
+      input.enabled = false
+      this.show('choice', true); input.unlock()
     })
   }
 }

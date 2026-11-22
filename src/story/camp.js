@@ -61,12 +61,30 @@ export async function ch2(s) {
   await wait(4.6)
   await T('Bhai, ye gaata hai.', 'He sings.', { dur: 1.6 })
   await N('Main? Tu gaata hai. Ghar ke shower mein jo concert hota hai, uska kya?', 'Me? You sing. What about your shower concerts?', { dur: 3.4 })
-  await K('Dono baitho. Chai lo.', 'Both of you sit. Have some tea.', { dur: 2 })
-  await A('Thandi jagah hai, garam chai hi kaam aati hai. Pehli baar aaye ho?', 'It is a cold place, hot tea is what works. First time here?', { dur: 3.6 })
-  await N('Haan. Dost ne bataya tha.', 'Yes. A friend told us.', { dur: 2 })
-  await A('Achhi jagah hai. Bas ek baat yaad rakhna: din ke ujaale mein aana, din ke ujaale mein jaana. Shaam ko jungle thoda... alag ho jata hai.', 'Good place. One thing: come in daylight, leave in daylight. In the evening the forest gets a bit... different.', { dur: 6 })
-  await N('Alag matlab?', 'Different how?', { dur: 1.6 })
-  await A('Raasta bhoolna aasaan ho jata hai, bas. Main das saal se aa raha hoon, kabhi kuch nahi hua. Bas yaad rakhna.', 'It becomes easy to lose the way, that is all. Ten years and nothing ever happened. Just remember.', { dur: 5.4 })
+  // Settle everyone round the fire with a cup in hand. The camera holds on the
+  // group while they sip and talk; nobody stands frozen through their lines.
+  const teaCups = []
+  for (const a of [arunab, karan, rohan]) {
+    if (!a.P) continue
+    const cup = makeChai(); a.P.hold(cup, 1, [0, 0.02, 0.11], 'mouth'); teaCups.push(a)
+    a.pose('sit_drink')
+  }
+  c.mode = 'hold'; c.place(FP.x - 1.4, FP.z + 1.6, 0); c.face({ x: FP.x, z: FP.z })
+  c.P.seatY = 0.42; c.pose('sit_drink'); c.P.hold(makeChai(), 1, [0, 0.02, 0.11], 'mouth')
+  G.sit(true)
+  G.shot({ from: V3(FP.x - 3.4, 1.7, FP.z - 3.6), to: V3(FP.x + 1.2, 1.35, FP.z + 1.4), lookFrom: V3(FP.x, 1.0, FP.z), lookTo: V3(FP.x, 0.9, FP.z), dur: 17, fov: 50, fov1: 56, handheld: 0.16, ease: 'out', ambient: true }).catch(() => {})
+  try {
+    await K('Dono baitho. Chai lo.', 'Both of you sit. Have some tea.', { dur: 2 })
+    await A('Thandi jagah hai, garam chai hi kaam aati hai. Pehli baar aaye ho?', 'It is a cold place, hot tea is what works. First time here?', { dur: 3.6 })
+    await N('Haan. Dost ne bataya tha.', 'Yes. A friend told us.', { dur: 2 })
+    await A('Achhi jagah hai. Bas ek baat yaad rakhna: din ke ujaale mein aana, din ke ujaale mein jaana. Shaam ko jungle thoda... alag ho jata hai.', 'Good place. One thing: come in daylight, leave in daylight. In the evening the forest gets a bit... different.', { dur: 6 })
+    await N('Alag matlab?', 'Different how?', { dur: 1.6 })
+    await A('Raasta bhoolna aasaan ho jata hai, bas. Main das saal se aa raha hoon, kabhi kuch nahi hua. Bas yaad rakhna.', 'It becomes easy to lose the way, that is all. Ten years and nothing ever happened. Just remember.', { dur: 5.4 })
+  } finally {
+    for (const a of teaCups) { if (a.P) { a.P.hold(null); a.pose('sit') } }
+    c.P.hold(null); c.pose('stand'); c.mode = 'follow'
+    G.sit(false); G.endShot()
+  }
   // ---------------- free roam: warm, optional, unhurried ----------------
   ui.objective('Camp mein ghoomo: chai, gaana, photo, antakshari (E). Bench par aaram karo to waqt guzarta hai · Roam, then rest on the bench to pass time')
   G.clockRate = 30

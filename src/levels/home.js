@@ -229,8 +229,10 @@ export function populateHome(G, L, night, o = {}) {
   buildHouse(L, { x: -14, z: 36, w: 8, d: 6, h: 3.4, rot: Math.PI, col: '#b8d0c2', roof: 'flat', interior: false, windows: [{ side: 's', x: -2, y: 1.3, w: 1, h: 1, lit: true }, { side: 's', x: 2, y: 1.3, w: 1, h: 1 }] })
   buildHouse(L, { x: 5, z: 37, w: 9, d: 6, h: 3.4, rot: Math.PI, col: '#d8b8a0', roof: 'tile', interior: false, windows: [{ side: 's', x: -2.5, y: 1.3, w: 1, h: 1 }] })
   buildHouse(L, { x: 24, z: 36, w: 7, d: 6, h: 3.2, rot: Math.PI, col: '#c8c0e0', roof: 'flat', interior: false, windows: [{ side: 's', x: 0, y: 1.3, w: 1.2, h: 1 }] })
-  buildHouse(L, { x: -24, z: -4, w: 8, d: 7, h: 3.2, rot: 0, col: '#e8d0a0', roof: 'tile', interior: false })
-  buildHouse(L, { x: 17, z: -2, w: 8, d: 7, h: 3.2, rot: 0, col: '#cfd8c0', roof: 'flat', interior: false })
+  // These two used to have their front walls on the footpath (z = -2 + d/2
+  // landed at 1.5, right on the pavement). Pull them back behind the verge.
+  buildHouse(L, { x: -24, z: -8, w: 8, d: 7, h: 3.2, rot: 0, col: '#e8d0a0', roof: 'tile', interior: false })
+  buildHouse(L, { x: 17, z: -8, w: 8, d: 7, h: 3.2, rot: 0, col: '#cfd8c0', roof: 'flat', interior: false })
   for (let x = -20; x <= 80; x += 22) { pole(L, x, 31, 8); }
   for (let x = -20; x < 80; x += 22) wires(L, { x, y: 7.6, z: 31 }, { x: x + 22, y: 7.6, z: 31 }, 0.8)
   streetLight(L, 12, 31, false)
@@ -245,21 +247,23 @@ export function populateHome(G, L, night, o = {}) {
     // Chacha works on his bike on the covered veranda — inside the compound,
     // not out on the tarmac by the gate (the old z=7.6 spot was the road edge).
     const bk = motorbike('#a31d1d'); bk.position.set(3.4, 0, -7); bk.rotation.y = Math.PI / 2; L.add(bk)
-    L.walk.circle(2.8, -7, 0.55); L.walk.circle(4.0, -7, 0.55)
+    // Tight circles: the shed pocket is narrow, fat colliders here made the
+    // parked bike almost impossible to ride out of.
+    L.walk.circle(2.8, -7, 0.34); L.walk.circle(4.0, -7, 0.34)
     const tb = new THREE.Group()
     bx(tb, 0.44, 0.18, 0.26, woodM, 0, 0, 0); bx(tb, 0.46, 0.03, 0.28, metalM, 0, 0.19, 0)
     for (const sx of [-0.12, 0.06]) cyl(tb, 0.012, 0.012, 0.22, metalM, sx, 0.21, -0.04, 6).rotation.z = Math.PI / 2
     const plug = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.07, 8), metalM); plug.position.set(0.14, 0.24, 0.05); tb.add(plug)
     tb.position.set(3.1, 0, -7.8); L.add(tb)
     const ch = G.addActor('chacha'); ch.place(3.7, -6.45, Math.PI); ch.sfx = false
-    ch.P.setPose('wrench'); ch.P.crouch = 0.45; ch.P.lookX = 0.3; L.walk.circle(3.7, -6.45, 0.45)
+    ch.P.setPose('wrench'); ch.P.crouch = 0.45; ch.P.lookX = 0.3; L.walk.circle(3.7, -6.45, 0.32)
     const spanner = new THREE.Group()
     bx(spanner, 0.03, 0.008, 0.28, metalM, 0, 0, 0)
     for (const sz of [-0.14, 0.14]) { const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.008, 5, 10, Math.PI * 1.4), metalM); jaw.position.set(0, 0, sz); jaw.rotation.y = Math.PI / 2; spanner.add(jaw) }
     ch.P.hold(spanner, 1, [0, -0.24, 0.1])
     L.refs.chacha = ch; L.refs.chachaPos = new THREE.Vector3(3.7, 1.1, -6.45)
     L.refs.toolboxPos = new THREE.Vector3(3.1, 0.3, -7.8)
-    if (!o.inRoad) makeTraffic(L, G, [{ x: -30, z: 15 }, { x: 150, z: 15 }], { count: 6, lane: 3.5 })
+    if (!o.inRoad) makeTraffic(L, G, [{ x: -30, z: 15 }, { x: 150, z: 15 }], { count: 4, lane: 3.5 })
   }
   // ---- the neighbourhood is open to roam: you can walk or ride off the road, anywhere that is not a wall ----
   if (!o.inRoad) { L.walk.free = true; L.core = [[{ x: -30, z: 15 }, { x: 150, z: 15 }]]; L.roam = { stray: 600, pits: 0, seed: 3 } }

@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { humanFromOutfit } from './humanRig.js'
 import { ridingHelmet } from './build.js'
 
+const _q = new THREE.Quaternion(), _e = new THREE.Euler()
 export const body = {
   G: null, P: null, root: null, helmet: null,
   init(G) {
@@ -26,10 +27,11 @@ export const body = {
     const vis = ((!!G.tpp && !G.camOverride) || !!G.showBody) && !!G.level
     this.root.visible = vis; if (!vis) return
     if (p.mode === 'ride' && G.scooter) {
-      const sc = G.scooter, q = new THREE.Quaternion()
-      sc.sit.getWorldPosition(this.root.position); sc.sit.getWorldQuaternion(q)
-      this.root.rotation.y = new THREE.Euler().setFromQuaternion(q, 'YXZ').y
-      this.P.setPose('sit'); this.P.crouch = 0; this.P.update(dt, 0)
+      const sc = G.scooter
+      sc.sit.getWorldPosition(this.root.position); sc.sit.getWorldQuaternion(_q)
+      this.root.rotation.y = _e.setFromQuaternion(_q, 'YXZ').y
+      this.P.setPose(G.legRiding ? 'legpush' : 'sit'); this.P.crouch = 0
+      this.P.update(dt, G.legRiding ? Math.abs(sc.speed) : 0)
     } else {
       this.root.position.set(p.pos.x, p.pos.y, p.pos.z); this.root.rotation.y = p.yaw
       this.P.setPose(G._helmetPoseT > 0 ? 'hands_up' : (G.bodyPose || (p.push ? 'steer' : 'stand'))); this.P.crouch = p.crouch; this.P.update(dt, p.push ? Math.abs(p.vel) : p.vel)

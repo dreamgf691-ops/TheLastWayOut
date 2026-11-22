@@ -17,7 +17,7 @@ const _rayFrom = new CANNON.Vec3(), _rayTo = new CANNON.Vec3()
 
 export class Scooter {
   constructor(G, color = '#a31d1d') {
-    this.G = G; this.punctured = false; this.parked = true; this.steer = 0; this.lean = 0; this.wheelSpin = 0
+    this.G = G; this.punctured = false; this.parked = true; this.steer = 0; this.steerValue = 0; this.lean = 0; this.wheelSpin = 0
     this.root = new THREE.Group(); this.lean_g = new THREE.Group(); this.root.add(this.lean_g)
     // cheap contact shadow — grounds the bike without a second render pass
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(1.0, 18), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }))
@@ -79,9 +79,9 @@ export class Scooter {
     this.headLight = new THREE.SpotLight('#fff1cf', 0, 55, 0.5, 0.55, 1.4); this.headLight.position.set(0, 0.93, 0.6); this.headTarget = new THREE.Object3D(); this.headTarget.position.set(0, 0.5, 6); this.lean_g.add(this.headLight, this.headTarget); this.headLight.target = this.headTarget
     this.sit = new THREE.Object3D(); this.sit.position.set(0, 0.66, -0.2); this.lean_g.add(this.sit)    // rider hip
     this.pillion = new THREE.Object3D(); this.pillion.position.set(0, 0.66, -0.52); this.lean_g.add(this.pillion)
-    // Rider eye line: a little lower than the old 1.52 m so the horizon and
-    // the road read naturally from the saddle.
-    this.eye = new THREE.Object3D(); this.eye.position.set(0, 1.36, -0.08); this.lean_g.add(this.eye)
+    // Rider eye line: keep the first-person view close to the bars instead of
+    // sitting high above them, so the road and handlebars read naturally.
+    this.eye = new THREE.Object3D(); this.eye.position.set(0, 1.2, -0.08); this.lean_g.add(this.eye)
     this.brake = 0; this.throttle = 0; this.vehicle.wheelInfos.forEach((wi, i) => this.vehicle.setBrake(60, i))
     this.light(false)
   }
@@ -164,10 +164,13 @@ export class Scooter {
     const surf = L && L.surface ? L.surface(c.position.x, c.position.z) : 'dirt'
     const slip = (surf === 'mud' || surf === 'water' || surf === 'wet') ? 2.3 : 4.2
     for (const w of v.wheelInfos) w.frictionSlip = slip
-    // A real bike holds a useful steering angle even at speed; only a mild taper.
-    const maxSteer = 0.72 - 0.24 * clamp(asp / 22, 0, 1) // generous at walking speed, stable when fast
-    this.steer = damp(this.steer, steer * maxSteer, 11, dt)
+    // A bike's bars should be progressive, not a hair-trigger. Keyboard input is
+    // digital, so keep the low-speed lock modest and taper it early; the bars
+    // ease in instead of snapping to full lock in a couple of frames.
+    const maxSteer = 0.5 - 0.26 * clamp(asp / 18, 0, 1)
+    this.steer = damp(this.steer, steer * maxSteer, 6, dt)
     const sv = sp < -0.2 ? this.steer : -this.steer // intuitive steering while backing
+    this.steerValue = sv // the bars render exactly what the physics uses (including reverse)
     v.setSteeringValue(sv, 0); v.setSteeringValue(sv, 1)
     // A scooter does not jump to 100 km/h: torque falls away as speed builds,
     // and the player's throttle is eased in the game loop. Backing is weak and
@@ -177,7 +180,7 @@ export class Scooter {
     if (throttle > 0 && sp < top) f = throttle * 260 * (1 - Math.pow(clamp(sp / top, 0, 1), 2) * 0.8)
     else if (throttle < 0) {
       if (sp > 0.5) { v.wheelInfos.forEach((w, i) => v.setBrake(10, i)); f = 0 }
-      else if (sp > -3.5) f = throttle * 90
+      else if (sp > -2.8) f = throttle * 76 // gentle, capped reverse — no sudden backward lurch
     }
     const sign = this.G.cfg.engineSign
     ;[2, 3].forEach(i => v.applyEngineForce(f * sign * (this.punctured ? 0.7 : 1), i))
@@ -202,14 +205,21 @@ export class Scooter {
     this.throttle = throttle
   }
   park() { this.parked = true; this.vehicle.wheelInfos.forEach((w, i) => { this.vehicle.setBrake(70, i); this.vehicle.applyEngineForce(0, i) }); this.lean = damp(this.lean, 0, 3, 0.016) }
-  // low-speed pushing by foot
-  push(dt, throttle, steer) {
+  // Low-speed leg power: nudge the bike along with the engine off. `brake` is
+  // the clutch/brake input (Space), so you can turn and stop without a key start.
+  push(dt, throttle, steer, brake = false) {
+    this.sweep(dt)
     const v = this.vehicle, sp = this.speed, target = throttle * 1.45
-    this.steer = damp(this.steer, steer * 0.5, 5, dt); v.setSteeringValue(-this.steer, 0); v.setSteeringValue(-this.steer, 1)
+    this.steer = damp(this.steer, steer * 0.5, 5, dt)
+    const sv = sp < -0.12 ? this.steer : -this.steer
+    this.steerValue = sv
+    v.setSteeringValue(sv, 0); v.setSteeringValue(sv, 1)
     const sign = this.G.cfg.engineSign
     let f = clamp((target - sp) * 160, -220, 220); if (this.punctured) f *= 0.8
+    if (brake) f = 0
     ;[2, 3].forEach(i => v.applyEngineForce(f * sign, i))
-    v.wheelInfos.forEach((w, i) => v.setBrake(Math.abs(throttle) < 0.05 ? 25 : 0, i)); this.lean = damp(this.lean, 0, 3, dt)
+    v.wheelInfos.forEach((w, i) => v.setBrake(brake || Math.abs(throttle) < 0.05 ? 25 : 0, i))
+    this.lean = damp(this.lean, 0, 3, dt)
   }
   sync(dt) {
     const c = this.chassis, v = this.vehicle
@@ -223,7 +233,7 @@ export class Scooter {
     // chassis origin sits ~ at wheel hub height region: lower so wheels touch ground visually
     this.lean_g.position.y = -0.34 - 0.0; this.lean_g.rotation.z = this.lean
     if (this.stand) { this.standT = damp(this.standT, this.standTarget || 0, 7, dt); this.stand.rotation.z = -0.15 + this.standT * 1.05 }
-    this.fork.rotation.y = this.steer * 0.9
+    this.fork.rotation.y = this.steerValue * 0.75
     this.wheelSpin += (this.speed / 0.21) * dt
     this.wheelF.userData.inner.rotation.x = this.wheelSpin; this.wheelR.userData.inner.rotation.x = this.wheelSpin
     // suspension compression visual on front fork (cheap)

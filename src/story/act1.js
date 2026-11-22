@@ -4,9 +4,14 @@ import { makeThali, makeLassi, makeCamera } from '../world/props.js'
 
 import { baseGoal, G, caption, choose, ui, audio, THREE, N, T, say, wait, load, startScene, setTime, use, gate, snapTo, go, trailLen } from './helpers.js'
 
+// The pump choice is a single decision for a play session. If the player is
+// sent back to the menu mid-decision (or restarts), the same half/full prompt
+// must not appear a second time.
+let rememberedTankFull = null
+
 export async function ch1(s) {
   G.clockRate = 0
-  setTime(10.25, 0, false, true); G.sparePlug = false; G.tankFull = false; G.money = 0; G.hasTiffin = false; G.petrol = false; G.brand = false; G.photos = 0; G.batteryOverride = 0; G.matches = 0; G.photos = 0
+  setTime(10.25, 0, false, true); G.sparePlug = false; G.tankFull = rememberedTankFull === null ? false : rememberedTankFull; G.money = 0; G.hasTiffin = false; G.petrol = false; G.brand = false; G.photos = 0; G.batteryOverride = 0; G.matches = 0; G.photos = 0
   const L = await load('road', { home: true }, { dx: 1.4, dz: 1.2 })
   const H = L.house, c = G.comp
   items.stageHome(G, L.refs.bedPos.x, L.refs.bedPos.z) // phone starts face-up on the bed
@@ -177,8 +182,11 @@ export async function ch1(s) {
     await wait(1.1)
     if (man) { if (man.P) man.P.hold(null); man.pose('stand') }
     await T('Bhai, yahin tank full karwa le.', 'Fill the tank right here.', { dur: 2.2 })
-    const fill = await choose('Tank full karwayein?', ['Haan, full karwa lo', 'Nahi, half bahut hai'], 1)
+    const fill = rememberedTankFull === null
+      ? await choose('Tank full karwayein?', ['Haan, full karwa lo', 'Nahi, half bahut hai'], 1)
+      : (rememberedTankFull ? 0 : 1)
     G.tankFull = fill === 0
+    rememberedTankFull = G.tankFull
     if (fill === 0) { audio.click(); ui.toast('Tank full [ic:petrol] · aage kaam aayega', 3); await N('Chal theek hai. Poora bhar do.', 'Fine. Fill it up.', { dur: 2 }) }
     else { await N('Half bahut hai.', 'Half is plenty.', { dur: 1.6 }); await T('Tu hamesha yahi bolta hai.', 'You always say that.', { dur: 2 }) }
     setTime(Math.max(G.time, 11.4), 0, false, true); G.clockRate = 22
@@ -215,15 +223,27 @@ export async function ch1(s) {
     l1.position.set(T1.x + 0.22, T1.y + 0.02, T1.z - 0.1); l2.position.set(T1.x + 0.34, T1.y + 0.02, T1.z + 0.08)
     L.group.add(thali, l1, l2)
     await wait(2.4); audio.click()
-    // the simple, unhurried business of eating — the last fully ordinary beat
-    await N('(paratha khaakar) Garam hai.', '(biting into a paratha) It\'s hot.', { dur: 2.4 })
-    c.pose('eat'); await wait(2.2); c.pose('stand')
-    await T('Mere cousin ne ek spot bataya tha. Camp site, jungle ke andar. Chhota jharna bhi hai, aur ek bamboo ka jhund.', 'My cousin told me about a spot. A campsite deep in the forest. A small stream, and a bamboo grove.', { dur: 5.4 })
-    await N('Wo jo drone chalata hai?', 'The one who flies the drone?', { dur: 1.8 })
-    await T('Haan wahi. Bol raha tha ghane jungle mein jaane ki zarurat nahi, bas camp site tak jao, wahin se sab dikh jata hai.', 'Yes. He said no need to go deep, just get to the campsite; you see everything from there.', { dur: 5.4 })
-    await N('Theek hai, wahin chalte hain.', 'Fine, we go there.', { dur: 2 })
-    await T('Aur wapas aate waqt, yahin paratha round two. Promise?', 'And on the way back, paratha round two right here. Promise?', { dur: 3.2 })
-    await N('Pakka.', 'Promise.', { dur: 1.2 })
+    // Seat both friends at the table and hold the camera there while they eat
+    // and talk. The old beat left them standing frozen and only mimed a bite.
+    c.place(T1.x + 0.62, T1.z + 0.6, 0); c.face({ x: T1.x, z: T1.z }); c.mode = 'hold'
+    c.P.seatY = 0.45; c.pose('sit_eat'); c.P.hold(l2, 1, [0, 0.02, 0.11], 'mouth')
+    G.teleportPlayer(T1.x - 0.62, T1.z + 0.6, Math.atan2(0.62, -0.6))
+    G.sit(true)
+    // A slow, handheld table shot that runs underneath the conversation.
+    G.shot({ from: V3(T1.x - 1.7, 1.75, T1.z - 1.9), to: V3(T1.x + 0.3, 1.25, T1.z + 0.8), lookFrom: V3(T1.x, 1.05, T1.z), lookTo: V3(T1.x, 0.85, T1.z), dur: 18, fov: 46, fov1: 52, handheld: 0.18, ease: 'out', ambient: true }).catch(() => {})
+    try {
+      await N('(paratha khaakar) Garam hai.', '(biting into a paratha) It\'s hot.', { dur: 2.4 })
+      await T('Mere cousin ne ek spot bataya tha. Camp site, jungle ke andar. Chhota jharna bhi hai, aur ek bamboo ka jhund.', 'My cousin told me about a spot. A campsite deep in the forest. A small stream, and a bamboo grove.', { dur: 5.4 })
+      await N('Wo jo drone chalata hai?', 'The one who flies the drone?', { dur: 1.8 })
+      await T('Haan wahi. Bol raha tha ghane jungle mein jaane ki zarurat nahi, bas camp site tak jao, wahin se sab dikh jata hai.', 'Yes. He said no need to go deep, just get to the campsite; you see everything from there.', { dur: 5.4 })
+      await N('Theek hai, wahin chalte hain.', 'Fine, we go there.', { dur: 2 })
+      await T('Aur wapas aate waqt, yahin paratha round two. Promise?', 'And on the way back, paratha round two right here. Promise?', { dur: 3.2 })
+      await N('Pakka.', 'Promise.', { dur: 1.2 })
+    } finally {
+      c.P.hold(null); c.pose('stand'); c.mode = 'follow'
+      l2.position.set(T1.x + 0.34, T1.y + 0.02, T1.z + 0.08); L.group.add(l2)
+      G.sit(false); G.endShot()
+    }
     lunch = true; setTime(13.4, 0, false, true); G.clockRate = 22
     ui.objective('Sadak ke aakhir tak, jungle ke mod par · Ride on to the forest turn')
   })

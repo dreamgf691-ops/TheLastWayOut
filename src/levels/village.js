@@ -22,7 +22,7 @@ export function build(G, opts = {}) {
   L.walk.free = true; L.core = [lane]; L.roam = { stray: 44, pits: 6, seed: 61 }   // free roam round the village too
   const mk = (x, z, rot, w, d, col, roof, wall, pale = false, lit = false) => {
     const wd = [{ side: 's', x: -1.2, y: 1.2, w: 0.7, h: 0.7, lit: false, pale, color: pale ? '#06080a' : undefined }, { side: 's', x: 1.6, y: 1.2, w: 0.7, h: 0.7, lit, pale: pale && R.next() < 0.5, color: lit ? '#c8903f' : '#06080a' }]
-    const hs = buildHouse(L, { x, z, w, d, h: 2.7, rot, col, roof, wall, floor: 'earth', interior: false, windows: wd, doorX: 0.3, doorW: 0.95 }); (L.doorHouses = L.doorHouses || []).push(hs); return hs
+    return buildHouse(L, { x, z, w, d, h: 2.7, rot, col, roof, wall, floor: 'earth', interior: false, windows: wd, doorX: 0.3, doorW: 0.95 })
   }
   // A whole village, not a row of six facades: pairs of mud / brick houses
   // down both sides of the lane. Every door faces the lane and the well.

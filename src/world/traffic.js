@@ -82,7 +82,14 @@ export function makeTraffic(L, G, pts, o = {}) {
     const pspd = riding ? Math.abs(G.scooter.speed) : Math.hypot(G.player.vel || 0)
     if (!init) { init = true; vs.forEach(v => respawn(v, p0)) }
     for (const v of vs) {
-      if (v.wait > 0) { v.wait -= dt; v.m.visible = v.placed && v.d >= 0 && v.d <= len && v.speed > 0; if (v.wait > 0) continue }
+      if (v.wait > 0) {
+        v.wait -= dt
+        // A crashed vehicle stays where it stopped instead of blinking out of
+        // existence. It respawns off-screen only after the wait has elapsed.
+        v.m.visible = v.placed && v.d >= 0 && v.d <= len
+        if (v.wait <= 0) { respawn(v, p0); v.m.visible = false }
+        continue
+      }
       const lanes = lanesAt(v.d), lane = lanes[Math.min(v.pref, lanes.length - 1)]
       v.lat += (latOf(v.dir, lane) - v.lat) * Math.min(1, dt * 1.6)
       // ---- find the car in front (same direction, same lane, ahead) ----

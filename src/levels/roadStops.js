@@ -41,20 +41,20 @@ function foodStall(G, L, h, d, off, label, kind = 'chai') {
   return s
 }
 
-// A smaller fuel stop: canopy, columns, two dispensers with hoses and a sign.
+// A fuel stop: wide canopy, three dispensers with hoses and a road-facing sign.
 function fuelStop(G, L, h, d, off, label) {
   const g = new THREE.Group(), red = M('#b3261e'), white = M('#e8e6dc')
-  bx(g, 7, 0.28, 4.4, white, 0, 3.9, 0)
-  bx(g, 7, 0.08, 4.4, red, 0, 3.7, 0)
-  for (const x of [-3, 3]) for (const z of [-1.8, 1.8]) cyl(g, 0.11, 0.11, 3.9, M('#9a9890'), x, 0, z, 8)
-  bx(g, 4.5, 0.16, 1.0, M('#8a877e'), 0, 0, 0)
-  for (const x of [-1.4, 1.4]) {
-    bx(g, 0.7, 1.6, 0.55, red, x, 0.16, 0)
-    bx(g, 0.55, 0.45, 0.05, M('#111c26'), x, 1.0, 0.3)
-    const hose = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.024, 6, 14, Math.PI * 1.25), M('#1c1c1c'))
-    hose.position.set(x + 0.28, 0.9, 0.42); hose.rotation.set(0, Math.PI / 2, -0.35); g.add(hose)
+  bx(g, 9, 0.3, 5, white, 0, 4.0, 0)
+  bx(g, 9, 0.08, 5, red, 0, 3.8, 0)
+  for (const x of [-4, 4]) for (const z of [-2.1, 2.1]) cyl(g, 0.12, 0.12, 4.0, M('#9a9890'), x, 0, z, 10)
+  bx(g, 7.5, 0.18, 2.2, M('#8a877e'), 0, 0, 0)
+  for (const x of [-2.4, 0, 2.4]) {
+    bx(g, 0.72, 1.65, 0.58, red, x, 0.18, 0)
+    bx(g, 0.56, 0.47, 0.05, M('#111c26'), x, 1.05, 0.31)
+    const hose = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.025, 6, 14, Math.PI * 1.25), M('#1c1c1c'))
+    hose.position.set(x + 0.3, 0.92, 0.44); hose.rotation.set(0, Math.PI / 2, -0.35); g.add(hose)
   }
-  const board = signboard(label, '#b3261e', '#f4f0e0', 2.8, 1); board.position.set(0, 0, 2.9); g.add(board)
+  const board = signboard(label, '#b3261e', '#f4f0e0', 3.2, 1.1); board.position.set(0, 0, 3.4); g.add(board)
   const s = h.put(g, d, off)
   L.walk.circle(s.x, s.z, 1.2)
   const at = G.addActor('chaiwala'); const wp = h.world(g, 0, 0, 1.5)
@@ -86,8 +86,8 @@ export function addRoadStops(G, L, h) {
   foodStall(G, L, h, 902, -OFF(902, 2.5), 'SWEETS · CHAI', 'sweets')
 
   // ---- more fuel ----------------------------------------------------------
-  fuelStop(G, L, h, 706, OFF(706, 3), 'FUEL · OPEN 24H')
-  fuelStop(G, L, h, 872, -OFF(872, 3), 'PETROL PUMP')
+  fuelStop(G, L, h, 706, OFF(706, 6), 'FUEL · OPEN 24H')
+  fuelStop(G, L, h, 872, -OFF(872, 6), 'PETROL PUMP')
 
   // ---- a couple of small shops in the long stretch ------------------------
   for (const [d, off, name, bg] of [

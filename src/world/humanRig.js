@@ -367,7 +367,7 @@ export function buildHuman(o = {}) {
         shX: arms.map(a => a.shoulder.rotation.x), shZ: arms.map(a => a.shoulder.rotation.z), elX: arms.map(a => a.elbow.rotation.x),
         chX: chest.rotation.x, chY: chest.rotation.y, hipY: hips.rotation.y, hdZ: head.rotation.z, hdY: head.position.y
       }
-      const sit = pose === 'sit' || pose === 'pillion' || pose === 'sit_drink' || pose === 'sit_eat'
+      const sit = pose === 'sit' || pose === 'pillion' || pose === 'sit_drink' || pose === 'sit_eat' || pose === 'legpush'
       const breath = Math.sin(this.t * 1.9) * 0.014
       chest.scale.set(1 + breath, 1 + breath * 0.5, 1 + breath)
       head.rotation.z = Math.sin(this.t * 0.8) * 0.015 - chest.rotation.y * 0.25
@@ -424,6 +424,16 @@ export function buildHuman(o = {}) {
         })
         chest.rotation.y = Math.sin(ph) * 0.07 * w
         hips.rotation.y = -Math.sin(ph) * 0.04 * w
+      }
+      // Riding on leg power: one foot stays on the peg, the other scuffs the
+      // ground in slow cycles. Hands keep a light grip on the bars.
+      if (pose === 'legpush') {
+        const effort = clamp(Math.abs(this.speed) / 0.5, 0.18, 1)
+        const kick = Math.sin(this.t * 5.2) * 0.34 * effort
+        legs[0].thigh.rotation.x = -1.4 + kick; legs[0].knee.rotation.x = 1.5 - kick * 0.55
+        legs[1].thigh.rotation.x = -1.25; legs[1].knee.rotation.x = 1.35
+        arms.forEach(a => { a.shoulder.rotation.x = -1.0; a.elbow.rotation.x = -0.45 })
+        chest.rotation.x = 0.1
       }
       if (pose === 'pillion') legs.forEach((l, i) => { l.thigh.rotation.z = (i ? -1 : 1) * 0.16; l.knee.rotation.x = 1.3 })
       if (pose === 'steer') { arms.forEach((a, i) => { a.shoulder.rotation.x = -1.22; a.shoulder.rotation.z = (i ? -1 : 1) * 0.14; a.elbow.rotation.x = -0.3 }); chest.rotation.x = 0.07 }

@@ -98,11 +98,24 @@ function updatePit(G, dt) {
     const a = P.t * 1.1 + 0.6; o.pos.set(p.pos.x + Math.cos(a) * 6.0, 5.0, p.pos.z + Math.sin(a) * 6.0)
     if (P.t > 1.6) {
       if (P.kind === 'crash-road') {
-        // a passing rider helps you up and stands the bike back on its kickstand
-        const helper = G.addActor('farmer')
-        helper.place(p.pos.x + 1.5, p.pos.z + 1.2, 0); helper.pose('stand'); helper.sfx = false
+        // A couple of people come over to help, then step back to give room.
+        // They are cleaned up after the beat instead of leaking into the level.
+        if (!P.helpers) {
+          P.helpers = []
+          for (let i = 0; i < 2; i++) {
+            const a = 0.7 + i * 2.4
+            const h = G.addActor(i ? 'neighbor' : 'farmer')
+            h.place(p.pos.x + Math.cos(a) * 7, p.pos.z + Math.sin(a) * 7, 0)
+            h.sfx = false; h.collide = false
+            h.walkTo(p.pos.x + Math.cos(a) * 2.4, p.pos.z + Math.sin(a) * 2.4, 2.2)
+            h.look(p.pos)
+            P.helpers.push(h)
+          }
+          caption('[Brakes squeal. Two people from the road run over — "Sab theek ho? Pakdo mera haath."]', 4.5)
+        }
+        if (P.t < 3.4) return // let them actually arrive before recovery ends
         if (sc) { sc.place(p.pos.x + 2.0, p.pos.z + 1.0, sc.yaw); sc.park(); sc.setStand && sc.setStand(true) }
-        caption('[A rider on a passing bike stops. "Sab theek ho? Pakdo mera haath." He pulls you up and stands the bike upright]', 5)
+        caption('[They help you up, set the bike on its stand, then step back to give you room.]', 4)
         finishPit(G); return
       }
       const n = nearestCore(L, p.pos.x, p.pos.z), dx = n.x - p.pos.x, dz = n.z - p.pos.z, dist = Math.hypot(dx, dz) || 1
@@ -149,6 +162,15 @@ const caption3 = (t) => ui.caption(t, 2.6)
 
 function finishPit(G) {
   const P = G.pit, p = G.player, sc = G.scooter, T = P.target
+  if (P.helpers) {
+    for (const h of P.helpers) {
+      if (!h._disposed) {
+        const a = Math.atan2(h.pos.x - p.pos.x, h.pos.z - p.pos.z)
+        h.stop(); h.face(p.pos); h.walkTo(p.pos.x + Math.cos(a) * 4.5, p.pos.z + Math.sin(a) * 4.5, 1.5)
+      }
+      G.wait(2).then(() => { if (!h._disposed) G.removeActor(h) }).catch(() => {})
+    }
+  }
   G.camOverride = null; G.showBody = false; G.bodyPose = null; p.push = !!P.wasPush; p.vel = 0; p.canMove = true; G.assistT = 0
   p.pos.set(T.x, 0, T.z)
   const yaw = ptAt(T.pts, projDist(T.pts, T.x, T.z)).yaw; p.yaw = yaw

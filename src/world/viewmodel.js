@@ -60,7 +60,16 @@ export const vm = {
     root.traverse(o => { if (o.isMesh) o.renderOrder = 999 })
     this.pos = new THREE.Vector3(...POCKET.slice(0, 3)); this.rot = new THREE.Vector3(...POCKET.slice(3))
   },
-  reset() { this.anim = null; this.hat = null; if (this.G) this.G.keyBusy = false; if (this.keyM) this.keyM.visible = false; if (this.helmetM) this.helmetM.visible = false },
+  reset() {
+    // Resolve outstanding keyframe promises. Without this an aborted/paused
+    // mount or dismount leaves G.dismount() awaiting forever, which locks input
+    // and blocks every later B press ("game freezes after getting on/off").
+    if (this.anim) { try { this.anim.res() } catch (e) {} this.anim = null }
+    if (this.hat) { try { this.hat.res() } catch (e) {} this.hat = null }
+    if (this.G) this.G.keyBusy = false
+    if (this.keyM) this.keyM.visible = false
+    if (this.helmetM) this.helmetM.visible = false
+  },
   _play(frames, sc, onEvent, kind) {
     return new Promise(res => { this.anim = { frames, t: 0, sc, res, onEvent, fired: new Set(), kind } })
   },
