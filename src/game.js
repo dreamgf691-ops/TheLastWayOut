@@ -1038,7 +1038,11 @@ function playerUpdate(dt) {
   if (G._hornT > 0) G._hornT -= dt
   if (p.mode === 'ride' && !busy) {
     if (input.consumeClick() && G._hornT <= 0 && G.audio.ctx) { G._hornT = 0.65; audio.horn(G.scooter ? G.scooter.chassis.position : p.pos, 'car') }
-    if (input.hit('KeyE')) G.toggleEngine() // E = engine on/off while riding
+    // E = engine on/off while riding, EXCEPT while a line is on screen: there E means "skip this
+    // line" (the on-screen hint says so). Without this, skipping Nishant's chatter on the bike
+    // cut the engine mid-road and the key animation then locked the controls.
+    const lineOnScreen = !!(G.speaking || document.getElementById('subs')?.classList.contains('show'))
+    if (input.hit('KeyE') && !lineOnScreen) G.toggleEngine()
   } else input.consumeClick()
   if (input.hit('F3')) { G._dbg = !G._dbg; document.getElementById('dbg').classList.toggle('hidden', !G._dbg) }
   if (!busy) {
