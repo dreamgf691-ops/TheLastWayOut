@@ -50,3 +50,13 @@ Single run per configuration. Tune final Low/Medium thresholds on a real windowe
 - Toggling light visibility changes shader program variants (programs 28->48 seen); GPU cost
   did not change in the light-budget experiment, so deferred.
 - Level-build env.set(..., true) snaps the mood instantly even during stream handoff.
+
+## Route continuity + stall audit (latest session)
+- Every chapter edge streams (no hard reloads); story coordinates map through `Level.toWorld()`.
+- Stall bot (`/tmp`-only harness, not shipped) found: loop attempt-2 marker pointed at the fire,
+  Chapter 5 fork had no waypoint, and `E` toggled the engine while skipping a line. All fixed.
+- Bot could not finish Chapters 1, 4-7 and 9 within its time limit; those are NOT proven stall-free
+  (needs a human playthrough, or a bot that collects pickups). Chapter 8 flagged one waypoint-less ride.
+- New: antialiasing setting (`auto|on|off`, restart-time, `?aa=0|1` override). Default unchanged.
+- Not measured yet (experiment script written, run did not finish): shadow filter type, anisotropy,
+  and MSAA cost on the HD 620. Expected lever per earlier data: GPU time follows pixel count.
