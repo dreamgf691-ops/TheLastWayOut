@@ -167,8 +167,8 @@ export class Scooter {
     // A bike's bars should be progressive, not a hair-trigger. Keyboard input is
     // digital, so keep the low-speed lock modest and taper it early; the bars
     // ease in instead of snapping to full lock in a couple of frames.
-    const maxSteer = 0.62 - 0.24 * clamp(asp / 18, 0, 1)
-    this.steer = damp(this.steer, steer * maxSteer, 8, dt)
+    const maxSteer = 0.5 - 0.2 * clamp(asp / 18, 0, 1)
+    this.steer = damp(this.steer, steer * maxSteer, 7, dt)
     const sv = sp < -0.2 ? this.steer : -this.steer // intuitive steering while backing
     this.steerValue = sv // the bars render exactly what the physics uses (including reverse)
     v.setSteeringValue(sv, 0); v.setSteeringValue(sv, 1)

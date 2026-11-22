@@ -410,7 +410,25 @@ export function cow() {
   g.traverse(o => { if (o.isMesh) { o.castShadow = true } })
   return g
 }
-export function dogModel() { const g = new THREE.Group(), m = S({ color: '#8a6a3a' }); sph(g, 0.2, m, 0, 0.42, 0, 0.9, 0.8, 1.9); sph(g, 0.12, m, 0, 0.55, 0.42); for (const [x, z] of [[-0.1, -0.2], [0.1, -0.2], [-0.1, 0.2], [0.1, 0.2]]) cyl(g, 0.03, 0.025, 0.3, m, x, 0, z, 5); return g }
+export function dogModel() {
+  // A street dog with a proper silhouette: muzzle, ears, tail and a patched coat.
+  const g = new THREE.Group(), m = S({ color: '#8a6a3a' }), dark = S({ color: '#3b2a1c' }), pink = S({ color: '#a86b62' })
+  sph(g, 0.2, m, 0, 0.42, 0, 0.9, 0.8, 1.9)                    // body
+  sph(g, 0.13, m, 0, 0.53, 0.38, 1, 1, 1.1)                    // head
+  sph(g, 0.07, dark, 0, 0.5, 0.53, 1, 0.75, 1.2)               // muzzle
+  sph(g, 0.028, pink, 0, 0.55, 0.61, 1, 0.8, 0.7)              // nose
+  for (const s of [-1, 1]) {
+    const ear = sph(g, 0.05, dark, s * 0.09, 0.63, 0.35, 0.45, 1.2, 0.7); ear.rotation.z = s * 0.5
+    sph(g, 0.018, dark, s * 0.06, 0.56, 0.48)
+  }
+  for (const [x, z] of [[-0.11, -0.24], [0.11, -0.24], [-0.11, 0.22], [0.11, 0.22]]) {
+    cyl(g, 0.035, 0.028, 0.34, m, x, 0.02, z, 6); sph(g, 0.045, dark, x, 0, z + 0.03, 1, 0.5, 1.1)
+  }
+  const tail = cyl(g, 0.02, 0.014, 0.45, m, 0, 0.58, -0.38, 6); tail.rotation.x = -0.8
+  sph(g, 0.07, dark, 0.2, 0.52, -0.05, 0.5, 0.7, 0.8)           // coat patch
+  g.traverse(o => { if (o.isMesh) o.castShadow = true })
+  return g
+}
 export function truck() {
   const g = new THREE.Group(), body = S({ color: '#c94a1a', roughness: 0.5 }), blue = S({ color: '#1f5fa8' }), k = S({ color: '#161616' })
   bx(g, 2.4, 1.7, 2.0, body, 0, 0.7, 3.4); bx(g, 2.4, 0.9, 0.1, new THREE.MeshBasicMaterial({ color: '#202830' }), 0, 1.4, 4.42)
@@ -551,7 +569,19 @@ export function carModel(color = '#c8c8c8') {
   const g = new THREE.Group(), body = S({ color, roughness: 0.3, metalness: 0.5 }), glass = new THREE.MeshStandardMaterial({ color: '#0e1318', roughness: 0.1, metalness: 0.6 }), dark = S({ color: '#111' })
   bx(g, 1.7, 0.55, 3.9, body, 0, 0.35, 0); bx(g, 1.5, 0.5, 2.0, glass, 0, 0.9, -0.2); bx(g, 1.46, 0.06, 1.9, body, 0, 1.4, -0.2)
   for (const x of [-0.8, 0.8]) for (const z of [-1.25, 1.25]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.24, 12), dark); w.rotation.z = Math.PI / 2; w.position.set(x, 0.33, z); g.add(w) }
-  for (const x of [-0.6, 0.6]) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: '#fff3c8' })); h.position.set(x, 0.65, 1.96); g.add(h); const t = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.05), new THREE.MeshBasicMaterial({ color: '#b01010' })); t.position.set(x, 0.65, -1.96); g.add(t) }
+  for (const x of [-0.6, 0.6]) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: '#fff3c8' })); h.position.set(x, 0.65, 1.96); g.add(h); const t = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.05), new THREE.MeshBasicMaterial({ color: '#b01010' })); t.position.set(x, 0.65, -1.96); g.add(t)
+    // Wing mirrors on stalks, visible from the saddle.
+    const stalk = cyl(g, 0.015, 0.015, 0.18, dark, x * 1.25, 1.0, 0.72, 6); stalk.rotation.z = x > 0 ? -0.35 : 0.35
+    sph(g, 0.075, dark, x * 1.4, 1.1, 0.75, 1.3, 0.7, 0.8)
+  }
+  // Number plates, roof rails and wheel hubs make the traffic cars read as
+  // real vehicles instead of textured boxes.
+  const plate = (z, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.16), new THREE.MeshBasicMaterial({ map: tex.sign('MH 04 AB 1234', '#f2f0e6', '#111', 384, 128, '700 54px Inter, sans-serif'), side: THREE.DoubleSide })); p.position.set(0, 0.45, z); p.rotation.y = ry; g.add(p) }
+  plate(1.965, 0); plate(-1.965, Math.PI)
+  for (const x of [-0.62, 0.62]) bx(g, 0.04, 0.05, 2.2, dark, x, 1.44, -0.2)
+  for (const x of [-0.8, 0.8]) for (const z of [-1.25, 1.25]) {
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.26, 10), S({ color: '#9ca1a6', metalness: 0.7, roughness: 0.35 })); hub.rotation.z = Math.PI / 2; hub.position.set(x * 1.01, 0.33, z); g.add(hub)
+  }
   return g
 }
 

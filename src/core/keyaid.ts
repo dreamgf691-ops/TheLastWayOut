@@ -12,7 +12,7 @@ const CARD: CardGroup[] = [
   ['Chalna · Move', [['W A S D', 'walk / ride'], ['Mouse', 'look'], ['⇧ W', 'run']]],
   ['Duniya · World', [['E', 'interact'], ['⇧ E', 'put item back'], ['C', 'crouch'], ['X', 'camera'], ['F', 'torch / bike light']]],
   ['Bike', [['B', 'ride / engine / get off'], ['G', 'push'], ['⇧ B', 'helmet'], ['R', 'build fire'], ['Click', 'horn']]],
-  ['People', [['T', 'talk'], ['E', 'interact']]],
+  ['People', [['E', 'talk / interact'], ['T', 'talk (alias)']]],
   ['Bachav · Survive', [['R', 'build fire (3 twigs)'], ['P', 'phone'], ['I', 'inventory'], ['M', 'map'], ['H', 'hint · twice = hop'], ['Esc', 'pause']]]
 ]
 

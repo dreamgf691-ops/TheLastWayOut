@@ -25,6 +25,9 @@ export function build(G, opts = {}) {
     name: 'camp',
     trails: [
       { pts: entry, hw: 3.4, tex: 'mud', color: 0xffffff, name: 'entry' },
+      // The visible shoulder is 6.8 m wide, but the walk corridor is only 3.4.
+      // Keep trees off the whole shoulder so the approach reads as one road.
+      { pts: entry, hw: 7.8, name: 'entryClear', noRibbon: true, noWalk: true },
       { pts: parkSpur, hw: 2.4, tex: 'mud', color: 0xf2e6d0, name: 'park' },
       { pts: toBamboo, hw: 1.8, name: 'toBamboo' }
     ],
@@ -51,6 +54,10 @@ export function build(G, opts = {}) {
   L.refs.streamAnchor = { x: entry[3][0], z: entry[3][1] }
   // The reserve board is on the approach road outside; here only trail signs.
   const sb3 = signboard('Jungle ke raaste ka dhyan rakhein', '#2a2a2a', '#f4eed8', 2.4, 0.8); sb3.position.set(-4.5, 0, 52); sb3.rotation.y = Math.PI - 0.3; L.add(sb3)
+  // A board right at the stream anchor makes the dirt road visibly belong to
+  // the campsite instead of looking like a track that ends in the trees.
+  const sbEnter = signboard('CAMP SITE AHEAD →\nMUD ROAD · 2 KM', '#3a5a34', '#f2f0e0', 2.8, 1.0)
+  sbEnter.position.set(4.5, 0, -44); sbEnter.rotation.y = -0.25; L.add(sbEnter)
   L.refs.firePit = { x: 0, z: 60 }                 // the old blackened stone fireplace (fire.populate builds it)
   // the stone with the scratched drawing
   const dr = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.18, 0.5), new THREE.MeshStandardMaterial({ color: '#7a776e', roughness: 1 })); dr.position.set(1.6, 0.09, 58.6); dr.rotation.y = 0.4; L.add(dr); L.refs.drawing = new THREE.Vector3(1.6, 0.3, 58.6); L.refs.drawStone = dr

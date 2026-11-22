@@ -321,20 +321,30 @@ G.streamLevel = async function (name, opts = {}) {
   collectVegChunks(L); applyFoliage(L.group)
   // Put the new area a short walk AHEAD, not on top of the player, and give
   // them a real path into it. No camera cut, no blink — just walking forward.
-  const fwd = { x: Math.sin(before.yaw), z: Math.cos(before.yaw) }
+  // Align the incoming level with the ROAD we are leaving, not with whatever
+  // direction the camera happens to face at the gate. Otherwise the camp's
+  // approach bends away and the player rides into trees instead of the camp.
+  let alignYaw = before.yaw
+  if (old && old.kaccha && old.kaccha.length > 2) {
+    const kp = old.kaccha
+    const a = kp[kp.length - 3], b = kp[kp.length - 1]
+    if (a && b) alignYaw = Math.atan2(b.x - a.x, b.z - a.z)
+  }
+  before.yaw = alignYaw
+  const fwd = { x: Math.sin(alignYaw), z: Math.cos(alignYaw) }
   // If the new level declares a local stream anchor, place it exactly under
   // the player so the road / dirt track continues with no visible seam or
   // chapter-sized jump. Otherwise keep the old 12 m-ahead fallback.
   let target = { x: before.x + fwd.x * 12, z: before.z + fwd.z * 12 }
   const anchor = L.refs && L.refs.streamAnchor
   if (anchor) {
-    const sy = L.spawn.yaw || 0, ry = before.yaw - sy
+    const sy = L.spawn.yaw || 0, ry = alignYaw - sy
     const co = Math.cos(ry), si = Math.sin(ry)
     const ax = anchor.x * co + anchor.z * si, az = -anchor.x * si + anchor.z * co
     const sx = L.spawn.x * co + L.spawn.z * si, sz = -L.spawn.x * si + L.spawn.z * co
     target = { x: before.x - ax + sx, z: before.z - az + sz }
   }
-  L.place(target.x, target.z, before.yaw)
+  L.place(target.x, target.z, alignYaw)
   // Streamed levels need the same world systems as hard-loaded ones. Skipping
   // these left the camp with no fire pits, so its first fire beat threw and the
   // chapter stalled with the player stuck in ride mode.
@@ -1117,7 +1127,8 @@ function updateInteract(dt) {
   if (talking) { ui.prompt(null, 'Space'); return }
   const p = G.player; let best = null, bd = 1e9, bestTalk = null, btd = 1e9
   if (p.canMove && p.mode !== 'ride') {
-    const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw)
+    const aim = _va; G.camera.getWorldDirection(aim); aim.y = 0
+    if (aim.lengthSq() < 1e-6) aim.set(Math.sin(p.yaw), 0, Math.cos(p.yaw)); else aim.normalize()
     for (const it of G.interacts) {
       if (it.enabled && !it.enabled()) continue
       // An ambient chat station must never steal E from a story interaction
@@ -1125,19 +1136,22 @@ function updateInteract(dt) {
       if (it.ambient && G.interacts.some(o => !o.ambient && !o.aux && Math.hypot(o.pos.x - it.pos.x, o.pos.z - it.pos.z) < 2)) continue
       const dx = it.pos.x - p.pos.x, dz = it.pos.z - p.pos.z, d = Math.hypot(dx, dz)
       if (d > it.r) continue
-      const dot = (dx * fx + dz * fz) / (d || 1); if (dot < it.cone && d > 0.9) continue
-      // T = talk to a person, E = interact with a thing.
-      if (it.talk) { if (d < btd) { btd = d; bestTalk = it } }
-      else if (d < bd) { bd = d; best = it }
+      // Crosshair-first selection: what you are actually looking at wins over
+      // something merely closer to the player's feet.
+      const facing = (dx * aim.x + dz * aim.z) / (d || 1)
+      if (facing < 0.25 && d > 1.1) continue
+      const score = d - facing * 2.5
+      if (it.talk) { if (score < btd) { btd = score; bestTalk = it } }
+      else if (score < bd) { bd = score; best = it }
     }
   }
   G.cur = best || bestTalk
   let tb = null, fa = null
-  if (!best && p.canMove && p.mode !== 'ride' && !G.pit) { tb = items.near(G); if (tb && !items.label(G, tb)) tb = null }
-  if (!best && !tb && p.canMove && p.mode !== 'ride' && !G.pit) fa = fire.near(G)
-  const board = !best && !tb && !fa && G.scooter && p.canMove && p.mode !== 'ride' && !p.push && !G.pit && G.canBoard() && Math.hypot(G.scooter.chassis.position.x - p.pos.x, G.scooter.chassis.position.z - p.pos.z) < 2.6
+  if (!best && !bestTalk && p.canMove && p.mode !== 'ride' && !G.pit) { tb = items.near(G); if (tb && !items.label(G, tb)) tb = null }
+  if (!best && !bestTalk && !tb && p.canMove && p.mode !== 'ride' && !G.pit) fa = fire.near(G)
+  const board = !best && !bestTalk && !tb && !fa && G.scooter && p.canMove && p.mode !== 'ride' && !p.push && !G.pit && G.canBoard() && Math.hypot(G.scooter.chassis.position.x - p.pos.x, G.scooter.chassis.position.z - p.pos.z) < 2.6
   if (best) { ui.prompt(best.label, best.key === 'E' ? 'E' : best.key) }
-  else if (bestTalk) ui.prompt(bestTalk.label, 'T')
+  else if (bestTalk) ui.prompt(bestTalk.label, 'E')
   else if (tb) ui.prompt(items.label(G, tb), items.isReturn(G, tb) ? '⇧E' : 'E')
   else if (fa) ui.prompt(fire.label(G, fa), 'E')
   else if (board) ui.prompt('B — bike par baitho · G — dhakelo · Shift+B — helmet', 'B')
@@ -1155,8 +1169,10 @@ function updateInteract(dt) {
     else if (!back) items.use(G, tb)
   }
   if (fa && input.hit('KeyE')) fire.use(G, fa)
-  if (best && (input.hit('KeyE') || (input.hit('KeyB') && nearScooter(best.pos)))) { audio.click(); if (best.once) G.interacts.splice(G.interacts.indexOf(best), 1); if (best.onUse) best.onUse(); if (best.res) best.res() }
-  if (bestTalk && input.hit('KeyT')) { audio.click(); if (bestTalk.once) G.interacts.splice(G.interacts.indexOf(bestTalk), 1); if (bestTalk.onUse) bestTalk.onUse(); if (bestTalk.res) bestTalk.res() }
+  const useIt = (it) => { audio.click(); if (it.once) { const i = G.interacts.indexOf(it); if (i >= 0) G.interacts.splice(i, 1) } if (it.onUse) it.onUse(); if (it.res) it.res() }
+  if (best && (input.hit('KeyE') || (input.hit('KeyB') && nearScooter(best.pos)))) useIt(best)
+  // E is the primary interact/talk key; T stays as an alias for talking.
+  if (bestTalk && (input.hit('KeyE') && !best || input.hit('KeyT'))) useIt(bestTalk)
 }
 
 function updateCameraBase(dt) {
@@ -1183,11 +1199,12 @@ function updateCameraBase(dt) {
   if (p.mode === 'ride' && G.scooter) {
     const sc = G.scooter, v = _va; sc.eye.getWorldPosition(v)
     const q = _vq; sc.eye.getWorldQuaternion(q); const e = _ve.setFromQuaternion(q, 'YXZ')
-    const spd = sc.speed, fast = clamp(Math.abs(spd) / 16, 0, 1)
-    // A lowered visor is a physical windshield: less buffeting and less blur.
+    // Wind streaks should only appear at real speed. The old mapping started
+    // at walking pace and made the view look blurred from the start.
+    const fast = clamp((Math.abs(sc.speed) - 7) / 12, 0, 1)
     const wind = G.visorDown ? 0.35 : 1
-    const bump = Math.sin(performance.now() * 0.021) * 0.007 * fast * wind
-    setOpacity('speedfx', +(fast * 0.85 * wind).toFixed(3))
+    const bump = Math.sin(performance.now() * 0.021) * 0.004 * fast * wind
+    setOpacity('speedfx', +(fast * 0.55 * wind).toFixed(3))
     p.rideYaw = e.y; p.yaw = e.y // heading stays the bike's; look is camera-only
     cam.rotation.order = 'YXZ'; eyeBlend(v.x, v.y + bump, v.z)
     cam.rotation.set(clamp(p.ridePitch || 0, -0.55, 0.45), e.y + (p.lookOff || 0) + Math.PI, -sc.lean * 0.5)

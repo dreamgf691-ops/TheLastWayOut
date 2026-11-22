@@ -11,7 +11,7 @@ const TIPS = [
   'Your phone (<k>P</k>) shows the time. Watch what happens to the signal as you go deeper.',
   'Pick up your phone and key from the table before you leave the house. <k>Shift</k>+<k>E</k> puts an item back.',
   'Helmets hang on the rear holder by the chin strap — <k>Shift</k>+<k>B</k> near the bike to hang or take one.',
-  '<k>R</k> builds a fire with three twigs. Warmth eases tiredness and fear; <k>E</k> at a fire-pit lights it with two. <k>T</k> talks to people.',
+  '<k>R</k> builds a fire with three twigs. Warmth eases tiredness and fear; <k>E</k> at a fire-pit lights it with two. <k>E</k> talks to people when you look at them (T also works).',
   'The gold marker is the only thing that never lies. <k>M</k> opens the map if you lose it.',
   'If the road brings you back to the same village a second time, stop and watch instead of riding straight in.',
   'A white shape at a window, gone when you look again? Note where it was. The Reality Log (<k>R</k>) keeps track.',
