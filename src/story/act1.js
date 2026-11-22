@@ -110,7 +110,7 @@ export async function ch1(s) {
   const nearChacha = () => G.distToPlayer(L.refs.chachaPos.x, L.refs.chachaPos.z) < 8
   await gate(nearChacha, () => snapTo(L.refs.chachaPos.x, L.refs.chachaPos.z + 2), 0)
   ui.objective('Bahar chacha apni bike theek kar rahe hain, unse baat karo · Talk to Chacha outside')
-  ui.toast('Chacha paas hi hai — E se baat karo', 4)
+  ui.toast('Chacha paas hi hai — T se baat karo', 4)
   const chachaTalk = use(L.refs.chachaPos, 'Chacha se baat karo', { r: 4.5, cone: -1 }) // registered immediately
   // stepping out without something: Mummy calls once, naming exactly what was forgotten
   const missing = () => { const m = [], e = []; if (!G.hasPhone) { m.push('phone'); e.push('phone') } if (!G.hasKey) { m.push('scooter ki chabi'); e.push('scooter key') } if (!G.hasHelmet) { m.push('helmet'); e.push('helmets') } return { hi: m.join(' aur '), en: e.join(' and '), n: m.length } }

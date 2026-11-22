@@ -17,18 +17,18 @@ export function build(G, opts = {}) {
   const T = (n) => L.trails.find(t => t.name === n)
   L.walkPts = T('walk').pts; L.awayPts = T('away').pts; L.toLightPts = T('toLight').pts; L.villagePts = T('village').pts
   clearing(L, 0, 170, 8.5, 'peepalC', 'mud', 5)
-  const pp = makePeepal(1.15); pp.position.set(-2, 0, 173); L.add(pp); L.walk.circle(-2, 173, 1.8); L.refs.peepal = new THREE.Vector3(-2, 1, 173)
+  const pp = makePeepal(1.15); pp.position.set(-6, 0, 173); L.add(pp); L.walk.circle(-6, 173, 1.8); L.refs.peepal = new THREE.Vector3(-6, 1, 173)
   L.puddle(3, 166, 1.2); L.refs.firePit = { x: 5.2, z: 167.5 }
   // a siris tree with rattling pods near the path (the "payal")
-  const sr = makeSiris(1.2); const sp = sideAt(L.walkPts, 34, 4.2); sr.position.set(sp.x, 0, sp.z); L.add(sr); L.refs.siris = new THREE.Vector3(sp.x, 4.6, sp.z); L.walk.circle(sp.x, sp.z, 0.5)
+  const sr = makeSiris(1.2); const sp = sideAt(L.walkPts, 34, 7); sr.position.set(sp.x, 0, sp.z); L.add(sr); L.refs.siris = new THREE.Vector3(sp.x, 4.6, sp.z); L.walk.circle(sp.x, sp.z, 0.5)
   // a bent tree that looks like a person standing still
   const bt = new THREE.Group(), bm = new THREE.MeshStandardMaterial({ color: '#17140f', roughness: 1 })
   const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 1.75, 6), bm); c1.position.y = 0.87; bt.add(c1)
   const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), bm); c2.position.y = 1.85; c2.scale.set(0.9, 1.2, 0.9); bt.add(c2)
   const c3 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.9, 5), bm); c3.position.set(0.28, 1.2, 0); c3.rotation.z = -0.9; bt.add(c3)
-  const bp = sideAt(L.walkPts, 112, -3.4); bt.position.set(bp.x, 0, bp.z); L.add(bt); L.walk.circle(bp.x, bp.z, 0.3); L.refs.bent = new THREE.Vector3(bp.x, 1.2, bp.z)
+  const bp = sideAt(L.walkPts, 112, -6.5); bt.position.set(bp.x, 0, bp.z); L.add(bt); L.walk.circle(bp.x, bp.z, 0.3); L.refs.bent = new THREE.Vector3(bp.x, 1.2, bp.z)
   // bush that shakes
-  const sb = sideAt(L.walkPts, 78, 2.6); L.refs.bushPos = new THREE.Vector3(sb.x, 0.6, sb.z)
+  const sb = sideAt(L.walkPts, 78, 5); L.refs.bushPos = new THREE.Vector3(sb.x, 0.6, sb.z)
   L.shaky = shakyBush(L, bush, sb.x, sb.z, 1.5)
   // the light
   L.lightPos = new THREE.Vector3(-20, 2.2, 392)

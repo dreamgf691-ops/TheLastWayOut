@@ -8,7 +8,10 @@ import { makeMirage } from '../world/mirage.js'
 
 export function build(G, opts = {}) {
   G.env.set(opts.env || 'storm', true)
-  const L = forestLevel(G, { name: 'bamboo', trails: [{ pts: [[0, -14], [1, 14], [0, 36]], hw: 2, name: 'in' }, { pts: [[1, 54], [1, 72], [5, 100], [14, 130]], hw: 1.7, name: 'out' }], bounds: [-90, -30, 90, 150], density: 0.022, seed: 21, groundSize: [300, 300, 0, 50], avoid: [{ x: 0, z: 47, r: 12 }], groundColor: 0xbcc4b4 })
+  // The two tracks used to stop at z=36 and restart at z=54. That 18 m gap
+  // around the shelter had no trail exclusion, so a tree could grow right in
+  // the middle of the path. Join them through the clearing.
+  const L = forestLevel(G, { name: 'bamboo', trails: [{ pts: [[0, -14], [1, 14], [0, 36], [0, 47]], hw: 2, name: 'in' }, { pts: [[0, 44], [1, 54], [1, 72], [5, 100], [14, 130]], hw: 1.7, name: 'out' }], bounds: [-90, -30, 90, 150], density: 0.022, seed: 21, groundSize: [300, 300, 0, 50], avoid: [{ x: 0, z: 47, r: 12 }], groundColor: 0xbcc4b4 })
   clearing(L, 0, 47, 8, 'shelter', 'mud', 5)
   L.puddle(-2, 44, 1.1); L.puddle(3, 50, 0.8)
   // A scattered grove: varied clump sizes, random gaps, no tidy ring.

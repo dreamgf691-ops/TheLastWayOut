@@ -7,7 +7,10 @@ import { ch7 } from './act3.js'
 import { ch9, ch10, ch11, ch12a, ch13a, ch12b, ch13b, ch14b, ch13c } from './act4.js'
 
 export const CHAPTERS = [
-  { id: 'c1', title: 'Ek aam din — A normal day', run: async (s) => { if (!(typeof location !== 'undefined' && /[?&]ride=1/.test(location.search))) await ch1(s); await ch1b(s) } },
+  // Chapter 1 is mandatory: it owns the Chacha conversation, the money and the
+  // spare plug. The old ride=1 shortcut skipped all of it and silently left
+  // _chachaStoryDone false for the rest of the run.
+  { id: 'c1', title: 'Ek aam din — A normal day', run: async (s) => { await ch1(s); await ch1b(s) } },
   { id: 'c2', title: 'Campsite — Warm, ordinary, and the loop', run: campCh },
   { id: 'c5', title: 'Riding into the lost forest', run: lostCh },
   { id: 'c6', title: 'The fire — and the village that returns', run: fireCh },

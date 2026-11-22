@@ -10,12 +10,24 @@ class UI {
   constructor() { this.subMode = 'both'; this.caps = true; this._capT = null; this._toastT = null; this.reduceFlash = false; this.voiceLang = 'hi'; this.lines = null; this.objText = null; this.playerChar = 'Nishan' }
   init() {
     audio.onCaption = (t, d) => this.caption(t, d)
-    fetch('./voice/lines.json').then(r => r.json()).then(j => { this.lines = j }).catch(() => { this.lines = {} })
+    // Testing switch: ?voice=heygen uses the independently generated HeyGen
+    // clips. The original Sarvam/edge files are never removed and are still
+    // used as the fallback for any line HeyGen has not produced yet.
+    const q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null
+    this.voiceSource = q && q.get('voice') === 'heygen' ? 'heygen' : ''
+    const base = this.voiceSource ? `./voice/${this.voiceSource}` : './voice'
+    fetch(`${base}/lines.json`).then(r => r.json()).then(j => { this.lines = j }).catch(() => { this.lines = {} })
+    if (this.voiceSource) fetch('./voice/lines.json').then(r => r.json()).then(j => { this._fallbackLines = j }).catch(() => {})
   }
   // resolves a recorded clip for a line (null if the language is off / clip missing)
   async clipFor(who, hi, id) {
     if (this.voiceLang === 'off' || !audio.ctx) return null
     id = id || lineId(who, hi)
+    if (this.voiceSource) {
+      if (this.lines && this.lines[id]) return audio.loadClip(`./voice/heygen/${this.voiceLang}/${id}.ogg`)
+      if (this._fallbackLines && this._fallbackLines[id]) return audio.loadClip(`./voice/${this.voiceLang}/${id}.ogg`)
+      return null
+    }
     if (this.lines && !this.lines[id]) return null
     return audio.loadClip(`./voice/${this.voiceLang}/${id}.ogg`)
   }

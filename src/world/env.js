@@ -126,7 +126,9 @@ export class Env {
     this.skyMat.uniforms.top.value.copy(c.topC); this.skyMat.uniforms.hor.value.copy(c.horC); this.skyMat.uniforms.sunDir.value.copy(c.sunDirV); this.skyMat.uniforms.sunC.value.copy(c.sunCc); this.skyMat.uniforms.sunI.value = c.sun > 0.2 ? 1 : 0
     this.skyMat.uniforms.stars.value = this.name === 'day' || this.name === 'evening' || this.name === 'homeDay' || this.name === 'dawn' ? 0 : (c.rain > 0.3 ? 0.1 : 1)
     this.sky.position.copy(camPos)
-    if (this.horizon) { this.horizon.position.copy(camPos); this.horizon.material.color.copy(c.horC).multiplyScalar(0.6) }
+    // Match the horizon band to the fog, otherwise at night/storm exposure it
+    // reads as a hard dark stripe across the world.
+    if (this.horizon) { this.horizon.position.copy(camPos); this.horizon.material.color.copy(c.horC).multiplyScalar(0.9) }
     this.rainAmt = c.rain; this.windV = c.wind + this.gust
     // gusts
     this.gustT -= dt; if (this.gustT <= 0) { this.gustT = R.range(3, 9) / (0.3 + c.wind * 2); this.gustTarget = R.range(0.2, 0.6) * (0.3 + c.wind * 1.5) } if (this.gustTarget !== undefined) { this.gust = damp(this.gust, this.gustTarget, 1.2, dt); this.gustTarget *= Math.exp(-dt * 0.45) }

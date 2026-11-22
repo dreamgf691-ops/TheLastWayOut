@@ -125,7 +125,8 @@ export function scatterForest(G, opts) {
       const b = bucket(x, z + dz), gy = ground(x, z + dz)
       if (kind < 0.4) b.fm.push(mtx(x, gy, z + dz, s * 1.3, s * 1.0, s * 1.3, ry))
       else if (kind < 0.85) b.gm.push(mtx(x, gy, z + dz, s * 1.1, s * 0.9, s * 1.1, ry))
-      else b.bushM.push(mtx(x, gy + 0.35 * s, z + dz, 0.9 * s, 0.7 * s, 0.9 * s, ry))
+      // Flatten the shrub instances: upright icosahedra read as green balls.
+      else b.bushM.push(mtx(x, gy + 0.16 * s, z + dz, 1.5 * s, 0.3 * s, 1.2 * s, ry))
     }
   }
   const trunkMat = mat({ map: tex.bark(), color: opts.tint || 0xffffff }), leafMat = mat({ map: tex.leaf(), color: 0xffffff })

@@ -18,8 +18,13 @@ export async function ch2(s) {
   G.hasSignal = true; G.photos = 0; G.matches = 0; G.clockRate = 30
   if (!G._streamed) { p.pos.set(0, 0, -22); p.yaw = 0 }
   const FP = L.refs.firePit, bike = L.refs.bikePos, sc = G.scooter
-  // the crew
-  const arunab = spawn('arunab', -2.6, 58.4, 1.4), karan = spawn('karan', 2.8, 64.4, 3.6), aman = spawn('aman', 5.2, 62.0, 4.4), rohan = spawn('rohan', -1.2, 65.6, 0.3)
+  // Level.place() rewrites refs into world coordinates, but Actor.place() takes
+  // world coordinates directly. Using the old hard-coded local numbers left the
+  // whole crew back near the origin after a streamed handoff.
+  const crewAt = (dx, dz) => [FP.x + dx, FP.z + dz]
+  const [ax, az] = crewAt(-2.6, -1.6), [kx, kz] = crewAt(2.8, 4.4)
+  const [mx, mz] = crewAt(5.2, 2.0), [rx, rz] = crewAt(-1.2, 5.6)
+  const arunab = spawn('arunab', ax, az, 1.4), karan = spawn('karan', kx, kz, 3.6), aman = spawn('aman', mx, mz, 4.4), rohan = spawn('rohan', rx, rz, 0.3)
   arunab.pose('sit'); karan.pose('sit'); rohan.pose('sit'); aman.pose('sit') // all four crew sit, as in the script
   // Their defining props, from the script: flask, guitar, drone case, earphones.
   if (arunab.P) arunab.P.hold(makeFlask(), 1, [0, -0.3, 0.14])
@@ -28,8 +33,16 @@ export async function ch2(s) {
   if (rohan.P) { const ep = makeEarphones(); ep.position.set(0, 0.06, 0); rohan.P.head.add(ep); rohan.P.earphones = ep }
   // two visitors wait by their bikes on the approach — the camp is already
   // occupied before the player takes the last few steps into the clearing
-  const biker1 = spawn('farmer', -7.6, 46, 1.1), biker2 = spawn('chaiwala', 7.2, 50, -0.7)
+  const biker1 = spawn('farmer', FP.x - 7.6, FP.z - 14, 1.1), biker2 = spawn('chaiwala', FP.x + 7.2, FP.z - 10, -0.7)
   biker1.pose('stand'); biker2.pose('stand')
+  // A few people along the approach so the camp is alive the moment the road
+  // streams in, instead of an empty stretch of trees.
+  const approach = [L.entryPts?.[2], L.entryPts?.[3], L.entryPts?.[4]].filter(Boolean)
+  approach.forEach((pt, i) => {
+    const off = i % 2 ? 4.5 : -4.5
+    const v = spawn(['man2', 'neighbor', 'farmer'][i], pt.x + off, pt.z, i * 1.2)
+    v.pose('stand'); v.collide = false; v.approachVisitor = true
+  })
   const bikerStation = G.addInteract({ pos: biker1.pos, label: 'Bike wale se baat karo · Talk to the biker', r: 2.8, cone: -1, once: false,
     onUse: () => ui.say('Biker', 'Camp thoda aage hai. Shaam se pehle wapas aa jaana.', 'The camp is just ahead. Get back before evening.', { pos: biker1.pos }) })
   compHold(-3, 8); c.mode = 'follow'
