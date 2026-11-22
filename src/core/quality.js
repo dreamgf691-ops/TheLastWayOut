@@ -80,7 +80,7 @@ export function validateSettings(raw, defaults) {
     if (!(k in raw)) continue
     const v = raw[k]
     if (k === 'gfx') s.gfx = oneOf(v, GFX_KEYS, defaults.gfx)
-    else if (k === 'mouselook' || k === 'subs' || k === 'vlang' || k === 'nav' || k === 'keyaid' || k === 'playerChar' || k === 'preset') s[k] = typeof v === 'string' ? v : defaults[k]
+    else if (k === 'mouselook' || k === 'subs' || k === 'vlang' || k === 'vpack' || k === 'nav' || k === 'keyaid' || k === 'playerChar' || k === 'preset') s[k] = typeof v === 'string' ? v : defaults[k]
     else if (ranges[k]) s[k] = clamp(v, ranges[k][0], ranges[k][1], defaults[k])
     else s[k] = typeof v === 'boolean' ? v : defaults[k]
   }

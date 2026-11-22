@@ -10,12 +10,16 @@ class UI {
   constructor() { this.subMode = 'both'; this.caps = true; this._capT = null; this._toastT = null; this.reduceFlash = false; this.voiceLang = 'hi'; this.lines = null; this.objText = null; this.playerChar = 'Nishan' }
   init() {
     audio.onCaption = (t, d) => this.caption(t, d)
-    // Testing switch: ?voice=heygen uses the independently generated HeyGen
-    // clips. The original Sarvam/edge files are never removed and are still
-    // used as the fallback for any line HeyGen has not produced yet.
-    const q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null
-    const wanted = q && q.get('voice')
-    this.voiceSource = (wanted === 'heygen' || wanted === 'bhojpuri') ? wanted : ''
+    this.setVoicePack('', this.voiceLang)
+  }
+  // Settings-driven voice pack. Each pack has its own manifest and clip folder;
+  // missing lines fall back to HeyGen, then the original Sarvam clips.
+  setVoicePack(source, lang = 'hi') {
+    const changed = this.voiceSource !== (source || '') || this.voiceLang !== lang
+    this.voiceSource = source || ''
+    this.voiceLang = lang
+    if (!changed && this._packLoaded === this.voiceSource) return
+    this._packLoaded = this.voiceSource
     const base = this.voiceSource ? `./voice/${this.voiceSource}` : './voice'
     fetch(`${base}/lines.json`).then(r => r.json()).then(j => { this.lines = j }).catch(() => { this.lines = {} })
     if (this.voiceSource) {

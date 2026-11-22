@@ -27,7 +27,7 @@ const defaults = {
   master: 0.8, voice: 1, amb: 0.8, sfx: 1, sens: 1, mouselook: 'auto', subs: 'both', caps: true,
   gfx: 'med', presetInAuto: 'med', renderScale: 1, shadows: '', shadowSize: '', foliage: '',
   effects: '', viewDistance: '', anisotropy: '', lightBudget: '', textureQuality: 'high',
-  shake: false, flash: false, vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off'
+  shake: false, flash: false, vpack: 'bhojpuri', vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off'
 }
 const GFX_LABEL = GFX_LABELS
 // Capability-first recommendation; renderer name is only a hint.
@@ -65,7 +65,15 @@ function updateGfxStatus() {
 function applySettings() {
   S = validateSettings(S, defaults)
   audio.vol.master = +S.master; audio.vol.voice = +S.voice; audio.vol.amb = +S.amb; audio.vol.sfx = +S.sfx; audio.applyVolumes()
-  input.sens = +S.sens; input.mouseMode = S.mouselook || 'auto'; if (input.mouseMode !== 'auto') input.unlock(); document.body.classList.toggle('right-look', input.mouseMode === 'right'); document.body.classList.toggle('show-actionbar', input.mouseMode !== 'auto'); ui.subMode = S.subs; ui.caps = !!S.caps; ui.voiceLang = S.vlang
+  input.sens = +S.sens; input.mouseMode = S.mouselook || 'auto'; if (input.mouseMode !== 'auto') input.unlock(); document.body.classList.toggle('right-look', input.mouseMode === 'right'); document.body.classList.toggle('show-actionbar', input.mouseMode !== 'auto'); ui.subMode = S.subs; ui.caps = !!S.caps
+  // Voice pack is the single source of truth. Bhojpuri is the default; the
+  // original Hinglish voices are still available as an explicit choice.
+  const qVoice = new URLSearchParams(location.search).get('voice')
+  const pack = (qVoice === 'heygen' || qVoice === 'bhojpuri') ? qVoice : S.vpack
+  const source = pack === 'bhojpuri' || pack === 'bhojpuri-en' || pack === 'heygen' ? pack : ''
+  const lang = pack === 'off' ? 'off' : pack === 'bhojpuri-en' ? 'en'
+    : pack === 'heygen' ? 'hi' : (S.vlang === 'off' ? 'off' : (S.vlang || 'hi'))
+  ui.setVoicePack(source, lang)
   ui.playerChar = S.playerChar === 'Nishant' ? 'Nishant' : 'Nishan'
   document.querySelectorAll('.cs-card').forEach(c => c.classList.toggle('selected', c.dataset.char === ui.playerChar))
   if (charPreview.select) charPreview.select(ui.playerChar)
@@ -93,7 +101,7 @@ function applySettings() {
   localStorage.setItem(SKEY, JSON.stringify(S))
 }
 function bindSettings() {
-  const map = { 's-master': 'master', 's-voice': 'voice', 's-amb': 'amb', 's-sfx': 'sfx', 's-sens': 'sens', 's-mouselook': 'mouselook', 's-subs': 'subs', 's-caps': 'caps', 's-shake': 'shake', 's-flash': 'flash', 's-vlang': 'vlang', 's-nav': 'nav', 's-fov': 'fov', 's-subsz': 'subsz', 's-keyaid': 'keyaid',
+  const map = { 's-master': 'master', 's-voice': 'voice', 's-amb': 'amb', 's-sfx': 'sfx', 's-sens': 'sens', 's-mouselook': 'mouselook', 's-subs': 'subs', 's-caps': 'caps', 's-shake': 'shake', 's-flash': 'flash', 's-vpack': 'vpack', 's-nav': 'nav', 's-fov': 'fov', 's-subsz': 'subsz', 's-keyaid': 'keyaid',
     's-preset-auto': 'presetInAuto', 's-render-scale': 'renderScale', 's-shadows': 'shadows', 's-shadow-size': 'shadowSize', 's-foliage': 'foliage', 's-effects': 'effects', 's-view-distance': 'viewDistance', 's-anisotropy': 'anisotropy', 's-light-budget': 'lightBudget', 's-texture-quality': 'textureQuality' }
   for (const [id, k] of Object.entries(map)) {
     const el = $(id); if (el.type === 'checkbox') el.checked = !!S[k]; else el.value = S[k]
