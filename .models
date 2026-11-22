@@ -1,0 +1,69 @@
+# MODEL INVENTORY  (this file is documentation, not loaded by the game)
+
+## How the game picks a model
+- Graphics tier folders: `public/models/low|med|high/<slot>.glb` (switch live with G.setGfx).
+- `public/models/manifest.json` maps slot -> tier -> file. Missing tiers fall back,
+  then the procedural model is used. `?models=off` disables all imported models.
+- `tools/models/slots.json` = source -> slot conversion config.
+- `tools/models/export_blend.py` = .blend/.usdz -> OBJ (Blender, one-off).
+- `tools/models/rig_bike.py` = bike-only optimise + rig.
+- Sources live in `models/<name>/`; generated intermediates in `models/converted/<slot>/`.
+
+## ACTIVE SLOTS  (18 static-tiered + 1 rigged)
+
+Kind = where the mesh comes from: **3D** = imported/converted model file, **Procedural** = built in code.
+Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones driven by the game).
+
+| Slot | Source | Kind | Rig | Used for |
+|---|---|---|---|---|
+| bike | `models/converted/bike/bike.obj` (from motorcycle.blend) | 3D | static | PARKED / prop / traffic bikes only |
+| bikeRigged | `models/bike/bikeRigged.glb` (from bikeTripo.glb) | 3D | **rigged** (6 bones) | PLAYER'S rideable scooter only |
+| car | car/car.obj | 3D | static | sedan traffic |
+| carAlt | converted/carAlt/carAlt.obj | 3D | static | SUV traffic variant |
+| carUnpainted | car/carUnpainted.obj | 3D | static | hatch traffic variant |
+| truck | truck/truck.obj | 3D | static | cargo truck traffic + road POI |
+| sofa | sofa/sofa.obj | 3D | static | furniture (fallback) |
+| sofaAlt | sofa/sofaAlt.fbx | 3D | static | living-room sofa (home) |
+| table | table/table.fbx | 3D | static | tables |
+| helmet | helmet/helmet.blend | 3D | static + visor pivot | rack, bike, worn on head, hands |
+| lighter | lighter/lighter.blend | 3D | static | beside fire pits |
+| tyre | tyre/tyre.blend | 3D | static | puncture shop + petrol bay |
+| mug | teaMug/teaMug.blend | 3D | static | tea stall bench |
+| cow | cow/cow.blend | 3D | baked (36 bones) | village + home street |
+| dog | dog/dog.blend | 3D | baked (47 bones) | street dogs |
+| key | key/motorbikeKey.usdz | 3D | static | hand, wall hook, ignition, pocket |
+| tv | philipsMonitor/monitor.fbx | 3D | static | living-room TV |
+| street | street/street.obj | 3D | static | bitumen strips near the pump |
+| (fallback) | `motorbikeProcedural()` in build.js | **Procedural** | moving parts | rideable scooter if bikeRigged fails |
+| (fallback) | `humanRig.js` `buildHuman()` | **Procedural** | joint rig + LOD | player, companion, all NPCs |
+| (traffic) | `variety.js` `vehicle()` | **Procedural** | static | auto, van, tractor, cycle, cart |
+| (props) | build.js / props.js factories | **Procedural** | static | beds, chairs, shelves, kitchen, chulha, tea stall |
+
+### Rig details
+- `bikeRigged` — Body / Steer / FrontWheel / RearWheel / Stand / Key bones, plus
+  `HeadlightGlow` mesh. Game drives steer, wheel spin, stand, ignition key and a
+  headlight flash. 15 k tris, 1.4 MB. Procedural scooter is the fallback.
+- `cow` (36 bones) and `dog` (47 bones) had real armatures, but no animation clips,
+  so `export_blend.py` bakes their rest pose into static GLBs.
+- `key` USDZ has no rig. All other static slots have 0 bones / 0 clips.
+
+## PROCEDURAL DETAILS (Kind = Procedural above)
+- Rideable scooter fallback (`motorbikeProcedural`) — used if bikeRigged fails.
+- Humans (`humanRig.js`) — joint rig with NEAR/MID/FAR LOD, all NPCs + player.
+- Auto-rickshaw, tempo/tractor/cycle/cart traffic (`variety.js`).
+- Most furniture/props (beds, chairs, shelves, kitchen, chulha, tea stall).
+
+## NOT IN THE GAME  (add files here and I can wire them in)
+- Laptop — the old `laptop/` folder was removed (DXF has no importer here). A .obj/.fbx
+  laptop would let the study-table prop use a real model.
+- A rigged *humanoid with animation clips* (idle/walk/talk) — would let `humanRig.js`
+  be replaced for the player/companion. The earlier Tripo "rigged" file had 27
+  Mixamo-style bones on a bike mesh and 0 clips, so it was discarded.
+- Any additional bike/car/tyre/furniture variant: drop a .obj/.fbx/.3ds/.blend in
+  `models/<name>/`, add a slot in `tools/models/slots.json`, run the converter.
+
+## Cleanup
+Removed duplicate/unused sources (.3ds/.c4d/.fbx alternates, preview images, the laptop DXF
+and the motorcycle texture folder). Kept: converter sources in `models/converted/`,
+.blend/.usdz/.obj/.fbx files referenced by slots/export scripts, licences, and the bike
+source + rigged output. `models/` is now ~140 MB.
