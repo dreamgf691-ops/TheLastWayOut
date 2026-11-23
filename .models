@@ -54,8 +54,9 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
   are discarded: the model never moves again. It is static, not animated.
 - `helmetRigged` — the source had no bones; `rig_helmet.py` added a `Visor` bone and
   bound the visor meshes to it, so the shield animation is real (not a pivot group).
-- `humanRigged` — Adam had 163 bones but **0 clips**; `rig_human.py` authored simple
-  `idle` and `walk` keyframe loops, so this one has live animation.
+- `humanRigged` — Adam had 163 bones but **0 clips**; `rig_human.py` authored `idle`
+  and `walk` keyframe loops and re-applied the diffuse textures from `textures.rar`
+  (extracted into `models/human/textures/`), so this one has live animation and skins.
 - `key` USDZ has no rig. All other static slots have 0 bones / 0 clips.
 
 ## PROCEDURAL DETAILS (Kind = Procedural above)
