@@ -13,7 +13,7 @@ const LABELS = {
   car: 'car · 3D', carAlt: 'carAlt · 3D', carUnpainted: 'carUnpainted · 3D',
   truck: 'truck · 3D', cow: 'cow · 3D (baked rig)', dog: 'dog · 3D (baked rig)',
   street: 'street · 3D', fence: 'fence · 3D',
-  humanRigged: 'human · 3D rigged (idle/walk)', mixamoHuman: 'human · 3D rigged (15 clips)',
+  mixamoHuman: 'human · 3D rigged (15 clips)',
   bikeRigged: 'bike · 3D rigged (disabled)',
   '_proc_bike': 'rideable bike · PROCEDURAL rig'
 }
@@ -75,7 +75,7 @@ export const modelViewer = {
     const e = this.entries[this.index]
     let root = null
     if (e.id === '_proc_bike') root = motorbike('#1c1e22', true)
-    else if (e.id === 'humanRigged' || e.id === 'mixamoHuman') root = humanModel('idle')?.root
+    else if (e.id === 'mixamoHuman') root = humanModel('idle')?.root
     else if (e.animated) { const a = assets.makeAnimated(e.id); root = a && a.root }
     else root = assets.make(e.id, { tier: TIERS[this.tier] })
 

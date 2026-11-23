@@ -23,7 +23,6 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
 | bikeSuzuki | `bike/suzukiGsx750.blend` -> `converted/bikeSuzuki/bikeSuzuki.obj` | 3D | static | red sports bike: home yard, roadside, camp (parked) |
 | bikeRigged | `bike/bikeRigged.glb` | 3D | rigged (6 bones) | playable bike only (wheel spin/steer/stand/key) |
 | helmetRigged | `helmet/helmetRigged.glb` | 3D | rigged (Shell/Visor) | DISABLED - broken skin; static helmet used instead |
-| humanRigged | `human/humanRigged.glb` | 3D | **rigged** (163 bones) + idle/walk clips | ambient guests at the camp chai stall and the home yard |
 | mixamoHuman | `human/mixamoHuman.glb` | 3D | **rigged** (65 bones) + **15 clips** | animated camp guests (talk/dance), idle/walk/run/etc |
 | fence | `fence/fence.obj` | 3D | static | camp parking bay + village "ghost" lane |
 | car | `car/car.obj` | 3D | static | sedan traffic |
@@ -70,8 +69,8 @@ is static-only.
 - `mixamoHuman` — 14 Mixamo FBX clips (all the same 65-bone skeleton) were merged by
   `tools/models/merge_animations.py`: idle, walk, walk_female, run, talk, sit_laugh,
   angry, drink, dance_silly, dance_hiphop, crouch_walk, crouch_to_stand, stand_up,
-  trip, fall. Sources: `models/human/animations/`. `humanModel(action)` picks this
-  slot for non-idle actions and Adam's textured rig for the default idle.
+  trip, fall. Sources: `models/human/animations/`. `humanModel(action)` always uses
+  this slot for every action, including the default idle.
 - `key` USDZ has no rig. All other static slots have 0 bones / 0 clips.
 
 ## PROCEDURAL DETAILS (Kind = Procedural above)
@@ -182,7 +181,7 @@ reduced — earlier low budgets were raised to preserve the downloaded model det
 Removed outright: car, truck, helmet, lighter, carAlt, carUnpainted, bikeSuzuki,
 bikeRigged and helmetRigged (no usable textures / broken skin / not requested).
 Active slots: bike, sofa, table, tyre, mug, cow, dog, key, tv, street, bikeSimple,
-humanRigged, mixamoHuman, fence. The rideable bike is a fully procedural modified
+mixamoHuman, fence. The rideable bike is a fully procedural modified
 Hero Splendor (src/world/splendor.js): matte black body, orange accents, 5-spoke
 orange front wheel, honeycomb tank/side inserts, angular headlight mask with front
 plate, silver shroud with orange louvers, blue grips and a long straight muffler.

@@ -869,16 +869,11 @@ export function keyModel() {
   return g
 }
 
-// Rigged human from models/human/humanRigged.glb (idle / walk clips).
+// Rigged human from the mixamoHuman GLB (idle / walk / run / ... clips).
 // Returns the handle { root, mixer, bones } so the caller can re-parent it.
 export function humanModel(action = 'idle') {
-  // Mixamo clips cover walk/run/talk/dance/crouch/trip/fall; Adam's textured rig
-  // is the fallback (and the nicer look for the default idle in character select).
-  const useMixamo = action !== 'idle' && assets.hasAnimated('mixamoHuman')
-  const slot = useMixamo ? 'mixamoHuman' : 'humanRigged'
-  const a = assets.makeAnimated(slot, { action }); if (!a) return null
-  const outer = new THREE.Group()
-  if (!useMixamo) a.root.rotation.x = -Math.PI / 2 // Adam exports Z-up; Mixamo is already Y-up
+  const a = assets.makeAnimated('mixamoHuman', { action }); if (!a) return null
+  const outer = new THREE.Group() // Mixamo exports Y-up, so no corrective rotation
   outer.add(a.root)
-  return { ...a, root: outer, clip: action, slot }
+  return { ...a, root: outer, clip: action, slot: 'mixamoHuman' }
 }
