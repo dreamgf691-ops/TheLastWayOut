@@ -8,7 +8,7 @@
  "slots": {
   "bike": {
    "file": "low/bike.glb",
-   "enabled": false,
+   "enabled": true,
    "variants": {
     "low": {
      "file": "low/bike.glb",
@@ -456,7 +456,7 @@
   },
   "bikeSimple": {
    "file": "low/bikeSimple.glb",
-   "enabled": false,
+   "enabled": true,
    "variants": {
     "low": {
      "file": "low/bikeSimple.glb",
@@ -632,7 +632,7 @@
   },
   "bikeSuzuki": {
    "file": "low/bikeSuzuki.glb",
-   "enabled": false,
+   "enabled": true,
    "variants": {
     "low": {
      "file": "low/bikeSuzuki.glb",
