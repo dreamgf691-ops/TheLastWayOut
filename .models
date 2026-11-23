@@ -184,3 +184,9 @@ bikeRigged and helmetRigged (no usable textures / broken skin / not requested).
 Active slots: bike, sofa, table, tyre, mug, cow, dog, key, tv, street, bikeSimple,
 humanRigged, mixamoHuman, fence. The rideable bike is now a cleaner procedural
 model with a restrained black/orange palette and a working group rig.
+
+## Standalone bike demo
+bike-demo.html is a self-contained procedural Hero Splendor demo (Three.js 0.160 via
+CDN importmap, deterministic seeded textures, no external assets). Open with a local
+server: `python -m http.server` then visit /bike-demo.html. UI: wheel spin, night mode,
+accent swatches, wireframe, exploded view, screenshot. It is independent of the game.
