@@ -167,9 +167,13 @@ clickable list and source/kind label. No flag; remove this screen when asked.
 ## Quality pass
 Per-slot triangle budgets raised (car 6000, truck 5000, sofa 3000, cow 5000,
 dog 3000, tyre 2500, mug 1500, lighter 1200, fence 1500, street 600, etc.);
-tiers are 0.5 / 0.8 / 1.0; dev page has a Low/Med/High slider per view. `sofaAlt` was removed — the single `sofa` slot is used.
+tiers are 0.35 / 0.6 / 1.0. High tier now keeps near-source detail (e.g. car
+11,786 tris, bike 23,789, helmet 50,731, tyre 27,284); dev page has a Low/Med/High slider. `sofaAlt` was removed — the single `sofa` slot is used.
 
 ## Physics
 `src/core/physics.js` adds rigid-body props (gravity + resting contact + a little
 bounce) for staged items such as the phone, instead of fixed floating transforms.
 The cannon-es solver uses tighter tolerance, stiffer contacts and 60 Hz substeps.
+
+High-tier total across static slots: ~352k tris (low ~124k). Base game quality was not
+reduced — earlier low budgets were raised to preserve the downloaded model detail.

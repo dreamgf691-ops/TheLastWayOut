@@ -1,8 +1,8 @@
 {
   "_about": "Source model -> game slot. roles: first matching regex wins, else defaultRole. Source formats: OBJ/FBX/3DS only (export .blend/.c4d/.dxf to glb/obj first).",
   "_lod": {
-    "low": 0.5,
-    "med": 0.8,
+    "low": 0.35,
+    "med": 0.6,
     "high": 1.0
   },
   "bike": {
@@ -13,7 +13,7 @@
     "front": "^Front_wheel$",
     "rear": "^back_wheel$",
     "length": 1.9,
-    "tris": 12000,
+    "tris": 26588,
     "minPart": 60,
     "caps": [
       [
@@ -66,7 +66,7 @@
       "^Plane$"
     ],
     "length": 4.2,
-    "tris": 9000,
+    "tris": 11786,
     "minPart": 20,
     "roles": [
       [
@@ -81,7 +81,7 @@
     "front": "Truck_head",
     "rear": "Truck_body",
     "length": 8.0,
-    "tris": 7000,
+    "tris": 34904,
     "minPart": 16,
     "caps": [
       [
@@ -108,7 +108,7 @@
   "sofa": {
     "file": "sofa/sofa.obj",
     "width": 1.9,
-    "tris": 4500,
+    "tris": 1732,
     "minPart": 12,
     "roles": [
       [
@@ -124,7 +124,7 @@
       "^Plane"
     ],
     "scale": 0.01,
-    "tris": 2500,
+    "tris": 2918,
     "minPart": 12,
     "roles": [],
     "defaultRole": "wood"
@@ -132,7 +132,7 @@
   "helmet": {
     "file": "converted/helmet/helmet.obj",
     "height": 0.3,
-    "tris": 6000,
+    "tris": 60000,
     "minPart": 16,
     "caps": [
       [
@@ -160,7 +160,7 @@
   "lighter": {
     "file": "converted/lighter/lighter.obj",
     "height": 0.085,
-    "tris": 2000,
+    "tris": 30000,
     "minPart": 12,
     "roles": [
       [
@@ -182,7 +182,7 @@
   "tyre": {
     "file": "converted/tyre/tyre.obj",
     "height": 0.62,
-    "tris": 4000,
+    "tris": 27284,
     "minPart": 24,
     "defaultRole": "dark",
     "note": "wheel/tyre for the puncture shop"
@@ -190,7 +190,7 @@
   "mug": {
     "file": "converted/mug/mug.obj",
     "height": 0.11,
-    "tris": 2500,
+    "tris": 30000,
     "minPart": 20,
     "defaultRole": "ceramic",
     "note": "tea mug for the tea stop"
@@ -198,7 +198,7 @@
   "cow": {
     "file": "converted/cow/cow.obj",
     "width": 1.7,
-    "tris": 8000,
+    "tris": 17554,
     "minPart": 24,
     "defaultRole": "hide",
     "note": "rigged source (36 bones); rest pose baked into a static low-poly GLB"
@@ -206,7 +206,7 @@
   "dog": {
     "file": "converted/dog/dog.obj",
     "length": 0.55,
-    "tris": 5000,
+    "tris": 2836,
     "minPart": 20,
     "defaultRole": "fur",
     "note": "rigged jack russell (47 bones); rest pose baked into a static low-poly GLB"
@@ -214,7 +214,7 @@
   "key": {
     "file": "converted/key/key.obj",
     "length": 0.06,
-    "tris": 600,
+    "tris": 1048,
     "minPart": 16,
     "defaultRole": "chrome",
     "note": "motorbike key from USDZ; source textures ignored, flat chrome role"
@@ -222,7 +222,7 @@
   "tv": {
     "file": "philipsMonitor/monitor.fbx",
     "height": 0.85,
-    "tris": 4000,
+    "tris": 4628,
     "minPart": 24,
     "defaultRole": "dark",
     "note": "flat-screen monitor for the home living room"
@@ -230,7 +230,7 @@
   "street": {
     "file": "street/street.obj",
     "width": 12,
-    "tris": 1200,
+    "tris": 12,
     "minPart": 12,
     "defaultRole": "road",
     "note": "bitumen strip from the street kit"
@@ -239,7 +239,7 @@
     "file": "converted/carAlt/carAlt.obj",
     "rotY": -1.5707963267948966,
     "length": 4.2,
-    "tris": 9000,
+    "tris": 60000,
     "minPart": 20,
     "defaultRole": "paint",
     "note": "second car body for traffic variety"
@@ -250,7 +250,7 @@
       "^Plane$"
     ],
     "length": 4.2,
-    "tris": 9000,
+    "tris": 11786,
     "minPart": 20,
     "defaultRole": "paint",
     "note": "unpainted car body for traffic variety"
@@ -263,7 +263,7 @@
     "front": "Front_wheel_Cylinder",
     "rear": "Rear_wheel_Cylinder",
     "length": 1.9,
-    "tris": 5000,
+    "tris": 11652,
     "minPart": 30,
     "caps": [
       [
@@ -299,7 +299,7 @@
   "fence": {
     "file": "fence/fence.obj",
     "height": 1.2,
-    "tris": 2500,
+    "tris": 652,
     "minPart": 12,
     "defaultRole": "wood",
     "note": "wooden fence for the camp parking bay"
@@ -307,7 +307,7 @@
   "bikeSuzuki": {
     "file": "converted/bikeSuzuki/bikeSuzuki.obj",
     "length": 2.1,
-    "tris": 9000,
+    "tris": 60000,
     "minPart": 18,
     "roles": [
       [
