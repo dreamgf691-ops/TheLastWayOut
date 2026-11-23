@@ -31,7 +31,6 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
 | carUnpainted | `car/carUnpainted.obj` | 3D | static | hatch traffic variant |
 | truck | truck/truck.obj | 3D | static | cargo truck traffic + road POI |
 | sofa | sofa/sofa.obj | 3D | static | furniture (fallback) |
-| sofaAlt | sofa/sofaAlt.fbx | 3D | static | living-room sofa (home) |
 | table | table/table.fbx | 3D | static | tables |
 | helmet | helmet/helmet.blend | 3D | static + visor pivot | rack, bike, worn on head, hands |
 | lighter | lighter/lighter.blend | 3D | static | beside fire pits |
@@ -146,7 +145,6 @@ by slots/export scripts, licences, and the bike/helmet/human source + rigged out
 
 ## Current fallback state
 DISABLED: bikeRigged, helmet, helmetRigged, key (broken skin / wrong axis).
-ENABLED 3D (standing/parked): bike, bikeSimple, bikeSuzuki, sofaAlt, tv, car, truck,
 table, tyre, mug, cow, dog, street, fence, human and animation rigs, mixamoHuman.
 
 ## Procedural rideable bike (rebuilt)
@@ -165,3 +163,8 @@ Parked/standing bikes use the 3D GLB slots (bike / bikeSimple / bikeSuzuki) via
 Main menu -> **Models (dev)** (or `M`) opens `src/core/modelviewer.js`:
 a turntable renders every active slot plus the procedural rideable bike, with a
 clickable list and source/kind label. No flag; remove this screen when asked.
+
+## Quality pass
+Per-slot triangle budgets raised (car 6000, truck 5000, sofa 3000, cow 5000,
+dog 3000, tyre 2500, mug 1500, lighter 1200, fence 1500, street 600, etc.);
+tiers are 0.4 / 0.75 / 1.0. `sofaAlt` was removed — the single `sofa` slot is used.

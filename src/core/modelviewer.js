@@ -6,7 +6,7 @@ import { motorbike } from '../world/build.js'
 
 const LABELS = {
   bike: 'bike · 3D (parked)', bikeSimple: 'bikeSimple · 3D (parked)',
-  bikeSuzuki: 'bikeSuzuki · 3D (parked)', sofa: 'sofa · 3D', sofaAlt: 'sofaAlt · 3D',
+  bikeSuzuki: 'bikeSuzuki · 3D (parked)', sofa: 'sofa · 3D',
   table: 'table · 3D', tv: 'tv · 3D', helmet: 'helmet · 3D',
   lighter: 'lighter · 3D', tyre: 'tyre · 3D', mug: 'mug · 3D',
   car: 'car · 3D', carAlt: 'carAlt · 3D', carUnpainted: 'carUnpainted · 3D',

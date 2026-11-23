@@ -1,7 +1,7 @@
 // Home + street. opts.night: Ending A homecoming (family is up, tiffin on the table)
 import * as THREE from 'three'
 import { withPBR } from '../world/pbr.js'
-import { Level, buildHouse, sofa, sofaAlt, table, chair, stool, charpai, tvSet, shelf, rack as bookRack, cupboard, laptop, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph, humanModel, suzukiModel, parkedBike } from '../world/build.js'
+import { Level, buildHouse, sofa, table, chair, stool, charpai, tvSet, shelf, rack as bookRack, cupboard, laptop, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph, humanModel, suzukiModel, parkedBike } from '../world/build.js'
 import { makeTiffin, makeSteelGlass } from '../world/people.js'
 import { makePhone } from '../world/props.js'
 import { tex } from '../world/textures.js'
@@ -46,7 +46,7 @@ export function populateHome(G, L, night, o = {}) {
   fan(L, house.group, 0, 2.95, 0.5)
   // furniture (house-local x lateral, z depth; +z = door side)
   // Family room: big pieces against the walls, not stranded in the middle.
-  furnish(sofaAlt(), 2.4, -6.45, 0, 0, 0.95, 0.45)                    // back wall (imported alternate sofa)
+  furnish(sofa(), 2.4, -6.45, 0, 0, 0.95, 0.45)                    // back wall (imported alternate sofa)
   const tvStand = table(1.2, 0.45, 0.55); furnish(tvStand, 3.8, -0.42, 0, Math.PI, 0.6, 0.25)
   const tv = tvSet(!night); house.place(tv, 3.8, -0.42, 0.55, Math.PI) // cross wall, facing the sofa
   furnish(table(1.1, 0.7, 0.45), 2.2, -4.2, 0, 0, 0.55, 0.35)         // low coffee table

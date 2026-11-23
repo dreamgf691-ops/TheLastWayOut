@@ -713,7 +713,7 @@ function motorbikeProcedural(color = '#121417', riding = false) {
   const g = new THREE.Group()
   const paint = S({ color, roughness: 0.32, metalness: 0.35 })
   const gloss = S({ color: '#0c0e11', roughness: 0.18, metalness: 0.45 })
-  const orange = S({ color: '#ef6a12', roughness: 0.42, metalness: 0.2 })
+  const orange = S({ color: '#c85414', roughness: 0.5, metalness: 0.25 })
   const dark = S({ color: '#14171b', roughness: 0.7 })
   const chrome = S({ color: '#c6ccd2', metalness: 0.92, roughness: 0.22 })
   const rubber = S({ color: '#111316', roughness: 0.96 })
@@ -727,7 +727,7 @@ function motorbikeProcedural(color = '#121417', riding = false) {
   // ---- wheels: black tyres, orange five-spoke rims, hub and brake disc ------
   const makeWheel = (z) => {
     const w = new THREE.Group(); w.position.set(0, 0.36, z); lean.add(w)
-    const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.072, 14, 30), rubber)
+    const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.062, 14, 34), rubber)
     tyre.rotation.y = Math.PI / 2; w.add(tyre)
     for (let i = 0; i < 16; i++) {
       const a = i / 16 * Math.PI * 2
@@ -759,10 +759,10 @@ function motorbikeProcedural(color = '#121417', riding = false) {
   const down = cyl(lean, 0.045, 0.055, 0.62, chrome, 0, 0.44, 0.42); down.rotation.x = 0.5
   for (const s of [-1, 1]) bx(lean, 0.035, 0.05, 0.58, dark, s * 0.11, 0.34, -0.34)
   sph(lean, 0.18, S({ color: '#3b4046', roughness: 0.45, metalness: 0.7 }), 0, 0.36, 0.02, 1, 0.95, 1.15)
-  for (let i = 0; i < 6; i++) bx(lean, 0.3, 0.011, 0.21, chrome, 0, 0.29 + i * 0.04, 0.02)
+  for (let i = 0; i < 8; i++) bx(lean, 0.28, 0.008, 0.19, chrome, 0, 0.28 + i * 0.032, 0.02)
   sph(lean, 0.12, dark, 0, 0.25, 0.02, 1.15, 0.55, 1.2)
   // Fuel tank with orange stripes and a vented panel.
-  sph(lean, 0.24, paint, 0, 0.72, 0.24, 1.12, 0.72, 1.55)
+  sph(lean, 0.24, paint, 0, 0.72, 0.24, 0.95, 0.78, 1.55)
   sph(lean, 0.16, paint, 0, 0.68, 0.46, 0.9, 0.6, 1.1)
   for (const s of [-1, 1]) bx(lean, 0.34, 0.012, 0.035, orange, s * 0.19, 0.82, 0.24).rotation.z = s * 0.06
   bx(lean, 0.09, 0.1, 0.02, orange, 0, 0.7, 0.49)
@@ -920,7 +920,6 @@ export function tvSet(on = false) {
   m.userData.screen = scr
   return m
 }
-export function sofaAlt() { return assets.make('sofaAlt') || sofaProcedural() }
 export function streetModel() { return assets.make('street') || new THREE.Group() }
 export function fenceModel() { return assets.make('fence') || new THREE.Group() }
 
