@@ -34,6 +34,7 @@ export class Scooter {
     this.bikeStand = bike.userData.stand || null
     this.bikeKey = bike.userData.keyIgnition || null
     this.bones = bike.userData.bones || null // rigged bike: Steer / Wheels / Stand / Key
+    this.spinAxis = bike.userData.spinAxis || 'y' // GLB bikes spin on Z; the old rig used Y
     this.parts = bike.userData.parts || {}
     this.rigged = !!this.bones
     this.headMesh = bike.userData.headMesh
@@ -290,8 +291,8 @@ export class Scooter {
     // Rigged bike controls: steering, wheel spin, stand and ignition key.
     if (this.bones) {
       if (this.bones.Steer) this.bones.Steer.rotation.y = this.steerValue * 0.9
-      if (this.bones.FrontWheel) this.bones.FrontWheel.rotation.y = this.wheelSpin
-      if (this.bones.RearWheel) this.bones.RearWheel.rotation.y = this.wheelSpin
+      if (this.bones.FrontWheel) this.bones.FrontWheel.rotation[this.spinAxis] = this.wheelSpin
+      if (this.bones.RearWheel) this.bones.RearWheel.rotation[this.spinAxis] = this.wheelSpin
       if (this.bones.Stand) this.bones.Stand.rotation.x = damp(this.bones.Stand.rotation.x, this.standTarget ? 0.95 : 0, 9, dt)
       if (this.bones.Key) this.bones.Key.rotation.y = damp(this.bones.Key.rotation.y, this.G.engineOn ? 1.1 : 0, 10, dt)
     }

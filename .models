@@ -22,6 +22,7 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
 | bikeSimple | `bike/bikeCommuter.obj` | 3D | static | every other parked crew bike at camp |
 | bikeSuzuki | `bike/suzukiGsx750.blend` -> `converted/bikeSuzuki/bikeSuzuki.obj` | 3D | static | red sports bike: home yard, roadside, camp (parked) |
 | bikeRigged | `bike/bikeRigged.glb` | 3D | rigged (6 bones) | playable bike only (wheel spin/steer/stand/key) |
+| splendorRideable | `splendor.glb` -> `splendor_rideable.glb` | 3D | **rigged pivots** (no bones) | PLAYER'S rideable Splendor |
 | helmetRigged | `helmet/helmetRigged.glb` | 3D | rigged (Shell/Visor) | DISABLED - broken skin; static helmet used instead |
 | mixamoHuman | `human/mixamoHuman.glb` | 3D | **rigged** (65 bones) + **15 clips** | animated camp guests (talk/dance), idle/walk/run/etc |
 | fence | `fence/fence.obj` | 3D | static | camp parking bay + village "ghost" lane |
@@ -181,11 +182,10 @@ reduced — earlier low budgets were raised to preserve the downloaded model det
 Removed outright: car, truck, helmet, lighter, carAlt, carUnpainted, bikeSuzuki,
 bikeRigged and helmetRigged (no usable textures / broken skin / not requested).
 Active slots: bike, sofa, table, tyre, mug, cow, dog, key, tv, street, bikeSimple,
-mixamoHuman, fence. The rideable bike is a fully procedural modified
-Hero Splendor (src/world/splendor.js): matte black body, orange accents, 5-spoke
-orange front wheel, honeycomb tank/side inserts, angular headlight mask with front
-plate, silver shroud with orange louvers, blue grips and a long straight muffler.
-Every mesh and texture is generated in code from the fixed seed 1337 — no external
-assets. It exposes the Scooter rig anchors (lean, bars, headMesh, static wheels,
-stand, keyIgnition) and faces the game's +Z forward convention. Parked bikes stay
-on their 3D slots.
+mixamoHuman, fence, splendorRideable. The rideable bike is the articulated
+Splendor from splendor.glb, rebuilt by tools/models/rig_motorbike.py (headless
+Blender 3.6.9, no GPU). Hierarchy: BikeRoot > Chassis > {FrontFork > FrontWheel
++ IgnitionKey, RearWheel, Kickstand}. Local axes: root.x lean, fork.y steer,
+wheels.z spin, stand.x fold, key.y turn. The original baked textures are kept.
+The fully procedural model in src/world/splendor.js stays as the fallback.
+Parked bikes keep their own 3D slots.

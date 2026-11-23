@@ -364,6 +364,29 @@
       ],
       "tris": 652,
       "kb": 22.6
+    },
+    "splendorRideable": {
+      "file": "splendor_rideable.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "splendor_rideable.glb"
+        },
+        "med": {
+          "file": "splendor_rideable.glb"
+        },
+        "high": {
+          "file": "splendor_rideable.glb"
+        }
+      },
+      "size": [
+        0.84,
+        1.1,
+        1.98
+      ],
+      "tris": 20876,
+      "kb": 1510,
+      "note": "Rigged procedural-source Splendor. BikeRoot>Chassis>{FrontFork>FrontWheel,IgnitionKey; RearWheel; Kickstand}. Spin on Z, steer on Y, lean on X."
     }
   }
 }

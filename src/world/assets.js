@@ -74,9 +74,14 @@ export const assets = {
             const gltf = await new Promise((res, rej) => loader.parse(buf, '', res, rej))
             // A rigged/animated GLB (e.g. a future bikeRigged.glb) must keep its
             // skeleton and clips: the static role-mesh path below would bake it.
-            let skinned = false
-            gltf.scene.traverse(o => { if (o.isSkinnedMesh || o.isBone) skinned = true })
-            if (skinned || (gltf.animations && gltf.animations.length)) {
+            let skinned = false, rigged = false
+            gltf.scene.traverse(o => {
+              if (o.isSkinnedMesh || o.isBone) skinned = true
+              // Articulated vehicle rigs use named Object3D pivots, not bones.
+              // Keep their hierarchy intact instead of baking them into flat meshes.
+              if (o.name === 'BikeRoot' || o.name === 'FrontFork') rigged = true
+            })
+            if (skinned || rigged || (gltf.animations && gltf.animations.length)) {
               state.animated.set(slot, { scene: gltf.scene, animations: gltf.animations || [], size: v.size || def.size || null })
               return
             }

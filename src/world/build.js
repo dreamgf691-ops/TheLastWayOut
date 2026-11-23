@@ -765,19 +765,22 @@ export function table(w = 1.4, d = 0.8, h = 0.75) {
 }
 export function truck() { const m = assets.make('truck'); if (!m) return truckProcedural(); return m }
 export function carModel(color = '#c8c8c8') { const m = assets.make('car', { color }); return m || carModelProcedural(color) }
-// The rideable scooter (riding = true) must keep its own spinning wheels / fork / key, so it stays procedural.
+// Rideable bike: the articulated Splendor rig when available, procedural fallback.
 export function motorbike(color = '#1c1e22', riding = false) {
-  // A rigged/animated bike GLB (bikeRigged.glb) takes over the rideable slot
-  // when present; the procedural model below stays the fallback in every case.
-  if (riding && assets.hasAnimated('bikeRigged')) {
-    const a = assets.makeAnimated('bikeRigged')
+  if (riding && assets.hasAnimated('splendorRideable')) {
+    const a = assets.makeAnimated('splendorRideable')
     if (a) {
-      // Source GLB is long on X; the game's bikes face +Z.
-      a.root.rotation.y = -Math.PI / 2
-      a.root.position.y = 0.55 // source is Y-centred (-0.55..0.55); wheels rest on the ground
-      a.root.userData.lean = a.root; a.root.userData.headMesh = null
-      a.root.userData.bones = a.bones; a.root.userData.parts = a.parts
-      return a.root
+      const root = a.root
+      root.rotation.y = -Math.PI / 2  // model forward +X -> game forward +Z
+      root.userData.lean = root; root.userData.headMesh = null
+      root.userData.parts = a.parts
+      root.userData.spinAxis = 'z'   // GLB wheel axle is Z; Scooter spins bones on Y by default
+      const get = n => root.getObjectByName(n)
+      root.userData.bones = {
+        Steer: get('FrontFork'), FrontWheel: get('FrontWheel'), RearWheel: get('RearWheel'),
+        Stand: get('Kickstand'), Key: get('IgnitionKey')
+      }
+      return root
     }
   }
   if (!riding) { const m = assets.make('bike', { color }); if (m) { m.userData.lean = m; m.userData.headMesh = null; return m } }

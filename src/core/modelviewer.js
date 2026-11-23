@@ -15,6 +15,7 @@ const LABELS = {
   street: 'street · 3D', fence: 'fence · 3D',
   mixamoHuman: 'human · 3D rigged (15 clips)',
   bikeRigged: 'bike · 3D rigged (disabled)',
+  splendorRideable: 'rideable bike · SPLENDOR RIG (steer/wheels/stand/key)',
   '_proc_bike': 'rideable bike · PROCEDURAL rig'
 }
 
