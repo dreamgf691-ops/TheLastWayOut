@@ -189,6 +189,15 @@ class AudioEngine {
   setVec3(V) { this._V = V }
   // Scene name drives the score's chord and tempo; fear adds a dissonant layer.
   setScene(name) { this.scene = name || 'day' }
+  // A scare that fits the current environment rather than one generic stab.
+  themeSting(v = 1) {
+    if (!this.ctx) return
+    const m = this.scene
+    if (m === 'homeDay' || m === 'day' || m === 'dawn') { this.creak(null, 0.8); this.whisper(null, 3) }
+    else if (m === 'storm' || m === 'rain' || m === 'drizzle') { this.thunder(0.7); this.sting(v * 0.85) }
+    else if (m === 'night' || m === 'deep' || m === 'still' || m === 'predawn') { this.drone(2.2, 0.22); this.sting(v) }
+    else { this.howl(null); this.sting(v * 0.9) } // forest / dusk / evening
+  }
   _motif(notes, vol, t) {
     // A soft, sparse melody note so the bed feels composed rather than a drone.
     const i = this._noteI++ % notes.length

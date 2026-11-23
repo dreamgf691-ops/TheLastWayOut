@@ -122,12 +122,26 @@
       <button id="m-settings"><span>Settings</span><kbd>S</kbd></button>
       <button id="m-controls"><span>Keys &amp; Controls</span><kbd>K</kbd></button>
       <button id="m-char-btn"><span>Change Character</span><kbd>V</kbd></button>
+      <button id="m-models"><span>Models (dev)</span><kbd>M</kbd></button>
       <button id="m-quit" class="hidden"><span>Quit</span><kbd>Q</kbd></button>
     </div>
     <div class="menu-foot">Best with headphones &amp; lights off · Press the highlighted letter or click · <kbd>I</kbd> inventory in game</div>
     <div class="menu-tip rot-tip" id="menu-tip"></div>
   </div>
 </div>
+
+<!-- DEV: model gallery — remove this screen on request -->
+<div id="models" class="screen hidden"><div class="panel model-panel">
+  <h2>MODELS USED IN GAME <small>dev preview</small></h2>
+  <div class="model-body">
+    <div id="model-list" class="model-list"></div>
+    <canvas id="models-canvas"></canvas>
+  </div>
+  <div class="model-foot">
+    <span id="model-info">—</span>
+    <span class="model-nav"><button id="model-prev">◀ Prev</button><button id="model-next">Next ▶</button><button id="model-back">Back</button></span>
+  </div>
+</div></div>
 
 <div id="chapters" class="screen hidden"><div class="panel">
   <h3>Chapters</h3><div id="chapter-list"></div><button class="back"><span>← Back</span><kbd>B</kbd></button>

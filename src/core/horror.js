@@ -253,13 +253,13 @@ class Horror {
     }
     if (kind === 'creature') {
       this.apparition('tall', { dist: 7, life: 2.5, angle: 0.25 })
-      audio.figureMoan(G.player.pos); audio.sting(intensity); fl(70)
+      audio.figureMoan(G.player.pos); audio.themeSting(intensity); fl(70)
       sh(1.6); audio.tinnitus(3000, 1.6, 0.14)
       this.kick(0.5)
       return
     }
     if (kind === 'scream') {
-      hush(2400); audio.scream(P(-4, 6)); audio.sting(intensity); fl(110); sh(1.5)
+      hush(2400); audio.scream(P(-4, 6)); audio.themeSting(intensity); fl(110); sh(1.5)
       this.apparition('tall', { dist: 5, life: 2.2, angle: 0.35 })
       setTimeout(() => audio.tinnitus(3000, 1.4, 0.13), 160); this.kick(0.55)
       return
@@ -284,7 +284,7 @@ class Horror {
       return
     }
     // default: hard sting, black flash, camera jolt, a shape almost on top of the player
-    audio.sting(intensity); audio.shadowWhoosh(G.player.pos); audio.cloth(G.player.pos)
+    audio.themeSting(intensity); audio.shadowWhoosh(G.player.pos); audio.cloth(G.player.pos)
     fl(80); sh(1.2 + intensity)
     this.apparition('shadow', { dist: R.range(5, 8), life: 1.8, angle: R.range(0.2, 0.6) })
     setTimeout(() => audio.tinnitus(R.range(2400, 3600), 1.3, 0.12), 180)

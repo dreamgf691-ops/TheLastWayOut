@@ -160,3 +160,8 @@ red bow; hinged visor, vents, reflectors and chin curtain).
 The NEW procedural black/orange bike is ONLY for the bike the player rides.
 Parked/standing bikes use the 3D GLB slots (bike / bikeSimple / bikeSuzuki) via
 `parkedBike(i)` with the procedural model as a last-resort fallback.
+
+## Dev model page
+Main menu -> **Models (dev)** (or `M`) opens `src/core/modelviewer.js`:
+a turntable renders every active slot plus the procedural rideable bike, with a
+clickable list and source/kind label. No flag; remove this screen when asked.

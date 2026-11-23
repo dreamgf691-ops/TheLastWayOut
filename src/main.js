@@ -20,6 +20,7 @@ import { charPreview } from './core/charpreview.js'
 import { icons, iconTag as icon } from './core/icons.js'
 import { keyaid } from './core/keyaid.js'
 import { mouseCtl } from './core/mouse.js'
+import { modelViewer } from './core/modelviewer.js'
 
 const $ = (id) => document.getElementById(id)
 const SKEY = 'tlwo_settings_v1'
@@ -49,8 +50,9 @@ if (!S._mouseMigrated) { S.mouselook = 'auto'; S._mouseMigrated = true }
 let inGame = false, screenStack = [], pausedNow = false
 
 // ---------- screens ----------
-const SCREENS = ['charscreen', 'menu', 'chapters', 'settings', 'controls', 'pause', 'report', 'endcard', 'map', 'inventory']
+const SCREENS = ['charscreen', 'menu', 'chapters', 'settings', 'controls', 'pause', 'report', 'endcard', 'map', 'inventory', 'models']
 function showScreen(id) {
+  if (id !== 'models' && modelViewer) modelViewer.hide()
   SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id))
   ui.show('hud', false) // keep the compass/HUD from bleeding through translucent screens
   screenStack.push(id)
@@ -285,7 +287,8 @@ addEventListener('keydown', e => {
     if (k === 'Escape' && charFromMenu) { hit('cs-back'); return }
     return
   }
-  if (vis('menu')) { const m = { N: 'm-start', C: 'm-chapters', R: 'm-log', S: 'm-settings', K: 'm-controls', Q: 'm-quit', V: 'm-char' }; if (m[k]) hit(m[k]); return }
+  if (vis('menu')) { const m = { N: 'm-start', C: 'm-chapters', R: 'm-log', S: 'm-settings', K: 'm-controls', Q: 'm-quit', V: 'm-char', M: 'm-models' }; if (m[k]) hit(m[k]); return }
+  if (vis('models')) { if (k === 'Escape' || k === 'M') { modelViewer.hide(); backTo = 'menu'; showScreen('menu') } else if (k === 'ArrowRight') modelViewer.next(); else if (k === 'ArrowLeft') modelViewer.prev(); return }
   if (vis('pause')) { const m = { R: 'p-resume', S: 'p-settings', C: 'p-controls', M: 'p-menu', Q: 'p-quit' }; if (m[k]) hit(m[k]); return }
   if (vis('endcard')) { const m = { R: 'e-report', M: 'e-menu' }; if (m[k]) hit(m[k]); return }
   if (invOpen && (k === 'Escape' || k === 'B')) { e.preventDefault(); e.stopImmediatePropagation(); closeInventory(); return }
@@ -347,6 +350,14 @@ function wire() {
   $('m-log').onclick = () => { renderReport(null); backTo = 'menu'; showScreen('report') }
   $('m-settings').onclick = () => { backTo = 'menu'; showScreen('settings') }
   $('m-controls').onclick = () => { backTo = 'menu'; showScreen('controls') }
+  $('m-models').onclick = () => {
+    backTo = 'menu'; showScreen('models')
+    modelViewer.init($('models-canvas'), $('model-list'), $('model-info'))
+    modelViewer.show()
+  }
+  $('model-prev').onclick = () => modelViewer.prev()
+  $('model-next').onclick = () => modelViewer.next()
+  $('model-back').onclick = () => { modelViewer.hide(); backTo = 'menu'; showScreen('menu') }
   $('m-quit').onclick = () => window.electronAPI && window.electronAPI.quit()
   document.querySelectorAll('.back').forEach(b => b.onclick = () => showScreen(backTo))
   $('p-resume').onclick = resumeGame
