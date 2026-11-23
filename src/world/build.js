@@ -854,7 +854,9 @@ export function keyHook() {
   }
   // The GLB key is only ~4 mm thick: uniform scaling keeps it edge-on and
   // invisible. Thicken Y and add a bright tag so it reads on the wall.
-  key.position.set(0, -0.03, 0.085); key.scale.setScalar(1.5)
+  // Hang the blade downward instead of letting the key float horizontally.
+  key.rotation.x = -Math.PI / 2
+  key.position.set(0, -0.04, 0.085); key.scale.setScalar(1.5)
   g.add(key); g.userData.hook = true; g.userData.keyMesh = key
   return g
 }

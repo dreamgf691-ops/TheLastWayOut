@@ -57,13 +57,15 @@ export const modelViewer = {
     entries.push({ id: '_proc_bike', root: motorbike('#1c1e22', true) })
 
     for (const e of entries) {
-      // Normalise scale so every model fits the same pedestal.
+      // Normalise scale AND seat the model on the floor: centre X/Z, bottom at y=0.
       const bb = new THREE.Box3().setFromObject(e.root), size = bb.getSize(new THREE.Vector3())
       const max = Math.max(size.x, size.y, size.z) || 1
       const k = 1.8 / max
-      const wrap = new THREE.Group(); e.root.scale.multiplyScalar(k)
-      e.root.position.sub(bb.getCenter(new THREE.Vector3()).multiplyScalar(k))
-      wrap.add(e.root); e.wrap = wrap
+      e.root.scale.multiplyScalar(k)
+      e.root.position.x -= ((bb.min.x + bb.max.x) / 2) * k
+      e.root.position.z -= ((bb.min.z + bb.max.z) / 2) * k
+      e.root.position.y -= bb.min.y * k
+      const wrap = new THREE.Group(); wrap.add(e.root); e.wrap = wrap
     }
     this.items = entries
     if (this.listEl) {
@@ -83,7 +85,7 @@ export const modelViewer = {
     while (this.turntable.children.length) this.turntable.remove(this.turntable.children[0])
     this.index = (i + this.items.length) % this.items.length
     this.turntable.add(this.items[this.index].wrap)
-    if (this.infoEl) this.infoEl.textContent = LABELS[this.items[this.index].id] || this.items[this.index].id
+    if (this.infoEl) this.infoEl.textContent = (LABELS[this.items[this.index].id] || this.items[this.index].id) + ' · used in game'
     if (this.listEl) [...this.listEl.children].forEach((b, n) => b.classList.toggle('sel', n === this.index))
   },
   next() { this.select(this.index + 1) },

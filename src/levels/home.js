@@ -116,14 +116,7 @@ export function populateHome(G, L, night, o = {}) {
   bx(house.group, 0.16, 3.2, 0.22, iw, -2.2, 0, 0)
   bx(house.group, 0.16, 3.2, 0.22, iw, 2.2, 0, 0)
   bx(house.group, 4.6, 0.18, 0.22, iw, 0, 3.02, 0)
-  // Two hinged leaves: each group's origin is the hinge, the leaf is offset by
-  // half its width, so rotation swings from the hinge, not the door's centre.
-  for (const side of [-1, 1]) {
-    const hinge = new THREE.Group(); hinge.position.set(side * 2.2, 0, 0); house.group.add(hinge)
-    bx(hinge, 1.1, 2.2, 0.06, woodM, side * -0.55, 0, 0)
-    sph(hinge, 0.03, metalM, side * -0.95, 1.05, 0.05)
-    hinge.rotation.y = side * 0.35 // propped slightly open
-  }
+  // Frame only — no door leaves here; the hall opening stays passable.
   const roomDoor = (x, z, ry) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry
     const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.2, 0.06), woodM); leaf.position.set(0.45, 1.1, 0); g.add(leaf)
