@@ -47,7 +47,15 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
 | (traffic) | `variety.js` `vehicle()` | **Procedural** | static | auto, van, tractor, cycle, cart |
 | (props) | build.js / props.js factories | **Procedural** | static | beds, chairs, shelves, kitchen, chulha, tea stall |
 
-### Rig details
+### Which bike is rideable?
+Only `bikeRigged` is used for the bike you ride — it has 6 bones (Steer, FrontWheel,
+RearWheel, Stand, Key) plus a headlight mesh, so wheels spin, bars steer, the stand
+folds and the ignition key turns. `parkedBike(i)` cycles through `bikeSuzuki`, `bike`
+and `bikeSimple` for parked/prop bikes (home yard, roadside, campsite, wreck), with
+the procedural bike as the final fallback. The Suzuki has an unbound armature, so it
+is static-only.
+
+## Rig details
 - `bikeRigged` — Body / Steer / FrontWheel / RearWheel / Stand / Key bones, plus
   `HeadlightGlow` mesh. Game drives steer, wheel spin, stand, ignition key and a
   headlight flash. 15 k tris, 1.4 MB. Procedural scooter is the fallback.

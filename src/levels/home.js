@@ -1,7 +1,7 @@
 // Home + street. opts.night: Ending A homecoming (family is up, tiffin on the table)
 import * as THREE from 'three'
 import { withPBR } from '../world/pbr.js'
-import { Level, buildHouse, sofa, sofaAlt, table, chair, stool, charpai, tvSet, shelf, rack as bookRack, cupboard, laptop, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph, humanModel, suzukiModel } from '../world/build.js'
+import { Level, buildHouse, sofa, sofaAlt, table, chair, stool, charpai, tvSet, shelf, rack as bookRack, cupboard, laptop, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph, humanModel, suzukiModel, parkedBike } from '../world/build.js'
 import { makeTiffin, makeSteelGlass } from '../world/people.js'
 import { makePhone } from '../world/props.js'
 import { tex } from '../world/textures.js'
@@ -270,7 +270,7 @@ export function populateHome(G, L, night, o = {}) {
   if (!night) {
     // Chacha works on his bike on the covered veranda — inside the compound,
     // not out on the tarmac by the gate (the old z=7.6 spot was the road edge).
-    const bk = suzukiModel(); bk.position.set(3.4, 0, -7); bk.rotation.y = Math.PI / 2; L.add(bk)
+    const bk = parkedBike(0); bk.position.set(3.4, 0, -7); bk.rotation.y = Math.PI / 2; L.add(bk)
     // Tight circles: the shed pocket is narrow, fat colliders here made the
     // parked bike almost impossible to ride out of.
     L.walk.circle(2.8, -7, 0.34); L.walk.circle(4.0, -7, 0.34)
@@ -304,7 +304,9 @@ export function populateHome(G, L, night, o = {}) {
     // a tin-sheet shack, a tea stall, a broken bike
     const shack = new THREE.Group(); bx(shack, 3.2, 2.2, 2.6, new THREE.MeshStandardMaterial({ map: tex.tin(), roughness: 0.8, metalness: 0.4 }), 0, 0, 0); const tilt = bx(shack, 3.6, 0.08, 3.0, new THREE.MeshStandardMaterial({ color: '#5a5a58', roughness: 0.8, metalness: 0.5 }), 0, 2.2, 0); tilt.rotation.z = 0.1; shack.position.set(-34, 0, 32); L.add(shack); L.solid(-35.6, 30.7, -32.4, 33.3, 2.3)
     const stall = teaStall(); stall.position.set(48, 0, 32); stall.rotation.y = Math.PI; L.add(stall); L.walk.circle(48, 32, 1.6)
-    const wreck = motorbike('#5a5248'); wreck.position.set(20.5, 0, 32); wreck.rotation.y = 0.8; wreck.userData.lean.rotation.z = 0.9; L.add(wreck); L.walk.circle(20.5, 32, 0.7)
+    const wreck = parkedBike(2); wreck.position.set(20.5, 0, 32); wreck.rotation.y = 0.8
+    if (wreck.userData.lean) wreck.userData.lean.rotation.z = 0.9 // procedural bike has a lean group; GLBs do not
+    L.add(wreck); L.walk.circle(20.5, 32, 0.7)
     // torn banner, laundry line, broken fence
     wiresFn(L, { x: 60, y: 2.3, z: 31 }, { x: 68, y: 2.3, z: 31 }, 0.3)
     for (let i = 0; i < 5; i++) { const cl = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.7), new THREE.MeshStandardMaterial({ color: ['#a33', '#37a', '#ddc', '#7a5', '#c93'][i], side: THREE.DoubleSide, roughness: 1 })); cl.position.set(60.8 + i * 1.5, 1.9, 31); L.add(cl) }

@@ -907,6 +907,15 @@ export function carAltModel(color = '#c8c8c8') { return assets.make('carAlt', { 
 export function carUnpaintedModel(color = '#c8c8c8') { return assets.make('carUnpainted', { color }) || assets.make('car', { color }) || carModelProcedural(color) }
 export function bikeSimpleModel(color = '#a31d1d') { return assets.make('bikeSimple', { color }) || assets.make('bike', { color }) || motorbikeProcedural(color, false) }
 export function suzukiModel() { return assets.make('bikeSuzuki') || assets.make('bike') || null }
+// Parked/prop bikes cycle through every available bike body so a row of bikes
+// does not look like copies of one model. Falls back to the procedural bike.
+export function parkedBike(i = 0) {
+  const slots = ['bikeSuzuki', 'bike', 'bikeSimple']
+  for (let k = 0; k < slots.length; k++) {
+    const m = assets.make(slots[(i + k) % slots.length]); if (m) return m
+  }
+  return motorbikeProcedural('#a31d1d', false)
+}
 
 // Imported animals. Both sources are rigged, but the converter bakes the rest
 // pose into a static low-poly GLB (the game's existing animals are static too),
