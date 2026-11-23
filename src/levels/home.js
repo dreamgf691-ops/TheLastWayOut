@@ -116,6 +116,14 @@ export function populateHome(G, L, night, o = {}) {
   bx(house.group, 0.16, 3.2, 0.22, iw, -2.2, 0, 0)
   bx(house.group, 0.16, 3.2, 0.22, iw, 2.2, 0, 0)
   bx(house.group, 4.6, 0.18, 0.22, iw, 0, 3.02, 0)
+  // Two hinged leaves: each group's origin is the hinge, the leaf is offset by
+  // half its width, so rotation swings from the hinge, not the door's centre.
+  for (const side of [-1, 1]) {
+    const hinge = new THREE.Group(); hinge.position.set(side * 2.2, 0, 0); house.group.add(hinge)
+    bx(hinge, 1.1, 2.2, 0.06, woodM, side * -0.55, 0, 0)
+    sph(hinge, 0.03, metalM, side * -0.95, 1.05, 0.05)
+    hinge.rotation.y = side * 0.35 // propped slightly open
+  }
   const roomDoor = (x, z, ry) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry
     const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.2, 0.06), woodM); leaf.position.set(0.45, 1.1, 0); g.add(leaf)
@@ -148,7 +156,8 @@ export function populateHome(G, L, night, o = {}) {
   furnish(cupboard(), 8.0, -6.55, 0, 0, 0.32, 0.65)         // steel almirah, back wall
   // ---- hall: dining set pulled up to the front wall, not marooned in the middle ----
   furnish(table(1.8, 1.0, 0.75), -1.0, 5.6, 0, 0, 0.9, 0.5)
-  for (const [x, z] of [[-2.1, 5.6], [0.1, 5.6], [-1.0, 4.6], [-1.0, 6.6]]) furnish(chair(), x, z, 0, 0, 0.24, 0.24)
+  // Each chair faces the table: +X / -X / +Z / -Z for left / right / near / far.
+  for (const [x, z, ry] of [[-2.1, 5.6, Math.PI / 2], [0.1, 5.6, -Math.PI / 2], [-1.0, 4.6, 0], [-1.0, 6.6, Math.PI]]) furnish(chair(), x, z, 0, ry, 0.24, 0.24)
   house.place(laptop(), -1.0, 5.6, 0.77)
   furnish(matka(), -9.2, 5.8, 0, 0, 0.24, 0.24)            // water in Chacha's room
   bx(house.group, 0.35, 1.8, 1.2, woodM, 8.6, 0, 5.6); solidAt(8.6, 5.6, 0.19, 0.6) // wall cabinet

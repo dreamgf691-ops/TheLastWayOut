@@ -699,7 +699,7 @@ export function helmetRack() {
 // curved fairing. Keeps the three anchors the riding code relies on: `lean`,
 // `headMesh`, and static wheels tagged `staticWheel` (the Scooter hides those
 // and substitutes its own spinning physics wheels).
-function motorbikeProcedural(color = '#a31d1d', riding = false) {
+function motorbikeProcedural(color = '#1c1e22', riding = false) {
   const g = new THREE.Group()
   // Small shared palette so mergeStaticMeshes can collapse the little details.
   const paint = S({ color, roughness: 0.3, metalness: 0.45 })
@@ -794,6 +794,18 @@ function motorbikeProcedural(color = '#a31d1d', riding = false) {
   bx(lean, 0.1, 0.06, 0.03, red, 0, 0.8, -0.74)                      // tail lamp
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.1), new THREE.MeshBasicMaterial({ map: tex.sign('MP 04 5721', '#f0eee4', '#111', 384, 128, '700 52px Inter, sans-serif'), side: THREE.DoubleSide }))
   plate.position.set(0, 0.5, -0.74); plate.rotation.y = Math.PI; lean.add(plate)
+  // Extra bodywork and mechanical detail (the Splendor-style commuter): fairing
+  // wings, side panels, horn, chain, mirrors' bases and a folded side stand.
+  for (const s of [-1, 1]) {
+    sph(lean, 0.19, paintDark, s * 0.14, 0.72, 0.5, 0.4, 0.85, 0.9)   // fairing wing
+    bx(lean, 0.02, 0.2, 0.42, paintDark, s * 0.15, 0.52, 0.02)        // side panel
+    bx(lean, 0.03, 0.02, 0.16, chrome, s * 0.1, 0.45, -0.4)           // pillion foot rest
+    const mirrorBase = cyl(lean, 0.018, 0.018, 0.05, frame, s * 0.29, 1.07, 0.5, 8); mirrorBase.rotation.z = s * 0.35
+  }
+  cyl(lean, 0.05, 0.055, 0.07, frame, 0, 0.85, 0.73, 10).rotation.x = Math.PI / 2 // horn
+  bx(lean, 0.018, 0.018, 0.62, frame, 0.16, 0.34, -0.36)             // chain run
+  bx(lean, 0.012, 0.26, 0.012, frame, -0.14, 0.1, -0.22).rotation.z = 0.22 // side stand
+  for (let i = 0; i < 4; i++) bx(lean, 0.02, 0.02, 0.03, chrome, 0.16, 0.3 + i * 0.03, -0.45) // engine fins
 
   g.userData.lean = lean; g.userData.headMesh = hl; g.userData.bars = bars
   if (!riding) { lean.rotation.z = 0.16; lean.position.x = 0.1 }       // side stand
@@ -849,7 +861,7 @@ export function table(w = 1.4, d = 0.8, h = 0.75) {
 export function truck() { const m = assets.make('truck'); if (!m) return truckProcedural(); return m }
 export function carModel(color = '#c8c8c8') { const m = assets.make('car', { color }); return m || carModelProcedural(color) }
 // The rideable scooter (riding = true) must keep its own spinning wheels / fork / key, so it stays procedural.
-export function motorbike(color = '#a31d1d', riding = false) {
+export function motorbike(color = '#1c1e22', riding = false) {
   // A rigged/animated bike GLB (bikeRigged.glb) takes over the rideable slot
   // when present; the procedural model below stays the fallback in every case.
   if (riding && assets.hasAnimated('bikeRigged')) {
@@ -894,27 +906,19 @@ function mugProcedural() {
 export function mugModel() { return assets.make('mug') || mugProcedural() }
 export function tvSet(on = false) {
   const m = assets.make('tv'); if (!m) return tvSetProcedural(on)
-  // The source monitor is a thin slab. Give it a bezel, a deep rear housing and
-  // a stand so it reads as a TV sitting on the table rather than a flat panel.
-  const shell = S({ color: '#101418', roughness: 0.45, metalness: 0.35 })
-  bx(m, 1.34, 0.05, 0.15, shell, 0, 0.83, -0.01)   // top bezel
-  bx(m, 1.34, 0.05, 0.15, shell, 0, 0.0, -0.01)    // bottom bezel
-  for (const s of [-1, 1]) bx(m, 0.05, 0.85, 0.15, shell, s * 0.645, 0.0, -0.01)
-  sph(m, 0.42, shell, 0, 0.42, -0.25, 1.35, 1.0, 0.38) // rear housing stays behind the screen
-  cyl(m, 0.06, 0.08, 0.14, shell, 0, -0.14, -0.02, 12)  // neck
-  bx(m, 0.52, 0.022, 0.22, shell, 0, -0.16, -0.02)      // base
-  const scr = bx(m, 1.14, 0.71, 0.012, new THREE.MeshBasicMaterial({ color: on ? '#587a96' : '#080a0c' }), 0, 0.075, 0.062)
+  // The GLB already has its own casing; only add a thin lit screen so nothing doubles.
+  const scr = bx(m, 1.1, 0.68, 0.006, new THREE.MeshBasicMaterial({ color: on ? '#587a96' : '#0a0d10' }), 0, 0.07, 0.068)
   m.userData.screen = scr
   return m
 }
-export function sofaAlt() { const m = assets.make('sofaAlt'); if (!m) return sofaProcedural(); addSofaCushions(m); return m }
+export function sofaAlt() { return assets.make('sofaAlt') || sofaProcedural() }
 export function streetModel() { return assets.make('street') || new THREE.Group() }
 export function fenceModel() { return assets.make('fence') || new THREE.Group() }
 
 // Extra vehicle bodies for traffic variety. All fall back to the primary slot.
 export function carAltModel(color = '#c8c8c8') { return assets.make('carAlt', { color }) || assets.make('car', { color }) || carModelProcedural(color) }
 export function carUnpaintedModel(color = '#c8c8c8') { return assets.make('carUnpainted', { color }) || assets.make('car', { color }) || carModelProcedural(color) }
-export function bikeSimpleModel(color = '#a31d1d') { return assets.make('bikeSimple', { color }) || assets.make('bike', { color }) || motorbikeProcedural(color, false) }
+export function bikeSimpleModel(color = '#1c1e22') { return assets.make('bikeSimple', { color }) || assets.make('bike', { color }) || motorbikeProcedural(color, false) }
 export function suzukiModel() { return assets.make('bikeSuzuki') || assets.make('bike') || null }
 // Parked/prop bikes cycle through every available bike body so a row of bikes
 // does not look like copies of one model. Falls back to the procedural bike.
@@ -923,7 +927,7 @@ export function parkedBike(i = 0) {
   for (let k = 0; k < slots.length; k++) {
     const m = assets.make(slots[(i + k) % slots.length]); if (m) return m
   }
-  return motorbikeProcedural('#a31d1d', false)
+  return motorbikeProcedural('#1c1e22', false)
 }
 
 // Imported animals. Both sources are rigged, but the converter bakes the rest

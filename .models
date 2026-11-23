@@ -145,8 +145,6 @@ DXF, motorcycle textures). Kept converter sources in `models/converted/`, files 
 by slots/export scripts, licences, and the bike/helmet/human source + rigged outputs.
 
 ## Current fallback state
-The following imported slots are DISABLED because their in-game rendering was broken
-(double geometry, stretched skin or wrong axis): bike, bikeSimple, bikeSuzuki, bikeRigged,
-helmet, helmetRigged, key, tv, sofaAlt. The game uses the procedural versions for those.
-Other slots (cars, truck, table, sofa base, tyre, mug, cow, dog, street, fence, humans,
-lighting, crew) remain active with their tiered GLBs.
+DISABLED: bike, bikeSimple, bikeSuzuki, bikeRigged, helmetRigged, key (broken skin,
+wrong axis or doubled geometry). ENABLED 3D: sofaAlt (sofa), tv, helmet, car, truck,
+table, tyre, mug, cow, dog, street, fence, human and animation rigs, mixamoHuman.

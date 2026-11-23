@@ -148,7 +148,7 @@
   },
   "helmet": {
    "file": "low/helmet.glb",
-   "enabled": false,
+   "enabled": true,
    "variants": {
     "low": {
      "file": "low/helmet.glb",
@@ -344,7 +344,7 @@
   },
   "tv": {
    "file": "low/tv.glb",
-   "enabled": false,
+   "enabled": true,
    "variants": {
     "low": {
      "file": "low/tv.glb",
@@ -484,7 +484,7 @@
   },
   "sofaAlt": {
    "file": "low/sofaAlt.glb",
-   "enabled": false,
+   "enabled": true,
    "variants": {
     "low": {
      "file": "low/sofaAlt.glb",

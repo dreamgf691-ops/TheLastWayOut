@@ -124,7 +124,7 @@ export function vehicle(o = {}) {
       cyl(g, 0.04, 0.04, 2.4, mat('#6b4a2c'), s * 0.55, 0.8, 1.9, 6).rotation.x = Math.PI / 2
     }
   } else {
-    g = motorbike(o.color || pick(['#a31d1d', '#1d3f7a', '#222', '#c8a020']), true)
+    g = motorbike(o.color || pick(['#1c1e22', '#1d3f7a', '#222', '#c8a020']), true)
     if (variant === 'sports') { const fair = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.32, 0.9), mat(o.color || '#c02020')); fair.position.set(0, 0.78, 0.42); g.add(fair) }
     if (variant === 'cruiser') g.userData.lean.rotation.x = -0.04
     if (variant === 'dirt') { g.scale.set(1.05, 1.12, 1.0); cyl(g, 0.03, 0.03, 0.6, mat('#333'), 0, 1.0, 0.55, 6) }

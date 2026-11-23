@@ -80,13 +80,13 @@ G.init = function (canvas) {
   G.loadingScene = new THREE.Scene()
   G.loadingCamera = new THREE.PerspectiveCamera(38, 1, 0.1, 100)
   G.loadingCamera.position.set(0, 1.5, 7); G.loadingCamera.lookAt(0, 0.85, 0)
-  G.loadingModel = motorbike('#a31d1d', false)
+  G.loadingModel = motorbike('#1c1e22', false)
   G.loadingModel.scale.setScalar(1.5); G.loadingModel.position.set(0, 0, 0)
   G.loadingScene.add(G.loadingModel)
   G.refreshLoadingModel = function () {
     if (!G.loadingScene) return
     if (G.loadingModel) G.loadingScene.remove(G.loadingModel)
-    G.loadingModel = motorbike('#a31d1d', false) // imported bike once assets are ready
+    G.loadingModel = motorbike('#1c1e22', false) // imported bike once assets are ready
     G.loadingModel.scale.setScalar(1.5); G.loadingModel.position.set(0, 0, 0)
     G.loadingScene.add(G.loadingModel)
   }
@@ -580,7 +580,7 @@ function companionUpdate(dt) {
 }
 
 // ---------------- scooter helpers ----------------
-G.addScooter = function (L, x, z, yaw = 0, color = '#a31d1d') {
+G.addScooter = function (L, x, z, yaw = 0, color = '#1c1e22') {
   const sc = new Scooter(G, color); sc.place(x, z, yaw); L.group.add(sc.root)
   sc._dispose = () => sc.dispose(); L.disposers.push(sc._dispose)
   G.scooter = sc; L.scooter = sc
