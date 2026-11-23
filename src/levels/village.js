@@ -1,6 +1,6 @@
 // Chapter 7-8: the "village". Looks ordinary: mud + brick houses, lantern light, no wires, no poles. The uncle's house is at the end of the lane.
 import * as THREE from 'three'
-import { Level, buildHouse, charpai, table, matka, brassVessel, chulha, garlandedPhoto, cyl, bx, wires, cow } from '../world/build.js'
+import { Level, buildHouse, charpai, table, matka, brassVessel, chulha, garlandedPhoto, cyl, bx, wires, cow, fenceModel } from '../world/build.js'
 import { vehicle } from '../world/variety.js'
 import { makeSteelGlass, makeGlass } from '../world/people.js'
 import { smoothPts } from '../world/common.js'
@@ -153,6 +153,12 @@ export function build(G, opts = {}) {
   L.refs.uncleSpot = H.local(0.6, 0, -1.0); L.refs.daughterSpot = H.local(2.5, 0, -1.2)
   L.refs.doorOut = H.local(0, 0, 3.2); L.refs.doorIn = H.local(0, 0, 0.6)
   L.refs.knock = new THREE.Vector3(0.3, 1.4, 61.0)
+  // Imported fence panels along the approach to the uncle's house — the quiet,
+  // wrong-looking stretch of lane where the "ghost" beat happens.
+  for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const f = fenceModel(); const x = side * 4.4, z = 55 + i * 0.86
+    f.position.set(x, gy(x, z), z); f.rotation.y = side * Math.PI / 2; L.add(f)
+  }
   L.refs.glassPos = H.local(0.6, 0.5, 0.3)
   // where we arrive: the end of the forest trail
   L.spawn = { x: 0, z: -12, yaw: 0 }

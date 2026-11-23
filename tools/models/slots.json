@@ -309,5 +309,13 @@
     ],
     "defaultRole": "cloth",
     "note": "alternate sofa for the home"
+  },
+  "fence": {
+    "file": "fence/fence.obj",
+    "height": 1.2,
+    "tris": 320,
+    "minPart": 12,
+    "defaultRole": "wood",
+    "note": "wooden fence for the camp parking bay"
   }
 }

@@ -900,6 +900,7 @@ export function tvSet(on = false) {
 }
 export function sofaAlt() { const m = assets.make('sofaAlt'); if (!m) return sofaProcedural(); addSofaCushions(m); return m }
 export function streetModel() { return assets.make('street') || new THREE.Group() }
+export function fenceModel() { return assets.make('fence') || new THREE.Group() }
 
 // Extra vehicle bodies for traffic variety. All fall back to the primary slot.
 export function carAltModel(color = '#c8c8c8') { return assets.make('carAlt', { color }) || assets.make('car', { color }) || carModelProcedural(color) }
@@ -938,10 +939,13 @@ export function keyModel() {
 // Rigged human from models/human/humanRigged.glb (idle / walk clips).
 // Returns the handle { root, mixer, bones } so the caller can re-parent it.
 export function humanModel(action = 'idle') {
-  const a = assets.makeAnimated('humanRigged', { action }); if (!a) return null
-  // Outer group takes the caller's yaw; the inner root keeps the stand-up tilt.
+  // Mixamo clips cover walk/run/talk/dance/crouch/trip/fall; Adam's textured rig
+  // is the fallback (and the nicer look for the default idle in character select).
+  const useMixamo = action !== 'idle' && assets.hasAnimated('mixamoHuman')
+  const slot = useMixamo ? 'mixamoHuman' : 'humanRigged'
+  const a = assets.makeAnimated(slot, { action }); if (!a) return null
   const outer = new THREE.Group()
-  a.root.rotation.x = -Math.PI / 2 // Adam exports Z-up; the game is Y-up
+  if (!useMixamo) a.root.rotation.x = -Math.PI / 2 // Adam exports Z-up; Mixamo is already Y-up
   outer.add(a.root)
-  return { ...a, root: outer }
+  return { ...a, root: outer, clip: action, slot }
 }
