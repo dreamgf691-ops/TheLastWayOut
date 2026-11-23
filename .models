@@ -108,6 +108,11 @@ When downloading or exporting an FBX with skin + animation, choose:
 If the source site offers **GLB/glTF**, take that instead — textures and animations are
 embedded and there is no keyframe-reduction decision to make.
 
+**Mixamo specifically:** Format `FBX Binary`, FPS `30`, Keyframe Reduction `none`, and
+**Skin = `With Skin`** (not "Without Skin" — that exports bones only, with no mesh). Download
+`Idle`, `Walk` and any action clips you want with those same settings and drop the .fbx files
+in a folder; I merge their clips into the `humanRigged` slot.
+
 Quick check before sending: `blender --background --python tools/models/inspect.py -- <file>`
 It prints verdict (STATIC / RIGGED / RIGGED+ANIMATED), bones, clip names, texture status
 and size. `missing external >0` means the textures were not included.
