@@ -363,8 +363,8 @@ function addSofaCushions(g) {
   const back = S({ color: '#84392f', roughness: 0.95 })
   const piping = S({ color: '#d8b49b', roughness: 0.9 })
   for (const x of [-0.6, 0, 0.6]) {
-    sph(g, 0.3, seat, x, 0.57, 0.03, 1.02, 0.2, 1.25)
-    sph(g, 0.29, back, x, 0.78, -0.16, 1.0, 0.62, 0.36)
+    sph(g, 0.26, seat, x, 0.56, 0.03, 1.02, 0.16, 1.2)
+    sph(g, 0.25, back, x, 0.77, -0.16, 1.0, 0.55, 0.34)
   }
   bx(g, 1.86, 0.018, 0.018, piping, 0, 0.6, 0.46)
   for (const s of [-1, 1]) sph(g, 0.16, back, s * 0.73, 0.7, -0.1, 0.45, 0.9, 1.1) // arm rests
@@ -893,7 +893,7 @@ export function tvSet(on = false) {
   bx(m, 1.34, 0.05, 0.15, shell, 0, 0.83, -0.01)   // top bezel
   bx(m, 1.34, 0.05, 0.15, shell, 0, 0.0, -0.01)    // bottom bezel
   for (const s of [-1, 1]) bx(m, 0.05, 0.85, 0.15, shell, s * 0.645, 0.0, -0.01)
-  sph(m, 0.42, shell, 0, 0.42, -0.09, 1.55, 1.0, 0.45) // curved rear housing
+  sph(m, 0.42, shell, 0, 0.42, -0.25, 1.35, 1.0, 0.38) // rear housing stays behind the screen
   cyl(m, 0.06, 0.08, 0.14, shell, 0, -0.14, -0.02, 12)  // neck
   bx(m, 0.52, 0.022, 0.22, shell, 0, -0.16, -0.02)      // base
   const scr = bx(m, 1.14, 0.71, 0.012, new THREE.MeshBasicMaterial({ color: on ? '#587a96' : '#080a0c' }), 0, 0.075, 0.062)

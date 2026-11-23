@@ -155,7 +155,7 @@ export const vm = {
         A.fired.add('step'); A.onEvent && A.onEvent('step')
       }
       const end = A.frames[A.frames.length - 1][0]
-      if (A.t >= end) { this.anim = null; if (kind === 'stop' && A.sc && A.sc.keyFix) A.sc.keyFix.visible = false; A.res() }
+      if (A.t >= end) { this.anim = null; if (A.sc && A.sc.keyFix) A.sc.keyFix.visible = false; A.res() }
       root.visible = !hidden; this._apply(); return
     }
     this.keyM.visible = false; this.phoneM.visible = true

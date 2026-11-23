@@ -20,9 +20,9 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
 | bike | `bike/bikeSports.blend` -> `converted/bike/bike.obj` | 3D | static | PARKED / prop / traffic bikes only |
 | bikeRigged | `bike/bikeRigged.glb` (from bikeTripo.glb) | 3D | **rigged** (6 bones) | PLAYER'S rideable scooter only |
 | bikeSimple | `bike/bikeCommuter.obj` | 3D | static | every other parked crew bike at camp |
-| helmetRigged | `helmet/helmetRigged.glb` | 3D | **rigged** (Shell/Visor) | visor lifts/drops via the Visor bone |
+| helmetRigged | `helmet/helmetRigged.glb` | 3D | rigged (Shell/Visor) | DISABLED - broken skin; static helmet used instead |
 | humanRigged | `human/humanRigged.glb` | 3D | **rigged** (163 bones) + idle/walk clips | ambient guests at the camp chai stall and the home yard |
-| phone | `mobile/low_poly_mobile_phone.glb` | 3D | static | available, not used (wrong screen axis when laid flat) |
+| phone | `mobile/low_poly_mobile_phone.glb` | 3D | static | DISABLED - staged phone uses the procedural model |
 | mixamoHuman | `human/mixamoHuman.glb` | 3D | **rigged** (65 bones) + **15 clips** | animated camp guests (talk/dance), idle/walk/run/etc |
 | fence | `fence/fence.obj` | 3D | static | camp parking bay + village "ghost" lane |
 | car | `car/car.obj` | 3D | static | sedan traffic |

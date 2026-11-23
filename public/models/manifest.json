@@ -535,7 +535,7 @@
   },
   "helmetRigged": {
    "file": "helmetRigged.glb",
-   "enabled": true,
+   "enabled": false,
    "variants": {
     "low": {
      "file": "helmetRigged.glb"
@@ -581,7 +581,7 @@
   },
   "phone": {
    "file": "mobile/low_poly_mobile_phone.glb",
-   "enabled": true,
+   "enabled": false,
    "variants": {
     "low": {
      "file": "mobile/low_poly_mobile_phone.glb"
