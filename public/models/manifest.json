@@ -148,7 +148,7 @@
   },
   "helmet": {
    "file": "low/helmet.glb",
-   "enabled": true,
+   "enabled": false,
    "variants": {
     "low": {
      "file": "low/helmet.glb",

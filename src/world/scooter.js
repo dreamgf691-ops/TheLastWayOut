@@ -31,6 +31,8 @@ export class Scooter {
     mergeStaticMeshes(bike, [bike.userData.headMesh]) // collapse the small body details into a few draw calls
     this.lean_g.add(bike)
     this.bars = bike.userData.bars || null // handlebars + mirrors turn with the fork
+    this.bikeStand = bike.userData.stand || null
+    this.bikeKey = bike.userData.keyIgnition || null
     this.bones = bike.userData.bones || null // rigged bike: Steer / Wheels / Stand / Key
     this.parts = bike.userData.parts || {}
     this.rigged = !!this.bones
@@ -55,10 +57,11 @@ export class Scooter {
     tip.position.y = -0.58; st.add(tip)
     st.position.set(-0.18, 0.44, -0.48)
     this.lean_g.add(st); this.stand = st
+    if (this.bikeStand) st.visible = false // the bike's own articulated stand is used
     this.standT = 1; this.standTarget = 1 // parked on its stand until mounted / pushed
     // ignition key (shown while the key is in)
     // Ignition sits on the right switch pod, not floating above the bars.
-    { const fx = this.keyFix = new THREE.Group(); fx.position.set(0.19, 1.1, 0.5); fx.rotation.set(0, 0, -0.25); const inner = new THREE.Group(); inner.add(makeKeyMesh()); fx.add(inner); fx.userData.inner = inner; fx.visible = false; this.lean_g.add(fx) }
+    { const fx = this.keyFix = new THREE.Group(); fx.position.set(0.19, 1.1, 0.5); fx.rotation.set(0, 0, -0.25); const inner = new THREE.Group(); inner.add(makeKeyMesh()); fx.add(inner); fx.userData.inner = inner; fx.visible = false; this.lean_g.add(fx); if (this.bikeKey) fx.visible = false }
     // hook for tiffin/bag
     mk(new THREE.BoxGeometry(0.02, 0.06, 0.04), chrome, 0, 0.75, 0.3)
     // front fork + wheel
@@ -275,6 +278,8 @@ export class Scooter {
     // chassis origin sits ~ at wheel hub height region: lower so wheels touch ground visually
     this.lean_g.position.y = -0.34 - 0.0; this.lean_g.rotation.z = this.lean
     if (this.stand) { this.standT = damp(this.standT, this.standTarget || 0, 7, dt); this.stand.rotation.z = -0.15 + this.standT * 1.05 }
+    if (this.bikeStand) this.bikeStand.rotation.z = damp(this.bikeStand.rotation.z, this.standTarget ? 0.85 : 0, 9, dt)
+    if (this.bikeKey) this.bikeKey.rotation.z = damp(this.bikeKey.rotation.z, this.G.engineOn ? 1.1 : 0, 10, dt)
     this.fork.rotation.y = this.steerValue * 0.9
     if (this.bars) this.bars.rotation.y = this.steerValue * 0.9
     // Headlight flicker on ignition.

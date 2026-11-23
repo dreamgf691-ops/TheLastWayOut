@@ -640,7 +640,14 @@ function ridingHelmetProcedural(color = '#c02020') {
   for (const s of [-1, 1]) {
     const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.01, 10), trim)
     hinge.rotation.z = Math.PI / 2; hinge.position.set(s * 0.138, 0, 0.008); visor.add(hinge)
+    // Side vent grilles and visor micro-opener tabs.
+    for (let i = 0; i < 3; i++) bx(g, 0.006, 0.01, 0.03, vent, s * (0.128 + i * 0.004), 0.055 - i * 0.012, -0.02)
+    bx(visor, 0.018, 0.012, 0.014, trim, s * 0.132, 0.012, 0.01)
+    sph(g, 0.012, S({ color: '#8a1414', emissive: '#400000' }), s * 0.14, 0.0, -0.14, 1, 0.6, 0.4) // rear reflectors
   }
+  const curtain = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.11, 0.03, 18, 1, true, Math.PI * 0.05, Math.PI * 0.9), trim)
+  curtain.position.y = -0.105; g.add(curtain)
+  bx(g, 0.06, 0.012, 0.006, S({ color: '#d8d0b8', metalness: 0.5 }), 0, 0.2, 0.14) // small badge
   g.userData.visor = visor
   g.userData.shield = shield
   return g
@@ -699,118 +706,120 @@ export function helmetRack() {
 // curved fairing. Keeps the three anchors the riding code relies on: `lean`,
 // `headMesh`, and static wheels tagged `staticWheel` (the Scooter hides those
 // and substitutes its own spinning physics wheels).
-function motorbikeProcedural(color = '#1c1e22', riding = false) {
+function motorbikeProcedural(color = '#121417', riding = false) {
+  // Black commuter with orange accents, modelled after the reference photo.
+  // A small hierarchy of Groups acts as the rig: lean (body tilt), bars (steer),
+  // wheelF/wheelR (spin), stand and keyIgnition (game-controlled parts).
   const g = new THREE.Group()
-  // Small shared palette so mergeStaticMeshes can collapse the little details.
-  const paint = S({ color, roughness: 0.3, metalness: 0.45 })
-  const paintDark = S({ color: new THREE.Color(color).multiplyScalar(0.55), roughness: 0.4, metalness: 0.4 })
-  const frame = S({ color: '#20252a', roughness: 0.55, metalness: 0.6 })
-  const engine = S({ color: '#515861', roughness: 0.45, metalness: 0.75 })
-  const chrome = S({ color: '#c8cdd2', metalness: 0.92, roughness: 0.2 })
-  const rubber = S({ color: '#14171a', roughness: 0.96 })
-  const leather = S({ color: '#3d3632', roughness: 0.95 })
-  const glass = S({ color: '#1b2733', roughness: 0.12, metalness: 0.7 })
-  const amber = S({ color: '#e0952b', emissive: '#6b3500', emissiveIntensity: 0.4 })
-  const red = S({ color: '#a81c1c', emissive: '#4a0000', emissiveIntensity: 0.5 })
+  const paint = S({ color, roughness: 0.32, metalness: 0.35 })
+  const gloss = S({ color: '#0c0e11', roughness: 0.18, metalness: 0.45 })
+  const orange = S({ color: '#ef6a12', roughness: 0.42, metalness: 0.2 })
+  const dark = S({ color: '#14171b', roughness: 0.7 })
+  const chrome = S({ color: '#c6ccd2', metalness: 0.92, roughness: 0.22 })
+  const rubber = S({ color: '#111316', roughness: 0.96 })
+  const leather = S({ color: '#222326', roughness: 0.95 })
+  const glass = S({ color: '#1a2833', roughness: 0.12, metalness: 0.7 })
   const lamp = S({ color: '#fff4dc', emissive: '#fff0c8', emissiveIntensity: 0.55, roughness: 0.2 })
+  const blue = S({ color: '#1d4f74', roughness: 0.75 })
 
   const lean = new THREE.Group(); g.add(lean)
-  const wheelMesh = (geo, mat, x, y, z) => {
-    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true
-    m.userData.staticWheel = true; lean.add(m); return m
-  }
-  // ---- wheels: tyre + tread + rim + disc + spokes + hub --------------------
-  for (const z of [-0.62, 0.62]) {
-    const tyre = wheelMesh(new THREE.TorusGeometry(0.285, 0.075, 12, 28), rubber, 0, 0.36, z); tyre.rotation.y = Math.PI / 2
-    for (let i = 0; i < 14; i++) {
-      const a = i / 14 * Math.PI * 2
-      const t = wheelMesh(new THREE.BoxGeometry(0.115, 0.022, 0.032), rubber, 0, 0.36 + Math.sin(a) * 0.345, z + Math.cos(a) * 0.345)
-      t.rotation.x = -a
-    }
-    const rim = wheelMesh(new THREE.CylinderGeometry(0.212, 0.212, 0.085, 18), chrome, 0, 0.36, z); rim.rotation.z = Math.PI / 2
-    const disc = wheelMesh(new THREE.CylinderGeometry(0.16, 0.16, 0.012, 16), chrome, 0.055, 0.36, z); disc.rotation.z = Math.PI / 2
-    for (let i = 0; i < 6; i++) {
-      const a = i / 6 * Math.PI * 2
-      const sp = wheelMesh(new THREE.BoxGeometry(0.028, 0.022, 0.28), chrome, 0, 0.36 + Math.sin(a) * 0.11, z + Math.cos(a) * 0.11); sp.rotation.x = -a
-    }
-    const hub = wheelMesh(new THREE.CylinderGeometry(0.055, 0.055, 0.13, 12), frame, 0, 0.36, z); hub.rotation.z = Math.PI / 2
-  }
-  // ---- chassis -------------------------------------------------------------
-  bx(lean, 0.13, 0.1, 0.85, frame, 0, 0.42, 0.05)                     // spine
-  const down = cyl(lean, 0.045, 0.055, 0.63, frame, 0, 0.44, 0.42); down.rotation.x = 0.5
-  for (const s of [-1, 1]) bx(lean, 0.035, 0.05, 0.56, frame, s * 0.11, 0.34, -0.34) // swingarm
-  // engine with cooling fins and a sump
-  sph(lean, 0.18, engine, 0, 0.36, 0.02, 1.0, 0.95, 1.15)
-  for (let i = 0; i < 5; i++) bx(lean, 0.29, 0.012, 0.2, engine, 0, 0.3 + i * 0.045, 0.02)
-  sph(lean, 0.12, frame, 0, 0.25, 0.02, 1.15, 0.55, 1.2)             // sump
-  // ---- fuel tank: rounded, tapered, with a filler cap and side panels -----
-  sph(lean, 0.23, paint, 0, 0.72, 0.24, 1.12, 0.72, 1.55)
-  sph(lean, 0.16, paint, 0, 0.68, 0.46, 0.9, 0.6, 1.1)               // taper toward the bars
-  cyl(lean, 0.045, 0.05, 0.03, chrome, 0, 0.86, 0.21, 12)            // filler cap
-  for (const s of [-1, 1]) sph(lean, 0.1, paintDark, s * 0.23, 0.68, 0.18, 0.35, 0.9, 1.5)
-  // ---- saddle: rider + pillion + stepped tail cowl + stitching ------------
-  sph(lean, 0.17, leather, 0, 0.85, -0.24, 0.92, 0.26, 1.55)
-  sph(lean, 0.15, leather, 0, 0.9, -0.52, 0.9, 0.28, 1.1)            // pillion pad
-  sph(lean, 0.18, paint, 0, 0.83, -0.62, 1.0, 0.6, 1.15)             // tail cowl
-  bx(lean, 0.012, 0.006, 0.42, chrome, 0, 0.9, -0.32)                // stitching
-  // ---- front end: raked fork, fairing, headlight, mudguard ----------------
-  for (const s of [-1, 1]) {
-    const leg = cyl(lean, 0.024, 0.028, 0.7, chrome, s * 0.09, 0.36, 0.58); leg.rotation.x = -0.22
-    const boot = cyl(lean, 0.032, 0.032, 0.16, rubber, s * 0.09, 0.44, 0.53); boot.rotation.x = -0.22
-  }
-  sph(lean, 0.2, paintDark, 0, 0.95, 0.59, 1.0, 1.0, 0.85)           // headlamp cowl
-  const hl = sph(lean, 0.12, lamp, 0, 0.96, 0.72, 1.0, 0.9, 0.4)     // lamp lens (headMesh)
-  const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.012, 8, 20), chrome)
-  bezel.position.set(0, 0.96, 0.75); bezel.scale.set(1, 0.92, 1); lean.add(bezel)
-  const fender = sph(lean, 0.3, paint, 0, 0.7, 0.62, 1.0, 0.18, 0.62); fender.rotation.x = -0.15
-  // ---- handlebar: a real steering group, so the bars/mirrors/dials actually
-  //      turn with the fork instead of staying frozen while the front wheel does.
-  const bars = new THREE.Group(); bars.position.set(0, 1.03, 0.5); lean.add(bars)
-  cyl(bars, 0.032, 0.034, 0.07, frame, 0, -0.03, 0, 12)              // clamp
-  for (const s of [-1, 1]) {
-    const bar = cyl(bars, 0.011, 0.012, 0.32, chrome, s * 0.15, 0, 0); bar.rotation.z = s * 1.35
-    const grip = cyl(bars, 0.017, 0.016, 0.085, rubber, s * 0.27, 0.025, 0); grip.rotation.z = s * 1.35
-    const lever = bx(bars, 0.008, 0.009, 0.075, chrome, s * 0.245, -0.012, 0.045); lever.rotation.y = s * 0.3
-    bx(bars, 0.038, 0.026, 0.032, frame, s * 0.18, 0.02, 0)          // switch pod
-    const stalk = cyl(bars, 0.007, 0.007, 0.15, chrome, s * 0.29, 0.08, 0); stalk.rotation.z = s * 0.35
-    sph(bars, 0.035, glass, s * 0.335, 0.2, 0, 0.5, 0.85, 1)         // mirror
-    sph(lean, 0.035, amber, s * 0.31, 0.92, 0.63, 1, 0.7, 0.6)        // front indicator
-    sph(lean, 0.03, amber, s * 0.22, 0.82, -0.7, 1, 0.7, 0.6)         // rear indicator
-    bx(lean, 0.06, 0.025, 0.16, frame, s * 0.21, 0.4, -0.12)          // footpeg
-  }
-  // instrument cluster: dial faces the rider from behind the bars
-  bx(bars, 0.24, 0.13, 0.08, frame, 0, -0.03, -0.09)
-  const dial = new THREE.Mesh(new THREE.CircleGeometry(0.052, 16), glass); dial.position.set(-0.06, 0.025, -0.135); dial.rotation.y = Math.PI; bars.add(dial)
-  const dial2 = new THREE.Mesh(new THREE.CircleGeometry(0.04, 16), glass); dial2.position.set(0.07, 0.02, -0.135); dial2.rotation.y = Math.PI; bars.add(dial2)
-  // small tinted flyscreen above the lamp, and a headlamp grille
-  const fly = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.18), S({ color: '#8ba8b8', roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.32, side: THREE.DoubleSide }))
-  fly.position.set(0, 1.12, 0.64); fly.rotation.x = -0.28; lean.add(fly)
-  for (let i = -1; i <= 1; i++) bx(lean, 0.008, 0.16, 0.006, chrome, i * 0.055, 0.9, 0.785)
-  // ---- exhaust, chain case, grab rail, tail lamp, number plate -------------
-  const pipe = cyl(lean, 0.045, 0.05, 0.72, chrome, 0.19, 0.3, -0.16); pipe.rotation.x = Math.PI / 2 - 0.12
-  const can = cyl(lean, 0.07, 0.08, 0.28, chrome, 0.2, 0.32, -0.52); can.rotation.x = Math.PI / 2
-  bx(lean, 0.05, 0.13, 0.5, frame, 0.16, 0.4, -0.34)                 // chain case
-  bx(lean, 0.3, 0.03, 0.04, chrome, 0, 1.0, -0.58)                   // grab rail
-  bx(lean, 0.1, 0.06, 0.03, red, 0, 0.8, -0.74)                      // tail lamp
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.1), new THREE.MeshBasicMaterial({ map: tex.sign('MP 04 5721', '#f0eee4', '#111', 384, 128, '700 52px Inter, sans-serif'), side: THREE.DoubleSide }))
-  plate.position.set(0, 0.5, -0.74); plate.rotation.y = Math.PI; lean.add(plate)
-  // Extra bodywork and mechanical detail (the Splendor-style commuter): fairing
-  // wings, side panels, horn, chain, mirrors' bases and a folded side stand.
-  for (const s of [-1, 1]) {
-    sph(lean, 0.19, paintDark, s * 0.14, 0.72, 0.5, 0.4, 0.85, 0.9)   // fairing wing
-    bx(lean, 0.02, 0.2, 0.42, paintDark, s * 0.15, 0.52, 0.02)        // side panel
-    bx(lean, 0.03, 0.02, 0.16, chrome, s * 0.1, 0.45, -0.4)           // pillion foot rest
-    const mirrorBase = cyl(lean, 0.018, 0.018, 0.05, frame, s * 0.29, 1.07, 0.5, 8); mirrorBase.rotation.z = s * 0.35
-  }
-  cyl(lean, 0.05, 0.055, 0.07, frame, 0, 0.85, 0.73, 10).rotation.x = Math.PI / 2 // horn
-  bx(lean, 0.018, 0.018, 0.62, frame, 0.16, 0.34, -0.36)             // chain run
-  bx(lean, 0.012, 0.26, 0.012, frame, -0.14, 0.1, -0.22).rotation.z = 0.22 // side stand
-  for (let i = 0; i < 4; i++) bx(lean, 0.02, 0.02, 0.03, chrome, 0.16, 0.3 + i * 0.03, -0.45) // engine fins
 
-  g.userData.lean = lean; g.userData.headMesh = hl; g.userData.bars = bars
-  if (!riding) { lean.rotation.z = 0.16; lean.position.x = 0.1 }       // side stand
+  // ---- wheels: black tyres, orange five-spoke rims, hub and brake disc ------
+  const makeWheel = (z) => {
+    const w = new THREE.Group(); w.position.set(0, 0.36, z); lean.add(w)
+    const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.072, 14, 30), rubber)
+    tyre.rotation.y = Math.PI / 2; w.add(tyre)
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2
+      const t = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.034), rubber)
+      t.position.set(0, Math.sin(a) * 0.352, Math.cos(a) * 0.352); t.rotation.x = -a; w.add(t)
+    }
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.09, 18), orange); rim.rotation.z = Math.PI / 2; w.add(rim)
+    for (let i = 0; i < 5; i++) {
+      const a = i / 5 * Math.PI * 2
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.05, 0.34), orange)
+      spoke.position.set(0, Math.sin(a) * 0.09, Math.cos(a) * 0.09); spoke.rotation.x = -a; w.add(spoke)
+    }
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.012, 16), chrome)
+    disc.rotation.z = Math.PI / 2; disc.position.x = 0.055; w.add(disc)
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.13, 12), dark); hub.rotation.z = Math.PI / 2; w.add(hub)
+    w.userData.staticWheel = true
+    return w
+  }
+  const wheelF = makeWheel(0.62), wheelR = makeWheel(-0.62)
+  // Brake calipers and rear spring (orange, like the photo).
+  bx(lean, 0.05, 0.09, 0.06, chrome, 0.09, 0.46, 0.62)
+  for (let i = 0; i < 7; i++) {
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 5, 10), orange)
+    coil.rotation.y = Math.PI / 2; coil.position.set(0.1, 0.42 + i * 0.035, -0.62); lean.add(coil)
+  }
+
+  // ---- frame, engine and tank ---------------------------------------------
+  bx(lean, 0.14, 0.1, 0.9, dark, 0, 0.44, 0.02)
+  const down = cyl(lean, 0.045, 0.055, 0.62, chrome, 0, 0.44, 0.42); down.rotation.x = 0.5
+  for (const s of [-1, 1]) bx(lean, 0.035, 0.05, 0.58, dark, s * 0.11, 0.34, -0.34)
+  sph(lean, 0.18, S({ color: '#3b4046', roughness: 0.45, metalness: 0.7 }), 0, 0.36, 0.02, 1, 0.95, 1.15)
+  for (let i = 0; i < 6; i++) bx(lean, 0.3, 0.011, 0.21, chrome, 0, 0.29 + i * 0.04, 0.02)
+  sph(lean, 0.12, dark, 0, 0.25, 0.02, 1.15, 0.55, 1.2)
+  // Fuel tank with orange stripes and a vented panel.
+  sph(lean, 0.24, paint, 0, 0.72, 0.24, 1.12, 0.72, 1.55)
+  sph(lean, 0.16, paint, 0, 0.68, 0.46, 0.9, 0.6, 1.1)
+  for (const s of [-1, 1]) bx(lean, 0.34, 0.012, 0.035, orange, s * 0.19, 0.82, 0.24).rotation.z = s * 0.06
+  bx(lean, 0.09, 0.1, 0.02, orange, 0, 0.7, 0.49)
+  cyl(lean, 0.05, 0.052, 0.03, chrome, 0, 0.87, 0.2, 12)
+  // Stepped saddle with a pillion pad and a grab rail.
+  sph(lean, 0.17, leather, 0, 0.85, -0.24, 0.92, 0.26, 1.55)
+  sph(lean, 0.15, leather, 0, 0.9, -0.52, 0.9, 0.28, 1.1)
+  bx(lean, 0.32, 0.028, 0.04, chrome, 0, 0.99, -0.6)
+  sph(lean, 0.18, paint, 0, 0.83, -0.63, 1, 0.6, 1.15)
+  bx(lean, 0.1, 0.06, 0.03, S({ color: '#a81c1c', emissive: '#4a0000' }), 0, 0.8, -0.75)
+
+  // ---- front fairing, fork, headlamp and bars ------------------------------
+  for (const s of [-1, 1]) {
+    const leg = cyl(lean, 0.024, 0.028, 0.72, chrome, s * 0.09, 0.36, 0.58); leg.rotation.x = -0.22
+    const gaiter = cyl(lean, 0.032, 0.032, 0.12, rubber, s * 0.09, 0.7, 0.5); gaiter.rotation.x = -0.22
+    sph(lean, 0.2, gloss, s * 0.15, 0.91, 0.66, 0.6, 0.85, 0.8) // fairing wing
+    bx(lean, 0.035, 0.012, 0.22, orange, s * 0.15, 0.89, 0.73)
+  }
+  const hl = sph(lean, 0.12, lamp, 0, 0.95, 0.72, 1.0, 0.9, 0.4)
+  const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.012, 8, 20), gloss); bezel.position.set(0, 0.95, 0.75); lean.add(bezel)
+  const fender = sph(lean, 0.3, paint, 0, 0.7, 0.62, 1, 0.18, 0.62); fender.rotation.x = -0.15
+  const bars = new THREE.Group(); bars.position.set(0, 1.03, 0.5); lean.add(bars)
+  cyl(bars, 0.032, 0.034, 0.07, dark, 0, -0.03, 0, 12)
+  for (const s of [-1, 1]) {
+    const bar = cyl(bars, 0.012, 0.013, 0.34, chrome, s * 0.15, 0, 0); bar.rotation.z = s * 1.35
+    const grip = cyl(bars, 0.019, 0.018, 0.1, blue, s * 0.29, 0.025, 0); grip.rotation.z = s * 1.35
+    const lever = bx(bars, 0.009, 0.01, 0.08, chrome, s * 0.25, -0.012, 0.045); lever.rotation.y = s * 0.3
+    bx(bars, 0.04, 0.028, 0.034, dark, s * 0.18, 0.02, 0)
+    const stalk = cyl(bars, 0.008, 0.008, 0.16, chrome, s * 0.3, 0.09, 0); stalk.rotation.z = s * 0.35
+    sph(bars, 0.04, glass, s * 0.34, 0.21, 0, 0.5, 0.85, 1)
+    sph(lean, 0.035, S({ color: '#d98a1e', emissive: '#5a2c00', emissiveIntensity: 0.4 }), s * 0.31, 0.9, 0.63, 1, 0.7, 0.6)
+    bx(lean, 0.06, 0.025, 0.16, dark, s * 0.21, 0.4, -0.12) // footpeg
+  }
+  bx(bars, 0.24, 0.13, 0.08, dark, 0, -0.03, -0.09)
+  const dial = new THREE.Mesh(new THREE.CircleGeometry(0.052, 16), glass); dial.position.set(0, 0.02, -0.135); dial.rotation.y = Math.PI; bars.add(dial)
+  const fly = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.18), S({ color: '#8ba8b8', roughness: 0.12, transparent: true, opacity: 0.3, side: THREE.DoubleSide }))
+  fly.position.set(0, 1.12, 0.64); fly.rotation.x = -0.28; lean.add(fly)
+
+  // ---- exhaust, chain, stand, ignition and plate ---------------------------
+  const pipe = cyl(lean, 0.045, 0.05, 0.72, chrome, 0.19, 0.3, -0.16); pipe.rotation.x = Math.PI / 2 - 0.12
+  const can = cyl(lean, 0.075, 0.085, 0.3, dark, 0.2, 0.32, -0.52); can.rotation.x = Math.PI / 2
+  bx(lean, 0.055, 0.014, 0.28, orange, 0.2, 0.4, -0.5) // heat shield
+  bx(lean, 0.018, 0.018, 0.62, dark, 0.16, 0.34, -0.36) // chain
+  const stand = new THREE.Group(); stand.position.set(-0.14, 0.12, -0.22); lean.add(stand)
+  bx(stand, 0.012, 0.26, 0.012, chrome, 0, -0.13, 0); bx(stand, 0.03, 0.01, 0.02, dark, 0, -0.26, 0)
+  const keyIgnition = new THREE.Group(); keyIgnition.position.set(0.18, 1.02, 0.5); bars.add(keyIgnition)
+  bx(keyIgnition, 0.012, 0.006, 0.03, orange, 0, 0, 0)
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.1), new THREE.MeshBasicMaterial({ map: tex.sign('MP 04 5721', '#f0eee4', '#111', 384, 128, '700 52px Inter, sans-serif'), side: THREE.DoubleSide }))
+  plate.position.set(0, 0.5, -0.76); plate.rotation.y = Math.PI; lean.add(plate)
+
+  g.userData.lean = lean; g.userData.bars = bars; g.userData.headMesh = hl
+  g.userData.wheelF = wheelF; g.userData.wheelR = wheelR
+  g.userData.stand = stand; g.userData.keyIgnition = keyIgnition
+  if (!riding) { lean.rotation.z = 0.14; lean.position.x = 0.08 }
   return g
 }
+
 function carModelProcedural(color = '#c8c8c8') {
   const g = new THREE.Group(), body = S({ color, roughness: 0.3, metalness: 0.5 }), glass = new THREE.MeshStandardMaterial({ color: '#0e1318', roughness: 0.1, metalness: 0.6 }), dark = S({ color: '#111' })
   bx(g, 1.7, 0.55, 3.9, body, 0, 0.35, 0); bx(g, 1.5, 0.5, 2.0, glass, 0, 0.9, -0.2); bx(g, 1.46, 0.06, 1.9, body, 0, 1.4, -0.2)
@@ -942,20 +951,26 @@ export function dogModel() { return assets.make('dog') || dogProceduralModel() }
 
 // Scooter / pocket key from the USDZ source. makeKeyMesh() in viewmodel.js uses
 // the same slot so the hook, ignition, pocket and hand all show one key model.
+// Procedural scooter key (the 3D key model was removed). Built from a red bow,
+// a metal ring and a toothed blade so it reads clearly in hand and on the wall.
 export function keyModel() {
   const g = new THREE.Group()
-  const m = assets.make('key')
-  if (m) { m.scale.set(1.3, 3.8, 1.3); g.add(m) } // thicken the ~4 mm flat GLB
-  else {
-    const steel = S({ color: '#c9ccd0', metalness: 0.9, roughness: 0.3 })
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.005, 0.04), steel); blade.position.z = -0.018; g.add(blade)
-    const stem = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.005, 0.018), steel); stem.position.z = 0.006; g.add(stem)
-  }
-  // A red plastic bow and a metal ring make the key readable at a distance.
-  const red = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.009, 0.03), S({ color: '#d83232', roughness: 0.5, metalness: 0.1 }))
-  red.position.set(0, 0.005, 0.018); g.add(red)
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.015, 0.0035, 6, 14), S({ color: '#c9ccd0', metalness: 0.85, roughness: 0.3 }))
-  ring.position.set(0, 0.004, -0.012); ring.rotation.x = Math.PI / 2; g.add(ring)
+  const steel = S({ color: '#c4c9ce', metalness: 0.9, roughness: 0.28 })
+  const red = S({ color: '#d83232', roughness: 0.45, metalness: 0.1 })
+  const dark = S({ color: '#1b1e22', roughness: 0.7 })
+  // Bow: a rounded red plastic head with a hole and a small badge.
+  const bow = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.01, 16), red)
+  bow.rotation.x = Math.PI / 2; bow.position.z = 0.028; g.add(bow)
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.012, 12), dark)
+  hole.rotation.x = Math.PI / 2; hole.position.z = 0.028; g.add(hole)
+  const badge = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.006, 0.011), steel); badge.position.set(0, 0.018, 0.028); g.add(badge)
+  // Shoulder, shaft and a blade with a row of teeth.
+  bx(g, 0.016, 0.008, 0.016, steel, 0, 0, 0.014)
+  bx(g, 0.008, 0.005, 0.038, steel, 0, 0, -0.014)
+  for (let i = 0; i < 4; i++) bx(g, 0.006, 0.005, 0.005, steel, 0, -0.005, -0.03 - i * 0.008)
+  // Key ring on the bow.
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.003, 6, 16), steel)
+  ring.position.set(0, 0, 0.05); ring.rotation.y = 0.2; g.add(ring)
   return g
 }
 

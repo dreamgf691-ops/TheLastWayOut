@@ -145,6 +145,13 @@ DXF, motorcycle textures). Kept converter sources in `models/converted/`, files 
 by slots/export scripts, licences, and the bike/helmet/human source + rigged outputs.
 
 ## Current fallback state
-DISABLED: bike, bikeSimple, bikeSuzuki, bikeRigged, helmetRigged, key (broken skin,
-wrong axis or doubled geometry). ENABLED 3D: sofaAlt (sofa), tv, helmet, car, truck,
+DISABLED: bike, bikeSimple, bikeSuzuki, bikeRigged, helmet, helmetRigged, key (broken skin,
+wrong axis or doubled geometry). ENABLED 3D: sofaAlt (sofa), tv, car, truck,
 table, tyre, mug, cow, dog, street, fence, human and animation rigs, mixamoHuman.
+
+## Procedural rideable bike (rebuilt)
+`motorbikeProcedural()` is a black commuter with orange wheels/accents, matching the
+reference photo. Its Group hierarchy is the rig: `lean` (tilt), `bars` (steer),
+`wheelF`/`wheelR` (spin), `stand` and `keyIgnition` — the Scooter drives these from
+the physics state. Key and helmet are fully procedural and upgraded (toothed blade +
+red bow; hinged visor, vents, reflectors and chin curtain).
