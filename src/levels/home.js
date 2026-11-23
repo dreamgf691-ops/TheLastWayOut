@@ -111,6 +111,11 @@ export function populateHome(G, L, night, o = {}) {
   part(-5, -7, -5, -1.2); part(-5, -0.2, -5, 7)     // left partition, bedroom door gap
   part(5, -7, 5, -1.2); part(5, -0.2, 5, 7)         // right partition, parents' door gap
   part(-10, 0, -2.2, 0); part(2.2, 0, 10, 0)         // cross wall, wide central opening into the hall
+  // A visible door frame around that opening, so it reads as a doorway rather
+  // than a missing piece of wall you can walk through.
+  bx(house.group, 0.16, 3.2, 0.22, iw, -2.2, 0, 0)
+  bx(house.group, 0.16, 3.2, 0.22, iw, 2.2, 0, 0)
+  bx(house.group, 4.6, 0.18, 0.22, iw, 0, 3.02, 0)
   const roomDoor = (x, z, ry) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry
     const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.2, 0.06), woodM); leaf.position.set(0.45, 1.1, 0); g.add(leaf)

@@ -369,7 +369,16 @@ function addSofaCushions(g) {
 }
 function sofaProcedural() { const g = new THREE.Group(), m = S({ map: tex.cloth('#7a2e2a', '#a8544c', 'stripe') }); bx(g, 1.9, 0.4, 0.85, m, 0, 0.15, 0); bx(g, 1.9, 0.5, 0.2, m, 0, 0.5, -0.33); bx(g, 0.2, 0.3, 0.85, m, -0.95, 0.5, 0); bx(g, 0.2, 0.3, 0.85, m, 0.95, 0.5, 0); addSofaCushions(g); return g }
 function tableProcedural(w = 1.4, d = 0.8, h = 0.75) { const g = new THREE.Group(), m = wood(); g.userData.table = { w, d, h }; bx(g, w, 0.06, d, m, 0, h - 0.06, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, 0.06, h - 0.06, 0.06, m, sx * (w / 2 - 0.06), 0, sz * (d / 2 - 0.06)); return g }
-export function chair() { const g = new THREE.Group(), m = wood(); bx(g, 0.42, 0.05, 0.42, m, 0, 0.44, 0); bx(g, 0.42, 0.5, 0.04, m, 0, 0.5, -0.19); for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, 0.04, 0.44, 0.04, m, sx * 0.18, 0, sz * 0.18); return g }
+export function chair() {
+  const g = new THREE.Group(), m = wood(), pad = S({ color: '#7a4a32', roughness: 0.95 })
+  bx(g, 0.44, 0.05, 0.44, m, 0, 0.44, 0)
+  bx(g, 0.4, 0.035, 0.4, pad, 0, 0.49, 0) // padded seat
+  bx(g, 0.06, 0.62, 0.04, m, -0.19, 0.49, -0.19)
+  bx(g, 0.06, 0.62, 0.04, m, 0.19, 0.49, -0.19)
+  for (let i = 0; i < 3; i++) bx(g, 0.34, 0.07, 0.025, m, 0, 0.62 + i * 0.13, -0.19) // slatted back
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, 0.045, 0.44, 0.045, m, sx * 0.18, 0, sz * 0.18)
+  return g
+}
 export function stool() { const g = new THREE.Group(); bx(g, 0.32, 0.04, 0.32, wood(), 0, 0.28, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, 0.035, 0.28, 0.035, wood(), sx * 0.12, 0, sz * 0.12); return g }
 export function charpai() { const g = new THREE.Group(), m = wood(), rope = S({ map: tex.cloth('#6a5a3a', '#b8a070', 'check') }); bx(g, 1.0, 0.04, 1.9, m, 0, 0.38, 0); bx(g, 0.9, 0.02, 1.8, rope, 0, 0.4, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, 0.07, 0.4, 0.07, m, sx * 0.47, 0, sz * 0.92); return g }
 export function bed() {

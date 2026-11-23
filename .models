@@ -143,3 +143,10 @@ The phone GLB was removed (its screen axis could not be laid flat reliably). Pho
 Elsewhere: removed duplicate/unused sources (.3ds/.c4d/.fbx alternates, previews, laptop
 DXF, motorcycle textures). Kept converter sources in `models/converted/`, files referenced
 by slots/export scripts, licences, and the bike/helmet/human source + rigged outputs.
+
+## Current fallback state
+The following imported slots are DISABLED because their in-game rendering was broken
+(double geometry, stretched skin or wrong axis): bike, bikeSimple, bikeSuzuki, bikeRigged,
+helmet, helmetRigged, key, tv, sofaAlt. The game uses the procedural versions for those.
+Other slots (cars, truck, table, sofa base, tyre, mug, cow, dog, street, fence, humans,
+lighting, crew) remain active with their tiered GLBs.
