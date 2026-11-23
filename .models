@@ -167,4 +167,9 @@ clickable list and source/kind label. No flag; remove this screen when asked.
 ## Quality pass
 Per-slot triangle budgets raised (car 6000, truck 5000, sofa 3000, cow 5000,
 dog 3000, tyre 2500, mug 1500, lighter 1200, fence 1500, street 600, etc.);
-tiers are 0.4 / 0.75 / 1.0. `sofaAlt` was removed — the single `sofa` slot is used.
+tiers are 0.5 / 0.8 / 1.0; dev page has a Low/Med/High slider per view. `sofaAlt` was removed — the single `sofa` slot is used.
+
+## Physics
+`src/core/physics.js` adds rigid-body props (gravity + resting contact + a little
+bounce) for staged items such as the phone, instead of fixed floating transforms.
+The cannon-es solver uses tighter tolerance, stiffer contacts and 60 Hz substeps.

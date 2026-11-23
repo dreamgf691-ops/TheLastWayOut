@@ -30,6 +30,7 @@ import { PRESETS, detectCapabilities, wantAntialias, modelTier } from './core/qu
 import * as lightRegistry from './core/lights.js'
 import * as adaptive from './core/adaptive.js'
 import * as perf from './core/perf.js'
+import { physics } from './core/physics.js'
 
 // One physics configuration for EVERY graphics preset: quality settings must never
 // change gameplay feel (scooter, push, collisions). 60 Hz is what the default
@@ -98,8 +99,13 @@ G.init = function (canvas) {
   // ---- physics: split GS solver (stable stacked/vehicle contacts), swept-AABB
   // broadphase, firm contact equations, and a fixed 120 Hz substep clock. ----
   G.world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) }); G.world.allowSleep = false
-  const gs = new CANNON.GSSolver(); gs.iterations = PHYSICS.iterations; gs.tolerance = 0.001
+  const gs = new CANNON.GSSolver(); gs.iterations = PHYSICS.iterations; gs.tolerance = 0.0005
   G.world.solver = new CANNON.SplitSolver(gs)
+  G.world.defaultContactMaterial.contactEquationStiffness = 1e7
+  G.world.defaultContactMaterial.contactEquationRelaxation = 3
+  G.world.defaultContactMaterial.frictionEquationStiffness = 1e7
+  G.world.defaultContactMaterial.frictionEquationRelaxation = 3
+  G.world.solver.tolerance = 0.0005
   G.world.broadphase = new CANNON.SAPBroadphase(G.world); G.world.broadphase.useBoundingBoxes = true
   const dc = G.world.defaultContactMaterial
   dc.friction = 0.5; dc.restitution = 0
@@ -116,6 +122,7 @@ G.init = function (canvas) {
   gb.addShape(new CANNON.Plane()); gb.quaternion.setFromEuler(-Math.PI / 2, 0, 0)
   gb.collisionFilterGroup = G.groups.GROUND; gb.collisionFilterMask = -1
   G.world.addBody(gb)
+  physics.init(G) // loose-prop rigid bodies (gravity, resting contact)
   G.env = new Env(G)
   horror.init(G)
   companionAI.attach(G)
@@ -315,6 +322,7 @@ G.loadLevel = async function (name, opts = {}) {
     if (G.level) G.level.dispose()
     // A hard (non-stream) load must not leave a co-rendered retired world behind.
     if (G.retired) { for (const r of G.retired) { try { r.level.dispose() } catch (e) {} } G.retired = [] }
+    physics.clear() // prop bodies belong to the old level
     G.actors.forEach(a => a.dispose()); G.actors = []; G.comp = null; G.scooter = null; lod.clear(); chat.reset()
     G.pit = null; G.showBody = false; G.bodyPose = null; G.fearBoost = 0; G._wantBoost = 0; G.pitCD = 0
     G.setLoadProgress(0.48, 'duniya bana raha hai · building the world')
@@ -956,6 +964,7 @@ G.step = function (dt) {
   // 120 Hz substeps are only needed for fast contact on the stronger presets;
   // 60 Hz halves the solver cost on integrated graphics without changing feel.
   G.world.step(1 / PHYSICS.hz, dt, PHYSICS.maxSub)
+  physics.update() // sync rigid-body props after the solver
   if (G.scooter) { const sc = G.scooter; if (p.mode === 'ride') {
     const ax = input.axis()
     const braking = input.down('Space')

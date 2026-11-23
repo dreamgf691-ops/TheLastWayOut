@@ -7,6 +7,7 @@ import { audio } from './audio.js'
 import { phone } from './phone.js'
 import { makeKeyMesh } from '../world/viewmodel.js'
 import { makePhone } from '../world/props.js'
+import { physics } from './physics.js'
 
 export const items = {
   tables: [], racks: [], placed: null,
@@ -105,9 +106,11 @@ export const items = {
     let m
     m = kind === 'phone' ? makePhone() : makeKeyMesh()
     if (kind !== 'phone') { m.scale.setScalar(1.6); m.rotation.x = 0 }
-    m.position.set(t.x + (kind === 'phone' ? -0.12 : 0.12) * (i || 1), t.y + (kind === 'phone' ? 0.006 : 0.004), t.z + 0.04)
+    m.position.set(t.x + (kind === 'phone' ? -0.12 : 0.12) * (i || 1), t.y + (kind === 'phone' ? 0.02 : 0.004), t.z + 0.04)
     m.rotation.y = kind === 'phone' ? 0.5 : -0.9
-    G.level.group.add(m); return m
+    G.level.group.add(m)
+    if (kind === 'phone') physics.addProp(m, { size: [0.08, 0.012, 0.15], mass: 0.2, floorY: t.y })
+    return m
   },
   use(G, t) {
     if (t.helmet) {
@@ -145,7 +148,7 @@ export const items = {
     }
     if (this.placed && this.placed.table === t) {
       const pl = this.placed
-      if (pl.phone) { G.level.group.remove(pl.phone); G.hasPhone = true; G.itemTaken = G.itemTaken || {}; G.itemTaken.phone = true }
+      if (pl.phone) { physics.removeProp(pl.phone); G.level.group.remove(pl.phone); G.hasPhone = true; G.itemTaken = G.itemTaken || {}; G.itemTaken.phone = true }
       this.placed = null; audio.click(); ui.toast('Phone jeb mein · Phone in pocket', 2.5)
       this.reconcile(G)
       return
@@ -188,7 +191,7 @@ export const items = {
     }
     if (!G.itemTaken.phone) {
       if (this.placed) {
-        if (this.placed.phone) G.level.group.remove(this.placed.phone)
+        if (this.placed.phone) { physics.removeProp(this.placed.phone); G.level.group.remove(this.placed.phone) }
         this.placed = null
       }
       G.hasPhone = true

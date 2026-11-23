@@ -308,6 +308,10 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .model-list button.sel{border-color:#e8b45c;background:rgba(232,180,92,.14);color:#ffe1a8}
 #models-canvas{width:100%;height:100%;border-radius:8px;background:radial-gradient(ellipse at 50% 60%,rgba(70,60,40,.25),rgba(8,10,12,.85))}
 .model-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:13px;color:#c9bda6}
+.model-tier{display:flex;align-items:center;gap:9px;color:#cbbfa7;font-size:12px}
+.model-tier input{width:120px;accent-color:var(--accent)}
+.model-tier b{min-width:44px;color:#ffe1a8}
+.model-tier small{opacity:.6}
 .model-nav{display:flex;gap:8px}
 .model-nav button{padding:8px 14px;border:1px solid rgba(255,255,255,.2);border-radius:6px;background:rgba(255,255,255,.06);color:#eee;cursor:pointer}
 .model-nav button:hover{background:rgba(255,255,255,.14)}

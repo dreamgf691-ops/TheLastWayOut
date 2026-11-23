@@ -4,10 +4,11 @@ import * as THREE from 'three'
 import { assets } from '../world/assets.js'
 import { motorbike } from '../world/build.js'
 
+const TIERS = ['low', 'med', 'high']
 const LABELS = {
   bike: 'bike · 3D (parked)', bikeSimple: 'bikeSimple · 3D (parked)',
   bikeSuzuki: 'bikeSuzuki · 3D (parked)', sofa: 'sofa · 3D',
-  table: 'table · 3D', tv: 'tv · 3D', helmet: 'helmet · 3D',
+  table: 'table · 3D', tv: 'tv · 3D',
   lighter: 'lighter · 3D', tyre: 'tyre · 3D', mug: 'mug · 3D',
   car: 'car · 3D', carAlt: 'carAlt · 3D', carUnpainted: 'carUnpainted · 3D',
   truck: 'truck · 3D', cow: 'cow · 3D (baked rig)', dog: 'dog · 3D (baked rig)',
@@ -18,11 +19,12 @@ const LABELS = {
 }
 
 export const modelViewer = {
-  renderer: null, scene: null, camera: null, items: [], index: 0, raf: 0, ready: false,
+  renderer: null, scene: null, camera: null, entries: [], index: 0, raf: 0, ready: false, tier: 2,
 
-  init(canvas, listEl, infoEl) {
+  init(canvas, listEl, infoEl, slider, tierLabel, trisEl) {
     if (this.renderer || !canvas) return
     this.canvas = canvas; this.listEl = listEl; this.infoEl = infoEl
+    this.slider = slider; this.tierLabel = tierLabel; this.trisEl = trisEl
     try { this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }) }
     catch (e) { console.warn('Model viewer unavailable:', e); return }
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
@@ -37,6 +39,11 @@ export const modelViewer = {
     this.turntable = new THREE.Group(); this.scene.add(this.turntable)
     this._resize()
     window.addEventListener('resize', () => this._resize())
+    if (slider) slider.oninput = () => {
+      this.tier = +slider.value - 1
+      if (this.tierLabel) this.tierLabel.textContent = TIERS[this.tier]
+      this.select(this.index)
+    }
   },
 
   build() {
@@ -45,29 +52,10 @@ export const modelViewer = {
     const entries = []
     for (const [slot, def] of Object.entries(assets.state.manifest?.slots || {})) {
       if (def.enabled === false) continue
-      if (assets.hasAnimated(slot)) {
-        const a = assets.makeAnimated(slot)
-        if (a) entries.push({ id: slot, root: a.root, mixer: a.mixer })
-      } else if (assets.has(slot)) {
-        const g = assets.make(slot)
-        if (g) entries.push({ id: slot, root: g })
-      }
+      entries.push({ id: slot, animated: assets.hasAnimated(slot) })
     }
-    // The rideable bike is procedural in the current build.
-    entries.push({ id: '_proc_bike', root: motorbike('#1c1e22', true) })
-
-    for (const e of entries) {
-      // Normalise scale AND seat the model on the floor: centre X/Z, bottom at y=0.
-      const bb = new THREE.Box3().setFromObject(e.root), size = bb.getSize(new THREE.Vector3())
-      const max = Math.max(size.x, size.y, size.z) || 1
-      const k = 1.8 / max
-      e.root.scale.multiplyScalar(k)
-      e.root.position.x -= ((bb.min.x + bb.max.x) / 2) * k
-      e.root.position.z -= ((bb.min.z + bb.max.z) / 2) * k
-      e.root.position.y -= bb.min.y * k
-      const wrap = new THREE.Group(); wrap.add(e.root); e.wrap = wrap
-    }
-    this.items = entries
+    entries.push({ id: '_proc_bike', animated: false })
+    this.entries = entries
     if (this.listEl) {
       this.listEl.innerHTML = ''
       entries.forEach((e, i) => {
@@ -81,11 +69,29 @@ export const modelViewer = {
   },
 
   select(i) {
-    if (!this.items.length) return
+    if (!this.entries.length) return
     while (this.turntable.children.length) this.turntable.remove(this.turntable.children[0])
-    this.index = (i + this.items.length) % this.items.length
-    this.turntable.add(this.items[this.index].wrap)
-    if (this.infoEl) this.infoEl.textContent = (LABELS[this.items[this.index].id] || this.items[this.index].id) + ' · used in game'
+    this.index = (i + this.entries.length) % this.entries.length
+    const e = this.entries[this.index]
+    let root = null
+    if (e.id === '_proc_bike') root = motorbike('#1c1e22', true)
+    else if (e.animated) { const a = assets.makeAnimated(e.id); root = a && a.root }
+    else root = assets.make(e.id, { tier: TIERS[this.tier] })
+
+    if (root) {
+      // Scale to a common size and seat the bottom of the model on the floor.
+      const bb = new THREE.Box3().setFromObject(root), size = bb.getSize(new THREE.Vector3())
+      const k = 1.8 / (Math.max(size.x, size.y, size.z) || 1)
+      root.scale.multiplyScalar(k)
+      root.position.x -= ((bb.min.x + bb.max.x) / 2) * k
+      root.position.z -= ((bb.min.z + bb.max.z) / 2) * k
+      root.position.y -= bb.min.y * k
+      this.turntable.add(root)
+    }
+    const def = assets.state.manifest?.slots?.[e.id]
+    const tris = def?.variants?.[TIERS[this.tier]]?.tris
+    if (this.infoEl) this.infoEl.textContent = (LABELS[e.id] || e.id) + ' · used in game'
+    if (this.trisEl) this.trisEl.textContent = tris ? `${tris.toLocaleString()} tris (${TIERS[this.tier]})` : ''
     if (this.listEl) [...this.listEl.children].forEach((b, n) => b.classList.toggle('sel', n === this.index))
   },
   next() { this.select(this.index + 1) },
@@ -106,11 +112,7 @@ export const modelViewer = {
   },
   _loop() {
     this.raf = requestAnimationFrame(() => this._loop())
-    const it = this.items[this.index]
-    if (it) {
-      this.turntable.rotation.y += 0.006
-      if (it.mixer) it.mixer.update(0.016)
-    }
+    this.turntable.rotation.y += 0.006
     this.renderer.render(this.scene, this.camera)
   }
 }

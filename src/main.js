@@ -352,7 +352,7 @@ function wire() {
   $('m-controls').onclick = () => { backTo = 'menu'; showScreen('controls') }
   $('m-models').onclick = () => {
     backTo = 'menu'; showScreen('models')
-    modelViewer.init($('models-canvas'), $('model-list'), $('model-info'))
+    modelViewer.init($('models-canvas'), $('model-list'), $('model-info'), $('model-quality'), $('model-tier-label'), $('model-tris'))
     modelViewer.show()
   }
   $('model-prev').onclick = () => modelViewer.prev()
