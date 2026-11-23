@@ -2,6 +2,8 @@
 // Uses the same rig the game uses, so what you see is what you play.
 import * as THREE from 'three'
 import { humanFromOutfit } from '../world/humanRig.js'
+import { humanModel } from '../world/build.js'
+import { assets } from '../world/assets.js'
 import { disposeTree } from './resources.js'
 
 export const charPreview = {
@@ -26,13 +28,10 @@ export const charPreview = {
     )
     floor.rotation.x = -Math.PI / 2; floor.position.y = -0.01; this.scene.add(floor)
 
-    for (const name of ['Nishan', 'Nishant']) {
-      const rig = humanFromOutfit(name.toLowerCase()) // OUTFITS keys are lowercase
-      rig.setPose('stand')
-      rig.root.visible = false
-      this.scene.add(rig.root)
-      this.rigs[name] = rig
-    }
+    this._buildRigs()
+    // The preview starts before level loading; swap in the imported rigged human
+    // as soon as the model pack is ready, with the procedural rig as fallback.
+    assets.preload().then(() => this._buildRigs())
     this.select(this.current)
     this._resize()
     this._onResize = () => this._resize()
@@ -40,6 +39,24 @@ export const charPreview = {
     this._loop()
   },
 
+  _makeRig(name) {
+    const a = humanModel('idle') // imported rigged human with an idle clip
+    if (a) return { root: a.root, model: true, setPose() {}, update(dt) { a.mixer.update(dt) } }
+    const r = humanFromOutfit(name.toLowerCase()) // OUTFITS keys are lowercase
+    r.setPose('stand')
+    return { ...r, model: false }
+  },
+  _buildRigs() {
+    for (const k in this.rigs) if (this.rigs[k].root) this.scene.remove(this.rigs[k].root)
+    this.rigs = {}
+    for (const name of ['Nishan', 'Nishant']) {
+      const rig = this._makeRig(name)
+      rig.root.visible = false
+      this.scene.add(rig.root)
+      this.rigs[name] = rig
+    }
+    this.select(this.current)
+  },
   select(name) {
     this.current = name
     for (const k in this.rigs) this.rigs[k].root.visible = (k === name)
@@ -61,7 +78,8 @@ export const charPreview = {
     const rig = this.rigs[this.current]
     if (rig) {
       this.t += 0.016
-      rig.update(0.016, 0)
+      if (rig.model) rig.update(0.016) // AnimationMixer for the imported rig
+      else rig.update(0.016, 0)        // procedural joint rig
       rig.root.rotation.y = Math.sin(this.t * 0.5) * 0.42
     }
     this.renderer.render(this.scene, this.camera)
