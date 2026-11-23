@@ -89,7 +89,28 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
 | Anything with moving wheels / stand / key | **Rig required** | Like `bikeRigged` — bones for each moving part, driven by game code. |
 
 What NOT to bring: .zip/.rar archives (extract first), 4K texture-only models (we flatten to flat PBR roles),
-or 100k+ tri meshes (the converter decimates them). Prefer .obj/.fbx/.blend; .usdz works for USDZ-only sources.
+or 100k+ tri meshes (the converter decimates them). Prefer .glb > .fbx > .obj/.blend.
+
+## FBX DOWNLOAD / EXPORT SETTINGS (important)
+
+When downloading or exporting an FBX with skin + animation, choose:
+  - **Format: FBX Binary** (not ASCII). Embed media / textures if the option exists.
+  - **Keyframe Reduction: NONE / OFF.** Reduction deletes frames and can break the
+    motion — we would rather have a slightly larger file than a broken clip. If the
+    file is enormous, mild reduction is acceptable only with a tiny error tolerance
+    (~0.1 degree / ~0.01 cm); never "aggressive".
+  - **Bake Animation / Resample All: ON** so every bone has keys we can read.
+  - **Skin / Deformations: ON**, include the skeleton. Do not export "pose only".
+  - **Units: convert to centimetres or metres** and note which — we scale to metres.
+  - **Up axis: Y-up, forward: -Z** (the Blender/Unity standard). Avoid Z-up exports.
+  - Send the texture folder alongside the FBX if textures are external.
+
+If the source site offers **GLB/glTF**, take that instead — textures and animations are
+embedded and there is no keyframe-reduction decision to make.
+
+Quick check before sending: `blender --background --python tools/models/inspect.py -- <file>`
+It prints verdict (STATIC / RIGGED / RIGGED+ANIMATED), bones, clip names, texture status
+and size. `missing external >0` means the textures were not included.
 
 ## test/ findings and cleanup
 From `test/`: `Adam.fbx` was usable (163 bones, 37 k tris, 1.7 m) → converted to
