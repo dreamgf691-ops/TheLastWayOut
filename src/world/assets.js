@@ -100,11 +100,12 @@ export const assets = {
   // Rigged GLBs keep their skeleton + animation clips (skinned models must not
   // go through the static role-mesh path). Instances are SkeletonUtils clones.
   hasAnimated(slot) { return !state.off && state.animated.has(slot) },
-  makeAnimated(slot) {
+  makeAnimated(slot, o = {}) {
     const def = state.animated.get(slot); if (!def) return null
     const root = skeletonClone(def.scene)
     const mixer = new THREE.AnimationMixer(root)
-    for (const clip of def.animations) mixer.clipAction(clip).play()
+    const clips = o.action ? def.animations.filter(c => c.name === o.action) : def.animations
+    for (const clip of clips) mixer.clipAction(clip).play()
     const bones = {}, parts = {}
     root.traverse(o => {
       if (o.isBone) bones[o.name] = o

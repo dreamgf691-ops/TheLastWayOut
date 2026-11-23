@@ -20,6 +20,8 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
 | bike | `bike/bikeSports.blend` -> `converted/bike/bike.obj` | 3D | static | PARKED / prop / traffic bikes only |
 | bikeRigged | `bike/bikeRigged.glb` (from bikeTripo.glb) | 3D | **rigged** (6 bones) | PLAYER'S rideable scooter only |
 | bikeSimple | `bike/bikeCommuter.obj` | 3D | static | every other parked crew bike at camp |
+| helmetRigged | `helmet/helmetRigged.glb` | 3D | **rigged** (Shell/Visor) | visor lifts/drops via the Visor bone |
+| humanRigged | `human/humanRigged.glb` | 3D | **rigged** (163 bones) + idle/walk clips | ambient guest at the camp chai stall |
 | car | `car/car.obj` | 3D | static | sedan traffic |
 | carAlt | `car/carAlt.blend` -> `converted/carAlt/carAlt.obj` | 3D | static | SUV traffic variant |
 | carUnpainted | `car/carUnpainted.obj` | 3D | static | hatch traffic variant |
@@ -46,7 +48,13 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
   `HeadlightGlow` mesh. Game drives steer, wheel spin, stand, ignition key and a
   headlight flash. 15 k tris, 1.4 MB. Procedural scooter is the fallback.
 - `cow` (36 bones) and `dog` (47 bones) had real armatures, but no animation clips,
-  so `export_blend.py` bakes their rest pose into static GLBs.
+  so `export_blend.py` **bakes** their rest pose into static GLBs. "Baked" means the
+  skeleton's current pose is written into the vertex positions once, then the bones
+  are discarded: the model never moves again. It is static, not animated.
+- `helmetRigged` — the source had no bones; `rig_helmet.py` added a `Visor` bone and
+  bound the visor meshes to it, so the shield animation is real (not a pivot group).
+- `humanRigged` — Adam had 163 bones but **0 clips**; `rig_human.py` authored simple
+  `idle` and `walk` keyframe loops, so this one has live animation.
 - `key` USDZ has no rig. All other static slots have 0 bones / 0 clips.
 
 ## PROCEDURAL DETAILS (Kind = Procedural above)
@@ -81,8 +89,15 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
 What NOT to bring: .zip/.rar archives (extract first), 4K texture-only models (we flatten to flat PBR roles),
 or 100k+ tri meshes (the converter decimates them). Prefer .obj/.fbx/.blend; .usdz works for USDZ-only sources.
 
-## Cleanup
-Removed duplicate/unused sources (.3ds/.c4d/.fbx alternates, preview images, the laptop DXF
-and the motorcycle texture folder). Kept: converter sources in `models/converted/`,
-.blend/.usdz/.obj/.fbx files referenced by slots/export scripts, licences, and the bike
-source + rigged output. `models/` is now ~140 MB.
+## test/ findings and cleanup
+From `test/`: `Adam.fbx` was usable (163 bones, 37 k tris, 1.7 m) → converted to
+`humanRigged` with authored idle/walk clips. `Adam.dae` had 9 joints / 0 clips, `Adam.obj`
+was static, `cg1.obj` was 185 k tris static, `cg1.fbx` was empty, `Human.zip` only held a
+3ds Max `.max` + textures (no importer), and `textures.rar` was textures only — all removed.
+`low_poly_mobile_phone.glb` (10 meshes, 1.9 k tris, static) is kept in `models/mobile/`
+(and a duplicate in `test/`) — it can become a phone-prop slot on request; the first-person
+phone currently uses a procedural body so its screen/flashlight still work.
+
+Elsewhere: removed duplicate/unused sources (.3ds/.c4d/.fbx alternates, previews, laptop
+DXF, motorcycle textures). Kept converter sources in `models/converted/`, files referenced
+by slots/export scripts, licences, and the bike/helmet/human source + rigged outputs.

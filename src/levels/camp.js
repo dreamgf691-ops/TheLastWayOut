@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { forestLevel, clearing, nightTick, smoothPts, polyLen } from '../world/common.js'
 import { scatterBamboo, makeSiris, makeLog } from '../world/nature.js'
-import { signboard, bx, cyl, sph, motorbike, bikeSimpleModel, teaStall, stool } from '../world/build.js'
+import { signboard, bx, cyl, sph, motorbike, bikeSimpleModel, teaStall, stool, humanModel } from '../world/build.js'
 import { tex } from '../world/textures.js'
 
 
@@ -104,6 +104,9 @@ export function build(G, opts = {}) {
   L.walk.circle(9.5, 66, 1.8)
   const st3 = stool(); st3.position.set(8.4, 0, 66.4); L.add(st3)
   const vendor = G.addActor('chaiwala'); vendor.place(10.8, 65.6, -1.2); vendor.sfx = false; vendor.collide = true
+  // An imported rigged human with a real idle clip, standing by the stall.
+  const riggedGuest = humanModel('idle')
+  if (riggedGuest) { riggedGuest.root.position.set(11.6, 0, 67.2); riggedGuest.root.rotation.y = -1.4; L.add(riggedGuest.root) }
   // A couple of other visitors so the camp feels lived in, not a film set.
   const v1 = G.addActor('man2'); v1.place(-8.4, 61, 0.9); v1.sfx = false; v1.pose('sit')
   const v2 = G.addActor('kid'); v2.place(-10.2, 58.5, 1.6); v2.sfx = false; v2.pose('stand')

@@ -642,6 +642,22 @@ function ridingHelmetProcedural(color = '#c02020') {
 // interface as the procedural one, so every caller (rack, bike, head, hands)
 // works unchanged. The `glass` parts from the GLB are grouped under a pivot.
 export function ridingHelmet(color = '#c02020') {
+  // Rigged Arai helmet: a real Visor bone replaces the hand-built pivot group.
+  if (assets.hasAnimated('helmetRigged')) {
+    const a = assets.makeAnimated('helmetRigged')
+    if (a) {
+      const g = a.root
+      const junk = []
+      g.traverse(o => { if (o.isMesh && !o.name.startsWith('msh_')) junk.push(o) })
+      for (const o of junk) if (o.parent) o.parent.remove(o)
+      const bb = new THREE.Box3().setFromObject(g)
+      const k = 0.30 / (bb.getSize(new THREE.Vector3()).y || 1) // match the static helmet footprint
+      g.scale.setScalar(k)
+      g.userData.visor = a.bones.Visor || null // callers only set .rotation.x
+      g.userData.shield = null
+      return g
+    }
+  }
   const m = assets.make('helmet', { color })
   if (!m) return ridingHelmetProcedural(color)
   const parts = m.children.filter(c => c.isMesh && c.userData.role === 'glass')
@@ -902,3 +918,11 @@ export function dogModel() { return assets.make('dog') || dogProceduralModel() }
 // Scooter / pocket key from the USDZ source. makeKeyMesh() in viewmodel.js uses
 // the same slot so the hook, ignition, pocket and hand all show one key model.
 export function keyModel() { return assets.make('key') || null }
+
+// Rigged human from models/human/humanRigged.glb (idle / walk clips).
+// Returns the handle { root, mixer, bones } so the caller can re-parent it.
+export function humanModel(action = 'idle') {
+  const a = assets.makeAnimated('humanRigged', { action }); if (!a) return null
+  a.root.rotation.x = -Math.PI / 2 // Adam exports Z-up; the game is Y-up
+  return a
+}

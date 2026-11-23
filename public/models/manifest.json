@@ -532,6 +532,52 @@
    "note": "Rigged Tripo bike: Body/Steer/FrontWheel/RearWheel/Stand/Key bones + HeadlightGlow mesh",
    "tris": 15066,
    "kb": 1400
+  },
+  "helmetRigged": {
+   "file": "helmetRigged.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "helmetRigged.glb"
+    },
+    "med": {
+     "file": "helmetRigged.glb"
+    },
+    "high": {
+     "file": "helmetRigged.glb"
+    }
+   },
+   "size": [
+    0.26,
+    0.3,
+    0.32
+   ],
+   "tris": 5274,
+   "kb": 200,
+   "note": "Rigged Arai helmet: Shell + Visor bones; game sets Visor.rotation.x"
+  },
+  "humanRigged": {
+   "file": "humanRigged.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "humanRigged.glb"
+    },
+    "med": {
+     "file": "humanRigged.glb"
+    },
+    "high": {
+     "file": "humanRigged.glb"
+    }
+   },
+   "size": [
+    0.45,
+    1.7,
+    0.3
+   ],
+   "tris": 19231,
+   "kb": 1004,
+   "note": "Rigged human (163 bones) with idle and walk clips, from test/Adam.fbx"
   }
  }
 }
