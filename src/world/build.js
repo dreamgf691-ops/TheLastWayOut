@@ -646,13 +646,16 @@ export function ridingHelmet(color = '#c02020') {
   if (assets.hasAnimated('helmetRigged')) {
     const a = assets.makeAnimated('helmetRigged')
     if (a) {
-      const g = a.root
+      // Outer group carries callers' own scale/position; the inner root keeps the
+      // fitting scale. Otherwise helmetRack()/Scooter setScalar() would override it.
+      const g = new THREE.Group(), inner = a.root
       const junk = []
-      g.traverse(o => { if (o.isMesh && !o.name.startsWith('msh_')) junk.push(o) })
+      inner.traverse(o => { if (o.isMesh && !o.name.startsWith('msh_')) junk.push(o) })
       for (const o of junk) if (o.parent) o.parent.remove(o)
-      const bb = new THREE.Box3().setFromObject(g)
+      const bb = new THREE.Box3().setFromObject(inner)
       const k = 0.30 / (bb.getSize(new THREE.Vector3()).y || 1) // match the static helmet footprint
-      g.scale.setScalar(k)
+      inner.scale.setScalar(k)
+      g.add(inner)
       g.userData.visor = a.bones.Visor || null // callers only set .rotation.x
       g.userData.shield = null
       return g
@@ -822,9 +825,7 @@ export function keyHook() {
   }
   // The GLB key is only ~4 mm thick: uniform scaling keeps it edge-on and
   // invisible. Thicken Y and add a bright tag so it reads on the wall.
-  key.position.set(0, -0.03, 0.085); key.scale.set(2.0, 5.0, 2.0)
-  const tag = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.012, 0.006), new THREE.MeshStandardMaterial({ color: '#d83232', roughness: 0.6 }))
-  tag.position.set(0.0, -0.015, 0.03); key.add(tag)
+  key.position.set(0, -0.03, 0.085); key.scale.setScalar(1.5)
   g.add(key); g.userData.hook = true; g.userData.keyMesh = key
   return g
 }
@@ -917,12 +918,30 @@ export function dogModel() { return assets.make('dog') || dogProceduralModel() }
 
 // Scooter / pocket key from the USDZ source. makeKeyMesh() in viewmodel.js uses
 // the same slot so the hook, ignition, pocket and hand all show one key model.
-export function keyModel() { return assets.make('key') || null }
+export function keyModel() {
+  const g = new THREE.Group()
+  const m = assets.make('key')
+  if (m) { m.scale.set(1.3, 3.8, 1.3); g.add(m) } // thicken the ~4 mm flat GLB
+  else {
+    const steel = S({ color: '#c9ccd0', metalness: 0.9, roughness: 0.3 })
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.005, 0.04), steel); blade.position.z = -0.018; g.add(blade)
+    const stem = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.005, 0.018), steel); stem.position.z = 0.006; g.add(stem)
+  }
+  // A red plastic bow and a metal ring make the key readable at a distance.
+  const red = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.009, 0.03), S({ color: '#d83232', roughness: 0.5, metalness: 0.1 }))
+  red.position.set(0, 0.005, 0.018); g.add(red)
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.015, 0.0035, 6, 14), S({ color: '#c9ccd0', metalness: 0.85, roughness: 0.3 }))
+  ring.position.set(0, 0.004, -0.012); ring.rotation.x = Math.PI / 2; g.add(ring)
+  return g
+}
 
 // Rigged human from models/human/humanRigged.glb (idle / walk clips).
 // Returns the handle { root, mixer, bones } so the caller can re-parent it.
 export function humanModel(action = 'idle') {
   const a = assets.makeAnimated('humanRigged', { action }); if (!a) return null
+  // Outer group takes the caller's yaw; the inner root keeps the stand-up tilt.
+  const outer = new THREE.Group()
   a.root.rotation.x = -Math.PI / 2 // Adam exports Z-up; the game is Y-up
-  return a
+  outer.add(a.root)
+  return { ...a, root: outer }
 }

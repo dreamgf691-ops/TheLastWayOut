@@ -66,7 +66,7 @@ export const vm = {
   _buildHandModels() {
     if (this.keyM) this.hand.remove(this.keyM)
     if (this.helmetM) this.hand.remove(this.helmetM)
-    const key = this.keyM = makeKeyMesh(); key.position.set(0, 0.0, -0.05); key.scale.set(1.4, 3.5, 1.4); key.visible = false
+    const key = this.keyM = makeKeyMesh(); key.position.set(0, 0.0, -0.05); key.visible = false
     const hm = this.helmetM = ridingHelmet('#c02020'); hm.scale.setScalar(0.58)
     hm.position.set(0, 0.16, -0.06); hm.visible = false
     this.hand.add(key, hm)
