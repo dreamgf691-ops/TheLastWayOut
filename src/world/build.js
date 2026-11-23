@@ -908,6 +908,7 @@ export function fenceModel() { return assets.make('fence') || new THREE.Group() 
 export function carAltModel(color = '#c8c8c8') { return assets.make('carAlt', { color }) || assets.make('car', { color }) || carModelProcedural(color) }
 export function carUnpaintedModel(color = '#c8c8c8') { return assets.make('carUnpainted', { color }) || assets.make('car', { color }) || carModelProcedural(color) }
 export function bikeSimpleModel(color = '#a31d1d') { return assets.make('bikeSimple', { color }) || assets.make('bike', { color }) || motorbikeProcedural(color, false) }
+export function suzukiModel() { return assets.make('bikeSuzuki') || assets.make('bike') || null }
 
 // Imported animals. Both sources are rigged, but the converter bakes the rest
 // pose into a static low-poly GLB (the game's existing animals are static too),

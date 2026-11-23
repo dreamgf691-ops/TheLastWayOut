@@ -36,7 +36,8 @@ Extra slots added from the same sources:
 | `street` | `street/street.obj` | flat bitumen strips on the road near the petrol forecourt |
 | `carAlt` | `carAlt/carAlt.blend` | SUV traffic variant (`vehicle({kind:'car',variant:'suv'})`) |
 | `carUnpainted` | `car/carUnpainted.obj` | hatch traffic variant (`variant:'hatch'`) |
-| `bikeSimple` | `bike/bike.obj` | every other parked crew bike at the campsite |
+| `bikeSimple` | `bike/bikeCommuter.obj` | every other parked crew bike at the campsite |
+| `bikeSuzuki` | `bike/suzukiGsx750.blend` → `converted/bikeSuzuki/bikeSuzuki.obj` | red GSX-750 sports bike at the camp |
 | `sofaAlt` | `sofa/sofaAlt.fbx` | living-room sofa in the home |
 
 Traffic cars/trucks now use the imported GLBs in `src/world/variety.js`; bikes stay procedural while

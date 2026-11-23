@@ -317,5 +317,19 @@
     "minPart": 12,
     "defaultRole": "wood",
     "note": "wooden fence for the camp parking bay"
+  },
+  "bikeSuzuki": {
+    "file": "converted/bikeSuzuki/bikeSuzuki.obj",
+    "length": 2.1,
+    "tris": 2400,
+    "minPart": 18,
+    "roles": [
+      [
+        "^Circle",
+        "dark"
+      ]
+    ],
+    "defaultRole": "paint",
+    "note": "Suzuki GSX-750 sports bike, parked/traffic variant; static (its armature is unbound)"
   }
 }

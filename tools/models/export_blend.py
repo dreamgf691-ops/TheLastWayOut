@@ -19,6 +19,7 @@ JOBS = [
     # The richer moto1 source replaces the old 11k-tri "moto_simple" bike: 31 named
     # parts (engine, frame, tanks, gauges, lights) that survive decimation better.
     ('bike/bikeSports.blend',      'bike', 'blend', [], ['road']),   # ground plane
+    ('bike/suzukiGsx750.blend',    'bikeSuzuki', 'blend', [], ['plane', 'msh_helmet', 'msh_visor']),
     ('car/carAlt.blend',       'carAlt',  'blend', [], ['plane']),    # ground planes
     ('helmet/helmet.blend',   'helmet',  'blend', [], []),
     ('lighter/lighter.blend', 'lighter', 'blend', [], ['piano']),          # ground plane
@@ -49,7 +50,7 @@ for rel, slot, kind, keep, drop in JOBS:
         bpy.ops.wm.open_mainfile(filepath=path)
 
     # Bake armature modifiers while the skeleton still exists.
-    for o in list(bpy.data.objects):
+    for o in list(bpy.context.view_layer.objects):
         if not wanted(o, keep, drop):
             continue
         bpy.context.view_layer.objects.active = o

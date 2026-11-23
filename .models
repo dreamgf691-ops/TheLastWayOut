@@ -20,9 +20,9 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
 | bike | `bike/bikeSports.blend` -> `converted/bike/bike.obj` | 3D | static | PARKED / prop / traffic bikes only |
 | bikeRigged | `bike/bikeRigged.glb` (from bikeTripo.glb) | 3D | **rigged** (6 bones) | PLAYER'S rideable scooter only |
 | bikeSimple | `bike/bikeCommuter.obj` | 3D | static | every other parked crew bike at camp |
+| bikeSuzuki | `bike/suzukiGsx750.blend` -> `converted/bikeSuzuki/bikeSuzuki.obj` | 3D | static | red sports bike at the camp + parked variants |
 | helmetRigged | `helmet/helmetRigged.glb` | 3D | rigged (Shell/Visor) | DISABLED - broken skin; static helmet used instead |
 | humanRigged | `human/humanRigged.glb` | 3D | **rigged** (163 bones) + idle/walk clips | ambient guests at the camp chai stall and the home yard |
-| phone | `mobile/low_poly_mobile_phone.glb` | 3D | static | DISABLED - staged phone uses the procedural model |
 | mixamoHuman | `human/mixamoHuman.glb` | 3D | **rigged** (65 bones) + **15 clips** | animated camp guests (talk/dance), idle/walk/run/etc |
 | fence | `fence/fence.obj` | 3D | static | camp parking bay + village "ghost" lane |
 | car | `car/car.obj` | 3D | static | sedan traffic |
@@ -129,10 +129,7 @@ From `test/`: `Adam.fbx` was usable (163 bones, 37 k tris, 1.7 m) → converted 
 `humanRigged` with authored idle/walk clips. `Adam.dae` had 9 joints / 0 clips, `Adam.obj`
 was static, `cg1.obj` was 185 k tris static, `cg1.fbx` was empty, `Human.zip` only held a
 3ds Max `.max` + textures (no importer), and `textures.rar` was textures only — all removed.
-`low_poly_mobile_phone.glb` (10 meshes, 1.9 k tris, static) is kept in `models/mobile/`.
-Its screen axis renders incorrectly when laid flat, so the staged phone uses the procedural
-`makePhone()` again; the source is retained for a future corrected slot. The first-person phone
-also stays procedural so its interactive screen/flashlight keep working.
+The phone GLB was removed (its screen axis could not be laid flat reliably). Phones are procedural.
 
 Elsewhere: removed duplicate/unused sources (.3ds/.c4d/.fbx alternates, previews, laptop
 DXF, motorcycle textures). Kept converter sources in `models/converted/`, files referenced

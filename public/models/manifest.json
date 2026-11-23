@@ -579,29 +579,6 @@
    "kb": 1004,
    "note": "Rigged human (163 bones) with idle and walk clips, from test/Adam.fbx"
   },
-  "phone": {
-   "file": "mobile/low_poly_mobile_phone.glb",
-   "enabled": false,
-   "variants": {
-    "low": {
-     "file": "mobile/low_poly_mobile_phone.glb"
-    },
-    "med": {
-     "file": "mobile/low_poly_mobile_phone.glb"
-    },
-    "high": {
-     "file": "mobile/low_poly_mobile_phone.glb"
-    }
-   },
-   "size": [
-    0.108,
-    0.158,
-    0.028
-   ],
-   "tris": 1868,
-   "kb": 85,
-   "note": "Low-poly phone for the staged table prop; first-person phone stays procedural for the working screen"
-  },
   "mixamoHuman": {
    "file": "mixamoHuman.glb",
    "enabled": true,
@@ -652,6 +629,34 @@
    ],
    "tris": 317,
    "kb": 9
+  },
+  "bikeSuzuki": {
+   "file": "low/bikeSuzuki.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "low/bikeSuzuki.glb",
+     "tris": 836,
+     "kb": 20.6
+    },
+    "med": {
+     "file": "med/bikeSuzuki.glb",
+     "tris": 1743,
+     "kb": 35.7
+    },
+    "high": {
+     "file": "high/bikeSuzuki.glb",
+     "tris": 2387,
+     "kb": 46.9
+    }
+   },
+   "size": [
+    0.59,
+    0.81,
+    2.1
+   ],
+   "tris": 2387,
+   "kb": 46.9
   }
  }
 }
