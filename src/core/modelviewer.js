@@ -2,7 +2,7 @@
 // be eyeballed from the main menu. No feature flag; remove this screen on request.
 import * as THREE from 'three'
 import { assets } from '../world/assets.js'
-import { motorbike } from '../world/build.js'
+import { motorbike, humanModel } from '../world/build.js'
 
 const TIERS = ['low', 'med', 'high']
 const LABELS = {
@@ -75,6 +75,7 @@ export const modelViewer = {
     const e = this.entries[this.index]
     let root = null
     if (e.id === '_proc_bike') root = motorbike('#1c1e22', true)
+    else if (e.id === 'humanRigged' || e.id === 'mixamoHuman') root = humanModel('idle')?.root
     else if (e.animated) { const a = assets.makeAnimated(e.id); root = a && a.root }
     else root = assets.make(e.id, { tier: TIERS[this.tier] })
 

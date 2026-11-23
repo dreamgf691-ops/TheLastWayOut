@@ -34,62 +34,6 @@
    "tris": 23789,
    "kb": 710
   },
-  "car": {
-   "file": "low/car.glb",
-   "enabled": true,
-   "variants": {
-    "low": {
-     "file": "low/car.glb",
-     "tris": 4060,
-     "kb": 126.5
-    },
-    "med": {
-     "file": "med/car.glb",
-     "tris": 6780,
-     "kb": 204.5
-    },
-    "high": {
-     "file": "high/car.glb",
-     "tris": 11786,
-     "kb": 395.9
-    }
-   },
-   "size": [
-    1.95,
-    1.22,
-    4.2
-   ],
-   "tris": 11786,
-   "kb": 395.9
-  },
-  "truck": {
-   "file": "low/truck.glb",
-   "enabled": true,
-   "variants": {
-    "low": {
-     "file": "low/truck.glb",
-     "tris": 3010,
-     "kb": 58.1
-    },
-    "med": {
-     "file": "med/truck.glb",
-     "tris": 4681,
-     "kb": 116.6
-    },
-    "high": {
-     "file": "high/truck.glb",
-     "tris": 7482,
-     "kb": 237.9
-    }
-   },
-   "size": [
-    1.75,
-    2.21,
-    8
-   ],
-   "tris": 7482,
-   "kb": 237.9
-  },
   "sofa": {
    "file": "low/sofa.glb",
    "enabled": true,
@@ -145,62 +89,6 @@
    ],
    "tris": 2918,
    "kb": 53.2
-  },
-  "helmet": {
-   "file": "low/helmet.glb",
-   "enabled": true,
-   "variants": {
-    "low": {
-     "file": "low/helmet.glb",
-     "tris": 18395,
-     "kb": 246.1
-    },
-    "med": {
-     "file": "med/helmet.glb",
-     "tris": 31389,
-     "kb": 432.2
-    },
-    "high": {
-     "file": "high/helmet.glb",
-     "tris": 50731,
-     "kb": 771.4
-    }
-   },
-   "size": [
-    0.26,
-    0.3,
-    0.32
-   ],
-   "tris": 50731,
-   "kb": 771.4
-  },
-  "lighter": {
-   "file": "low/lighter.glb",
-   "enabled": true,
-   "variants": {
-    "low": {
-     "file": "low/lighter.glb",
-     "tris": 10426,
-     "kb": 166.2
-    },
-    "med": {
-     "file": "med/lighter.glb",
-     "tris": 17931,
-     "kb": 217.7
-    },
-    "high": {
-     "file": "high/lighter.glb",
-     "tris": 29882,
-     "kb": 417.6
-    }
-   },
-   "size": [
-    0.03,
-    0.09,
-    0.01
-   ],
-   "tris": 29882,
-   "kb": 417.6
   },
   "tyre": {
    "file": "low/tyre.glb",
@@ -398,62 +286,6 @@
    "tris": 12,
    "kb": 1.8
   },
-  "carAlt": {
-   "file": "low/carAlt.glb",
-   "enabled": true,
-   "variants": {
-    "low": {
-     "file": "low/carAlt.glb",
-     "tris": 20620,
-     "kb": 235.2
-    },
-    "med": {
-     "file": "med/carAlt.glb",
-     "tris": 35873,
-     "kb": 479.1
-    },
-    "high": {
-     "file": "high/carAlt.glb",
-     "tris": 59910,
-     "kb": 866.8
-    }
-   },
-   "size": [
-    1.94,
-    1.4,
-    4.2
-   ],
-   "tris": 59910,
-   "kb": 866.8
-  },
-  "carUnpainted": {
-   "file": "low/carUnpainted.glb",
-   "enabled": true,
-   "variants": {
-    "low": {
-     "file": "low/carUnpainted.glb",
-     "tris": 4061,
-     "kb": 123.8
-    },
-    "med": {
-     "file": "med/carUnpainted.glb",
-     "tris": 6777,
-     "kb": 204.4
-    },
-    "high": {
-     "file": "high/carUnpainted.glb",
-     "tris": 11786,
-     "kb": 395.2
-    }
-   },
-   "size": [
-    1.95,
-    1.22,
-    4.2
-   ],
-   "tris": 11786,
-   "kb": 395.2
-  },
   "bikeSimple": {
    "file": "low/bikeSimple.glb",
    "enabled": true,
@@ -481,52 +313,6 @@
    ],
    "tris": 8449,
    "kb": 293.4
-  },
-  "bikeRigged": {
-   "file": "bikeRigged.glb",
-   "enabled": false,
-   "variants": {
-    "low": {
-     "file": "bikeRigged.glb"
-    },
-    "med": {
-     "file": "bikeRigged.glb"
-    },
-    "high": {
-     "file": "bikeRigged.glb"
-    }
-   },
-   "size": [
-    0.7,
-    1.1,
-    1.9
-   ],
-   "note": "Rigged Tripo bike: Body/Steer/FrontWheel/RearWheel/Stand/Key bones + HeadlightGlow mesh",
-   "tris": 15066,
-   "kb": 1400
-  },
-  "helmetRigged": {
-   "file": "helmetRigged.glb",
-   "enabled": false,
-   "variants": {
-    "low": {
-     "file": "helmetRigged.glb"
-    },
-    "med": {
-     "file": "helmetRigged.glb"
-    },
-    "high": {
-     "file": "helmetRigged.glb"
-    }
-   },
-   "size": [
-    0.26,
-    0.3,
-    0.32
-   ],
-   "tris": 5274,
-   "kb": 200,
-   "note": "Rigged Arai helmet: Shell + Visor bones; game sets Visor.rotation.x"
   },
   "humanRigged": {
    "file": "humanRigged.glb",
@@ -601,34 +387,6 @@
    ],
    "tris": 652,
    "kb": 22.6
-  },
-  "bikeSuzuki": {
-   "file": "low/bikeSuzuki.glb",
-   "enabled": true,
-   "variants": {
-    "low": {
-     "file": "low/bikeSuzuki.glb",
-     "tris": 20859,
-     "kb": 356.1
-    },
-    "med": {
-     "file": "med/bikeSuzuki.glb",
-     "tris": 35737,
-     "kb": 624.4
-    },
-    "high": {
-     "file": "high/bikeSuzuki.glb",
-     "tris": 59827,
-     "kb": 1049.5
-    }
-   },
-   "size": [
-    0.59,
-    0.81,
-    2.1
-   ],
-   "tris": 59827,
-   "kb": 1049.5
   }
  }
 }

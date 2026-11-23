@@ -177,3 +177,10 @@ The cannon-es solver uses tighter tolerance, stiffer contacts and 60 Hz substeps
 
 High-tier total across static slots: ~352k tris (low ~124k). Base game quality was not
 reduced — earlier low budgets were raised to preserve the downloaded model detail.
+
+## Removal pass (latest)
+Removed outright: car, truck, helmet, lighter, carAlt, carUnpainted, bikeSuzuki,
+bikeRigged and helmetRigged (no usable textures / broken skin / not requested).
+Active slots: bike, sofa, table, tyre, mug, cow, dog, key, tv, street, bikeSimple,
+humanRigged, mixamoHuman, fence. The rideable bike is now a cleaner procedural
+model with a restrained black/orange palette and a working group rig.

@@ -60,51 +60,6 @@
       ]
     ]
   },
-  "car": {
-    "file": "car/car.obj",
-    "drop": [
-      "^Plane$"
-    ],
-    "length": 4.2,
-    "tris": 11786,
-    "minPart": 20,
-    "roles": [
-      [
-        "^Cube\\.1_2$",
-        "paint"
-      ]
-    ],
-    "defaultRole": "dark"
-  },
-  "truck": {
-    "file": "truck/truck.obj",
-    "front": "Truck_head",
-    "rear": "Truck_body",
-    "length": 8.0,
-    "tris": 34904,
-    "minPart": 16,
-    "caps": [
-      [
-        "^wheels_Circle$",
-        520
-      ],
-      [
-        "^wheel_Circle",
-        120
-      ]
-    ],
-    "roles": [
-      [
-        "Truck_head|Truck_body|Truck_door",
-        "paint"
-      ],
-      [
-        "wheel",
-        "dark"
-      ]
-    ],
-    "defaultRole": "dark"
-  },
   "sofa": {
     "file": "sofa/sofa.obj",
     "width": 1.9,
@@ -128,56 +83,6 @@
     "minPart": 12,
     "roles": [],
     "defaultRole": "wood"
-  },
-  "helmet": {
-    "file": "converted/helmet/helmet.obj",
-    "height": 0.3,
-    "tris": 60000,
-    "minPart": 16,
-    "caps": [
-      [
-        "msh_visorBumps",
-        180
-      ]
-    ],
-    "roles": [
-      [
-        "msh_visor$|msh_visorBumps",
-        "glass"
-      ],
-      [
-        "msh_visorEars|msh_visorRubber|msh_visorBolts|msh_visorThingie",
-        "dark"
-      ],
-      [
-        "msh_wing|msh_mouthPiece|msh_vent",
-        "paint"
-      ]
-    ],
-    "defaultRole": "paint",
-    "note": "Arai RX7GP; shell is recoloured at runtime, visor meshes are grouped into a pivot by build.js"
-  },
-  "lighter": {
-    "file": "converted/lighter/lighter.obj",
-    "height": 0.085,
-    "tris": 30000,
-    "minPart": 12,
-    "roles": [
-      [
-        "pulsante",
-        "red"
-      ],
-      [
-        "ruota|lamiera|striscia",
-        "chrome"
-      ],
-      [
-        "corpo|fondo",
-        "paint"
-      ]
-    ],
-    "defaultRole": "dark",
-    "note": "BIC lighter; body recoloured at runtime, red strike button stays red"
   },
   "tyre": {
     "file": "converted/tyre/tyre.obj",
@@ -235,26 +140,6 @@
     "defaultRole": "road",
     "note": "bitumen strip from the street kit"
   },
-  "carAlt": {
-    "file": "converted/carAlt/carAlt.obj",
-    "rotY": -1.5707963267948966,
-    "length": 4.2,
-    "tris": 60000,
-    "minPart": 20,
-    "defaultRole": "paint",
-    "note": "second car body for traffic variety"
-  },
-  "carUnpainted": {
-    "file": "car/carUnpainted.obj",
-    "drop": [
-      "^Plane$"
-    ],
-    "length": 4.2,
-    "tris": 11786,
-    "minPart": 20,
-    "defaultRole": "paint",
-    "note": "unpainted car body for traffic variety"
-  },
   "bikeSimple": {
     "file": "bike/bikeCommuter.obj",
     "drop": [
@@ -303,19 +188,5 @@
     "minPart": 12,
     "defaultRole": "wood",
     "note": "wooden fence for the camp parking bay"
-  },
-  "bikeSuzuki": {
-    "file": "converted/bikeSuzuki/bikeSuzuki.obj",
-    "length": 2.1,
-    "tris": 60000,
-    "minPart": 18,
-    "roles": [
-      [
-        "^Circle",
-        "dark"
-      ]
-    ],
-    "defaultRole": "paint",
-    "note": "Suzuki GSX-750 sports bike, parked/traffic variant; static (its armature is unbound)"
   }
 }
