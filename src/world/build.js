@@ -359,15 +359,13 @@ const wood = () => S({ map: tex.wood('#6b4a30') })
 // Rounded, slightly squashed cushions turn a flat sofa into something you can
 // see someone sitting on. Shared with the imported GLB sofa.
 function addSofaCushions(g) {
-  const seat = S({ color: '#a35148', roughness: 0.95 })
-  const back = S({ color: '#84392f', roughness: 0.95 })
-  const piping = S({ color: '#d8b49b', roughness: 0.9 })
-  for (const x of [-0.6, 0, 0.6]) {
-    sph(g, 0.26, seat, x, 0.56, 0.03, 1.02, 0.16, 1.2)
-    sph(g, 0.25, back, x, 0.77, -0.16, 1.0, 0.55, 0.34)
+  const seat = S({ color: '#8a4038', roughness: 0.95 })
+  const back = S({ color: '#73332c', roughness: 0.95 })
+  for (const x of [-0.58, 0, 0.58]) {
+    bx(g, 0.55, 0.09, 0.6, seat, x, 0.48, 0.05)      // flat rectangular seat pad
+    bx(g, 0.55, 0.32, 0.12, back, x, 0.56, -0.28)   // upright back cushion
   }
-  bx(g, 1.86, 0.018, 0.018, piping, 0, 0.6, 0.46)
-  for (const s of [-1, 1]) sph(g, 0.16, back, s * 0.73, 0.7, -0.1, 0.45, 0.9, 1.1) // arm rests
+  for (const s of [-1, 1]) bx(g, 0.16, 0.32, 0.68, back, s * 0.79, 0.46, 0.02) // arm rests
 }
 function sofaProcedural() { const g = new THREE.Group(), m = S({ map: tex.cloth('#7a2e2a', '#a8544c', 'stripe') }); bx(g, 1.9, 0.4, 0.85, m, 0, 0.15, 0); bx(g, 1.9, 0.5, 0.2, m, 0, 0.5, -0.33); bx(g, 0.2, 0.3, 0.85, m, -0.95, 0.5, 0); bx(g, 0.2, 0.3, 0.85, m, 0.95, 0.5, 0); addSofaCushions(g); return g }
 function tableProcedural(w = 1.4, d = 0.8, h = 0.75) { const g = new THREE.Group(), m = wood(); g.userData.table = { w, d, h }; bx(g, w, 0.06, d, m, 0, h - 0.06, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(g, 0.06, h - 0.06, 0.06, m, sx * (w / 2 - 0.06), 0, sz * (d / 2 - 0.06)); return g }

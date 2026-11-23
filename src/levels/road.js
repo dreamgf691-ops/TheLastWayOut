@@ -2,7 +2,7 @@
 // Along the road: town traffic, a stuck truck, a petrol pump, a puncture shop, a roadside temple, the dhaba, the forest-edge board.
 import * as THREE from 'three'
 import { withPBR } from '../world/pbr.js'
-import { Level, pole, wires, teaStall, signboard, buildHouse, truck, table, charpai, stool, fan, bush, bx, cyl, sph, motorbike, cow, dogModel, tyreModel, streetModel } from '../world/build.js'
+import { Level, pole, wires, teaStall, signboard, buildHouse, truck, table, charpai, stool, fan, bush, bx, cyl, sph, motorbike, cow, dogModel, tyreModel, streetModel, suzukiModel } from '../world/build.js'
 import { scatterForest, makePalm } from '../world/nature.js'
 import { makeTraffic } from '../world/traffic.js'
 import { placePits } from '../core/roam.js'
@@ -263,7 +263,7 @@ export function build(G, opts = {}) {
       // and even over the carriageway edge.
       put(blk, d, sgn * (hwAt(d) + 1.4 + 6.8))
       const bb = new THREE.Box3().setFromObject(blk); L.walk.box(bb.min.x, bb.min.z, bb.max.x, bb.max.z)
-      if (R.next() < 0.55) { const bk = motorbike(['#a31d1d', '#1d3f7a', '#2a2a2e'][i % 3]); const q = side(d + R.range(-2, 2), sgn * (hwAt(d) + 1.0)); bk.position.set(q.x, 0, q.z); bk.rotation.y = q.yaw + sgn * Math.PI / 2; L.add(bk); L.walk.circle(q.x, q.z, 0.6) }
+      if (R.next() < 0.55) { const bk = suzukiModel(); const q = side(d + R.range(-2, 2), sgn * (hwAt(d) + 1.0)); bk.position.set(q.x, 0, q.z); bk.rotation.y = q.yaw + sgn * Math.PI / 2; L.add(bk); L.walk.circle(q.x, q.z, 0.6) }
     }
   }
 

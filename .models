@@ -20,7 +20,8 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
 | bike | `bike/bikeSports.blend` -> `converted/bike/bike.obj` | 3D | static | PARKED / prop / traffic bikes only |
 | bikeRigged | `bike/bikeRigged.glb` (from bikeTripo.glb) | 3D | **rigged** (6 bones) | PLAYER'S rideable scooter only |
 | bikeSimple | `bike/bikeCommuter.obj` | 3D | static | every other parked crew bike at camp |
-| bikeSuzuki | `bike/suzukiGsx750.blend` -> `converted/bikeSuzuki/bikeSuzuki.obj` | 3D | static | red sports bike at the camp + parked variants |
+| bikeSuzuki | `bike/suzukiGsx750.blend` -> `converted/bikeSuzuki/bikeSuzuki.obj` | 3D | static | red sports bike: home yard, roadside, camp (parked) |
+| bikeRigged | `bike/bikeRigged.glb` | 3D | rigged (6 bones) | playable bike only (wheel spin/steer/stand/key) |
 | helmetRigged | `helmet/helmetRigged.glb` | 3D | rigged (Shell/Visor) | DISABLED - broken skin; static helmet used instead |
 | humanRigged | `human/humanRigged.glb` | 3D | **rigged** (163 bones) + idle/walk clips | ambient guests at the camp chai stall and the home yard |
 | mixamoHuman | `human/mixamoHuman.glb` | 3D | **rigged** (65 bones) + **15 clips** | animated camp guests (talk/dance), idle/walk/run/etc |

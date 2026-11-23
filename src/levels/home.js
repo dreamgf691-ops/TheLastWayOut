@@ -1,7 +1,7 @@
 // Home + street. opts.night: Ending A homecoming (family is up, tiffin on the table)
 import * as THREE from 'three'
 import { withPBR } from '../world/pbr.js'
-import { Level, buildHouse, sofa, sofaAlt, table, chair, stool, charpai, tvSet, shelf, rack as bookRack, cupboard, laptop, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph, humanModel } from '../world/build.js'
+import { Level, buildHouse, sofa, sofaAlt, table, chair, stool, charpai, tvSet, shelf, rack as bookRack, cupboard, laptop, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph, humanModel, suzukiModel } from '../world/build.js'
 import { makeTiffin, makeSteelGlass } from '../world/people.js'
 import { makePhone } from '../world/props.js'
 import { tex } from '../world/textures.js'
@@ -270,7 +270,7 @@ export function populateHome(G, L, night, o = {}) {
   if (!night) {
     // Chacha works on his bike on the covered veranda — inside the compound,
     // not out on the tarmac by the gate (the old z=7.6 spot was the road edge).
-    const bk = motorbike('#a31d1d'); bk.position.set(3.4, 0, -7); bk.rotation.y = Math.PI / 2; L.add(bk)
+    const bk = suzukiModel(); bk.position.set(3.4, 0, -7); bk.rotation.y = Math.PI / 2; L.add(bk)
     // Tight circles: the shed pocket is narrow, fat colliders here made the
     // parked bike almost impossible to ride out of.
     L.walk.circle(2.8, -7, 0.34); L.walk.circle(4.0, -7, 0.34)
