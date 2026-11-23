@@ -578,6 +578,29 @@
    "tris": 19231,
    "kb": 1004,
    "note": "Rigged human (163 bones) with idle and walk clips, from test/Adam.fbx"
+  },
+  "phone": {
+   "file": "mobile/low_poly_mobile_phone.glb",
+   "enabled": true,
+   "variants": {
+    "low": {
+     "file": "mobile/low_poly_mobile_phone.glb"
+    },
+    "med": {
+     "file": "mobile/low_poly_mobile_phone.glb"
+    },
+    "high": {
+     "file": "mobile/low_poly_mobile_phone.glb"
+    }
+   },
+   "size": [
+    0.108,
+    0.158,
+    0.028
+   ],
+   "tris": 1868,
+   "kb": 85,
+   "note": "Low-poly phone for the staged table prop; first-person phone stays procedural for the working screen"
   }
  }
 }

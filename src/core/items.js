@@ -6,6 +6,7 @@ import { ui } from './ui.js'
 import { audio } from './audio.js'
 import { phone } from './phone.js'
 import { makeKeyMesh } from '../world/viewmodel.js'
+import { makePhone } from '../world/props.js'
 
 export const items = {
   tables: [], racks: [], placed: null,
@@ -102,11 +103,8 @@ export const items = {
   },
   _mesh(G, kind, t, i) {
     let m
-    if (kind === 'phone') {
-      m = new THREE.Group()
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.009, 0.158), new THREE.MeshStandardMaterial({ color: '#15181c', metalness: 0.4, roughness: 0.4 })); m.add(b)
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(0.068, 0.148), new THREE.MeshBasicMaterial({ color: '#2a3a52' })); s.rotation.x = -Math.PI / 2; s.position.y = 0.0051; m.add(s)
-    } else { m = makeKeyMesh(); m.scale.setScalar(1.6); m.rotation.x = 0 }
+    m = kind === 'phone' ? makePhone() : makeKeyMesh()
+    if (kind !== 'phone') { m.scale.setScalar(1.6); m.rotation.x = 0 }
     m.position.set(t.x + (kind === 'phone' ? -0.12 : 0.12) * (i || 1), t.y + (kind === 'phone' ? 0.006 : 0.004), t.z + 0.04)
     m.rotation.y = kind === 'phone' ? 0.5 : -0.9
     G.level.group.add(m); return m

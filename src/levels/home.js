@@ -1,7 +1,7 @@
 // Home + street. opts.night: Ending A homecoming (family is up, tiffin on the table)
 import * as THREE from 'three'
 import { withPBR } from '../world/pbr.js'
-import { Level, buildHouse, sofa, sofaAlt, table, chair, stool, charpai, tvSet, shelf, rack as bookRack, cupboard, laptop, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph } from '../world/build.js'
+import { Level, buildHouse, sofa, sofaAlt, table, chair, stool, charpai, tvSet, shelf, rack as bookRack, cupboard, laptop, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph, humanModel } from '../world/build.js'
 import { makeTiffin, makeSteelGlass } from '../world/people.js'
 import { makePhone } from '../world/props.js'
 import { tex } from '../world/textures.js'
@@ -217,6 +217,9 @@ export function populateHome(G, L, night, o = {}) {
   // yard
   const ch = charpai(); ch.position.set(-4.5, 0, -7.5); ch.rotation.y = 0.2; L.add(ch)
   const tul = bush(0.6); tul.position.set(4.6, 0, -8.5); L.add(tul)
+  // Imported rigged human (idle clip) standing in the yard; procedural NPCs remain.
+  const guest = humanModel('idle')
+  if (guest) { guest.root.position.set(6.2, 0, -6.5); guest.root.rotation.y = 1.1; L.add(guest.root) }
   cyl(L.group, 0.28, 0.22, 0.4, withPBR(new THREE.MeshStandardMaterial({ map: tex.mudwall() })), 4.6, 0, -8.5, 10)
   const mt2 = matka(); mt2.position.set(-5.5, 0, -8); L.add(mt2)
   // gate wall

@@ -21,7 +21,8 @@ Rig = static (no bones), baked (had bones, pose baked), or rigged (live bones dr
 | bikeRigged | `bike/bikeRigged.glb` (from bikeTripo.glb) | 3D | **rigged** (6 bones) | PLAYER'S rideable scooter only |
 | bikeSimple | `bike/bikeCommuter.obj` | 3D | static | every other parked crew bike at camp |
 | helmetRigged | `helmet/helmetRigged.glb` | 3D | **rigged** (Shell/Visor) | visor lifts/drops via the Visor bone |
-| humanRigged | `human/humanRigged.glb` | 3D | **rigged** (163 bones) + idle/walk clips | ambient guest at the camp chai stall |
+| humanRigged | `human/humanRigged.glb` | 3D | **rigged** (163 bones) + idle/walk clips | ambient guests at the camp chai stall and the home yard |
+| phone | `mobile/low_poly_mobile_phone.glb` | 3D | static | staged phone on tables (bed/home) |
 | car | `car/car.obj` | 3D | static | sedan traffic |
 | carAlt | `car/carAlt.blend` -> `converted/carAlt/carAlt.obj` | 3D | static | SUV traffic variant |
 | carUnpainted | `car/carUnpainted.obj` | 3D | static | hatch traffic variant |
@@ -95,8 +96,8 @@ From `test/`: `Adam.fbx` was usable (163 bones, 37 k tris, 1.7 m) → converted 
 was static, `cg1.obj` was 185 k tris static, `cg1.fbx` was empty, `Human.zip` only held a
 3ds Max `.max` + textures (no importer), and `textures.rar` was textures only — all removed.
 `low_poly_mobile_phone.glb` (10 meshes, 1.9 k tris, static) is kept in `models/mobile/`
-(and a duplicate in `test/`) — it can become a phone-prop slot on request; the first-person
-phone currently uses a procedural body so its screen/flashlight still work.
+(and a duplicate in `test/`). It is now the `phone` slot used for the phone lying on tables;
+the first-person phone stays procedural so its interactive screen/flashlight keep working.
 
 Elsewhere: removed duplicate/unused sources (.3ds/.c4d/.fbx alternates, previews, laptop
 DXF, motorcycle textures). Kept converter sources in `models/converted/`, files referenced

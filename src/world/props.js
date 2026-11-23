@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { tex } from './textures.js'
 import { lighter } from './build.js'
+import { assets } from './assets.js'
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.06, envMapIntensity: 0.8, ...o })
 const STEEL = M('#9aa2a3', { metalness: 0.78, roughness: 0.32, envMapIntensity: 1.4 })
@@ -171,6 +172,13 @@ export function makeCamera() {
 }
 
 export function makePhone() {
+  // Imported low-poly phone when available; the procedural one below is the fallback.
+  const m = assets.make('phone')
+  if (m) {
+    m.rotation.x = -Math.PI / 2          // lay the upright GLB flat on the table
+    m.scale.setScalar(0.158 / 0.46)      // match the procedural phone's length
+    return m
+  }
   const g = new THREE.Group()
   add(g, new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.01, 0.158), M('#15181c', { metalness: 0.4, roughness: 0.4 })))
   const s = add(g, new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.147), M('#2a3a52', { emissive: '#101d2e', emissiveIntensity: 0.6 })), 0, 0.0056, 0)
