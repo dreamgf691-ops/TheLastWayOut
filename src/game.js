@@ -83,6 +83,14 @@ G.init = function (canvas) {
   G.loadingModel = motorbike('#a31d1d', false)
   G.loadingModel.scale.setScalar(1.5); G.loadingModel.position.set(0, 0, 0)
   G.loadingScene.add(G.loadingModel)
+  G.refreshLoadingModel = function () {
+    if (!G.loadingScene) return
+    if (G.loadingModel) G.loadingScene.remove(G.loadingModel)
+    G.loadingModel = motorbike('#a31d1d', false) // imported bike once assets are ready
+    G.loadingModel.scale.setScalar(1.5); G.loadingModel.position.set(0, 0, 0)
+    G.loadingScene.add(G.loadingModel)
+  }
+  assets.preload().then(() => { if (G.refreshLoadingModel) G.refreshLoadingModel() })
   G.loadingScene.add(new THREE.AmbientLight('#9aa6b4', 1.7))
   const lk = new THREE.DirectionalLight('#ffd7a0', 3.1); lk.position.set(3, 6, 5); G.loadingScene.add(lk)
   const lr = new THREE.PointLight('#d9a441', 26, 12); lr.position.set(-3, 1.5, 3); G.loadingScene.add(lr)
@@ -297,6 +305,7 @@ G.loadLevel = async function (name, opts = {}) {
     G.setLoadProgress(0.04, 'raasta tayyar ho raha hai · preparing the road')
     await nextFrame()
     await preloadPBR(); await assets.preload()
+    if (G.refreshLoadingModel) G.refreshLoadingModel()
     // Hand/key and third-person helmet were built before preload; refresh them now.
     vm.rebuildModels(); body.rebuildHelmet()
     G.setLoadProgress(0.32, 'textures · loading surfaces')

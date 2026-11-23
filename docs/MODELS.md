@@ -48,8 +48,8 @@ needs an extra conversion step because Blender 4.2 here has no DXF importer. All
 ## Graphics tiers — low poly at Low, detail at High
 
 `convert.mjs` writes **`public/models/<tier>/<slot>.glb`** for `low`, `med`, `high`. Budgets come from
-`slots.json` → `_lod` (0.24 / 0.52 / 0.9 of each slot's `tris`). Measured totals across all eighteen slots:
-**8,760 tris (Low) / 13,898 (Med) / 21,469 (High)**. Per slot:
+`slots.json` → `_lod` (0.35 / 0.75 / 1.0 of each slot's `tris`). Measured totals across the static slots:
+**10,656 tris (Low) / 18,612 (Med) / 23,945 (High)**. Per slot:
 
 | Slot | Low | Med | High |
 |---|---:|---:|---:|

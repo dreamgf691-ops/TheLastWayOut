@@ -655,6 +655,7 @@ export function ridingHelmet(color = '#c02020') {
       const bb = new THREE.Box3().setFromObject(inner)
       const k = 0.30 / (bb.getSize(new THREE.Vector3()).y || 1) // match the static helmet footprint
       inner.scale.setScalar(k)
+      inner.position.y = -bb.min.y * k // put the bottom of the mesh at y=0
       g.add(inner)
       g.userData.visor = a.bones.Visor || null // callers only set .rotation.x
       g.userData.shield = null
@@ -849,6 +850,7 @@ export function motorbike(color = '#a31d1d', riding = false) {
     if (a) {
       // Source GLB is long on X; the game's bikes face +Z.
       a.root.rotation.y = -Math.PI / 2
+      a.root.position.y = 0.55 // source is Y-centred (-0.55..0.55); wheels rest on the ground
       a.root.userData.lean = a.root; a.root.userData.headMesh = null
       a.root.userData.bones = a.bones; a.root.userData.parts = a.parts
       return a.root

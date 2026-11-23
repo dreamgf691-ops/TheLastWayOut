@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { tex } from './textures.js'
 import { lighter } from './build.js'
+import { assets } from './assets.js'
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.06, envMapIntensity: 0.8, ...o })
 const STEEL = M('#9aa2a3', { metalness: 0.78, roughness: 0.32, envMapIntensity: 1.4 })
@@ -171,9 +172,19 @@ export function makeCamera() {
 }
 
 export function makePhone() {
-  // The imported phone GLB renders with the wrong screen axis, so the staged
-  // phone uses the reliable procedural model. The source stays in models/mobile/
-  // for a future corrected slot.
+  // Imported low-poly phone: its face normal is (0, .71, .71), so a -45 deg X
+  // tilt lays the screen upward. An outer group keeps the caller's position.
+  const model = assets.make('phone')
+  if (model) {
+    const outer = new THREE.Group(), inner = model
+    inner.rotation.x = -Math.PI / 4
+    inner.scale.setScalar(0.158 / 0.55)
+    inner.updateMatrixWorld(true)
+    const bb = new THREE.Box3().setFromObject(inner)
+    inner.position.y -= bb.min.y
+    outer.add(inner)
+    return outer
+  }
   const g = new THREE.Group()
   add(g, new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.01, 0.158), M('#15181c', { metalness: 0.4, roughness: 0.4 })))
   const s = add(g, new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.147), M('#2a3a52', { emissive: '#101d2e', emissiveIntensity: 0.6 })), 0, 0.0056, 0)
