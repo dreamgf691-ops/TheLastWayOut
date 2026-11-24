@@ -6,6 +6,7 @@ import { bx, cyl, sph, buildHouse, signboard, motorbike, carModel, truck, carAlt
 
 
 import { buildHuman } from './humanRig.js'
+import { glbHumanFromOptions } from './glbHuman.js'
 
 const mat = (c, o = {}) => withPBR(new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o }))
 const SKIN = ['#8d5b3b', '#a46d49', '#9a6544', '#7a4a30', '#b07c55', '#6f462b', '#c08a63']
@@ -18,7 +19,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)]
 
 // A human with age / build / gender / role / clothing driven entirely by options.
 // age: 'child' | 'teen' | 'adult' | 'elder'  — changes height, head/body ratio, hair and face.
-export const human = (o = {}) => buildHuman(o)
+export const human = (o = {}) => glbHumanFromOptions(o) || buildHuman(o)
 
 // A ghost: translucent, tall, void face, white eyes, tattered cloth, floats.
 export function ghost(o = {}) {

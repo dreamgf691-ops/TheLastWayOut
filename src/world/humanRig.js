@@ -13,9 +13,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { tex } from './textures.js'
 import { OUTFITS } from './people.js'
 import { markShared } from '../core/resources.js'
+import { glbHumanFromOutfit } from './glbHuman.js'
 
-// Adapt an old OUTFITS preset (used by the actor/character-select layers) to the new rig.
+// Every person uses the animated 3D GLB once assets are loaded; the procedural
+// rig below stays only for shader warm-up before preload and if the GLB is absent.
 export function humanFromOutfit(key, over = {}) {
+  const glb = glbHumanFromOutfit(key, over)
+  if (glb) return glb
   const base = OUTFITS[key] || OUTFITS.nishan
   const face = base.face || {}
   const age = base.h < 1.4 ? 'child' : base.age === 2 ? 'elder' : 'adult'

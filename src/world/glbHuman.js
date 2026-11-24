@@ -1,0 +1,142 @@
+// Animated 3D human for every person in the world.
+//
+// Wraps a cloned mixamoHuman GLB in the same small API the old procedural rig
+// exposed (root / head / setPose / update / hold / lookX / lookY / lod ...), so
+// actors, the player body, traffic riders and the character preview can all use
+// the real skinned model without changing their call sites.
+// Falls back to null before the GLB is loaded (callers keep their own fallback).
+import * as THREE from 'three'
+import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { assets } from './assets.js'
+import { OUTFITS } from './people.js'
+import { markShared } from '../core/resources.js'
+import { clamp, damp } from '../core/util.js'
+
+const POSE_CLIP = {
+  stand: 'idle', idle: 'idle', walk: 'walk', run: 'run',
+  talk: 'talk', point: 'angry', rub: 'idle', wrench: 'crouch_walk',
+  photo: 'idle', sit: 'sit_laugh', sit_eat: 'sit_laugh', sit_drink: 'sit_laugh',
+  strike: 'angry', crouch: 'crouch_walk', legpush: 'idle', steer: 'idle',
+  hands_up: 'stand_up', fall: 'fall', trip: 'trip', drink: 'drink',
+  dance: 'dance_silly', dance_silly: 'dance_silly', dance_hiphop: 'dance_hiphop'
+}
+const FEMALE = /daughter|mother|saree|female/i
+
+function template() {
+  const d = assets.state.animated.get('mixamoHuman')
+  return d && d.scene ? d : null
+}
+
+// Gentle outfit tint that keeps the model's painted texture readable.
+function tint(material, outfit, role) {
+  const target = role === 'skin' ? outfit.skin : (Array.isArray(outfit.top) ? outfit.top[0] : outfit.top)
+  if (!target) return material
+  const base = new THREE.Color(target)
+  material.color = material.color ? material.color.lerp(base, role === 'skin' ? 0.32 : 0.42) : base
+  return material
+}
+
+export function glbHumanFromOutfit(key, over = {}) {
+  const base = OUTFITS[key] || OUTFITS.nishan
+  return makeGlbHuman({ ...base, ...over, female: over.female !== undefined ? over.female : !!base.female })
+}
+export function glbHumanFromOptions(o = {}) { return makeGlbHuman(o) }
+
+function makeGlbHuman(o = {}) {
+  const def = template()
+  if (!def) return null
+  const root = skeletonClone(def.scene)
+  root.name = 'glbHuman'
+
+  const bones = {}, meshes = []
+  root.traverse(n => {
+    if (n.isBone) bones[n.name.replace(/^mixamorig:/, '')] = n
+    if (n.isMesh) {
+      meshes.push(n)
+      // SkeletonUtils.clone shares geometry with the template — never dispose it.
+      if (n.geometry) markShared(n.geometry)
+      n.material = n.material.clone()
+      const name = (n.material.name || '').toLowerCase()
+      tint(n.material, o, name.includes('joint') ? 'skin' : 'cloth')
+      n.castShadow = true; n.receiveShadow = true
+    }
+  })
+  const head = bones.Head || bones.Neck || root
+  const neck = bones.Neck || head
+  const hips = bones.Hips || root
+  const rightHand = bones.RightHand || root, leftHand = bones.LeftHand || root
+
+  const mixer = new THREE.AnimationMixer(root)
+  const clips = {}
+  for (const c of def.animations) clips[c.name] = c
+  let action = null, actionName = ''
+
+  const h = clamp(o.h || 1.72, 0.9, 2.6)
+  if (h !== 1.72) root.scale.setScalar(h / 1.72)
+
+  // A tiny hidden mesh keeps the lip-sync hook (a.P.mouthM) truthy without
+  // painting a fake mouth over the textured face.
+  const mouthM = new THREE.Mesh(new THREE.SphereGeometry(0.001, 4, 4), new THREE.MeshBasicMaterial({ visible: false }))
+  mouthM.visible = false; head.add(mouthM)
+
+  const rig = {
+    root, body: root, hips, spine: bones.Spine2 || bones.Spine || root, chest: bones.Spine2 || root,
+    neck, head, arms: { 0: leftHand, 1: rightHand }, legs: {}, fingers: {}, mouthM, mouth: 0,
+    lookX: 0, lookY: 0, crouch: 0, tremble: 0, held: null,
+    pose: 'stand', seatY: 0.3, o: { h }, legL: 0.88, fat: o.build === 'heavy' ? 1.15 : 1,
+    t: 0, speed: 0,
+    lod: { level: 2, core: meshes, hi: [], proxy: [], min: 0, max: 2, forced: 0 },
+    glb: true, female: !!o.female,
+
+    setPose(p, opts = {}) { this.pose = p; if (opts.seatY !== undefined) this.seatY = opts.seatY },
+
+    hold(obj, side = 1, off = [0, -0.3, 0.12], anchor = 'elbow') {
+      if (this.held && this.held.parent) this.held.parent.remove(this.held)
+      this.held = obj
+      if (obj) {
+        const parent = anchor === 'mouth' ? head : (side > 0 ? rightHand : leftHand)
+        parent.add(obj)
+        obj.position.set(off[0], off[1], off[2])
+      }
+    },
+
+    setLOD(level) {
+      level = clamp(level | 0, this.lod.min, this.lod.max)
+      this.lod.level = level
+      // The far proxy is the skinned model itself; freeze motion at distance to
+      // save mixer work but keep the silhouette visible.
+      this._frozen = level === 0
+    },
+
+    update(dt, spd = 0) {
+      this.t += dt
+      this.speed = damp(this.speed, spd || 0, 8, dt)
+      if (!this._frozen) {
+        const fast = Math.abs(this.speed) > 2.4
+        const moving = Math.abs(this.speed) > 0.35
+        let want = moving ? (fast ? 'run' : (this.female && clips['walk_female'] ? 'walk_female' : 'walk'))
+          : (POSE_CLIP[this.pose] || 'idle')
+        // sitting / eating / drinking poses only make sense while stationary
+        if (moving && /sit_|drink/.test(this.pose)) want = 'walk'
+        if (!clips[want]) want = clips.idle ? 'idle' : ''
+        if (want && want !== actionName) {
+          const next = clips[want] ? mixer.clipAction(clips[want]) : null
+          if (next) {
+            next.reset().play()
+            if (action) action.crossFadeTo(next, 0.28, false)
+            action = next; actionName = want
+          }
+        }
+        mixer.update(dt)
+        // Look and tremble are applied AFTER the mixer so a clip cannot erase them.
+        head.rotation.y += this.lookY * 0.55
+        head.rotation.x += this.lookX * 0.4
+        neck.rotation.y += this.lookY * 0.2
+        if (this.tremble > 0) hips.rotation.z += Math.sin(this.t * 17) * this.tremble * 0.02
+        if (this.crouch > 0) hips.position.y -= this.crouch * 0.22
+        this.mouth = Math.max(0, this.mouth * 0.8)
+      }
+    }
+  }
+  return rig
+}
