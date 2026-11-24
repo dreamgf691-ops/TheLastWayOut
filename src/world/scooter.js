@@ -187,15 +187,23 @@ export class Scooter {
     const g = this.G.groups || { GROUND: 1, STATIC: 2, VEHICLE: 4, PROP: 8 }
     _rayFrom.set(prev.x, prev.y + 0.05, prev.z); _rayTo.set(c.position.x, c.position.y + 0.05, c.position.z)
     this._ray.reset()
-    // only solid walls get the hard stop — loose props should be knocked over
-    this.G.world.raycastClosest(_rayFrom, _rayTo, { collisionFilterMask: g.STATIC, skipBackfaces: true }, this._ray)
+    // Solid walls get a hard stop. Loose PROP bodies are soft obstacles: they
+    // still get nudged by the narrowphase, but at speed we brake instead of
+    // tunnelling straight through them.
+    this.G.world.raycastClosest(_rayFrom, _rayTo, { collisionFilterMask: g.STATIC | g.PROP, skipBackfaces: true }, this._ray)
     if (!this._ray.hasHit || !this._ray.body || this._ray.body === c) return
+    const soft = this._ray.body.collisionFilterGroup === g.PROP
     const n = this._ray.hitNormalWorld, p = this._ray.hitPointWorld
-    c.position.set(p.x + n.x * 0.4, c.position.y, p.z + n.z * 0.4)
+    c.position.set(p.x + n.x * (soft ? 0.55 : 0.4), c.position.y, p.z + n.z * (soft ? 0.55 : 0.4))
     const v = c.velocity, vn = v.x * n.x + v.z * n.z
-    if (vn < 0) { v.x -= 1.4 * vn * n.x; v.z -= 1.4 * vn * n.z }
-    v.x *= 0.5; v.z *= 0.5
+    if (vn < 0) { v.x -= (soft ? 0.9 : 1.4) * vn * n.x; v.z -= (soft ? 0.9 : 1.4) * vn * n.z }
+    v.x *= soft ? 0.25 : 0.5; v.z *= soft ? 0.25 : 0.5
     this._impact(Math.abs(vn), p)
+    if (soft && this._ray.body.mass > 0) {
+      // shove the loose prop along the hit direction so it visibly tumbles
+      const push = new CANNON.Vec3(-n.x * Math.abs(vn) * 1.6, 1.2, -n.z * Math.abs(vn) * 1.6)
+      this._ray.body.applyImpulse(push, this._ray.body.position)
+    }
   }
   // controls: throttle -1..1, steer -1..1, brake bool, maxSpeed m/s
   drive(dt, throttle, steer, brake, maxSpeed = 42) {

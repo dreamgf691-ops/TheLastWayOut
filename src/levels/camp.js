@@ -5,6 +5,7 @@ import { forestLevel, clearing, nightTick, smoothPts, polyLen } from '../world/c
 import { scatterBamboo, makeSiris, makeLog } from '../world/nature.js'
 import { signboard, bx, cyl, sph, motorbike, bikeSimpleModel, parkedBike, teaStall, stool, humanModel, fenceModel } from '../world/build.js'
 import { tex } from '../world/textures.js'
+import { enrichCamp, heroTree } from '../world/places.js'
 
 
 export function build(G, opts = {}) {
@@ -127,6 +128,11 @@ export function build(G, opts = {}) {
   for (const [key, x, z, yaw] of crew) {
     const a = G.addActor(key); a.place(x, z, yaw); a.sfx = false
   }
+  // richer camp dressing + solid props (fire ring, rack, lanterns, crates)
+  enrichCamp(L, G, { fireX: 0, fireZ: 60 })
+  // a hand-placed banyan near the stream with a real trunk collider
+  heroTree(L, G, -18, 76, 1.15, 'banyan')
+
   // the stream, flowing away from the camp downhill to the bamboo
   const st = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 78), new THREE.MeshStandardMaterial({ color: '#5d8394', roughness: 0.08, metalness: 0.6, transparent: true, opacity: 0.82 })); st.rotation.x = -Math.PI / 2; st.rotation.z = 0.58; st.position.set(-26, 0.03, 80); L.add(st); L.refs.stream = new THREE.Vector3(-22, 0.1, 70)
   // the bamboo grove behind the clearing

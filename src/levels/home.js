@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import { withPBR } from '../world/pbr.js'
 import { Level, buildHouse, sofa, table, chair, stool, charpai, tvSet, shelf, rack as bookRack, cupboard, laptop, matka, chulha, garlandedPhoto, fan, tubeLight, pole, wires, streetLight, autoRickshaw, cow, dogModel, helmetRack, keyHook, motorbike, bush, bed, bx, cyl, sph, humanModel, suzukiModel, parkedBike } from '../world/build.js'
+import { petrolPump, heroTree } from '../world/places.js'
 import { makeTiffin, makeSteelGlass } from '../world/people.js'
 import { makePhone } from '../world/props.js'
 import { tex } from '../world/textures.js'
@@ -308,6 +309,12 @@ export function populateHome(G, L, night, o = {}) {
     const heap = (x, z, s = 1) => { const g = new THREE.Group(), cols = ['#2a2620', '#4a3a2a', '#5a5a52', '#6a4a3a', '#1e2a22']; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16 + R.next() * 0.2, 0), new THREE.MeshStandardMaterial({ color: cols[i % cols.length], roughness: 1 })); m.position.set(R.range(-0.6, 0.6) * s, 0.1 + R.next() * 0.2, R.range(-0.5, 0.5) * s); m.rotation.set(R.next() * 3, R.next() * 3, R.next() * 3); g.add(m) } g.position.set(x, 0, z); L.add(g); L.walk.circle(x, z, 0.75 * s) }
     for (const [x, z] of [[-18, 31], [8, -1.5], [26, 31], [41, -1.5], [58, 31], [78, -1.5], [96, 31], [-26, -1.5], [112, 31]]) heap(x, z, 0.9 + R.next() * 0.5)
     const cart = new THREE.Group(); bx(cart, 1.6, 0.12, 0.9, new THREE.MeshStandardMaterial({ color: '#6a4a2a', roughness: 1 }), 0, 0.6, 0); for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 6, 14), new THREE.MeshStandardMaterial({ color: '#1a1a1a' })); w.position.set(0, 0.34, s * 0.5); w.rotation.y = Math.PI / 2; cart.add(w) } bx(cart, 0.08, 0.5, 0.08, new THREE.MeshStandardMaterial({ color: '#3a2a1a' }), 0.85, 0.6, 0); cart.position.set(31, 0, 31); cart.rotation.y = 0.4; L.add(cart); L.walk.circle(31, 31, 1)
+    // roadside petrol pump with a drive-in lane and real colliders
+    petrolPump(L, G, { x: 86, z: 31, yaw: 0, label: 'FUEL · OPEN 24H' })
+    // a couple of hero trees along the lane with solid trunks
+    heroTree(L, G, 74, 39, 0.9, 'peepal')
+    heroTree(L, G, -12, 39, 1.0, 'banyan')
+
     // a tin-sheet shack, a tea stall, a broken bike
     const shack = new THREE.Group(); bx(shack, 3.2, 2.2, 2.6, new THREE.MeshStandardMaterial({ map: tex.tin(), roughness: 0.8, metalness: 0.4 }), 0, 0, 0); const tilt = bx(shack, 3.6, 0.08, 3.0, new THREE.MeshStandardMaterial({ color: '#5a5a58', roughness: 0.8, metalness: 0.5 }), 0, 2.2, 0); tilt.rotation.z = 0.1; shack.position.set(-34, 0, 32); L.add(shack); L.solid(-35.6, 30.7, -32.4, 33.3, 2.3)
     const stall = teaStall(); stall.position.set(48, 0, 32); stall.rotation.y = Math.PI; L.add(stall); L.walk.circle(48, 32, 1.6)

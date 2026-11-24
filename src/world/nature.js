@@ -107,7 +107,14 @@ export function scatterForest(G, opts) {
       const low = k >= 4 ? 0.14 : 0
       b.lf.push(mtx(x + Math.cos(a) * rad * (1 + low), gy + h * (r.range(0.78, 1.0) - low), z + dz + Math.sin(a) * rad * (1 + low), cr * r.range(0.8, 1.25), cr * r.range(0.8, 1.2), 1, a, r.range(-0.5, 0.2)))
     }
-    if (opts.walk && (opts.allTrees || nearestOnPoly(opts.trails[0].pts, x, z).d < (opts.trails[0].hw + 14))) opts.walk.circle(x, z + dz, tw * 1.05 + 0.1)
+    if (opts.walk && (opts.allTrees || nearestOnPoly(opts.trails[0].pts, x, z).d < (opts.trails[0].hw + 14))) {
+      opts.walk.circle(x, z + dz, tw * 1.05 + 0.1)
+      // Near a trail, big trunks also get a real Cannon body so a fast bike
+      // cannot clip through them (walk circles are 2D walk blockers only).
+      if (opts.level && tw > 0.3 && opts.trails && opts.trails[0] &&
+          nearestOnPoly(opts.trails[0].pts, x, z).d < opts.trails[0].hw + 5)
+        opts.level.solid(x - tw, z + dz - tw, x + tw, z + dz + tw, 3.2)
+    }
   }
   const wrap = opts.wrapZ
   for (const [x, z] of samplePoints(N, 4.2)) {
