@@ -298,9 +298,14 @@ export class Scooter {
     }
     this.wheelSpin += (this.speed / 0.21) * dt
     this.wheelF.userData.inner.rotation.x = this.wheelSpin; this.wheelR.userData.inner.rotation.x = this.wheelSpin
-    // suspension compression visual on front fork (cheap)
+    // Suspension compression on BOTH axles, plus a little brake-dive / squat so
+    // the chassis reacts to throttle and braking instead of feeling welded up.
     const comp = (v.wheelInfos[0].suspensionLength + v.wheelInfos[1].suspensionLength) / 2
+    const compR = (v.wheelInfos[2].suspensionLength + v.wheelInfos[3].suspensionLength) / 2
     this.wheelF.position.y = -0.74 + clamp((0.22 - comp) * 0.5, -0.05, 0.07)
+    this.wheelR.position.y = 0.21 + clamp((0.22 - compR) * 0.42, -0.045, 0.06)
+    const dive = clamp((this.brake ? 0.045 : 0) - Math.max(0, this.throttle) * 0.035, -0.05, 0.05)
+    this.lean_g.rotation.x = damp(this.lean_g.rotation.x || 0, dive, 6, dt)
   }
   dispose() {
     if (this._disposed) return

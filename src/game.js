@@ -783,6 +783,18 @@ G.interact = function (pos, label, o = {}) {
     if (G.auto) queueMicrotask(() => res(true))
   })
 }
+// Crosshair focus: the reticle must stay on the speaker to advance a line.
+// A wide cone was the old interaction rule; dialogue needs a deliberate aim.
+G.crosshairOn = function (pos, cone = 0.86) {
+  if (!pos || !G.player || G.player.mode === 'ride' || !G.camera) return false
+  const p = G.player
+  const aim = _va; G.camera.getWorldDirection(aim); aim.y = 0
+  if (aim.lengthSq() < 1e-8) aim.set(Math.sin(p.yaw), 0, Math.cos(p.yaw)); else aim.normalize()
+  const dx = pos.x - p.pos.x, dz = pos.z - p.pos.z, d = Math.hypot(dx, dz)
+  if (d > 9) return false
+  if (d < 0.4) return true
+  return (dx * aim.x + dz * aim.z) / d >= cone
+}
 G.addInteract = function (it) { G.interacts.push(it); return it }
 G.clearInteracts = function () {
   // Reject promises that were waiting for an E that can never arrive after a
@@ -946,14 +958,26 @@ G.step = function (dt) {
   } else G._noControlT = 0
   if (G._walkthroughT > 0) G._walkthroughT -= dt
   // timers
-  // A skip press ends ONLY the line currently on screen. The old 900 ms "skip window"
-  // also swallowed the lines queued after it, and was armed by the very E press that
-  // started a conversation, so whole Mummy / Chacha exchanges flew past unheard.
-  // Lines younger than 0.3 s are ignored so a held / repeated key cannot chain-skip.
-  const skipPress = input.hit('Space') || input.hit('Enter') || input.hit('KeyE')
+  // A line can only be advanced by HOLDING a key while the crosshair stays on
+  // the speaker. Tapping a key, looking away, or spam-skipping no longer races
+  // through a conversation. This ends only the line currently on screen.
+  const speaker = (G.speaking && G.speaking.pos) || (G.interacts.find(i => i.talk) && G.interacts.find(i => i.talk).pos)
+  const onSpeaker = speaker ? G.crosshairOn(speaker, 0.86) : true // no positioned speaker: hold only
+  const holding = input.down('Space') || input.down('Enter') || input.down('KeyE')
+  G._skipCd = Math.max(0, (G._skipCd || 0) - dt)
+  if (onSpeaker && holding && G.speaking) {
+    G._skipHold = (G._skipHold || 0) + dt
+    ui.hold(Math.min(1, G._skipHold / 0.65))
+  } else {
+    G._skipHold = 0; ui.hold(0)
+  }
+  const skipPress = onSpeaker && G._skipHold >= 0.65 && G._skipCd <= 0
   for (let i = G.timers.length - 1; i >= 0; i--) {
     const t = G.timers[i]; t.t -= dt * (G.timeScale || 1)
-    if (t.skippable) { if (skipPress && t.el > 0.3) t.t = 0; t.el += dt }
+    if (t.skippable) {
+      if (skipPress && t.el > 0.8) { t.t = 0; G._skipCd = 0.9; G._skipHold = 0; ui.hold(0) }
+      t.el += dt
+    }
     if (t.t <= 0) { G.timers.splice(i, 1); t.res() }
   }
   for (let i = G.untils.length - 1; i >= 0; i--) { const u = G.untils[i]; u.el += dt; let ok = false; try { ok = u.fn() } catch (e) { console.error(e) } if (ok || (u.t && u.el >= u.t)) { G.untils.splice(i, 1); u.res(ok) } }
@@ -1206,7 +1230,13 @@ function updateInteract(dt) {
   // Otherwise a stray E re-triggers the nearest NPC's voice in a loop.
   const talking = !!(G.speaking || G.camOverride || G._ambientCam ||
     (typeof document !== 'undefined' && document.getElementById('subs')?.classList.contains('show')))
-  if (talking) { ui.prompt(null, 'Space'); return }
+  if (talking) {
+    const sp = (G.speaking && G.speaking.pos) || (G.interacts.find(i => i.talk) && G.interacts.find(i => i.talk).pos)
+    const on = sp ? G.crosshairOn(sp, 0.86) : true
+    ui.prompt(on ? 'Baat skip · Space dabakar rakho / Hold Space' : 'Crosshair bolne wale par rakho / Look at the speaker', 'Space')
+    if (!on) { G._skipHold = 0; ui.hold(0) }
+    return
+  }
   const p = G.player; let best = null, bd = 1e9, bestTalk = null, btd = 1e9
   if (p.canMove && p.mode !== 'ride') {
     const aim = _va; G.camera.getWorldDirection(aim); aim.y = 0
