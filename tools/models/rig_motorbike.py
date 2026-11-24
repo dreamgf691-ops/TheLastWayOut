@@ -29,8 +29,12 @@ LIFT = 0.278                      # lowest tyre vertex -> ground Z = 0
 FRONT_AXLE = Vector((0.344, 0.0, -0.120 + LIFT))
 REAR_AXLE  = Vector((-0.344, 0.0, -0.096 + LIFT))
 STEER_HEAD = Vector((0.147, 0.0, 0.150 + LIFT))
-KEY_POS    = Vector((0.147, 0.062, 0.168 + LIFT))
-STAND_POS  = Vector((-0.02, -0.085, -0.155 + LIFT))
+# Blender's Y axis becomes glTF -Z on export. Define these in glTF space
+# (x forward, y up, z right) and convert, so the parts land on the correct side.
+def G(x, y, z):
+    return Vector((x, -z, y + LIFT))
+KEY_POS    = G(0.147, 0.168, 0.062)
+STAND_POS  = G(-0.02, -0.155, -0.085)
 WHEEL_R, HALF_W = 0.175, 0.085
 
 # ---------------------------------------------------------------- import ----
@@ -153,7 +157,7 @@ stand = empty('Kickstand', STAND_POS, chassis)
 key = empty('IgnitionKey', KEY_POS - STEER_HEAD, fork)    # parent-local offset
 
 for name, parent, pivot in (
-    ('Chassis', chassis, Vector((0, 0, LIFT))),
+    ('Chassis', chassis, Vector((0, 0, 0))),   # parent is at origin; lift already baked into the mesh
     ('FrontFork', fork, STEER_HEAD),
     ('FrontWheel', fw, FRONT_AXLE),
     ('RearWheel', rw, REAR_AXLE),
@@ -167,11 +171,12 @@ for name, parent, pivot in (
 dark = material('StandMetal', (0.16, 0.18, 0.20), .85, .42)
 bright = material('KeyMetal', (0.78, 0.81, 0.84), .95, .2)
 fob = material('KeyFob', (0.85, 0.68, 0.22), .8, .3)
-prim_cyl('StandBar', .011, .13, (0, -.03, -.065), dark, stand, (0.22, 0, 0))
-prim_cube('StandFoot', (.026, .046, .012), (0, -.055, -.128), dark, stand)
-prim_cyl('KeyBarrel', .017, .014, (0, 0, 0), bright, key, (math.pi / 2, 0, 0))
-prim_cube('KeyBlade', (.007, .005, .062), (0, 0, .036), bright, key)
-prim_cube('KeyFob', (.030, .009, .026), (0, 0, .074), fob, key)
+# Offsets below are authored in glTF space, then converted with G() minus LIFT.
+prim_cyl('StandBar', .011, .13, G(0, -.065, -.03) - Vector((0, 0, LIFT)), dark, stand, (0.22, 0, 0))
+prim_cube('StandFoot', (.026, .046, .012), G(0, -.128, -.055) - Vector((0, 0, LIFT)), dark, stand)
+prim_cyl('KeyBarrel', .017, .014, (0, 0, 0), bright, key)   # cylinder axis -> glTF Z (sideways)
+prim_cube('KeyBlade', (.007, .062, .005), G(0, 0, .036) - Vector((0, 0, LIFT)), bright, key)
+prim_cube('KeyFob', (.030, .026, .009), G(0, 0, .074) - Vector((0, 0, LIFT)), fob, key)
 
 # Keep textures visually identical but shrink them so the game slot stays small.
 for img in bpy.data.images:
