@@ -14,7 +14,38 @@ import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.j
 import { markShared } from '../core/resources.js'
 import { MODEL_TIERS, modelTier } from '../core/quality.js'
 
-const state = { loaded: new Map(), animated: new Map(), mixers: [], manifest: null, promise: null, off: false, errors: [], tier: 'med' }
+const state = { loaded: new Map(), animated: new Map(), animatedTiers: new Map(), clipCache: new Map(), mixers: [], manifest: null, promise: null, off: false, errors: [], tier: 'med' }
+
+// Load one GLB from the manifest (shared by static and animated paths).
+async function fetchGLB(loader, file) {
+  const r = await fetch('./models/' + file)
+  if (!r.ok) throw new Error('HTTP ' + r.status)
+  const buf = await r.arrayBuffer()
+  return new Promise((res, rej) => loader.parse(buf, '', res, rej))
+}
+
+// Human slots keep one clean animation set from the canonical `clips` file and
+// swap only the skinned scene between tiers. Optimised low/med variants have
+// identical bone names but duplicated or missing clips, so clips always come
+// from the canonical file and are bound by name to whichever tier is active.
+async function loadHumanTier(loader, slot, def, tier) {
+  const variants = def.variants || {}
+  const file = variants[tier]?.file || def.file
+  if (!file) return null
+  const gltf = await fetchGLB(loader, file)
+  let clips = []
+  const clipFile = def.clips && def.clips !== file ? def.clips : null
+  if (clipFile) {
+    let cached = state.clipCache.get(clipFile)
+    if (!cached) {
+      cached = (await fetchGLB(loader, clipFile)).animations || []
+      state.clipCache.set(clipFile, cached)
+    }
+    clips = cached
+  }
+  if (!clips.length) clips = gltf.animations || []
+  return { scene: gltf.scene, animations: clips, size: def.size || null }
+}
 const roleMats = new Map(), paintMats = new Map()
 
 // Flat, cheap materials. `paint` is the colour-variant part (body paint, dress, skin ...).
@@ -110,6 +141,9 @@ export const assets = {
         }))
         if (Object.keys(tiers).length) state.loaded.set(slot, { tiers, size: def.size || null })
       }))
+      // Generic people use these; load them up front so nobody spawns as a stand-in.
+      await Promise.all(['cast_Ch12', 'cast_Ch06', 'cast_Ch02', 'cast_Ch22']
+        .map(slot => assets.ensureAnimated(slot)))
     })()
     return state.promise
   },
@@ -117,20 +151,37 @@ export const assets = {
   // Rigged GLBs keep their skeleton + animation clips (skinned models must not
   // go through the static role-mesh path). Instances are SkeletonUtils clones.
   hasAnimated(slot) { return !state.off && state.animated.has(slot) },
-  // Load a large cast GLB only when a character actually spawns.
+  // Load a large cast GLB only when a character actually spawns. The active
+  // graphics tier selects which variant supplies the skinned scene; animation
+  // clips always come from the canonical (`clips`) file so every tier animates.
   async ensureAnimated(slot) {
     if (state.off || state.animated.has(slot)) return state.animated.has(slot)
     const def = state.manifest?.slots?.[slot]
     if (!def || def.enabled === false) return false
-    const file = def.variants?.[state.tier]?.file || def.file
-    if (!file) return false
     try {
-      const r = await fetch('./models/' + file); if (!r.ok) return false
-      const buf = await r.arrayBuffer()
-      const gltf = await new Promise((res, rej) => new GLTFLoader().parse(buf, '', res, rej))
-      state.animated.set(slot, { scene: gltf.scene, animations: gltf.animations || [], size: def.size || null })
+      const loader = new GLTFLoader()
+      const tiers = state.animatedTiers.get(slot) || {}
+      const active = tiers[state.tier] || await loadHumanTier(loader, slot, def, state.tier)
+      if (!active) return false
+      tiers[state.tier] = active
+      state.animatedTiers.set(slot, tiers)
+      state.animated.set(slot, active)
       return true
     } catch (e) { state.errors.push(`${slot}: ${e.message}`); return false }
+  },
+  // Switch every human — including already-spawned rigs — to a new graphics
+  // tier. Reuses cached variants; live rigs rebind in place via the hook set by
+  // glbHuman.js, so their skeleton, mixer, LOD and attached props survive.
+  setAnimatedTier(tier) {
+    if (state.off || !MODEL_TIERS.includes(tier) || tier === state.tier) return false
+    let changed = false
+    for (const [slot, tiers] of state.animatedTiers) {
+      const next = tiers[tier]
+      if (next && next !== state.animated.get(slot)) { state.animated.set(slot, next); changed = true }
+    }
+    state.tier = tier
+    if (changed && typeof this.onAnimatedTierChange === 'function') this.onAnimatedTierChange()
+    return changed
   },
   makeAnimated(slot, o = {}) {
     const def = state.animated.get(slot); if (!def) return null
@@ -151,7 +202,26 @@ export const assets = {
   setTier(tier) {
     const t = MODEL_TIERS.includes(tier) ? tier : 'high'
     if (t === state.tier) return false
-    state.tier = t; return true
+    // setAnimatedTier swaps the active variants, updates state.tier and calls
+    // the live-rig hook (installed by glbHuman.js) in one place.
+    this.setAnimatedTier(t)
+    return true
+  },
+  // Eagerly cache every tier variant for a slot so a later graphics change is
+  // instant and offline (no network on the frame the user switches quality).
+  async preloadHumanTiers(slot) {
+    if (state.off) return
+    const def = state.manifest?.slots?.[slot]
+    if (!def || def.enabled === false) return
+    const tiers = state.animatedTiers.get(slot) || {}
+    const loader = new GLTFLoader()
+    await Promise.all(MODEL_TIERS.map(async tier => {
+      if (tiers[tier]) return
+      try { tiers[tier] = await loadHumanTier(loader, slot, def, tier) }
+      catch (e) { state.errors.push(`${slot}/${tier}: ${e.message}`) }
+    }))
+    state.animatedTiers.set(slot, tiers)
+    if (tiers[state.tier] && !state.animated.has(slot)) state.animated.set(slot, tiers[state.tier])
   },
   tierFor(preset) { return modelTier(preset) },
   // A fresh Group per call (geometry and materials are shared, so many instances are nearly free).

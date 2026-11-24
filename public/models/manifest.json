@@ -335,7 +335,8 @@
       ],
       "tris": 49112,
       "kb": 4300,
-      "note": "Textured Mixamo human (models/human/textures) with 15 animation clips"
+      "note": "Textured Mixamo human (models/human/textures) with 15 animation clips",
+      "clips": "mixamoHumanTextured.glb"
     },
     "fence": {
       "file": "low/fence.glb",
@@ -393,10 +394,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch01.glb"
+          "file": "cast/Ch01_low.glb"
         },
         "med": {
-          "file": "cast/Ch01.glb"
+          "file": "cast/Ch01_med.glb"
         },
         "high": {
           "file": "cast/Ch01.glb"
@@ -408,17 +409,18 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch01.glb"
     },
     "cast_Ch02": {
       "file": "cast/Ch02.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch02.glb"
+          "file": "cast/Ch02_low.glb"
         },
         "med": {
-          "file": "cast/Ch02.glb"
+          "file": "cast/Ch02_med.glb"
         },
         "high": {
           "file": "cast/Ch02.glb"
@@ -430,17 +432,18 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch02.glb"
     },
     "cast_Ch06": {
       "file": "cast/Ch06.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch06.glb"
+          "file": "cast/Ch06_low.glb"
         },
         "med": {
-          "file": "cast/Ch06.glb"
+          "file": "cast/Ch06_med.glb"
         },
         "high": {
           "file": "cast/Ch06.glb"
@@ -452,17 +455,18 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch06.glb"
     },
     "cast_Ch07": {
       "file": "cast/Ch07.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch07.glb"
+          "file": "cast/Ch07_low.glb"
         },
         "med": {
-          "file": "cast/Ch07.glb"
+          "file": "cast/Ch07_med.glb"
         },
         "high": {
           "file": "cast/Ch07.glb"
@@ -474,17 +478,18 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch07.glb"
     },
     "cast_Ch08": {
       "file": "cast/Ch08.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch08.glb"
+          "file": "cast/Ch08_low.glb"
         },
         "med": {
-          "file": "cast/Ch08.glb"
+          "file": "cast/Ch08_med.glb"
         },
         "high": {
           "file": "cast/Ch08.glb"
@@ -496,17 +501,18 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch08.glb"
     },
     "cast_Ch12": {
       "file": "cast/Ch12.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch12.glb"
+          "file": "cast/Ch12_low.glb"
         },
         "med": {
-          "file": "cast/Ch12.glb"
+          "file": "cast/Ch12_med.glb"
         },
         "high": {
           "file": "cast/Ch12.glb"
@@ -518,17 +524,18 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch12.glb"
     },
     "cast_Ch20": {
       "file": "cast/Ch20.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch20.glb"
+          "file": "cast/Ch20_low.glb"
         },
         "med": {
-          "file": "cast/Ch20.glb"
+          "file": "cast/Ch20_med.glb"
         },
         "high": {
           "file": "cast/Ch20.glb"
@@ -540,17 +547,18 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch20.glb"
     },
     "cast_Ch21": {
       "file": "cast/Ch21.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch21.glb"
+          "file": "cast/Ch21_low.glb"
         },
         "med": {
-          "file": "cast/Ch21.glb"
+          "file": "cast/Ch21_med.glb"
         },
         "high": {
           "file": "cast/Ch21.glb"
@@ -562,17 +570,18 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch21.glb"
     },
     "cast_Ch22": {
       "file": "cast/Ch22.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch22.glb"
+          "file": "cast/Ch22_low.glb"
         },
         "med": {
-          "file": "cast/Ch22.glb"
+          "file": "cast/Ch22_med.glb"
         },
         "high": {
           "file": "cast/Ch22.glb"
@@ -584,17 +593,18 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch22.glb"
     },
     "cast_Ch23": {
       "file": "cast/Ch23.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch23.glb"
+          "file": "cast/Ch23_low.glb"
         },
         "med": {
-          "file": "cast/Ch23.glb"
+          "file": "cast/Ch23_med.glb"
         },
         "high": {
           "file": "cast/Ch23.glb"
@@ -606,17 +616,18 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch23.glb"
     },
     "cast_Ch26": {
       "file": "cast/Ch26.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch26.glb"
+          "file": "cast/Ch26_low.glb"
         },
         "med": {
-          "file": "cast/Ch26.glb"
+          "file": "cast/Ch26_med.glb"
         },
         "high": {
           "file": "cast/Ch26.glb"
@@ -628,17 +639,18 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch26.glb"
     },
     "cast_Ch31": {
       "file": "cast/Ch31.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch31.glb"
+          "file": "cast/Ch31_low.glb"
         },
         "med": {
-          "file": "cast/Ch31.glb"
+          "file": "cast/Ch31_med.glb"
         },
         "high": {
           "file": "cast/Ch31.glb"
@@ -650,17 +662,18 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch31.glb"
     },
     "cast_Ch42": {
       "file": "cast/Ch42.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch42.glb"
+          "file": "cast/Ch42_low.glb"
         },
         "med": {
-          "file": "cast/Ch42.glb"
+          "file": "cast/Ch42_med.glb"
         },
         "high": {
           "file": "cast/Ch42.glb"
@@ -672,7 +685,8 @@
         0.35
       ],
       "tris": 0,
-      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)",
+      "clips": "cast/Ch42.glb"
     },
     "vehicle_phoenix455": {
       "file": "vehicles/phoenix455.glb",
@@ -805,182 +819,6 @@
       ],
       "tris": 0,
       "note": "Converted vehicle (models/vehicles/<name>)"
-    },
-    "char_alex": {
-      "file": "characters/alex.glb",
-      "enabled": true,
-      "variants": {
-        "low": {
-          "file": "characters/alex.glb"
-        },
-        "med": {
-          "file": "characters/alex.glb"
-        },
-        "high": {
-          "file": "characters/alex.glb"
-        }
-      },
-      "size": [
-        0.55,
-        1.72,
-        0.35
-      ],
-      "tris": 0,
-      "note": "Animated character (models/characters/<name> + retargeted clips)"
-    },
-    "char_female": {
-      "file": "characters/female.glb",
-      "enabled": true,
-      "variants": {
-        "low": {
-          "file": "characters/female.glb"
-        },
-        "med": {
-          "file": "characters/female.glb"
-        },
-        "high": {
-          "file": "characters/female.glb"
-        }
-      },
-      "size": [
-        0.55,
-        1.72,
-        0.35
-      ],
-      "tris": 0,
-      "note": "Animated character (models/characters/<name> + retargeted clips)"
-    },
-    "char_indian_male": {
-      "file": "characters/indian_male.glb",
-      "enabled": false,
-      "variants": {
-        "low": {
-          "file": "characters/indian_male.glb"
-        },
-        "med": {
-          "file": "characters/indian_male.glb"
-        },
-        "high": {
-          "file": "characters/indian_male.glb"
-        }
-      },
-      "size": [
-        0.55,
-        1.72,
-        0.35
-      ],
-      "tris": 0,
-      "note": "Animated character (models/characters/<name> + retargeted clips)"
-    },
-    "char_indian_man": {
-      "file": "characters/indian_man.glb",
-      "enabled": true,
-      "variants": {
-        "low": {
-          "file": "characters/indian_man.glb"
-        },
-        "med": {
-          "file": "characters/indian_man.glb"
-        },
-        "high": {
-          "file": "characters/indian_man.glb"
-        }
-      },
-      "size": [
-        0.55,
-        1.72,
-        0.35
-      ],
-      "tris": 0,
-      "note": "Animated character (models/characters/<name> + retargeted clips)"
-    },
-    "char_nawaz": {
-      "file": "characters/nawaz.glb",
-      "enabled": false,
-      "variants": {
-        "low": {
-          "file": "characters/nawaz.glb"
-        },
-        "med": {
-          "file": "characters/nawaz.glb"
-        },
-        "high": {
-          "file": "characters/nawaz.glb"
-        }
-      },
-      "size": [
-        0.55,
-        1.72,
-        0.35
-      ],
-      "tris": 0,
-      "note": "Animated character (models/characters/<name> + retargeted clips)"
-    },
-    "char_overweight": {
-      "file": "characters/overweight.glb",
-      "enabled": true,
-      "variants": {
-        "low": {
-          "file": "characters/overweight.glb"
-        },
-        "med": {
-          "file": "characters/overweight.glb"
-        },
-        "high": {
-          "file": "characters/overweight.glb"
-        }
-      },
-      "size": [
-        0.55,
-        1.72,
-        0.35
-      ],
-      "tris": 0,
-      "note": "Animated character (models/characters/<name> + retargeted clips)"
-    },
-    "char_teenager": {
-      "file": "characters/teenager.glb",
-      "enabled": true,
-      "variants": {
-        "low": {
-          "file": "characters/teenager.glb"
-        },
-        "med": {
-          "file": "characters/teenager.glb"
-        },
-        "high": {
-          "file": "characters/teenager.glb"
-        }
-      },
-      "size": [
-        0.55,
-        1.72,
-        0.35
-      ],
-      "tris": 0,
-      "note": "Animated character (models/characters/<name> + retargeted clips)"
-    },
-    "char_teenager_alt": {
-      "file": "characters/teenager_alt.glb",
-      "enabled": true,
-      "variants": {
-        "low": {
-          "file": "characters/teenager_alt.glb"
-        },
-        "med": {
-          "file": "characters/teenager_alt.glb"
-        },
-        "high": {
-          "file": "characters/teenager_alt.glb"
-        }
-      },
-      "size": [
-        0.55,
-        1.72,
-        0.35
-      ],
-      "tris": 0,
-      "note": "Animated character (models/characters/<name> + retargeted clips)"
     }
   }
 }
