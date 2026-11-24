@@ -7,6 +7,7 @@ import { R } from '../core/util.js'
 import { vehicle, human } from './variety.js'
 import { lod } from './lod.js'
 import { startCrash } from '../core/roam.js'
+import { assets } from './assets.js'
 
 const COLORS = ['#c8c8c8', '#8a1c1c', '#1d3f7a', '#e0d8c0', '#2d5a3a', '#3a3a3e', '#b8892a']
 const SPEC = {
@@ -28,7 +29,15 @@ const hornOf = (k) => (k === 'truck' || k === 'tractor' ? 'truck' : 'car')
 export function makeTraffic(L, G, pts, o = {}) {
   const count = o.count ?? 7, lanesAt = o.lanesAt || (() => [o.lane ?? 2.1]), len = pts.reduce((a, p, i) => (i ? a + Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z) : 0), 0)
   const vs = []
+  // Registered vehicle GLBs (jeep, pickup, tuk-tuk, Phoenix) occasionally
+  // replace the procedural silhouette so the road has real model variety.
+  const GLB_VEHICLES = ['vehicle_phoenix455', 'vehicle_transport', 'vehicle_tuktuk', 'vehicle_vehicle2']
   const mkMesh = (kind, seed) => {
+    if (kind === 'car' || kind === 'auto') {
+      const slot = GLB_VEHICLES[Math.abs(Math.floor(Math.sin(seed * 11) * 10000)) % GLB_VEHICLES.length]
+      const glb = assets.make(slot)
+      if (glb) { glb.userData.glbVehicle = true; return glb }
+    }
     const variants = VARIANTS[kind] || ['standard']
     const n = Math.abs(Math.floor(Math.sin(seed) * 10000)) % variants.length
     const variant = variants[n]

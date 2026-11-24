@@ -673,6 +673,94 @@
       ],
       "tris": 0,
       "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "vehicle_phoenix455": {
+      "file": "vehicles/phoenix455.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "vehicles/phoenix455.glb"
+        },
+        "med": {
+          "file": "vehicles/phoenix455.glb"
+        },
+        "high": {
+          "file": "vehicles/phoenix455.glb"
+        }
+      },
+      "size": [
+        2,
+        2,
+        4
+      ],
+      "tris": 0,
+      "note": "Added vehicle model (root archive converted by convert_vehicles.py)"
+    },
+    "vehicle_transport": {
+      "file": "vehicles/transport.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "vehicles/transport.glb"
+        },
+        "med": {
+          "file": "vehicles/transport.glb"
+        },
+        "high": {
+          "file": "vehicles/transport.glb"
+        }
+      },
+      "size": [
+        2,
+        2,
+        4
+      ],
+      "tris": 0,
+      "note": "Added vehicle model (root archive converted by convert_vehicles.py)"
+    },
+    "vehicle_tuktuk": {
+      "file": "vehicles/tuktuk.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "vehicles/tuktuk.glb"
+        },
+        "med": {
+          "file": "vehicles/tuktuk.glb"
+        },
+        "high": {
+          "file": "vehicles/tuktuk.glb"
+        }
+      },
+      "size": [
+        2,
+        2,
+        4
+      ],
+      "tris": 0,
+      "note": "Added vehicle model (root archive converted by convert_vehicles.py)"
+    },
+    "vehicle_vehicle2": {
+      "file": "vehicles/vehicle2.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "vehicles/vehicle2.glb"
+        },
+        "med": {
+          "file": "vehicles/vehicle2.glb"
+        },
+        "high": {
+          "file": "vehicles/vehicle2.glb"
+        }
+      },
+      "size": [
+        2,
+        2,
+        4
+      ],
+      "tris": 0,
+      "note": "Added vehicle model (root archive converted by convert_vehicles.py)"
     }
   }
 }
