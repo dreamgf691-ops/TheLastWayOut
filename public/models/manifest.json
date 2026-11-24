@@ -387,6 +387,292 @@
       "tris": 20876,
       "kb": 1510,
       "note": "Rigged procedural-source Splendor. BikeRoot>Chassis>{FrontFork>FrontWheel,IgnitionKey; RearWheel; Kickstand}. Spin on Z, steer on Y, lean on X."
+    },
+    "cast_Ch01": {
+      "file": "cast/Ch01.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch01.glb"
+        },
+        "med": {
+          "file": "cast/Ch01.glb"
+        },
+        "high": {
+          "file": "cast/Ch01.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "cast_Ch02": {
+      "file": "cast/Ch02.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch02.glb"
+        },
+        "med": {
+          "file": "cast/Ch02.glb"
+        },
+        "high": {
+          "file": "cast/Ch02.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "cast_Ch06": {
+      "file": "cast/Ch06.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch06.glb"
+        },
+        "med": {
+          "file": "cast/Ch06.glb"
+        },
+        "high": {
+          "file": "cast/Ch06.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "cast_Ch07": {
+      "file": "cast/Ch07.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch07.glb"
+        },
+        "med": {
+          "file": "cast/Ch07.glb"
+        },
+        "high": {
+          "file": "cast/Ch07.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "cast_Ch08": {
+      "file": "cast/Ch08.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch08.glb"
+        },
+        "med": {
+          "file": "cast/Ch08.glb"
+        },
+        "high": {
+          "file": "cast/Ch08.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "cast_Ch12": {
+      "file": "cast/Ch12.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch12.glb"
+        },
+        "med": {
+          "file": "cast/Ch12.glb"
+        },
+        "high": {
+          "file": "cast/Ch12.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "cast_Ch20": {
+      "file": "cast/Ch20.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch20.glb"
+        },
+        "med": {
+          "file": "cast/Ch20.glb"
+        },
+        "high": {
+          "file": "cast/Ch20.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "cast_Ch21": {
+      "file": "cast/Ch21.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch21.glb"
+        },
+        "med": {
+          "file": "cast/Ch21.glb"
+        },
+        "high": {
+          "file": "cast/Ch21.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "cast_Ch22": {
+      "file": "cast/Ch22.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch22.glb"
+        },
+        "med": {
+          "file": "cast/Ch22.glb"
+        },
+        "high": {
+          "file": "cast/Ch22.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "cast_Ch23": {
+      "file": "cast/Ch23.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch23.glb"
+        },
+        "med": {
+          "file": "cast/Ch23.glb"
+        },
+        "high": {
+          "file": "cast/Ch23.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "cast_Ch26": {
+      "file": "cast/Ch26.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch26.glb"
+        },
+        "med": {
+          "file": "cast/Ch26.glb"
+        },
+        "high": {
+          "file": "cast/Ch26.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "cast_Ch31": {
+      "file": "cast/Ch31.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch31.glb"
+        },
+        "med": {
+          "file": "cast/Ch31.glb"
+        },
+        "high": {
+          "file": "cast/Ch31.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
+    },
+    "cast_Ch42": {
+      "file": "cast/Ch42.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "cast/Ch42.glb"
+        },
+        "med": {
+          "file": "cast/Ch42.glb"
+        },
+        "high": {
+          "file": "cast/Ch42.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated cast human (Chxx_nonPBR.fbx + retargeted Mixamo clips)"
     }
   }
 }

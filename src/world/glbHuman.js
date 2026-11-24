@@ -27,9 +27,28 @@ const POSE_CLIP = {
 const FEMALE = /^(daughter|mother|mummy|aunty|sister)$/i
 const keyOf = (o) => String(o.key || o.name || o.outfit || o.id || '')
 
-function template() {
-  const d = assets.state.animated.get('mixamoHuman')
+// Each named cast member gets their own Chxx model; everyone else reuses the
+// generic Mixamo body. The mapping keeps recurring characters visually stable.
+export const CAST_MODEL = {
+  manish: 'cast_Ch01', nikhil: 'cast_Ch02', suraj: 'cast_Ch06', abhishek: 'cast_Ch07',
+  adarsh: 'cast_Ch08', aditya: 'cast_Ch12', karan: 'cast_Ch20', daksh: 'cast_Ch21',
+  harsh: 'cast_Ch22', chacha: 'cast_Ch23', uncle: 'cast_Ch26', father: 'cast_Ch31',
+  chaiwala: 'cast_Ch42', police: 'cast_Ch01', shopkeeper: 'cast_Ch02',
+  neighbor: 'cast_Ch06', farmer: 'cast_Ch07', nishan: 'cast_Ch08', nishant: 'cast_Ch12'
+}
+function template(key) {
+  const slot = CAST_MODEL[String(key || '').toLowerCase()] || 'mixamoHuman'
+  const d = assets.state.animated.get(slot) || assets.state.animated.get('mixamoHuman')
   return d && d.scene ? d : null
+}
+function seatOnGround(root) {
+  // Chxx FBX exports carry a large Y offset; drop the visual model so feet rest at 0.
+  const box = new THREE.Box3().setFromObject(root)
+  if (Number.isFinite(box.min.y)) {
+    root.position.y -= box.min.y
+    // Some Chxx exports also carry a large Z offset — centre on the origin.
+    if (Math.abs(box.min.z) > 0.5) root.position.z -= (box.min.z + box.max.z) / 2
+  }
 }
 
 // Gentle outfit tint that keeps the model's painted texture readable.
@@ -46,15 +65,16 @@ function tint(material, outfit, role) {
 
 export function glbHumanFromOutfit(key, over = {}) {
   const base = OUTFITS[key] || OUTFITS.nishan
-  return makeGlbHuman({ ...base, ...over, female: over.female !== undefined ? over.female : !!base.female })
+  return makeGlbHuman({ ...base, ...over, key, female: over.female !== undefined ? over.female : !!base.female })
 }
 export function glbHumanFromOptions(o = {}) { return makeGlbHuman(o) }
 
 function makeGlbHuman(o = {}) {
-  const def = template()
+  const def = template(o.key || o.name || o.outfit || o.id)
   if (!def) return null
   const root = skeletonClone(def.scene)
   root.name = 'glbHuman'
+  seatOnGround(root)
 
   const bones = {}, meshes = []
   root.traverse(n => {
