@@ -16,7 +16,7 @@ const LABELS = {
   mixamoHuman: 'human · 3D rigged (15 clips)',
   bikeRigged: 'bike · 3D rigged (disabled)',
   splendorRideable: 'rideable bike · SPLENDOR RIG (steer/wheels/stand/key)',
-  '_proc_bike': 'rideable bike · PROCEDURAL rig'
+  '_proc_bike': 'rideable bike · PROCEDURAL (fallback only)'
 }
 
 export const modelViewer = {
@@ -92,7 +92,9 @@ export const modelViewer = {
     }
     const def = assets.state.manifest?.slots?.[e.id]
     const tris = def?.variants?.[TIERS[this.tier]]?.tris
-    if (this.infoEl) this.infoEl.textContent = (LABELS[e.id] || e.id) + ' · used in game'
+    if (this.infoEl) this.infoEl.textContent = e.id === '_proc_bike'
+      ? 'procedural fallback · used only if splendorRideable.glb is missing'
+      : (LABELS[e.id] || e.id) + ' · used in game'
     if (this.trisEl) this.trisEl.textContent = tris ? `${tris.toLocaleString()} tris (${TIERS[this.tier]})` : ''
     if (this.listEl) [...this.listEl.children].forEach((b, n) => b.classList.toggle('sel', n === this.index))
   },
