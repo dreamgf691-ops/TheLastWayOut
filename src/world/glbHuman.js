@@ -23,7 +23,8 @@ const POSE_CLIP = {
   idle1: 'idle', idle2: 'talk', idle3: 'dance_silly', idle4: 'drink', idle5: 'stand_up',
   argue: 'angry'
 }
-const FEMALE = /daughter|mother|mummy|aunty|sister|female/i
+// Only these characters are female; every name the user listed is male.
+const FEMALE = /^(daughter|mother|mummy|aunty|sister)$/i
 const keyOf = (o) => String(o.key || o.name || o.outfit || o.id || '')
 
 function template() {
@@ -57,7 +58,7 @@ function makeGlbHuman(o = {}) {
 
   const bones = {}, meshes = []
   root.traverse(n => {
-    if (n.isBone) bones[n.name.replace(/^mixamorig:/, '')] = n
+    if (n.isBone) bones[n.name.replace(/^mixamorig:?/, '')] = n
     if (n.isMesh) {
       meshes.push(n)
       // SkeletonUtils.clone shares geometry with the template — never dispose it.

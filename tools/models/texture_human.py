@@ -22,6 +22,42 @@ bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 bpy.ops.import_scene.gltf(filepath=SRC)
 
+# Blender's glTF exporter writes animation tracks WITH the colon
+# (mixamorig:Hips) but strips it from bone node names in some versions. The
+# runtime mixer then cannot bind tracks -> characters stuck in a T-pose.
+# Strip the colon from every bone name so tracks and bones match.
+for o in bpy.data.objects:
+    if o.type == 'ARMATURE':
+        for bone in o.data.bones:
+            if ':' in bone.name:
+                bone.name = bone.name.replace(':', '')
+        print('BONES RENAMED', o.name, len(o.data.bones))
+
+# The source Mixamo export puts the hips ~104 cm behind the origin. That makes
+# every instance rotate around a point far from its feet and sends characters
+# flying off when the world LOD system queries their bounds. Recenter the rig:
+# move the hips bone so the character stands on the origin, and bake the offset
+# into the skin/animation by shifting the whole armature's object transform.
+arm = next((o for o in bpy.data.objects if o.type == 'ARMATURE'), None)
+if arm:
+    arm.data.pose_position = 'REST'
+    from mathutils import Vector
+    mn = Vector((1e9, 1e9, 1e9)); mx = Vector((-1e9, -1e9, -1e9))
+    for o in bpy.data.objects:
+        if o.type != 'MESH':
+            continue
+        for c in o.bound_box:
+            w = o.matrix_world @ Vector(c)
+            for i in range(3):
+                mn[i] = min(mn[i], w[i]); mx[i] = max(mx[i], w[i])
+    centre = (mn + mx) * 0.5
+    for o in bpy.data.objects:
+        if o.type in {'ARMATURE', 'MESH'}:
+            o.location.x -= centre.x
+            o.location.y -= centre.y
+            o.location.z -= mn.z
+    print('RECENTERED', 'centre', [round(v, 3) for v in centre], 'minZ', round(mn.z, 3))
+
 def image(name):
     p = os.path.join(TEX, name)
     if not os.path.exists(p):
