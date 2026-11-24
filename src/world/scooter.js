@@ -212,7 +212,7 @@ export class Scooter {
     // ease in instead of snapping to full lock in a couple of frames.
     const maxSteer = 0.5 - 0.2 * clamp(asp / 18, 0, 1)
     this.steer = damp(this.steer, steer * maxSteer, 7, dt)
-    const sv = sp < -0.2 ? this.steer : -this.steer // intuitive steering while backing
+    const sv = -this.steer // steering stays consistent in reverse (S+A / S+D)
     this.steerValue = sv // the bars render exactly what the physics uses (including reverse)
     v.setSteeringValue(sv, 0); v.setSteeringValue(sv, 1)
     // A scooter does not jump to 100 km/h: torque falls away as speed builds,
@@ -257,7 +257,7 @@ export class Scooter {
     this.sweep(dt)
     const v = this.vehicle, sp = this.speed, target = throttle * 1.9
     this.steer = damp(this.steer, steer * 0.75, 7, dt)
-    const sv = sp < -0.12 ? this.steer : -this.steer
+    const sv = -this.steer // same steering direction while pushing backwards
     this.steerValue = sv
     v.setSteeringValue(sv, 0); v.setSteeringValue(sv, 1)
     const sign = this.G.cfg.engineSign

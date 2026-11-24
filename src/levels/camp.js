@@ -113,10 +113,20 @@ export function build(G, opts = {}) {
     const guest = humanModel(action)
     if (guest) { guest.root.position.set(x, 0, z); guest.root.rotation.y = yaw; L.add(guest.root) }
   }
-  // A couple of other visitors so the camp feels lived in, not a film set.
-  const v1 = G.addActor('man2'); v1.place(-8.4, 61, 0.9); v1.sfx = false; v1.pose('sit')
-  const v2 = G.addActor('kid'); v2.place(-10.2, 58.5, 1.6); v2.sfx = false; v2.pose('stand')
-  const v3 = G.addActor('neighbor'); v3.place(12.4, 60.5, 2.6); v3.sfx = false; v3.pose('sit')
+  // The named camp crew — rider gang + chai-sutta regulars, each with their own
+  // starting pose/task. townlife rotates them into other activities later.
+  const crew = [
+    ['manish', 6.4, 67.8, -1.1, 'phone'], ['nikhil', 12.8, 67.4, -1.6, 'watch'],
+    ['suraj', 8.0, 68.6, 0.4, 'drink'], ['abhishek', 14.6, 63.8, -2.1, 'walk'],
+    ['adarsh', -8.4, 61, 0.9, 'sit'], ['aditya', -10.2, 58.5, 1.6, 'watch'],
+    ['karan', 12.4, 60.5, 2.6, 'phone'], ['daksh', -6.2, 64.2, 0.2, 'laugh'],
+    ['harsh', -9.8, 66.5, -0.6, 'laugh'], ['kid', -4.5, 61.8, 1.2, 'laugh'],
+    ['uncle', 4.2, 62.0, 2.1, 'sit'], ['aunty', 6.0, 62.4, -2.4, 'sit'],
+    ['police', 16.0, 64.0, -1.8, 'watch'], ['shopkeeper', 10.8, 61.0, 2.8, 'sit']
+  ]
+  for (const [key, x, z, yaw] of crew) {
+    const a = G.addActor(key); a.place(x, z, yaw); a.sfx = false
+  }
   // the stream, flowing away from the camp downhill to the bamboo
   const st = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 78), new THREE.MeshStandardMaterial({ color: '#5d8394', roughness: 0.08, metalness: 0.6, transparent: true, opacity: 0.82 })); st.rotation.x = -Math.PI / 2; st.rotation.z = 0.58; st.position.set(-26, 0.03, 80); L.add(st); L.refs.stream = new THREE.Vector3(-22, 0.1, 70)
   // the bamboo grove behind the clearing

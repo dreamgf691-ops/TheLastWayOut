@@ -18,6 +18,7 @@ import { glbHumanFromOutfit } from './glbHuman.js'
 // Every person uses the animated 3D GLB once assets are loaded; the procedural
 // rig below stays only for shader warm-up before preload and if the GLB is absent.
 export function humanFromOutfit(key, over = {}) {
+  const named = OUTFITS[key]
   const glb = glbHumanFromOutfit(key, over)
   if (glb) return glb
   const base = OUTFITS[key] || OUTFITS.nishan

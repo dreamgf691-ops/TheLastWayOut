@@ -23,6 +23,7 @@ import { fire } from './core/fire.js'
 import { roamUpdate, placePits } from './core/roam.js'
 import { horror } from './core/horror.js'
 import { companionAI } from './core/companion-ai.js'
+import { townlife } from './core/townlife.js'
 import { keyaid } from './core/keyaid.js'
 import { chat } from './core/chat.js'
 import { el, setOpacity, setText, setClass, setChildWidth } from './core/dom.js'
@@ -323,7 +324,7 @@ G.loadLevel = async function (name, opts = {}) {
     // A hard (non-stream) load must not leave a co-rendered retired world behind.
     if (G.retired) { for (const r of G.retired) { try { r.level.dispose() } catch (e) {} } G.retired = [] }
     physics.clear() // prop bodies belong to the old level
-    G.actors.forEach(a => a.dispose()); G.actors = []; G.comp = null; G.scooter = null; lod.clear(); chat.reset()
+    G.actors.forEach(a => a.dispose()); G.actors = []; G.comp = null; G.scooter = null; lod.clear(); chat.reset(); townlife.reset(); townlife.attach(G)
     G.pit = null; G.showBody = false; G.bodyPose = null; G.fearBoost = 0; G._wantBoost = 0; G.pitCD = 0
     G.setLoadProgress(0.48, 'duniya bana raha hai · building the world')
     await nextFrame()
@@ -623,7 +624,7 @@ G.blendCamera = function (dur = 0.35) {
 }
 G.mount = function (sc) {
   const p = G.player; G.blendCamera(); p.mode = 'ride'; G.scooter = sc; G.engineOn = false; G.legRiding = false; sc.parked = false; G.rideThrottle = 0
-  sc.setStand && sc.setStand(false); sc.light(false); audio.st.engine = 0; audio.st.rpm = 0
+  sc.setStand && sc.setStand(false); G.torchOn = false; sc.light(true); audio.st.engine = 0; audio.st.rpm = 0
   G.keyBusy = false
   // The engine is optional: W/S moves the bike on leg power, E starts it.
   ui.toast('Bike par baith gaye — W/S: pair se chalo · E: engine chalu · B: utro', 3)
@@ -645,7 +646,7 @@ G.dismount = function (x, z) {
     }
     G.blendCamera(); G.legRiding = false
     p.mode = 'walk'; audio.st.engine = 0; audio.st.rpm = 0; ui.show('speedo', false)
-    sc.park(); sc.setStand && sc.setStand(true)
+    sc.park(); sc.setStand && sc.setStand(true); G.torchOn = false; sc.light(false)
     const f = sc.fwd(); const px = x ?? sc.chassis.position.x - f.z * 0.9, pz = z ?? sc.chassis.position.z + f.x * 0.9
     p.pos.set(px, G.level && G.level.groundY ? G.level.groundY(px, pz) : 0, pz); p.yaw = sc.yaw
     if (G.comp && G.comp.attach) { const c = G.comp; c.attach = null; c.pose('stand'); c.place(sc.chassis.position.x + f.z * 0.9, sc.chassis.position.z - f.x * 0.9, sc.yaw) }
@@ -766,7 +767,7 @@ G.startPush = function () {
   const p = G.player, sc = G.scooter; if (!sc) return
   p.push = true; p.mode = 'walk'; sc.parked = false; sc.setStand && sc.setStand(false)
   if (G.comp) G.comp.sideSign = 1
-  if (G.torchOn) sc.light(true)
+  G.torchOn = false; sc.light(true) // headlight only while on the bike
   ui.toast('Handlebar pakdo — bike chala rahe ho. Shift+W se Nishant peeche se dhakkega', 3.4)
 }
 G.stopPush = function () { const p = G.player, sc = G.scooter; p.push = false; if (sc) { sc.park(); sc.setStand && sc.setStand(true); if (p.mode !== 'ride') sc.light(false) } }
@@ -783,18 +784,6 @@ G.interact = function (pos, label, o = {}) {
     if (G.auto) queueMicrotask(() => res(true))
   })
 }
-// Crosshair focus: the reticle must stay on the speaker to advance a line.
-// A wide cone was the old interaction rule; dialogue needs a deliberate aim.
-G.crosshairOn = function (pos, cone = 0.86) {
-  if (!pos || !G.player || G.player.mode === 'ride' || !G.camera) return false
-  const p = G.player
-  const aim = _va; G.camera.getWorldDirection(aim); aim.y = 0
-  if (aim.lengthSq() < 1e-8) aim.set(Math.sin(p.yaw), 0, Math.cos(p.yaw)); else aim.normalize()
-  const dx = pos.x - p.pos.x, dz = pos.z - p.pos.z, d = Math.hypot(dx, dz)
-  if (d > 9) return false
-  if (d < 0.4) return true
-  return (dx * aim.x + dz * aim.z) / d >= cone
-}
 G.addInteract = function (it) { G.interacts.push(it); return it }
 G.clearInteracts = function () {
   // Reject promises that were waiting for an E that can never arrive after a
@@ -804,15 +793,29 @@ G.clearInteracts = function () {
 }
 
 // ---------------- helpers for story ----------------
-// the phone torch is only "really" on if the bike headlight is not doing the job (pushing the bike)
-G.torchActive = () => !!G.torchOn && !(G.player.push && G.scooter && G.scooter.lightOn)
-// F: while pushing the scooter this switches the BIKE HEADLIGHT, otherwise the phone flashlight
+// On the bike the HEADLIGHT is the only light: the phone torch is forced off so
+// it can never get stuck on. Off the bike, F is the phone flashlight again.
+G.onBike = () => !!(G.scooter && (G.player.mode === 'ride' || G.player.push))
+G.torchActive = () => G.onBike() ? !!(G.scooter && G.scooter.lightOn) : !!G.torchOn
 G.toggleLight = function () {
   const p = G.player, sc = G.scooter
-  if (p.push && sc && p.mode !== 'ride') { const on = !sc.lightOn; sc.light(on); audio.click(); ui.toast(on ? 'Scooter ki headlight on · Bike headlight' : 'Headlight off', 1.6); return }
+  if (G.onBike() && sc) {
+    G.torchOn = false
+    const on = !sc.lightOn; sc.light(on); audio.click()
+    ui.toast(on ? 'Bike headlight on' : 'Bike headlight off', 1.6); return
+  }
   G.setTorch(!G.torchOn)
 }
-G.setTorch = function (on) { if (on && G.hasPhone === false) { ui.reason('Torch phone ka hai — phone table par hai, pehle uthao (E)'); return } G.torchOn = on; audio.click() }
+G.setTorch = function (on) {
+  const sc = G.scooter
+  if (G.onBike() && sc) {
+    G.torchOn = false
+    if (sc.lightOn !== on) sc.light(on)
+    audio.click(); return
+  }
+  if (on && G.hasPhone === false) { ui.reason('Torch phone ka hai — phone table par hai, pehle uthao (E)'); return }
+  G.torchOn = on; audio.click()
+}
 G.teleportPlayer = function (x, z, yaw) { const p = G.player; p.pos.set(x, G.level && G.level.groundY ? G.level.groundY(x, z) : 0, z); if (yaw !== undefined) p.yaw = yaw }
 G.blink = async function (dur = 0.5) { await ui.fade(1, dur * 0.4, true); await G.wait(dur * 0.2) }
 G.distToPlayer = (x, z) => Math.hypot(x - G.player.pos.x, z - G.player.pos.z)
@@ -958,24 +961,15 @@ G.step = function (dt) {
   } else G._noControlT = 0
   if (G._walkthroughT > 0) G._walkthroughT -= dt
   // timers
-  // A line can only be advanced by HOLDING a key while the crosshair stays on
-  // the speaker. Tapping a key, looking away, or spam-skipping no longer races
-  // through a conversation. This ends only the line currently on screen.
-  const speaker = (G.speaking && G.speaking.pos) || (G.interacts.find(i => i.talk) && G.interacts.find(i => i.talk).pos)
-  const onSpeaker = speaker ? G.crosshairOn(speaker, 0.86) : true // no positioned speaker: hold only
-  const holding = input.down('Space') || input.down('Enter') || input.down('KeyE')
+  // One tap skips ONE line, with a short minimum display time and a cooldown so
+  // a held/repeated key cannot race through a conversation. No crosshair or hold
+  // requirement — it is deliberately simple to control.
+  const skipPress = input.hit('Space') || input.hit('Enter') || input.hit('KeyE')
   G._skipCd = Math.max(0, (G._skipCd || 0) - dt)
-  if (onSpeaker && holding && G.speaking) {
-    G._skipHold = (G._skipHold || 0) + dt
-    ui.hold(Math.min(1, G._skipHold / 0.65))
-  } else {
-    G._skipHold = 0; ui.hold(0)
-  }
-  const skipPress = onSpeaker && G._skipHold >= 0.65 && G._skipCd <= 0
   for (let i = G.timers.length - 1; i >= 0; i--) {
     const t = G.timers[i]; t.t -= dt * (G.timeScale || 1)
     if (t.skippable) {
-      if (skipPress && t.el > 0.8) { t.t = 0; G._skipCd = 0.9; G._skipHold = 0; ui.hold(0) }
+      if (skipPress && t.el > 0.55 && G._skipCd <= 0) { t.t = 0; G._skipCd = 0.35 }
       t.el += dt
     }
     if (t.t <= 0) { G.timers.splice(i, 1); t.res() }
@@ -983,7 +977,7 @@ G.step = function (dt) {
   for (let i = G.untils.length - 1; i >= 0; i--) { const u = G.untils[i]; u.el += dt; let ok = false; try { ok = u.fn() } catch (e) { console.error(e) } if (ok || (u.t && u.el >= u.t)) { G.untils.splice(i, 1); u.res(ok) } }
   // player
   playerUpdate(dt)
-  roamUpdate(G, dt); fire.update(G, dt)
+  roamUpdate(G, dt); fire.update(G, dt); townlife.tick(G, dt)
   // physics
   // 120 Hz substeps are only needed for fast contact on the stronger presets;
   // 60 Hz halves the solver cost on integrated graphics without changing feel.
@@ -1230,13 +1224,7 @@ function updateInteract(dt) {
   // Otherwise a stray E re-triggers the nearest NPC's voice in a loop.
   const talking = !!(G.speaking || G.camOverride || G._ambientCam ||
     (typeof document !== 'undefined' && document.getElementById('subs')?.classList.contains('show')))
-  if (talking) {
-    const sp = (G.speaking && G.speaking.pos) || (G.interacts.find(i => i.talk) && G.interacts.find(i => i.talk).pos)
-    const on = sp ? G.crosshairOn(sp, 0.86) : true
-    ui.prompt(on ? 'Baat skip · Space dabakar rakho / Hold Space' : 'Crosshair bolne wale par rakho / Look at the speaker', 'Space')
-    if (!on) { G._skipHold = 0; ui.hold(0) }
-    return
-  }
+  if (talking) { ui.prompt(null, 'Space'); return }
   const p = G.player; let best = null, bd = 1e9, bestTalk = null, btd = 1e9
   if (p.canMove && p.mode !== 'ride') {
     const aim = _va; G.camera.getWorldDirection(aim); aim.y = 0

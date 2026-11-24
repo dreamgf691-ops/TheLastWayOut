@@ -315,17 +315,17 @@
       "kb": 293.4
     },
     "mixamoHuman": {
-      "file": "mixamoHuman.glb",
+      "file": "mixamoHumanTextured.glb",
       "enabled": true,
       "variants": {
         "low": {
-          "file": "mixamoHuman.glb"
+          "file": "mixamoHumanTextured.glb"
         },
         "med": {
-          "file": "mixamoHuman.glb"
+          "file": "mixamoHumanTextured.glb"
         },
         "high": {
-          "file": "mixamoHuman.glb"
+          "file": "mixamoHumanTextured.glb"
         }
       },
       "size": [
@@ -335,7 +335,7 @@
       ],
       "tris": 49112,
       "kb": 4300,
-      "note": "Mixamo human, 65 bones, 15 clips (idle/walk/run/talk/dance/crouch/trip/fall...), Y-up origin at feet"
+      "note": "Textured Mixamo human (models/human/textures) with 15 animation clips"
     },
     "fence": {
       "file": "low/fence.glb",

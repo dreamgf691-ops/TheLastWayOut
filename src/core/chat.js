@@ -2,6 +2,8 @@
 // world inhabited without touching story beats. Installed lazily on actors
 // that do not already have an interaction at their position.
 import { ui } from './ui.js'
+import { townlife } from './townlife.js'
+import { castTopics, castName, FEMALE_KEYS } from './cast.js'
 
 const NAMES = {
   chacha: 'Chacha', mother: 'Mummy', farmer: 'Aadmi', chaiwala: 'Chaiwala',
@@ -23,7 +25,22 @@ const COMMON = [
   ['Tum log kahin ghoomne ja rahe ho?', 'Are you two going somewhere for a ride?'],
   ['Bike ka tyre theek hai na? Kaccha raasta aage hai.', 'Is the bike tyre all right? The road ahead is unpaved.'],
   ['Chai ki dukaan aage hai, thodi der ruk lo.', 'There is a tea stall ahead, stop for a bit.'],
-  ['Dhaba wala bhi milta hai — paratha garam milta hai yahan.', 'The dhaba is further on — you get hot parathas there.']
+  ['Dhaba wala bhi milta hai — paratha garam milta hai yahan.', 'The dhaba is further on — you get hot parathas there.'],
+  ['Subah se hi chai ka cup haath mein hai, din nikal gaya pata hi nahi chala.', 'A cup of tea in hand since morning — the day slipped by without me noticing.'],
+  ['Gaon mein ab sab jaldi sote hain, kuch hawa sa lag raha hai.', 'Everyone in the village sleeps early now — something feels off in the air.'],
+  ['Tum log bike le kar kahan jaoge? Raat se pehle wapas aa jaana.', 'Where will you two go on the bike? Come back before nightfall.'],
+  ['Mera beta bhi isi umr mein tha — sab kuch seekhna tha usko.', 'My son was this age too — he had so much still to learn.'],
+  ['Phone charge ho gaya hai na? Signal aata hai yahan kabhi kabhi.', 'Is the phone charged? The signal comes and goes around here.'],
+  ['Chalte chalte thodi der baith lo, paon thak gaye honge.', 'Sit a while as you pass — your feet must be tired.'],
+  ['Yeh kaccha raasta baarish mein kachcha ho jaata hai, dhyaan se.', 'This dirt track turns to mud in the rain — careful.'],
+  ['Kisi se mat daro yahan — bas rasta mat bhoolna.', 'Do not be afraid of anyone here — just do not lose the way.'],
+  ['Aaj bazaar mein kuch nahi mila, sab dukanen jaldi band ho gayi.', 'Nothing at the market today — all the shops shut early.'],
+  ['Tumhari bike ka shor door tak sunayi deta hai — pata chal jaata hai tum aa rahe ho.', 'Your bike is loud enough to hear from far away — we know when you are coming.'],
+  ['Thoda sa door jungle hai, andar mat jaana akela.', 'The forest is close by — do not go in alone.'],
+  ['Roz yahi sawal — kahan ja rahe ho, kab wapas aaoge?', 'Same question every day — where are you going, when will you return?'],
+  ['Chai thandi ho gayi, abhi garam mangwa deta hoon.', 'The tea has gone cold — let me get you a hot one.'],
+  ['Beta, kahin zyada na socho. Sab theek ho jaayega.', 'Son, do not overthink. Everything will be fine.'],
+  ['Din chhota ho raha hai — shaam hone se pehle ghar pahunch jaana.', 'The days are getting short — reach home before evening.']
 ]
 
 const TOPICS = {
@@ -57,6 +74,36 @@ const TOPICS = {
     ['Bahut dino se yahi dukaan chalata hoon, sab log jaante hain.', 'I have run this shop for years, everybody knows me.'],
     ['Paise bachana mat, safar mein kaam aate hain.', 'Do not skip saving money — it helps on a journey.']
   ],
+  father: [
+    ['Beta, bike slow chalao — raasta abhi poori tarah pakka nahi hua.', 'Son, ride slowly — the road is not fully paved yet.'],
+    ['Ghar mein sab theek hain, bas tumhari raah dekh rahe hain.', 'Everyone at home is fine, just waiting for you.'],
+    ['Kam se kam din mein ek baar phone kar diya karo.', 'At least call home once a day.']
+  ],
+  farmer: [
+    ['Khet abhi para hai, kuch kaam nahi — bas yahin baitha hoon.', 'The field is fallow right now, no work — just sitting here.'],
+    ['Mausam ne dhoka diya is baar, kya bataein.', 'The weather let us down this season, what can I say.'],
+    ['Gaon mein sab ke kam aate hain, koi chup nahi rehta.', 'Everyone here knows everyone — nobody stays quiet for long.']
+  ],
+  kid: [
+    ['Bhaiya, bike chalana sikhana na!', 'Brother, teach me to ride the bike!'],
+    ['Main bhi bada hokar yahi bike chalaunga.', 'When I grow up I will ride a bike just like that.'],
+    ['Aaj school nahi tha, isliye yahin khel raha hoon.', 'No school today, so I am just playing around here.']
+  ],
+  neighbor: [
+    ['Arre padosi, kuch din se tum log kam dikhe ho.', 'Neighbour, we have hardly seen you these last few days.'],
+    ['Ghar ka kuch nahi — bas yahi chai pe raha hoon.', 'Nothing at home — just sitting with this tea.'],
+    ['Kal shaam mein kuch hawa chal thi, neend nahi aayi.', 'There was a strange wind last evening, I could not sleep.']
+  ],
+  daughter: [
+    ['Bhaiya, kahin ja rahe ho toh mujhe bhi le chaloge?', 'Brother, if you are going somewhere, will you take me too?'],
+    ['Mummy ne kaha tha shaam se pehle ghar aa jaana.', 'Mummy said to come home before evening.'],
+    ['Mujhe bhi mobile chahiye — tumhare paas hai na?', 'I want a phone too — you have one, don\'t you?']
+  ],
+  mother: [
+    ['Beta, chai pi lo — thak gaye loge.', 'Son, have some tea — you look tired.'],
+    ['Tumhare kapne uddar ho gaye hain, abhi seedhe kar deti hoon.', 'Your clothes are all rumpled — let me straighten them.'],
+    ['Raat ko kahin mat niklna, dar lagta hai mujhe.', 'Do not go out at night — I get worried.']
+  ],
   default: COMMON
 }
 
@@ -80,13 +127,18 @@ export const chat = {
       // next tick instead of permanently marking the actor untalkable — after
       // the story beat resolves the station should become available.
       if ((G.interacts || []).some(i => !i.ambient && !i.aux && Math.hypot(i.pos.x - a.pos.x, i.pos.z - a.pos.z) < 1.8)) continue
-      const name = NAMES[key] || (a.key ? a.key[0].toUpperCase() + a.key.slice(1) : 'Aadmi')
-      const pool = TOPICS[key] || TOPICS.default
+      const name = castName(key) || NAMES[key] || (a.key ? a.key[0].toUpperCase() + a.key.slice(1) : 'Aadmi')
+      const pool = castTopics(key) || TOPICS[key] || TOPICS.default
+      if (FEMALE_KEYS.has(key) && a.P) a.P.female = true
       a._ambientChat = true
       let n = Math.floor(Math.random() * pool.length)
       G.addInteract({
         pos: a.pos, label: `${name} se baat karo · T`, r: 2.8, cone: -1, once: false, ambient: true, talk: true, key: 'T',
-        onUse: () => { const line = pool[n % pool.length]; n++; ui.say(name, line[0], line[1], { pos: a.pos }) }
+        onUse: () => {
+          const line = pool[n % pool.length]; n++ // repeated talk cycles to a different line
+          ui.say(name, line[0], line[1], { pos: a.pos })
+          townlife.react(a) // they stop, face you, then go do something else
+        }
       })
     }
   }

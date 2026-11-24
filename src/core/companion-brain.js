@@ -143,7 +143,10 @@ export const companionBrain = {
       case 'gesture': {
         c.path = []
         c.face(p.pos); c.look({ x: p.pos.x, y: 1.55, z: p.pos.z })
-        if (c.P.pose === 'stand' && this.actionT > 1.2 && R.next() < dt * .8) c.pose('talk')
+        if (c.P.pose === 'stand' && this.actionT > 1.2 && R.next() < dt * .8) {
+          const gestures = ['idle2', 'idle3', 'idle4', 'idle5', 'talk'] // 5 different lines
+          c.pose(gestures[Math.floor(R.next() * gestures.length)])
+        }
         if (c.P.pose === 'talk' && this.actionT < .8) c.pose('stand')
         break
       }

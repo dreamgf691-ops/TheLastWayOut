@@ -3354,5 +3354,881 @@
   "src": "act1.js",
   "d_hi": 6.62,
   "d_en": 6.22
+ },
+ "1574047621076680": {
+  "who": "Chacha",
+  "hi": "Arre beta, bike theek chal rahi hai?",
+  "en": "Hey son, is the bike running all right?",
+  "src": "cast"
+ },
+ "2165501324251203": {
+  "who": "Chacha",
+  "hi": "Zindagi mein sab kuch time se hota hai, bas thoda dhyaan rakha karo.",
+  "en": "Everything has its time — just be a little careful.",
+  "src": "cast"
+ },
+ "4585645514479844": {
+  "who": "Chacha",
+  "hi": "Jungle mein kahin mat bhatakna, rasta peeche chhod ke aana.",
+  "en": "Do not wander into the forest — remember the way back.",
+  "src": "cast"
+ },
+ "6450327729351957": {
+  "who": "Chacha",
+  "hi": "Padhai ka kya plan hai? Bas mazaak mein nahi, thoda padh bhi liya karo.",
+  "en": "What is the study plan? Do not just joke around — study a little too.",
+  "src": "cast"
+ },
+ "18605306282586": {
+  "who": "Chacha",
+  "hi": "Lagta hai aaj hawa badli hai. Chaijaan se pehle ghar aa jaana.",
+  "en": "The wind feels different today. Come home before evening.",
+  "src": "cast"
+ },
+ "5079227163048459": {
+  "who": "Chacha",
+  "hi": "Tum dono bhaiyon ka pyaar alag-alag hai — ek sunkar, ek dekhkar.",
+  "en": "You two brothers love differently — one by hearing, one by seeing.",
+  "src": "cast"
+ },
+ "2919826356912784": {
+  "who": "Mummy",
+  "hi": "Beta, din bhar ghoomoge toh thak jaoge. Thoda aaram karo.",
+  "en": "Son, roaming all day will tire you out. Rest a little.",
+  "src": "cast"
+ },
+ "365870616722797": {
+  "who": "Mummy",
+  "hi": "Ghar sab theek hai, bas tum jaan se theek ho.",
+  "en": "Everything is fine at home — just stay safe.",
+  "src": "cast"
+ },
+ "2716740638402101": {
+  "who": "Mummy",
+  "hi": "Yeh mausam thoda hai, shaam se pehle andar aa jaana.",
+  "en": "This weather is odd — come inside before evening.",
+  "src": "cast"
+ },
+ "1389691520941261": {
+  "who": "Mummy",
+  "hi": "Tumhare papa office se aa gaye honge, poochh lena.",
+  "en": "Your father must be back from work — go ask him.",
+  "src": "cast"
+ },
+ "3150131283173270": {
+  "who": "Mummy",
+  "hi": "Raat ko kahin mat niklna, dar lagta hai mujhe.",
+  "en": "Do not go out at night — I get worried.",
+  "src": "cast"
+ },
+ "8341781221986132": {
+  "who": "Mummy",
+  "hi": "Kitna kuch kehna hai tumse, bas shabd nahi milte.",
+  "en": "There is so much I want to tell you, but I cannot find the words.",
+  "src": "cast"
+ },
+ "5983384855949679": {
+  "who": "Papa",
+  "hi": "Beta, bike slow chalao — raasta abhi poori tarah pakka nahi hua.",
+  "en": "Son, ride slowly — the road is not fully paved yet.",
+  "src": "cast"
+ },
+ "1085370143233383": {
+  "who": "Papa",
+  "hi": "Kam se kam din mein ek baar phone kar diya karo.",
+  "en": "At least call home once a day.",
+  "src": "cast"
+ },
+ "4966445997888519": {
+  "who": "Papa",
+  "hi": "Ghar mein sab theek hain, bas tumhari raah dekh rahe hain.",
+  "en": "Everyone at home is fine, just waiting for you.",
+  "src": "cast"
+ },
+ "4779084235452374": {
+  "who": "Papa",
+  "hi": "Naukri ka kya socha? Sab kuch baad mein nahi hota.",
+  "en": "Have you thought about a job? Not everything can wait.",
+  "src": "cast"
+ },
+ "8110248329943447": {
+  "who": "Nishan",
+  "hi": "Maine kuch suna — tumne nahi?",
+  "en": "I heard something — did you not?",
+  "src": "cast"
+ },
+ "4829045098503266": {
+  "who": "Nishan",
+  "hi": "Chal, hum dono milke dekhte hain.",
+  "en": "Come, let us both look together.",
+  "src": "cast"
+ },
+ "4177402809772638": {
+  "who": "Nishan",
+  "hi": "Mujhe lagta hai koi hume dekh raha hai.",
+  "en": "I feel someone is watching us.",
+  "src": "cast"
+ },
+ "6916142683638441": {
+  "who": "Nishan",
+  "hi": "Tum aage badho, main pichhe se aata hoon.",
+  "en": "You go ahead, I will follow behind.",
+  "src": "cast"
+ },
+ "7661669591676521": {
+  "who": "Nishant",
+  "hi": "Mujhe pehle nazar aata hai — tumhe nahi?",
+  "en": "I see it first — do you not?",
+  "src": "cast"
+ },
+ "7566070240445227": {
+  "who": "Nishant",
+  "hi": "Ruk ja, kuch hachka gaya.",
+  "en": "Stop — something moved.",
+  "src": "cast"
+ },
+ "2085296776453813": {
+  "who": "Nishant",
+  "hi": "Chalte hain, par dhyaan se.",
+  "en": "Let us go, but carefully.",
+  "src": "cast"
+ },
+ "8822071245737929": {
+  "who": "Nishant",
+  "hi": "Tumhari baat sach thi, ab mujhe bhi lag raha hai.",
+  "en": "You were right — now I feel it too.",
+  "src": "cast"
+ },
+ "2161310620743308": {
+  "who": "Manish",
+  "hi": "Suraj aur Abhishek bike le kar aa rahe hain, bas thodi der.",
+  "en": "Suraj and Abhishek are coming on their bikes, just a bit.",
+  "src": "cast"
+ },
+ "6465571610040514": {
+  "who": "Manish",
+  "hi": "Riders ka meet hota hai yahan roz shaam ko.",
+  "en": "The riders meet here every evening.",
+  "src": "cast"
+ },
+ "6536828885559712": {
+  "who": "Manish",
+  "hi": "Tum bhi baith lo, chai-sutta chal raha hai.",
+  "en": "Sit with us — we are having tea and a smoke.",
+  "src": "cast"
+ },
+ "2004146728821195": {
+  "who": "Manish",
+  "hi": "Bike ka horn suna? Wo mera hai.",
+  "en": "Heard that horn? That is my bike.",
+  "src": "cast"
+ },
+ "118203760118961": {
+  "who": "Manish",
+  "hi": "Kal phir yahin milna hai, seedha.",
+  "en": "Same place tomorrow, straight.",
+  "src": "cast"
+ },
+ "4702520211397299": {
+  "who": "Manish",
+  "hi": "Dost log ikatthe ho gaye toh kahaniyan apne aap ban jaati hain.",
+  "en": "When friends gather, the stories make themselves.",
+  "src": "cast"
+ },
+ "2971172373204635": {
+  "who": "Nikhil",
+  "hi": "Bhai, kaccha raasta thoda tough hai, tyre check kar lena.",
+  "en": "Brother, the dirt track is rough — check your tyres.",
+  "src": "cast"
+ },
+ "7457556088969197": {
+  "who": "Nikhil",
+  "hi": "Manish kahan hai? Sab yahin the na?",
+  "en": "Where is Manish? We were all here, were we not?",
+  "src": "cast"
+ },
+ "5922510186264354": {
+  "who": "Nikhil",
+  "hi": "Ride ke baad chai ka swag alag hota hai.",
+  "en": "Tea tastes different after a ride.",
+  "src": "cast"
+ },
+ "6517593504692996": {
+  "who": "Suraj",
+  "hi": "Thoda paani pee lo, garmi lag rahi hai.",
+  "en": "Drink some water, it is getting hot.",
+  "src": "cast"
+ },
+ "1580619340555606": {
+  "who": "Suraj",
+  "hi": "Abhishek abhi aayega, bas phone kar raha tha.",
+  "en": "Abhishek will come soon, he was just on the phone.",
+  "src": "cast"
+ },
+ "4749068239185917": {
+  "who": "Suraj",
+  "hi": "Bike dhakel ke yahan laaya tha, ab chai ka time.",
+  "en": "I pushed the bike here — now it is time for tea.",
+  "src": "cast"
+ },
+ "3414621553499428": {
+  "who": "Abhishek",
+  "hi": "Bhaiyo, kya plan hai aage ka?",
+  "en": "Guys, what is the plan next?",
+  "src": "cast"
+ },
+ "4978968073115594": {
+  "who": "Abhishek",
+  "hi": "Main thoda door ghoom ke aata hoon.",
+  "en": "I will go look around a bit and come back.",
+  "src": "cast"
+ },
+ "8646966300447069": {
+  "who": "Abhishek",
+  "hi": "Yahan signal nahi, message bhi nahi jaata.",
+  "en": "No signal here — even messages do not go through.",
+  "src": "cast"
+ },
+ "918508146787243": {
+  "who": "Adarsh",
+  "hi": "Office ka workload itna hai ki sirf chai-sutta ka time bachtha hai.",
+  "en": "The office workload leaves time only for tea and a smoke.",
+  "src": "cast"
+ },
+ "4356610254354358": {
+  "who": "Adarsh",
+  "hi": "Thodi der yahin baith kar mind fresh kar raha hoon.",
+  "en": "Sitting here a while to refresh my mind.",
+  "src": "cast"
+ },
+ "4741293298032846": {
+  "who": "Adarsh",
+  "hi": "Picnic jaisa lag raha hai yahan — kuch kaam ka phal nahi.",
+  "en": "It feels like a picnic here — nothing productive.",
+  "src": "cast"
+ },
+ "1706819445014392": {
+  "who": "Adarsh",
+  "hi": "Calendar dekhkar dar lagta hai, par chai sab bhool deti hai.",
+  "en": "The calendar scares me, but tea makes me forget it all.",
+  "src": "cast"
+ },
+ "8331820164936515": {
+  "who": "Adarsh",
+  "hi": "Tum log luck wale ho — din bhar ghoomte ho.",
+  "en": "You are the lucky ones — roaming all day.",
+  "src": "cast"
+ },
+ "8623586883379126": {
+  "who": "Aditya",
+  "hi": "Dhyan se dekhna — har cheez ka ek karan hota hai.",
+  "en": "Observe carefully — everything has a reason.",
+  "src": "cast"
+ },
+ "5206824207774519": {
+  "who": "Aditya",
+  "hi": "Jo dikhta hai wahi sach nahi hota, sochna bhi zaroori hai.",
+  "en": "What you see is not always the truth — thinking matters too.",
+  "src": "cast"
+ },
+ "4452355353731958": {
+  "who": "Aditya",
+  "hi": "Tumne kya notice kiya? Batao to main bhi jan sakoon.",
+  "en": "What did you notice? Tell me so I can know too.",
+  "src": "cast"
+ },
+ "2172956726050512": {
+  "who": "Aditya",
+  "hi": "Padhai sirf kitabon mein nahi, raaste mein bhi hoti hai.",
+  "en": "Learning is not only in books — it is on the road too.",
+  "src": "cast"
+ },
+ "995068820527462": {
+  "who": "Aditya",
+  "hi": "Compare mat karo, observe karo — farq samajh aayega.",
+  "en": "Do not compare, observe — you will understand the difference.",
+  "src": "cast"
+ },
+ "2276812877173968": {
+  "who": "Aditya",
+  "hi": "Sawaal poochna mat bhoolna, jawab khud mil jaate hain kabhi.",
+  "en": "Do not forget to ask questions — answers sometimes come by themselves.",
+  "src": "cast"
+ },
+ "1844024657679805": {
+  "who": "Karan",
+  "hi": "Ek guitar chahiye tha — ab bas chai-sutta se kaam chal raha hai.",
+  "en": "I wanted a guitar — now tea and a smoke will do.",
+  "src": "cast"
+ },
+ "8826673145722547": {
+  "who": "Karan",
+  "hi": "Kal stage par gaana tha, string toot gayi.",
+  "en": "I had a gig tomorrow — a string snapped.",
+  "src": "cast"
+ },
+ "1614278649119838": {
+  "who": "Karan",
+  "hi": "Chai ke saath ek sur achha lagta hai, try karo.",
+  "en": "A tune goes well with tea — try it.",
+  "src": "cast"
+ },
+ "1091719744043337": {
+  "who": "Karan",
+  "hi": "Dil ko baat nahi, dhun samajhti hai.",
+  "en": "The heart understands a melody, not words.",
+  "src": "cast"
+ },
+ "7766594067964608": {
+  "who": "Karan",
+  "hi": "Kisi ne kaha tha mere gaane se neend aati hai — maine maan liya.",
+  "en": "Someone said my singing puts them to sleep — I accepted it.",
+  "src": "cast"
+ },
+ "5156339541438855": {
+  "who": "Daksh",
+  "hi": "Chhoti buhat hoti hai, par maza bada leta hoon!",
+  "en": "I am short, but I have a big time!",
+  "src": "cast"
+ },
+ "2866427682765363": {
+  "who": "Daksh",
+  "hi": "Chai garam hai, sutta bhi hai — bas missing kya hai?",
+  "en": "Tea is hot, a smoke too — what else is missing?",
+  "src": "cast"
+ },
+ "7965887773099656": {
+  "who": "Daksh",
+  "hi": "Jeevan chhota hai, hassna mat bhoolna.",
+  "en": "Life is short — do not forget to laugh.",
+  "src": "cast"
+ },
+ "8574427203337261": {
+  "who": "Daksh",
+  "hi": "Mujhe dekh kar mat hassna, saath mein hass lo.",
+  "en": "Do not laugh at me — laugh with me.",
+  "src": "cast"
+ },
+ "2832401247512163": {
+  "who": "Daksh",
+  "hi": "Is pal ka maza le lo, kal ka kal dekha jayega.",
+  "en": "Enjoy this moment — tomorrow we will see tomorrow.",
+  "src": "cast"
+ },
+ "4999515553648206": {
+  "who": "Harsh",
+  "hi": "Main bhi hassa leta hoon — farq itna hai ki main khud par bhi hass leta hoon.",
+  "en": "I laugh too — difference is I can laugh at myself as well.",
+  "src": "cast"
+ },
+ "5876804112987718": {
+  "who": "Harsh",
+  "hi": "Tum sab milke ek ho gaye ho, main akela nahi ghabrata.",
+  "en": "You have all ganged up — I am not scared, just outnumbered.",
+  "src": "cast"
+ },
+ "6163182181919919": {
+  "who": "Harsh",
+  "hi": "Chai meri baari par milegi, yaad rakhna.",
+  "en": "Tea is on my turn next, remember that.",
+  "src": "cast"
+ },
+ "6863680446053990": {
+  "who": "Harsh",
+  "hi": "Mazaak karne wale sab kahin chale jaate hain, main yahin reh jata hoon.",
+  "en": "The jokers all wander off, and I stay right here.",
+  "src": "cast"
+ },
+ "4638269586993730": {
+  "who": "Chaiwala",
+  "hi": "Chai garam! Kya chahiye bhaiya?",
+  "en": "Hot tea! What do you need, brother?",
+  "src": "cast"
+ },
+ "2359209426273530": {
+  "who": "Chaiwala",
+  "hi": "Paise baad mein de dena, pehle pee lo.",
+  "en": "Pay later — drink first.",
+  "src": "cast"
+ },
+ "7166841809647149": {
+  "who": "Chaiwala",
+  "hi": "Sutta mat bhoolna, chai ke saath poora hota hai.",
+  "en": "Do not forget a smoke — tea is complete with it.",
+  "src": "cast"
+ },
+ "4815112439366383": {
+  "who": "Dukandar",
+  "hi": "Kya chahiye bhaiya? Sab yahin milta hai.",
+  "en": "What do you need, brother? Everything is here.",
+  "src": "cast"
+ },
+ "5231896844056677": {
+  "who": "Dukandar",
+  "hi": "Bahut dino se yahi dukaan chalata hoon, sab log jaante hain.",
+  "en": "I have run this shop for years, everybody knows me.",
+  "src": "cast"
+ },
+ "2307970402856923": {
+  "who": "Dukandar",
+  "hi": "Paise bachana mat, safar mein kaam aate hain.",
+  "en": "Do not skip saving money — it helps on a journey.",
+  "src": "cast"
+ },
+ "3973232935671515": {
+  "who": "Dukandar",
+  "hi": "Rasta pata hai na? Aage mod par mil jaayega.",
+  "en": "You know the way, right? You will find it at the turn ahead.",
+  "src": "cast"
+ },
+ "459426278301446": {
+  "who": "Havaldar",
+  "hi": "Yahan dhire chalao, bachche hain idhar.",
+  "en": "Go slow here — there are children around.",
+  "src": "cast"
+ },
+ "8122498595717672": {
+  "who": "Havaldar",
+  "hi": "Helmet laga ke rakho, warning hai yehi.",
+  "en": "Keep your helmet on — consider this a warning.",
+  "src": "cast"
+ },
+ "1617664040787327": {
+  "who": "Havaldar",
+  "hi": "Kahin ja rahe ho? Raat se pehle wapas aa jaana.",
+  "en": "Going somewhere? Be back before night.",
+  "src": "cast"
+ },
+ "2016054248251837": {
+  "who": "Havaldar",
+  "hi": "Zyada mat ghoomo is paar, yahan kuch nahi hai.",
+  "en": "Do not roam too far on this side — there is nothing here.",
+  "src": "cast"
+ },
+ "7848801388691691": {
+  "who": "Aunty",
+  "hi": "Beta, khaana khaya? Patla lag raha hai.",
+  "en": "Son, have you eaten? You look thin.",
+  "src": "cast"
+ },
+ "4934282580332051": {
+  "who": "Aunty",
+  "hi": "Ghar wale yaad aa rahe hain?",
+  "en": "Missing home?",
+  "src": "cast"
+ },
+ "5517580776008545": {
+  "who": "Aunty",
+  "hi": "Shaam ho gayi, ab ghar ka raasta pakad.",
+  "en": "It is evening — head home now.",
+  "src": "cast"
+ },
+ "6074025177697874": {
+  "who": "Aunty",
+  "hi": "Kisi se mat ghabrana, sab apne hi hain.",
+  "en": "Do not be afraid of anyone — they are all our own.",
+  "src": "cast"
+ },
+ "8966075728252725": {
+  "who": "Uncle",
+  "hi": "Aaj din kaise hai?",
+  "en": "How is your day going?",
+  "src": "cast"
+ },
+ "4793951060040501": {
+  "who": "Uncle",
+  "hi": "Yahan kuch din se yahi chal raha hai.",
+  "en": "It has been the same around here for a few days.",
+  "src": "cast"
+ },
+ "1824299295284714": {
+  "who": "Uncle",
+  "hi": "Bade log bade sawal poochhte hain — tum bhi poochho.",
+  "en": "Elders ask big questions — you ask too.",
+  "src": "cast"
+ },
+ "1661760428708979": {
+  "who": "Uncle",
+  "hi": "Rasta seedha hai, bas dhyaan se chalna.",
+  "en": "The road is straight — just ride carefully.",
+  "src": "cast"
+ },
+ "227081407481173": {
+  "who": "Bachcha",
+  "hi": "Bhaiya, bike chalana sikhana na!",
+  "en": "Brother, teach me to ride the bike!",
+  "src": "cast"
+ },
+ "2897696289695976": {
+  "who": "Bachcha",
+  "hi": "Main bhi bada hokar yahi chalaaunga!",
+  "en": "When I grow up I will ride one too!",
+  "src": "cast"
+ },
+ "215964546088066": {
+  "who": "Bachcha",
+  "hi": "Aaj school nahi tha, yahin khel raha hoon.",
+  "en": "No school today, so I am just playing here.",
+  "src": "cast"
+ },
+ "3798852516095840": {
+  "who": "Bachcha",
+  "hi": "Tumhare paas mobile hai? Chal dikhao na.",
+  "en": "Do you have a phone? Come on, show me.",
+  "src": "cast"
+ },
+ "2462015367659888": {
+  "who": "Aadmi",
+  "hi": "Aaj din kaise hai?",
+  "en": "How is your day going?",
+  "src": "cast"
+ },
+ "7819564779720504": {
+  "who": "Aadmi",
+  "hi": "Thoda thak gaya hoon, par chal raha hai.",
+  "en": "A bit tired, but I am managing.",
+  "src": "cast"
+ },
+ "2125083430869010": {
+  "who": "Aadmi",
+  "hi": "Yahan kuch din se yahi chal raha hai.",
+  "en": "It has been the same around here for a few days.",
+  "src": "cast"
+ },
+ "3810046986224522": {
+  "who": "Aadmi",
+  "hi": "Ghar wale yaad aa rahe hain?",
+  "en": "Missing home?",
+  "src": "cast"
+ },
+ "1796723121815257": {
+  "who": "Aadmi",
+  "hi": "Padhai-chakari sab baad mein, pehle raasta nikalna hai.",
+  "en": "Studies and work can wait — first we need to find the way.",
+  "src": "cast"
+ },
+ "7655321941423497": {
+  "who": "Aadmi",
+  "hi": "Mausam thoda ajeeb lag raha hai aaj.",
+  "en": "The weather feels a little strange today.",
+  "src": "cast"
+ },
+ "8342570418597700": {
+  "who": "Aadmi",
+  "hi": "Kamaal hai, bas chai ka ghoot mil jaaye toh sab theek.",
+  "en": "A sip of chai and everything feels fine.",
+  "src": "cast"
+ },
+ "1120678347391291": {
+  "who": "Aadmi",
+  "hi": "Rasta seedha hai, bas dhyaan se chalna.",
+  "en": "The road is straight — just ride carefully.",
+  "src": "cast"
+ },
+ "6804884897744031": {
+  "who": "Aadmi",
+  "hi": "Aaj bahut traffic hai, kahin jam na ho jaaye.",
+  "en": "There is a lot of traffic today, hope it does not jam.",
+  "src": "cast"
+ },
+ "863108843437194": {
+  "who": "Aadmi",
+  "hi": "Tum log kahin ghoomne ja rahe ho?",
+  "en": "Are you two going somewhere for a ride?",
+  "src": "cast"
+ },
+ "7856830282204565": {
+  "who": "Aadmi",
+  "hi": "Bike ka tyre theek hai na? Kaccha raasta aage hai.",
+  "en": "Is the bike tyre all right? The road ahead is unpaved.",
+  "src": "cast"
+ },
+ "4549233973563047": {
+  "who": "Aadmi",
+  "hi": "Chai ki dukaan aage hai, thodi der ruk lo.",
+  "en": "There is a tea stall ahead, stop for a bit.",
+  "src": "cast"
+ },
+ "4100892028265139": {
+  "who": "Aadmi",
+  "hi": "Dhaba wala bhi milta hai — paratha garam milta hai yahan.",
+  "en": "The dhaba is further on — you get hot parathas there.",
+  "src": "cast"
+ },
+ "7068648454242257": {
+  "who": "Aadmi",
+  "hi": "Subah se hi chai ka cup haath mein hai, din nikal gaya pata hi nahi chala.",
+  "en": "A cup of tea in hand since morning — the day slipped by without me noticing.",
+  "src": "cast"
+ },
+ "3015153848288970": {
+  "who": "Aadmi",
+  "hi": "Gaon mein ab sab jaldi sote hain, kuch hawa sa lag raha hai.",
+  "en": "Everyone in the village sleeps early now — something feels off in the air.",
+  "src": "cast"
+ },
+ "6883513750983322": {
+  "who": "Aadmi",
+  "hi": "Tum log bike le kar kahan jaoge? Raat se pehle wapas aa jaana.",
+  "en": "Where will you two go on the bike? Come back before nightfall.",
+  "src": "cast"
+ },
+ "8606569276279574": {
+  "who": "Aadmi",
+  "hi": "Mera beta bhi isi umr mein tha — sab kuch seekhna tha usko.",
+  "en": "My son was this age too — he had so much still to learn.",
+  "src": "cast"
+ },
+ "1700829740122672": {
+  "who": "Aadmi",
+  "hi": "Phone charge ho gaya hai na? Signal aata hai yahan kabhi kabhi.",
+  "en": "Is the phone charged? The signal comes and goes around here.",
+  "src": "cast"
+ },
+ "4370562013930965": {
+  "who": "Aadmi",
+  "hi": "Chalte chalte thodi der baith lo, paon thak gaye honge.",
+  "en": "Sit a while as you pass — your feet must be tired.",
+  "src": "cast"
+ },
+ "1793886786278411": {
+  "who": "Aadmi",
+  "hi": "Yeh kaccha raasta baarish mein kachcha ho jaata hai, dhyaan se.",
+  "en": "This dirt track turns to mud in the rain — careful.",
+  "src": "cast"
+ },
+ "5725303741778499": {
+  "who": "Aadmi",
+  "hi": "Kisi se mat daro yahan — bas rasta mat bhoolna.",
+  "en": "Do not be afraid of anyone here — just do not lose the way.",
+  "src": "cast"
+ },
+ "1358334940868951": {
+  "who": "Aadmi",
+  "hi": "Aaj bazaar mein kuch nahi mila, sab dukanen jaldi band ho gayi.",
+  "en": "Nothing at the market today — all the shops shut early.",
+  "src": "cast"
+ },
+ "8287732650251142": {
+  "who": "Aadmi",
+  "hi": "Tumhari bike ka shor door tak sunayi deta hai — pata chal jaata hai tum aa rahe ho.",
+  "en": "Your bike is loud enough to hear from far away — we know when you are coming.",
+  "src": "cast"
+ },
+ "6400594631800562": {
+  "who": "Aadmi",
+  "hi": "Thoda sa door jungle hai, andar mat jaana akela.",
+  "en": "The forest is close by — do not go in alone.",
+  "src": "cast"
+ },
+ "711029563140941": {
+  "who": "Aadmi",
+  "hi": "Roz yahi sawal — kahan ja rahe ho, kab wapas aaoge?",
+  "en": "Same question every day — where are you going, when will you return?",
+  "src": "cast"
+ },
+ "668682393005364": {
+  "who": "Aadmi",
+  "hi": "Chai thandi ho gayi, abhi garam mangwa deta hoon.",
+  "en": "The tea has gone cold — let me get you a hot one.",
+  "src": "cast"
+ },
+ "3053129019966435": {
+  "who": "Aadmi",
+  "hi": "Beta, kahin zyada na socho. Sab theek ho jaayega.",
+  "en": "Son, do not overthink. Everything will be fine.",
+  "src": "cast"
+ },
+ "2608515291016517": {
+  "who": "Aadmi",
+  "hi": "Din chhota ho raha hai — shaam hone se pehle ghar pahunch jaana.",
+  "en": "The days are getting short — reach home before evening.",
+  "src": "cast"
+ },
+ "6764654140091614": {
+  "who": "Chacha",
+  "hi": "Arre Nishan! Din kaisa gaya? Bike theek chal rahi hai?",
+  "en": "Hey Nishan! How was your day? Is the bike running well?",
+  "src": "cast"
+ },
+ "1140346992504201": {
+  "who": "Chacha",
+  "hi": "Zindagi mein sab kuch time se hota hai — bas thoda dhyaan rakha karo.",
+  "en": "Everything in life has its time — just be a little careful.",
+  "src": "cast"
+ },
+ "4762337876412153": {
+  "who": "Chacha",
+  "hi": "Tumhare mummy-papa toh ghar mein hi hain, chinta mat karo.",
+  "en": "Your parents are right at home, do not worry.",
+  "src": "cast"
+ },
+ "2988211750774231": {
+  "who": "Chacha",
+  "hi": "Padhai ka kya plan hai? Bas mazaak mein nahi, thoda sa padh bhi liya karo.",
+  "en": "What about your studies? Do not just joke around — study a little too.",
+  "src": "cast"
+ },
+ "7199605114275738": {
+  "who": "Chacha",
+  "hi": "Jungle mein kahin mat bhatakna. Rasta peeche chhod ke aana.",
+  "en": "Do not wander too deep in the forest. Remember the way back.",
+  "src": "cast"
+ },
+ "2909576975129610": {
+  "who": "Chacha",
+  "hi": "Yahi gaon hai, yahi raasta — roz ka same nazara.",
+  "en": "This is the same village, the same road — the everyday view.",
+  "src": "cast"
+ },
+ "571704293920444": {
+  "who": "Chacha",
+  "hi": "Lagta hai aaj kuch hawa badli hai. Chaijaan se pehle ghar aa jaana.",
+  "en": "The wind feels different today. Come home before evening.",
+  "src": "cast"
+ },
+ "2409731363742765": {
+  "who": "Mummy",
+  "hi": "Ghar sab theek hai. Bas tum jaan se theek ho.",
+  "en": "Everything is fine at home. Just stay safe.",
+  "src": "cast"
+ },
+ "1665150810275378": {
+  "who": "Mummy",
+  "hi": "Padhai ki baat mat bhoolna. Waqt beetal jaata hai.",
+  "en": "Do not forget your studies. Time slips away.",
+  "src": "cast"
+ },
+ "1519772964921618": {
+  "who": "Mummy",
+  "hi": "Tumhare papa office se aa gaye honge.",
+  "en": "Your father must be back from work by now.",
+  "src": "cast"
+ },
+ "1008638522543071": {
+  "who": "Mummy",
+  "hi": "Yeh mausam thoda hai — shaam se pehle andar aa jaana.",
+  "en": "This weather is odd — come inside before evening.",
+  "src": "cast"
+ },
+ "2398318631924682": {
+  "who": "Havaldar",
+  "hi": "Andar jaana hai toh 5 baje se pehle, warna gate band.",
+  "en": "Go in before five, otherwise the gate closes.",
+  "src": "cast"
+ },
+ "439367101684579": {
+  "who": "Havaldar",
+  "hi": "Yahi reserve hai. Andar camp hai, thoda sa andar.",
+  "en": "This is the reserve. The camp is inside, a little further.",
+  "src": "cast"
+ },
+ "2526194829486442": {
+  "who": "Havaldar",
+  "hi": "Camp tak bas seedha kaccha raasta hai, kahin mudna nahi.",
+  "en": "The camp is straight down the dirt track — do not take any turns.",
+  "src": "cast"
+ },
+ "2880518663066073": {
+  "who": "Havaldar",
+  "hi": "Din bhar yahin baithna hai, kuch kaam bhi nahi.",
+  "en": "I sit here all day with hardly any work.",
+  "src": "cast"
+ },
+ "7252095990417485": {
+  "who": "Havaldar",
+  "hi": "Entry five baje tak hai. Time dekh ke chalna.",
+  "en": "Entry is until five. Watch the time.",
+  "src": "cast"
+ },
+ "4121443153316025": {
+  "who": "Havaldar",
+  "hi": "Bike yahin chhod kar andar ja sakte ho, koi utha ke nahi le jayega.",
+  "en": "You can leave the bike here and go in; nobody will take it.",
+  "src": "cast"
+ },
+ "6849446094444612": {
+  "who": "Dukandar",
+  "hi": "Kya chahiye bhaiya? Chai ya kuch khane ka?",
+  "en": "What do you need, brother — tea or something to eat?",
+  "src": "cast"
+ },
+ "2527826998033598": {
+  "who": "Dukandar",
+  "hi": "Rasta pata hai na? Aage mod par milyaaga.",
+  "en": "You know the way, right? You will find it at the turn ahead.",
+  "src": "cast"
+ },
+ "4853475901955823": {
+  "who": "Aadmi",
+  "hi": "Khet abhi para hai, kuch kaam nahi — bas yahin baitha hoon.",
+  "en": "The field is fallow right now, no work — just sitting here.",
+  "src": "cast"
+ },
+ "5714763796246917": {
+  "who": "Aadmi",
+  "hi": "Mausam ne dhoka diya is baar, kya bataein.",
+  "en": "The weather let us down this season, what can I say.",
+  "src": "cast"
+ },
+ "425729757430700": {
+  "who": "Aadmi",
+  "hi": "Gaon mein sab ke kam aate hain, koi chup nahi rehta.",
+  "en": "Everyone here knows everyone — nobody stays quiet for long.",
+  "src": "cast"
+ },
+ "6350307011118418": {
+  "who": "Bachcha",
+  "hi": "Main bhi bada hokar yahi bike chalaunga.",
+  "en": "When I grow up I will ride a bike just like that.",
+  "src": "cast"
+ },
+ "283918959388218": {
+  "who": "Bachcha",
+  "hi": "Aaj school nahi tha, isliye yahin khel raha hoon.",
+  "en": "No school today, so I am just playing around here.",
+  "src": "cast"
+ },
+ "2218195287267282": {
+  "who": "Padosi",
+  "hi": "Arre padosi, kuch din se tum log kam dikhe ho.",
+  "en": "Neighbour, we have hardly seen you these last few days.",
+  "src": "cast"
+ },
+ "4319305294941555": {
+  "who": "Padosi",
+  "hi": "Ghar ka kuch nahi — bas yahi chai pe raha hoon.",
+  "en": "Nothing at home — just sitting with this tea.",
+  "src": "cast"
+ },
+ "4544943616878625": {
+  "who": "Padosi",
+  "hi": "Kal shaam mein kuch hawa chal thi, neend nahi aayi.",
+  "en": "There was a strange wind last evening, I could not sleep.",
+  "src": "cast"
+ },
+ "5786361536815280": {
+  "who": "Beti",
+  "hi": "Bhaiya, kahin ja rahe ho toh mujhe bhi le chaloge?",
+  "en": "Brother, if you are going somewhere, will you take me too?",
+  "src": "cast"
+ },
+ "5503378380614630": {
+  "who": "Beti",
+  "hi": "Mummy ne kaha tha shaam se pehle ghar aa jaana.",
+  "en": "Mummy said to come home before evening.",
+  "src": "cast"
+ },
+ "3805820264280960": {
+  "who": "Mummy",
+  "hi": "Beta, chai pi lo — thak gaye loge.",
+  "en": "Son, have some tea — you look tired.",
+  "src": "cast"
+ },
+ "8767082624185069": {
+  "who": "Mummy",
+  "hi": "Tumhare kapne uddar ho gaye hain, abhi seedhe kar deti hoon.",
+  "en": "Your clothes are all rumpled — let me straighten them.",
+  "src": "cast"
  }
 }

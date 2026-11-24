@@ -73,7 +73,7 @@ export const phone = {
     const netIcon = netBtn.querySelector('svg')
     if (netIcon) netIcon.outerHTML = sig ? ICON.network : ICON.networkOff
     $('ph-app-time-t').textContent = t
-    $('ph-torch').classList.toggle('on', !!G.torchActive() || !!(G.scooter && G.player.push && G.scooter.lightOn))
+    $('ph-torch').classList.toggle('on', !!G.torchActive())
     const b = $('ph-bat'); b.firstElementChild.style.width = bat + '%'; b.classList.toggle('low', bat < 20); b.title = bat + '%'
   }
 }

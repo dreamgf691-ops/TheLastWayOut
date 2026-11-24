@@ -18,9 +18,13 @@ const POSE_CLIP = {
   photo: 'idle', sit: 'sit_laugh', sit_eat: 'sit_laugh', sit_drink: 'sit_laugh',
   strike: 'angry', crouch: 'crouch_walk', legpush: 'idle', steer: 'idle',
   hands_up: 'stand_up', fall: 'fall', trip: 'trip', drink: 'drink',
-  dance: 'dance_silly', dance_silly: 'dance_silly', dance_hiphop: 'dance_hiphop'
+  dance: 'dance_silly', dance_silly: 'dance_silly', dance_hiphop: 'dance_hiphop',
+  // 4-5 distinct ambient gesture lines for crowd / companion variety
+  idle1: 'idle', idle2: 'talk', idle3: 'dance_silly', idle4: 'drink', idle5: 'stand_up',
+  argue: 'angry'
 }
-const FEMALE = /daughter|mother|saree|female/i
+const FEMALE = /daughter|mother|mummy|aunty|sister|female/i
+const keyOf = (o) => String(o.key || o.name || o.outfit || o.id || '')
 
 function template() {
   const d = assets.state.animated.get('mixamoHuman')
@@ -31,8 +35,11 @@ function template() {
 function tint(material, outfit, role) {
   const target = role === 'skin' ? outfit.skin : (Array.isArray(outfit.top) ? outfit.top[0] : outfit.top)
   if (!target) return material
+  // Textured materials already carry the artist's colours — tint them only
+  // slightly so outfits stay distinct without washing out the painted maps.
+  const strength = material.map ? (role === 'skin' ? .12 : .18) : (role === 'skin' ? .32 : .42)
   const base = new THREE.Color(target)
-  material.color = material.color ? material.color.lerp(base, role === 'skin' ? 0.32 : 0.42) : base
+  material.color = material.color ? material.color.lerp(base, strength) : base
   return material
 }
 
@@ -73,6 +80,7 @@ function makeGlbHuman(o = {}) {
 
   const h = clamp(o.h || 1.72, 0.9, 2.6)
   if (h !== 1.72) root.scale.setScalar(h / 1.72)
+  if (FEMALE.test(keyOf(o)) || o.female) root.scale.setScalar((h || 1.72) / 1.68)
 
   // A tiny hidden mesh keeps the lip-sync hook (a.P.mouthM) truthy without
   // painting a fake mouth over the textured face.
@@ -86,7 +94,7 @@ function makeGlbHuman(o = {}) {
     pose: 'stand', seatY: 0.3, o: { h }, legL: 0.88, fat: o.build === 'heavy' ? 1.15 : 1,
     t: 0, speed: 0,
     lod: { level: 2, core: meshes, hi: [], proxy: [], min: 0, max: 2, forced: 0 },
-    glb: true, female: !!o.female,
+    glb: true, female: FEMALE.test(keyOf(o)) || !!o.female,
 
     setPose(p, opts = {}) { this.pose = p; if (opts.seatY !== undefined) this.seatY = opts.seatY },
 

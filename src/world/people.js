@@ -26,7 +26,21 @@ export const OUTFITS = {
   karan: { skin: '#a06a46', hair: '#120d0a', hairStyle: 'short', top: ['#222426', '#46494c', 'plain'], long: false, bottom: '#3a4a6a', shoes: '#c8c8c8', h: 1.76, face: { stache: false, beard: 0.1, brow: '#17100b' } },
   aman: { skin: '#9a6544', hair: '#14100d', hairStyle: 'short', top: ['#b04a2a', '#e0b090', 'stripe'], long: false, bottom: '#4a4a3a', shoes: '#2a2a2a', h: 1.72, glasses: true, face: { stache: false, brow: '#17100b' } },
   rohan: { skin: '#a46d49', hair: '#0e0a08', hairStyle: 'short', top: ['#2f6a9a', '#e8e8e8', 'stripe'], long: false, bottom: '#243040', shoes: '#c8c8c8', h: 1.62, face: { brow: '#120c08' } },
-  tall: {build: 'slim',  skin: '#a8a094', hair: '#0a0a0a', hairStyle: 'thin', top: ['#3a3630', '#2a2724', 'plain'], long: true, bottom: '#2d2a26', shoes: null, h: 2.55, thin: 0.52, tallFace: true }
+  tall: {build: 'slim',  skin: '#a8a094', hair: '#0a0a0a', hairStyle: 'thin', top: ['#3a3630', '#2a2724', 'plain'], long: true, bottom: '#2d2a26', shoes: null, h: 2.55, thin: 0.52, tallFace: true },
+  // Named cast — their look is tinted from these presets by glbHuman.js.
+  mummy: { skin: '#9a6746', hair: '#171210', top: ['#8b1d2c', '#e0b13a', 'print'], long: true, bottom: '#8b1d2c', h: 1.6, female: true },
+  aunty: { skin: '#a0704c', hair: '#3a2c22', top: ['#4a6a7a', '#c0a060', 'print'], long: true, bottom: '#4a6a7a', h: 1.58, female: true },
+  manish: { skin: '#8e5c3d', hair: '#14100d', top: ['#1d3a5a', '#8aa0b8', 'stripe'], bottom: '#2a3442', h: 1.75 },
+  nikhil: { skin: '#9a6643', hair: '#161210', top: ['#3a4a2a', '#9aa878', 'check'], bottom: '#2f3a26', h: 1.78 },
+  suraj: { skin: '#855438', hair: '#1a1410', top: ['#8a3a2a', '#d8a070', 'stripe'], bottom: '#333a42', h: 1.72 },
+  abhishek: { skin: '#a06a46', hair: '#120d0a', top: ['#28343a', '#6a7a80', 'plain'], bottom: '#30363c', h: 1.76 },
+  adarsh: { skin: '#966243', hair: '#18120e', top: ['#d8d4c8', '#9aa0a8', 'plain'], bottom: '#2b3038', h: 1.7, glasses: true },
+  aditya: { skin: '#8a5a3b', hair: '#13100c', top: ['#3a4a3a', '#8aa08a', 'check'], bottom: '#2d2d30', h: 1.74, glasses: true },
+  karan: { skin: '#a06a46', hair: '#101010', top: ['#4a2a4a', '#a878a8', 'stripe'], bottom: '#28242c', h: 1.75 },
+  daksh: { skin: '#946141', hair: '#15100c', top: ['#c85a1e', '#f0b060', 'print'], bottom: '#3a3030', h: 1.52 },
+  harsh: { skin: '#8a5a3b', hair: '#1a1410', top: ['#2f6a9a', '#e8e8e8', 'stripe'], bottom: '#243040', h: 1.73 },
+  police: { skin: '#8a5a3b', hair: '#12100c', top: ['#2a3a5a', '#6a7a9a', 'plain'], bottom: '#222a38', h: 1.78 },
+  shopkeeper: { skin: '#8c5a38', hair: '#17110d', top: ['#d8cba8', '#b09a70', 'check'], bottom: '#3a3a34', h: 1.68 }
 }
 
 

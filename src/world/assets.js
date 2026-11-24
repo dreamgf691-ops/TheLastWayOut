@@ -42,6 +42,10 @@ function groupFrom(slot, parts, size, color) {
     const mat = p.role === 'paint' && color ? paintMaterial(color, p.src) : roleMaterial(p.role, p.src)
     const m = new THREE.Mesh(p.geometry, mat); m.castShadow = true; m.receiveShadow = true; m.userData.role = p.role; g.add(m)
   }
+  // Some source GLBs are authored around their centre, so they spawn half below
+  // the floor and physics then flips them upward. Seat every static model on y=0.
+  const box = new THREE.Box3().setFromObject(g)
+  if (Number.isFinite(box.min.y) && box.min.y < -0.02) g.position.y -= box.min.y
   g.userData.modelSlot = slot; g.userData.modelSize = size
   return g
 }
