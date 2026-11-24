@@ -64,11 +64,19 @@ export const assets = {
       const loader = new GLTFLoader()
       await Promise.all(Object.entries(man.slots || {}).map(async ([slot, def]) => {
         if (!def || def.enabled === false) return
+        // Cast GLBs are large and mutually exclusive. Load only the generic
+        // human up front; specific bodies are fetched on demand (ensureAnimated).
+        if (slot.startsWith('cast_') || slot.startsWith('char_')) return
         // Old manifests have a single `file`; treat it as every tier. New ones
         // list `variants`. Missing tiers simply fall back to the next best one.
-        const files = def.variants && Object.keys(def.variants).length
+        const allFiles = def.variants && Object.keys(def.variants).length
           ? def.variants
           : Object.fromEntries(MODEL_TIERS.map(t => [t, { file: def.file }]))
+        // Only one tier per slot: loading low+med+high triples GPU/RAM usage
+        // for byte-identical rigged files. Keep the best available tier.
+        const files = {}
+        const pick = MODEL_TIERS.slice().reverse().find(t => allFiles[t]) || Object.keys(allFiles)[0]
+        if (pick) files[pick] = allFiles[pick]
         const tiers = {}
         await Promise.all(Object.entries(files).map(async ([tier, v]) => {
           if (!MODEL_TIERS.includes(tier) || !v || !v.file) return
@@ -109,6 +117,21 @@ export const assets = {
   // Rigged GLBs keep their skeleton + animation clips (skinned models must not
   // go through the static role-mesh path). Instances are SkeletonUtils clones.
   hasAnimated(slot) { return !state.off && state.animated.has(slot) },
+  // Load a large cast GLB only when a character actually spawns.
+  async ensureAnimated(slot) {
+    if (state.off || state.animated.has(slot)) return state.animated.has(slot)
+    const def = state.manifest?.slots?.[slot]
+    if (!def || def.enabled === false) return false
+    const file = def.variants?.[state.tier]?.file || def.file
+    if (!file) return false
+    try {
+      const r = await fetch('./models/' + file); if (!r.ok) return false
+      const buf = await r.arrayBuffer()
+      const gltf = await new Promise((res, rej) => new GLTFLoader().parse(buf, '', res, rej))
+      state.animated.set(slot, { scene: gltf.scene, animations: gltf.animations || [], size: def.size || null })
+      return true
+    } catch (e) { state.errors.push(`${slot}: ${e.message}`); return false }
+  },
   makeAnimated(slot, o = {}) {
     const def = state.animated.get(slot); if (!def) return null
     const root = skeletonClone(def.scene)

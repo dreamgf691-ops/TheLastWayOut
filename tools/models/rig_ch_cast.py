@@ -126,8 +126,8 @@ for f in files:
     make_nla(arm)
     # Source textures are 4K PNGs — shrink to keep each cast GLB game-sized.
     for im in bpy.data.images:
-        if im.size[0] > 1024 or im.size[1] > 1024:
-            im.scale(1024, 1024)
+        if im.size[0] > 512 or im.size[1] > 512:
+            im.scale(512, 512)
     bpy.ops.object.select_all(action='DESELECT')
     for o in bpy.data.objects: o.select_set(True)
     bpy.context.view_layer.objects.active = arm
@@ -135,7 +135,7 @@ for f in files:
         filepath=out, export_format='GLB', use_selection=True,
         export_yup=True, export_apply=False, export_animations=True,
         export_skins=True, export_texcoords=True, export_normals=True,
-        export_image_format='JPEG', export_jpeg_quality=82,
+        export_image_format='JPEG', export_jpeg_quality=72,
     )
     print('  WROTE', os.path.basename(out), round(os.path.getsize(out)/1e6, 2), 'MB')
     try:

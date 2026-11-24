@@ -47,7 +47,7 @@ export const G = {
   cfg: {
     density: 1, rain: 1, shadows: false, ambBoost: 1, reduceShake: false, reduceFlash: false, engineSign: -1,
     gfx: 'med', preset: 'med', presetInAuto: 'med', auto: false,
-    renderScale: 1, effects: 1, viewDistance: 600, lightBudget: 8, anisotropy: 4,
+    renderScale: 1, effects: 1, viewDistance: 380, lightBudget: 6, anisotropy: 2,
     foliage: true, shadowSize: 512, overrides: {}, pendingRebuild: [], adaptiveStatus: 'manual', adaptiveStep: 0
   },
   input, ui, audio, THREE, CANNON, running: false, paused: false, stopped: false, runId: 0, levelId: 0,

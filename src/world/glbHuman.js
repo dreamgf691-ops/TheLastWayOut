@@ -35,7 +35,7 @@ export const CAST_MODEL = {
   adarsh: 'cast_Ch08', aditya: 'cast_Ch12', karan: 'cast_Ch20', daksh: 'cast_Ch21',
   harsh: 'cast_Ch22', chaiwala: 'cast_Ch42',
   // family / villagers — the added Indian character models
-  chacha: 'char_nawaz', uncle: 'char_indian_man', father: 'char_indian_male',
+  chacha: 'char_indian_man', uncle: 'char_indian_man', father: 'char_indian_male',
   police: 'char_alex', shopkeeper: 'char_overweight', neighbor: 'cast_Ch26',
   farmer: 'cast_Ch07', nishan: 'char_teenager', nishant: 'char_teenager_alt'
 }
@@ -71,6 +71,11 @@ function tint(material, outfit, role) {
 
 export function glbHumanFromOutfit(key, over = {}) {
   const base = OUTFITS[key] || OUTFITS.nishan
+  const k = String(key || '').toLowerCase()
+  // Kick off a lazy fetch for a specific cast body; until it arrives the
+  // generic Mixamo GLB is used, so no frame ever blocks on a 5 MB download.
+  const body = FEMALE_MODEL[k] || CAST_MODEL[k]
+  if (body && !assets.hasAnimated(body)) assets.ensureAnimated(body)
   return makeGlbHuman({ ...base, ...over, key, female: over.female !== undefined ? over.female : !!base.female })
 }
 export function glbHumanFromOptions(o = {}) { return makeGlbHuman(o) }

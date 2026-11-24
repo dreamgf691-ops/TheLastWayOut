@@ -852,7 +852,7 @@
     },
     "char_indian_male": {
       "file": "characters/indian_male.glb",
-      "enabled": true,
+      "enabled": false,
       "variants": {
         "low": {
           "file": "characters/indian_male.glb"
@@ -896,7 +896,7 @@
     },
     "char_nawaz": {
       "file": "characters/nawaz.glb",
-      "enabled": true,
+      "enabled": false,
       "variants": {
         "low": {
           "file": "characters/nawaz.glb"

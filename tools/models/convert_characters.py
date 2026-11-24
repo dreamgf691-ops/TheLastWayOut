@@ -39,7 +39,9 @@ def retarget(arm):
             target=bones.get(bone) or bones.get('mixamorig:'+bone)
             if not target: continue
             fc=a.fcurves.new('pose.bones["%s"].%s'%(target,path), index=idx)
-            for t,v in keys: fc.keyframe_points.insert(t,v).interpolation='LINEAR'
+            for idx,(t,v) in enumerate(keys):
+                if len(keys)>40 and idx%3 and idx!=len(keys)-1: continue
+                fc.keyframe_points.insert(t,v).interpolation='LINEAR'
         made.append(a)
     # NLA strips so the glTF exporter writes the clips
     if not arm.animation_data: arm.animation_data_create()
@@ -79,14 +81,23 @@ for name in sorted(os.listdir(BASE)):
         for v in o.data.vertices:
             v.co.x=(v.co.x-cx)*k;v.co.y=(v.co.y-cy)*k;v.co.z=(v.co.z-mn.z)*k
     arm.scale=(k,k,k);arm.location=(0,0,0)
+    # Decimate heavy meshes (nawaz has ~100k verts) while keeping silhouettes.
+    for o in meshes:
+        n = len(o.data.polygons)
+        if n > 12000:
+            mod = o.modifiers.new('Decimate', 'DECIMATE'); mod.ratio = 0.42
+            bpy.context.view_layer.objects.active = o
+            try: bpy.ops.object.modifier_apply(modifier=mod.name)
+            except Exception: pass
+            print('  decimated', o.name, n, '->', len(o.data.polygons))
     for im in bpy.data.images:
-        if im.size[0]>1024 or im.size[1]>1024:im.scale(1024,1024)
+        if im.size[0]>256 or im.size[1]>256:im.scale(256,256)
     bpy.ops.object.select_all(action='DESELECT')
     for o in bpy.data.objects:o.select_set(True)
     bpy.context.view_layer.objects.active=arm
     bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',use_selection=True,
         export_yup=True,export_apply=False,export_animations=True,export_skins=True,
-        export_image_format='JPEG',export_jpeg_quality=82,export_texcoords=True,export_normals=True)
+        export_image_format='JPEG',export_jpeg_quality=72,export_texcoords=True,export_normals=True)
     print('  WROTE',name,round(os.path.getsize(out)/1e6,2),'MB')
     try:subprocess.run(['node',os.path.join(ROOT,'tools','models','normalize_glb.mjs'),out],check=True,capture_output=True)
     except Exception as e:print('  NORMALIZE FAIL',e)

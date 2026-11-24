@@ -2,7 +2,6 @@
 // Uses the same rig the game uses, so what you see is what you play.
 import * as THREE from 'three'
 import { humanFromOutfit } from '../world/humanRig.js'
-import { humanModel } from '../world/build.js'
 import { assets } from '../world/assets.js'
 import { disposeTree } from './resources.js'
 
@@ -40,17 +39,17 @@ export const charPreview = {
   },
 
   _makeRig(name) {
-    const a = humanModel('idle') // imported rigged human with an idle clip
-    if (a) return { root: a.root, model: true, setPose() {}, update(dt) { a.mixer.update(dt) } }
-    const r = humanFromOutfit(name.toLowerCase()) // OUTFITS keys are lowercase
+    const r = humanFromOutfit(name.toLowerCase())
+    if (!r) return null
     r.setPose('stand')
-    return { ...r, model: false }
+    return { ...r, model: !!r.glb }
   },
   _buildRigs() {
     for (const k in this.rigs) if (this.rigs[k].root) this.scene.remove(this.rigs[k].root)
     this.rigs = {}
     for (const name of ['Nishan', 'Nishant']) {
       const rig = this._makeRig(name)
+      if (!rig) continue
       rig.root.visible = false
       this.scene.add(rig.root)
       this.rigs[name] = rig
@@ -78,8 +77,7 @@ export const charPreview = {
     const rig = this.rigs[this.current]
     if (rig) {
       this.t += 0.016
-      if (rig.model) rig.update(0.016) // AnimationMixer for the imported rig
-      else rig.update(0.016, 0)        // procedural joint rig
+      rig.update(0.016, 0)             // GLB mixer or procedural fallback
       rig.root.rotation.y = Math.sin(this.t * 0.5) * 0.42
     }
     this.renderer.render(this.scene, this.camera)
