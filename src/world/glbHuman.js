@@ -25,7 +25,7 @@ const POSE_CLIP = {
   // Distinct ambient gesture lines for crowd / companion variety. Models that
   // ship these clips animate; the rest settle on the idle sway (see update()).
   idle1: 'idle', idle2: 'talk', idle3: 'dance_silly', idle4: 'drink', idle5: 'stand_up',
-  argue: 'angry'
+  argue: 'angry', cheer: 'cheer_sit', sit_cheer: 'cheer_sit'
 }
 // Only these characters are female; every name the user listed is male.
 const FEMALE = /^(daughter|mother|mummy|aunty|sister)$/i
@@ -173,6 +173,20 @@ function prepare(def) {
     // so update() can apply the procedural breathing sway (see _breathe).
     def.animations = def.animations.concat(new THREE.AnimationClip('idle', 0, []))
   }
+  // Conversation clips share the Mixamo skeleton; only the bone-name prefix differs.
+  let hips = null
+  def.scene.traverse(n => { if (!hips && n.isBone && /^mixamorig\d*:?Hips$/.test(n.name)) hips = n })
+  const prefix = hips ? hips.name.replace(/Hips$/, '') : null
+  if (prefix !== null && assets.state.talkClips.length) {
+    const have = new Set(def.animations.map(c => c.name))
+    for (const src of assets.state.talkClips) {
+      if (have.has(src.name)) continue
+      const c = src.clone()
+      c.tracks = c.tracks.filter(t => !t.name.endsWith('.scale'))
+      for (const t of c.tracks) t.name = t.name.replace(/^mixamorig\d*:?/, prefix)
+      def.animations.push(c)
+    }
+  }
   // Source files disagree on scale (some are half height); normalise to 1.72 m.
   def.scene.updateMatrixWorld(true)
   const height = new THREE.Box3().setFromObject(def.scene).getSize(new THREE.Vector3()).y
@@ -311,6 +325,18 @@ function makeGlbHuman(o = {}) {
           : (POSE_CLIP[this.pose] || 'idle')
         // sitting / eating / drinking poses only make sense while stationary.
         if (moving && /sit_|drink/.test(this.pose)) want = 'walk'
+        // Speaking: play a conversation clip while the lip-sync level is up. A short
+        // hold stops the clip flickering between syllables; each new utterance
+        // starts the next talk clip so people do not repeat one gesture loop.
+        if (this.mouth > 0.08) {
+          if (!(this._speakHold > 0)) this._talkIdx = ((this._talkIdx ?? hashStr(String(keyOf(o)) || 'x')) + 1) % 5
+          this._speakHold = 0.7
+        } else if (this._speakHold > 0) this._speakHold -= dt
+        if (this._speakHold > 0 && !moving) {
+          const sitting = /^sit/.test(this.pose)
+          const c = sitting ? 'sit_talk' : 'talk' + (1 + this._talkIdx)
+          if (clips[c]) want = c
+        }
         if (!clips[want]) want = clips.idle ? 'idle' : ''
         if (want && want !== actionName) {
           const next = clips[want] ? mixer.clipAction(clips[want]) : null
@@ -333,14 +359,6 @@ function makeGlbHuman(o = {}) {
           const k = this.t * 1.6
           head.rotation.x += Math.sin(k) * 0.012
           spine.rotation.y += Math.sin(k * 0.5) * 0.01
-        }
-        // Speaking: the nearest actor's `mouth` level drives a nod and torso sway.
-        const sp = Math.min(1, this.mouth * 2)
-        if (sp > 0.05) {
-          const k = this.t * 3.1
-          head.rotation.x += Math.sin(k) * 0.05 * sp
-          head.rotation.z += Math.sin(k * 0.6 + 1) * 0.035 * sp
-          spine.rotation.y += Math.sin(k * 0.5) * 0.04 * sp
         }
         this.mouth = Math.max(0, this.mouth * 0.8)
         head.rotation.y += this.lookY * 0.55
