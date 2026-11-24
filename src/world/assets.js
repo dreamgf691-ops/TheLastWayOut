@@ -14,7 +14,7 @@ import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.j
 import { markShared } from '../core/resources.js'
 import { MODEL_TIERS, modelTier } from '../core/quality.js'
 
-const state = { talkClips: [], loaded: new Map(), animated: new Map(), animatedTiers: new Map(), clipCache: new Map(), mixers: [], manifest: null, promise: null, off: false, errors: [], tier: 'med' }
+const state = { loaded: new Map(), animated: new Map(), animatedTiers: new Map(), clipCache: new Map(), mixers: [], manifest: null, promise: null, off: false, errors: [], tier: 'med' }
 
 // Load one GLB from the manifest (shared by static and animated paths).
 async function fetchGLB(loader, file) {
@@ -141,13 +141,8 @@ export const assets = {
         }))
         if (Object.keys(tiers).length) state.loaded.set(slot, { tiers, size: def.size || null })
       }))
-      // Shared conversation clips (talk1..5, sit_talk, cheer_sit), retargeted per body in glbHuman.js.
-      try {
-        const r = await fetch('./models/talkClips.glb')
-        if (r.ok) { const buf = await r.arrayBuffer(); state.talkClips = (await new Promise((res, rej) => loader.parse(buf, '', res, rej))).animations || [] }
-      } catch (e) { state.errors.push('talkClips: ' + e.message) }
       // Generic people use these; load them up front so nobody spawns as a stand-in.
-      await Promise.all(['cast_Ch12', 'cast_Ch06', 'cast_Ch02', 'cast_Ch22']
+      await Promise.all(['cast_Ch06', 'cast_Ch02', 'cast_Ch22']
         .map(slot => assets.ensureAnimated(slot)))
     })()
     return state.promise

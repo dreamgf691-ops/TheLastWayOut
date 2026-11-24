@@ -1,0 +1,273 @@
+/* ==========================================================================
+   THE LAST WAY OUT — interface layer, "ww" skin
+   Layout language borrowed from modern action-RPG HUDs (round minimap top-left,
+   quest tracker beneath it, system row top-right, skill cluster bottom-right,
+   left-aligned menus, tabbed settings, angled glass panels, hairline rules).
+   Look is ours: cold bone-white lines, tarnished gold, blood-red alarms,
+   monospace case-file labels, grain and fog. Every rule is scoped to body.ww
+   so ?ww=off restores the previous interface untouched.
+   ========================================================================== */
+body.ww{
+  --ink:#e6e0d0;            /* bone white */
+  --ink-dim:#9a9486;
+  --line:rgba(214,206,186,.2);
+  --line-hot:rgba(214,206,186,.55);
+  --blood:#b3261e;
+  --gold:var(--accent,#d9a441);
+  --glass:linear-gradient(180deg,rgba(11,14,14,.9),rgba(5,6,6,.95));
+  --notch:14px;
+  --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+/* angled corners: top-right and bottom-left are cut */
+body.ww .ww-cut,
+body.ww .panel,
+body.ww .inv-card,
+body.ww #objective,
+body.ww #prompt,
+body.ww .cs-card{
+  clip-path:polygon(0 0,calc(100% - var(--notch)) 0,100% var(--notch),100% 100%,var(--notch) 100%,0 calc(100% - var(--notch)));
+}
+
+/* ───────────────────────── HUD · desktop ───────────────────────── */
+/* round minimap, top-left, with a ticked bezel and a red north mark */
+body.ww #minimap-w{left:calc(22px + env(safe-area-inset-left,0px));right:auto;top:calc(30px + env(safe-area-inset-top,0px));width:172px;height:172px}
+body.ww #minimap{width:172px;height:172px;border:1px solid var(--line-hot);box-shadow:0 0 0 5px rgba(0,0,0,.55),0 0 0 6px var(--line),0 0 calc(10px + var(--dread,0)*26px) rgba(179,38,30,calc(.15 + var(--dread,0)*.6)),inset 0 0 22px rgba(0,0,0,.7)}
+body.ww #minimap-w::before{content:'';position:absolute;inset:-13px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from -1deg,rgba(214,206,186,.55) 0 1.2deg,transparent 1.2deg 15deg);
+  -webkit-mask:radial-gradient(circle,transparent calc(50% - 5px),#000 calc(50% - 4px),#000 50%,transparent calc(50% + 1px));
+  mask:radial-gradient(circle,transparent calc(50% - 5px),#000 calc(50% - 4px),#000 50%,transparent calc(50% + 1px))}
+body.ww #minimap-w::after{content:'';position:absolute;left:50%;top:-20px;margin-left:-5px;border:5px solid transparent;border-bottom:8px solid var(--blood);border-top:0;filter:drop-shadow(0 0 4px rgba(179,38,30,.8))}
+body.ww #minimap-hint{display:none}
+/* the old top-right clock moves next to the system row */
+body.ww #clock{top:calc(16px + env(safe-area-inset-top,0px));right:calc(24px + env(safe-area-inset-right,0px));font:600 14px/1 var(--mono);letter-spacing:.24em;color:var(--ink)}
+/* system row (created by ww.js): key chips for the menus */
+body.ww #ww-sys{position:absolute;top:calc(42px + env(safe-area-inset-top,0px));right:calc(24px + env(safe-area-inset-right,0px));display:flex;gap:6px;pointer-events:none}
+body.ww #ww-sys span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;font:600 10px/1 var(--mono);letter-spacing:.16em;color:var(--ink-dim);background:rgba(0,0,0,.45);border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%)}
+body.ww #ww-sys kbd{margin:0;min-width:0;padding:2px 5px;font:700 10px/1 var(--mono);color:#14110a;background:var(--ink);border:0;border-radius:0}
+@media (pointer:coarse){body.ww #ww-sys{display:none}}
+/* quest tracker under the minimap */
+body.ww #objective{left:calc(22px + env(safe-area-inset-left,0px));top:calc(30px + 172px + 22px + env(safe-area-inset-top,0px));max-width:300px;padding:10px 16px 10px 18px;border:0;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.18));box-shadow:inset 2px 0 0 var(--gold)}
+body.ww #objective small{font:600 9px/1 var(--mono);letter-spacing:.3em;color:var(--gold);margin-bottom:6px}
+body.ww #objective small::before{content:'◆ ';font-size:8px}
+body.ww #objective span{font-size:14px;line-height:1.35;color:var(--ink)}
+body.ww #objective em{font:500 11px/1.4 var(--mono);letter-spacing:.06em;color:var(--gold)}
+/* compass: a quiet strip, no box */
+body.ww #compass{top:calc(12px + env(safe-area-inset-top,0px));width:min(380px,40vw)}
+body.ww #compass canvas{background:linear-gradient(90deg,transparent,rgba(0,0,0,.4) 18%,rgba(0,0,0,.4) 82%,transparent);border:0;border-radius:0;border-bottom:1px solid var(--line)}
+body.ww #compass-t{font:600 11px/1 var(--mono);letter-spacing:.3em;color:var(--ink-dim)}
+/* interact prompt: sits beside the crosshair, key in a diamond */
+body.ww #prompt{left:calc(50% + 34px);top:50%;transform:translateY(-50%);padding:7px 16px 7px 10px;border:0;border-radius:0;background:linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.35));box-shadow:inset 2px 0 0 var(--gold);font-size:14px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+body.ww #prompt kbd{width:26px;height:26px;min-width:0;margin:0;padding:0;line-height:26px;background:var(--ink);color:#14110a;border:0;border-radius:0;transform:rotate(45deg);font-weight:800}
+body.ww #prompt kbd{display:inline-block}
+body.ww #holdbar{left:calc(50% + 34px);top:calc(50% + 24px);margin:0;width:150px;height:2px}
+/* dialogue: speaker plate with hairline rules, text centred */
+body.ww #subs{bottom:calc(7% + env(safe-area-inset-bottom,0px))}
+body.ww #subs-who{display:flex;align-items:center;justify-content:center;gap:10px;font:700 11px/1 var(--mono);letter-spacing:.34em;margin-bottom:8px}
+body.ww #subs-who::before,body.ww #subs-who::after{content:'';height:1px;width:clamp(30px,9vw,120px);background:linear-gradient(90deg,transparent,var(--line-hot))}
+body.ww #subs-who::after{transform:scaleX(-1)}
+body.ww #subs-who:empty::before,body.ww #subs-who:empty::after{display:none}
+body.ww #subs-hi{font-weight:500;letter-spacing:.01em}
+body.ww #stam{bottom:calc(18px + env(safe-area-inset-bottom,0px));width:180px;height:3px;background:rgba(214,206,186,.12);border-radius:0}
+body.ww #stam i{border-radius:0;background:var(--ink)}
+body.ww #stam.winded i{background:var(--blood);box-shadow:0 0 8px var(--blood)}
+body.ww #toast{font:500 13px/1.5 var(--mono);letter-spacing:.06em}
+body.ww #speedo{right:calc(30px + env(safe-area-inset-right,0px));font:300 34px/1 var(--mono)}
+/* contextual key hints become angled chips, bottom-right */
+body.ww #keyaid{left:auto;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:none;flex-direction:column;align-items:flex-end;max-width:260px}
+body.ww .ka{padding:5px 10px 5px 8px;background:linear-gradient(270deg,rgba(0,0,0,.7),rgba(0,0,0,.2));font:600 11px/1 var(--mono);letter-spacing:.08em;color:var(--ink);text-shadow:none;box-shadow:inset -2px 0 0 var(--line-hot)}
+body.ww .ka kbd{background:var(--ink);color:#14110a;border:0;border-radius:0;font:800 10px/1 var(--mono);padding:3px 5px}
+body.ww #phone{right:calc(22px + env(safe-area-inset-right,0px))}
+
+/* ───────────────────────── choices & title cards ───────────────────────── */
+body.ww #choice{align-items:flex-end;justify-content:center;padding:0 clamp(24px,8vw,120px) 0 24px;background:linear-gradient(270deg,rgba(0,0,0,.84),rgba(0,0,0,.3) 62%,transparent)}
+body.ww #choice-q{text-align:right;font-weight:300;font-size:clamp(17px,2.4vw,24px);letter-spacing:.02em;max-width:min(520px,60vw);margin-bottom:22px}
+body.ww #choice-opts{min-width:min(380px,80vw)}
+body.ww #choice-opts button{border:0;border-radius:0;padding:13px 20px 13px 40px;background:linear-gradient(270deg,rgba(14,16,16,.92),rgba(14,16,16,.45));box-shadow:inset -2px 0 0 var(--line);text-align:left;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+body.ww #choice-opts button:hover,body.ww #choice-opts button.sel{box-shadow:inset -3px 0 0 var(--gold);background:linear-gradient(270deg,rgba(40,32,16,.95),rgba(20,18,12,.55))}
+body.ww #choice-opts button::before{content:'◆';font-size:9px;top:50%;margin-top:-6px}
+body.ww #tc-title{font-weight:200;letter-spacing:.16em}
+body.ww #tc-chapter,body.ww #tc-time{font-family:var(--mono)}
+
+/* ───────────────────────── screens: shared ───────────────────────── */
+body.ww .screen{background:rgba(2,3,3,.72);backdrop-filter:blur(2px)}
+body.ww .screen .panel{background:var(--glass);border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--line),0 24px 80px rgba(0,0,0,.7);padding:26px 34px}
+body.ww .panel h3{display:flex;align-items:center;gap:12px;margin:0 0 18px;font:600 13px/1 var(--mono);letter-spacing:.34em;color:var(--ink)}
+body.ww .panel h3::before{content:'';width:9px;height:9px;background:var(--gold);transform:rotate(45deg);flex:none}
+body.ww .panel h3::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--line-hot),transparent)}
+body.ww .menu-btns button,body.ww .panel button{border:0;border-radius:0;background:rgba(255,255,255,.035);box-shadow:inset 0 -1px 0 var(--line);transition:background .16s,box-shadow .16s,transform .16s,padding .16s}
+body.ww .menu-btns button:hover,body.ww .panel button:hover,body.ww .menu-btns button:focus-visible,body.ww .panel button:focus-visible{transform:translateX(5px);background:linear-gradient(90deg,rgba(217,164,65,.16),rgba(255,255,255,.03));box-shadow:inset 3px 0 0 var(--gold),inset 0 -1px 0 var(--line);outline:none}
+body.ww button.primary{box-shadow:inset 3px 0 0 var(--gold),inset 0 -1px 0 var(--line)!important;background:linear-gradient(90deg,rgba(217,164,65,.14),rgba(255,255,255,.03))!important}
+body.ww .menu-btns button kbd,body.ww .panel button kbd{background:transparent;border:1px solid var(--line-hot);border-radius:0;color:var(--ink);font:600 10px/16px var(--mono)}
+body.ww .menu-btns button:hover kbd,body.ww .panel button:hover kbd{background:var(--ink);color:#14110a}
+body.ww .panel label{font-size:13px;letter-spacing:.02em;padding:9px 0;margin:0;border-bottom:1px solid rgba(214,206,186,.07)}
+body.ww .panel select{border-radius:0;background:rgba(0,0,0,.45);border:1px solid var(--line)}
+body.ww .panel input[type=range]{width:min(220px,40vw)}
+body.ww .dim{font:400 11px/1.6 var(--mono);letter-spacing:.04em}
+
+/* ───────────────────────── main menu: left-aligned list ───────────────────────── */
+body.ww #menu{background:
+    linear-gradient(112deg,transparent 52%,rgba(112,16,12,.2) 52.15%,rgba(112,16,12,.05) 66%,transparent 66.2%),
+    radial-gradient(ellipse at 18% 42%,#17140d 0%,#0a0a08 55%,#030303 100%)}
+body.ww #menu::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.65) 100%)}
+body.ww #menu::after{content:'आख़िरी रास्ता';position:absolute;right:3vw;bottom:5vh;font-weight:200;font-size:clamp(48px,9vw,140px);letter-spacing:.04em;color:rgba(179,38,30,.1);pointer-events:none;line-height:1;white-space:nowrap}
+body.ww #menu h1{font-size:clamp(24px,min(4.4vw,6.2vh),56px);white-space:nowrap}
+body.ww #menu .menu-inner{position:relative;z-index:1;padding:2vh 0;align-items:flex-start;text-align:left;background:none;border:0;box-shadow:none;border-radius:0;max-width:600px;margin:auto auto auto clamp(22px,8vw,150px)}
+body.ww .menu-kicker{font:600 10px/1 var(--mono);letter-spacing:.5em;color:var(--blood)}
+body.ww #menu h1{font-weight:200;letter-spacing:.14em;text-shadow:0 0 40px rgba(179,38,30,.25)}
+body.ww #menu h2{color:var(--gold)}
+body.ww #menu .menu-sub{max-width:460px;color:#a39d8e}
+body.ww #menu .menu-btns{align-items:stretch;width:min(400px,88vw)}
+body.ww #menu .menu-btns button{padding:clamp(6px,1.2vh,10px) 18px}
+body.ww #menu .menu-sub{font-size:clamp(11px,1.6vh,14px);margin-bottom:1.2vh}
+body.ww #menu .menu-char{font-size:13px;margin:0 0 1vh}
+body.ww .menu-foot{margin-top:1.2vh}
+body.ww .menu-foot,body.ww .menu-tip{text-align:left}
+body.ww .menu-foot{font-family:var(--mono)}
+
+/* ───────────────────────── character select ───────────────────────── */
+body.ww #charscreen{background:radial-gradient(ellipse at 50% 28%,#17140d 0%,#090908 58%,#030303 100%)}
+body.ww .cs-inner{background:none}
+body.ww .cs-title{font-weight:200;letter-spacing:.24em}
+body.ww .cs-kicker{font-family:var(--mono);color:var(--blood)}
+body.ww .cs-card{border:0;border-radius:0;background:linear-gradient(180deg,rgba(18,19,18,.92),rgba(8,9,9,.95));box-shadow:inset 0 0 0 1px var(--line)}
+body.ww .cs-card.selected{box-shadow:inset 0 0 0 1px var(--gold),0 10px 30px rgba(0,0,0,.55)}
+body.ww .cs-card:hover{transform:translateY(-3px)}
+body.ww .cs-next,body.ww .cs-back{border-radius:0;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+body.ww .cs-next kbd{border-radius:0}
+
+/* ───────────────────────── settings: tabs ───────────────────────── */
+body.ww #settings .panel{display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0 26px;width:min(940px,94vw);height:min(640px,88vh);padding:24px 30px}
+body.ww #settings .panel>h3{grid-column:1/-1}
+body.ww .ww-tabs{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:4px;align-self:start}
+body.ww .ww-tabs button{margin:0!important;min-width:0!important;width:100%;padding:12px 14px!important;font:600 11px/1 var(--mono)!important;letter-spacing:.22em!important;color:var(--ink-dim)!important;text-align:left}
+body.ww .ww-tabs button.on{color:var(--ink)!important;background:linear-gradient(90deg,rgba(217,164,65,.18),transparent)!important;box-shadow:inset 3px 0 0 var(--gold)!important}
+body.ww .ww-tabs button small{display:block;margin-top:5px;font:400 9px/1 'Noto Sans Devanagari',sans-serif;letter-spacing:.12em;color:#6d695e}
+body.ww .ww-tabbody{grid-column:2;grid-row:2;overflow:auto;padding-right:10px;min-height:0}
+body.ww .ww-sec{display:none}
+body.ww .ww-sec.on{display:block;animation:wwIn .22s ease both}
+@keyframes wwIn{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+body.ww #settings .panel>button.back{grid-column:1/-1;grid-row:3;margin:14px 0 0;width:200px}
+@media (max-width:640px){
+  body.ww #settings .panel{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto;height:92vh;padding:18px}
+  body.ww .ww-tabs{grid-row:2;flex-direction:row;overflow-x:auto}
+  body.ww .ww-tabs button{width:auto;white-space:nowrap}
+  body.ww .ww-tabs button small{display:none}
+  body.ww .ww-tabbody{grid-column:1;grid-row:3}
+  body.ww #settings .panel>button.back{grid-row:4}
+}
+
+/* ───────────────────────── pause · chapters · controls · inventory · map ───────────────────────── */
+body.ww .pause-panel{min-width:min(460px,92vw)}
+body.ww .pause-panel h3::after{content:'';flex:1}
+body.ww .pause-info{border:0;border-radius:0;background:rgba(0,0,0,.35);box-shadow:inset 2px 0 0 var(--line-hot);font-family:var(--mono);font-size:12px}
+body.ww .pi-item{border-radius:0;border-color:var(--line);background:transparent}
+body.ww #chapter-list{counter-reset:ww-ch;gap:4px}
+body.ww #chapter-list button{counter-increment:ww-ch;display:flex;align-items:baseline;gap:16px;padding:13px 16px}
+body.ww #chapter-list button::before{content:counter(ww-ch,decimal-leading-zero);font:600 11px/1 var(--mono);letter-spacing:.2em;color:var(--blood);flex:none}
+body.ww #chapter-list button[disabled],body.ww #chapter-list button.locked{opacity:.4}
+body.ww .ctl-tabs{border-radius:0;border-color:var(--line);background:rgba(0,0,0,.4)}
+body.ww .ctl-tabs .ctl-tab{border-radius:0}
+body.ww .ctl-row{border-radius:0;background:rgba(255,255,255,.03);border-color:var(--line)}
+body.ww .ctl-keys kbd{border-radius:0}
+body.ww .inv-panel{background:var(--glass);border:0}
+body.ww .inv-panel::before{display:none}
+body.ww .inv-card{border:0;border-radius:0;background:linear-gradient(160deg,rgba(24,24,21,.95),rgba(9,10,9,.96));box-shadow:inset 0 0 0 1px var(--line)}
+body.ww .inv-card:not(.off):hover{box-shadow:inset 0 0 0 1px var(--gold),0 8px 22px rgba(0,0,0,.55)}
+body.ww .inv-card.hot{box-shadow:inset 0 0 0 1px var(--gold),0 0 18px rgba(217,164,65,.22)}
+body.ww .inv-card .ct{border-radius:0;font-family:var(--mono)}
+body.ww .map-panel{background:var(--glass)}
+body.ww #map-c{border-radius:0;border-color:var(--line)}
+body.ww #report .panel::before{border-radius:0}
+
+/* ───────────────────────── loading ───────────────────────── */
+body.ww #loading{justify-content:flex-end;padding-bottom:9vh;background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,0) 48%)}
+body.ww .ld-t{font:300 15px/1 var(--mono);letter-spacing:.7em;color:var(--ink)}
+body.ww .ld-bar{width:min(560px,72vw);height:1px;background:var(--line)}
+body.ww .ld-bar i{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+body.ww .ld-s{font-family:var(--mono);letter-spacing:.3em}
+
+/* ───────────────────────── touch HUD ─────────────────────────
+   Left: analog stick with a ticked bezel (pad mode swaps in a cross).
+   Right-bottom: one big primary button with the secondary actions fanned
+   around it in two arcs. Top-right: a row of small system buttons.
+   Every size is a multiple of --u so short landscape phones scale it down. */
+body.ww #touch{--k:1;--u:calc(1px*var(--k));--pr:calc(3vw + env(safe-area-inset-right,0px));--pb:calc(5vh + env(safe-area-inset-bottom,0px))}
+@media (max-height:430px){body.ww #touch{--k:.84}}
+@media (max-height:360px){body.ww #touch{--k:.72}}
+body.ww #touch-actions{display:contents}
+body.ww #touch button{--s:56;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  width:calc(var(--s)*var(--u));height:calc(var(--s)*var(--u));padding:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,rgba(34,38,40,.78),rgba(6,8,9,.82));
+  border:1px solid var(--line-hot);box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 0 4px var(--line),0 6px 14px rgba(0,0,0,.55);
+  font:600 calc(8*var(--u))/1 var(--mono);letter-spacing:.08em;color:var(--ink);backdrop-filter:blur(3px)}
+body.ww #touch button .bi{width:calc(22*var(--u));height:calc(22*var(--u))}
+body.ww #touch button span{font-size:0;line-height:0}
+body.ww #touch button.down{background:radial-gradient(circle at 50% 40%,rgba(179,38,30,.85),rgba(60,8,6,.9));border-color:#ff8a7e;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 18px rgba(179,38,30,.7)}
+/* primary */
+body.ww #b-use{--s:86;right:var(--pr);bottom:var(--pb);border-color:var(--gold);box-shadow:0 0 0 4px rgba(0,0,0,.4),0 0 0 5px rgba(217,164,65,.5),0 8px 18px rgba(0,0,0,.6)}
+body.ww #b-use .bi{width:calc(34*var(--u));height:calc(34*var(--u))}
+body.ww #b-use span{font-size:calc(9*var(--u));line-height:1;letter-spacing:.2em;color:var(--gold)}
+/* arc 1 */
+body.ww #b-talk{right:calc(var(--pr) + 118*var(--u));bottom:calc(var(--pb) + 8*var(--u))}
+body.ww #b-torch{right:calc(var(--pr) + 94*var(--u));bottom:calc(var(--pb) + 72*var(--u))}
+body.ww #b-run{right:calc(var(--pr) + 42*var(--u));bottom:calc(var(--pb) + 116*var(--u));border-color:var(--gold)}
+/* arc 2 */
+body.ww #b-bike{--s:48;right:calc(var(--pr) + 194*var(--u));bottom:calc(var(--pb) + 16*var(--u))}
+body.ww #b-push{--s:48;right:calc(var(--pr) + 168*var(--u));bottom:calc(var(--pb) + 96*var(--u))}
+body.ww #b-crouch{--s:48;right:calc(var(--pr) + 116*var(--u));bottom:calc(var(--pb) + 168*var(--u))}
+body.ww #b-fire{--s:48;right:calc(var(--pr) + 52*var(--u));bottom:calc(var(--pb) + 186*var(--u));border-color:rgba(255,138,126,.7)}
+/* system row, top-right */
+body.ww #b-pause,body.ww #b-map,body.ww #b-bag,body.ww #b-phone,body.ww #b-help,body.ww #b-pad{--s:38;top:calc(2vh + env(safe-area-inset-top,0px))}
+body.ww #b-pause{right:calc(2vw + env(safe-area-inset-right,0px))}
+body.ww #b-map{right:calc(2vw + 46*var(--u) + env(safe-area-inset-right,0px))}
+body.ww #b-bag{right:calc(2vw + 92*var(--u) + env(safe-area-inset-right,0px))}
+body.ww #b-phone{right:calc(2vw + 138*var(--u) + env(safe-area-inset-right,0px))}
+body.ww #b-help{right:calc(2vw + 184*var(--u) + env(safe-area-inset-right,0px))}
+body.ww #b-pad{right:calc(2vw + 230*var(--u) + env(safe-area-inset-right,0px))}
+body.ww #touch #b-pause .bi,body.ww #touch #b-map .bi,body.ww #touch #b-bag .bi,body.ww #touch #b-phone .bi,body.ww #touch #b-help .bi,body.ww #touch #b-pad .bi{width:calc(17*var(--u));height:calc(17*var(--u))}
+/* movement: stick + cross share one centre */
+body.ww #joy{left:calc(5vw + env(safe-area-inset-left,0px));bottom:calc(8vh + env(safe-area-inset-bottom,0px));width:calc(124*var(--u));height:calc(124*var(--u));
+  border:1px solid var(--line-hot);background:radial-gradient(circle,rgba(255,255,255,.05),rgba(0,0,0,.3));box-shadow:0 0 0 5px rgba(0,0,0,.35),0 0 0 6px var(--line),inset 0 0 18px rgba(0,0,0,.5)}
+body.ww #joy::before{content:'';position:absolute;inset:-13px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from -1deg,rgba(214,206,186,.45) 0 1.2deg,transparent 1.2deg 22.5deg);-webkit-mask:radial-gradient(circle,transparent calc(50% - 5px),#000 calc(50% - 4px),#000 50%,transparent calc(50% + 1px));mask:radial-gradient(circle,transparent calc(50% - 5px),#000 calc(50% - 4px),#000 50%,transparent calc(50% + 1px))}
+body.ww #joy i{left:50%;top:50%;width:calc(52*var(--u));height:calc(52*var(--u));margin:calc(-26*var(--u)) 0 0 calc(-26*var(--u));background:radial-gradient(circle at 40% 30%,rgba(230,224,208,.5),rgba(230,224,208,.14));border:1px solid var(--line-hot)}
+body.ww #dpad{left:calc(5vw - 24*var(--u) + env(safe-area-inset-left,0px));bottom:calc(8vh - 24*var(--u) + env(safe-area-inset-bottom,0px));width:calc(172*var(--u));height:calc(172*var(--u))}
+body.ww #dpad button{position:static;width:auto;height:auto;border-radius:0;background:rgba(8,10,10,.6);border:1px solid var(--line-hot);box-shadow:none;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+body.ww #dpad button small{font-family:var(--mono);color:var(--gold)}
+body.ww #rotate-tip{background:#050606}
+body.ww #rotate-tip b{font:600 14px/1 var(--mono);letter-spacing:.4em}
+
+@media (prefers-reduced-motion:reduce){body.ww .ww-sec.on{animation:none}}
+
+/* pause / chapters sizing */
+body.ww .pause-panel .menu-btns{width:100%}
+body.ww .pause-panel.center button{width:100%;margin:6px 0}
+body.ww #chapters .panel{width:min(680px,94vw)}
+
+/* softer subtitle backdrop */
+body.ww #subs::before{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);inset:-30px -4vw -30px}
+/* D-pad: arrows riding on the stick bezel, not a second control block */
+body.ww #dpad button{background:transparent;border:0;clip-path:none;box-shadow:none;backdrop-filter:none}
+body.ww #dpad button small{display:none}
+body.ww #dpad button .di{font-size:calc(15*var(--u));color:var(--ink);opacity:.4}
+body.ww #dpad button.down .di{color:var(--gold);opacity:1}
+body.ww #dpad button.down{background:radial-gradient(circle,rgba(217,164,65,.28),transparent 70%)}
+@media (max-width:900px){body.ww #ww-sys{display:none}body.ww #compass{width:min(300px,34vw)}}
+
+/* short landscape screens (phones): everything on the HUD shrinks and clears the thumbs */
+@media (max-height:430px){
+  body.ww #minimap-w{width:112px;height:112px;top:calc(20px + env(safe-area-inset-top,0px))}
+  body.ww #minimap{width:112px;height:112px}
+  body.ww #minimap-w::before{inset:-9px}
+  body.ww #minimap-w::after{top:-14px;border-width:4px;border-bottom-width:6px}
+  body.ww #objective{top:calc(20px + 112px + 16px + env(safe-area-inset-top,0px));max-width:220px;padding:7px 12px 7px 14px}
+  body.ww #objective span{font-size:12px}
+  body.ww #objective em{font-size:10px}
+  body.ww #subs{width:min(44vw,480px);bottom:calc(3vh + env(safe-area-inset-bottom,0px))}
+  body.ww #subs-hi{font-size:calc(15px*var(--subsz,1))}
+  body.ww #subs-en{font-size:calc(11px*var(--subsz,1))}
+  body.ww #subs-who{font-size:9px;margin-bottom:4px}
+  body.ww #prompt{font-size:12px;padding:5px 12px 5px 8px}
+  body.ww #prompt kbd{width:20px;height:20px;line-height:20px;font-size:10px}
+  body.ww #clock{display:none}
+  body.ww #stam{display:none}
+}

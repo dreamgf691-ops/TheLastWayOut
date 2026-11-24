@@ -24,8 +24,8 @@ const POSE_CLIP = {
   dance: 'dance_silly', dance_silly: 'dance_silly', dance_hiphop: 'dance_hiphop',
   // Distinct ambient gesture lines for crowd / companion variety. Models that
   // ship these clips animate; the rest settle on the idle sway (see update()).
-  idle1: 'idle', idle2: 'talk', idle3: 'dance_silly', idle4: 'drink', idle5: 'stand_up',
-  argue: 'angry', cheer: 'cheer_sit', sit_cheer: 'cheer_sit'
+  idle1: 'idle', idle2: 'idle', idle3: 'dance_silly', idle4: 'drink', idle5: 'stand_up',
+  argue: 'angry'
 }
 // Only these characters are female; every name the user listed is male.
 const FEMALE = /^(daughter|mother|mummy|aunty|sister)$/i
@@ -33,22 +33,18 @@ const keyOf = (o) => String(o.key || o.name || o.outfit || o.id || '')
 
 // Each named cast member gets their own Chxx model; everyone else reuses a
 // generic human body. The mapping keeps recurring characters visually stable.
+// Only three bodies play the shared Mixamo clips cleanly (the other ten tore
+// apart: their rest frames differ from the clips'), so they are the whole cast.
+// One man body and two women; variety comes from height and clothes tint.
+const MAN = 'cast_Ch06'
 export const CAST_MODEL = {
-  // named camp crew (men), one animated Chxx body each
-  manish: 'cast_Ch23', nikhil: 'cast_Ch12', suraj: 'cast_Ch06', abhishek: 'cast_Ch31',
-  adarsh: 'cast_Ch08', aditya: 'cast_Ch12', karan: 'cast_Ch31', daksh: 'cast_Ch06',
-  harsh: 'cast_Ch23', chaiwala: 'cast_Ch01',
-  // family / villagers
-  chacha: 'cast_Ch01', uncle: 'cast_Ch23', father: 'cast_Ch08',
-  police: 'cast_Ch08', shopkeeper: 'cast_Ch31', neighbor: 'cast_Ch26',
-  farmer: 'cast_Ch01', nishan: 'cast_Ch42', nishant: 'cast_Ch12'
+  manish: MAN, nikhil: MAN, suraj: MAN, abhishek: MAN, adarsh: MAN, aditya: MAN, karan: MAN, daksh: MAN, harsh: MAN,
+  chaiwala: MAN, chacha: MAN, uncle: MAN, father: MAN, police: MAN, shopkeeper: MAN, neighbor: MAN, farmer: MAN,
+  nishan: MAN, nishant: MAN
 }
-// Women use the female Chxx bodies.
-export const FEMALE_MODEL = { mummy: 'cast_Ch07', mother: 'cast_Ch07', aunty: 'cast_Ch26', daughter: 'cast_Ch22' }
-// Generic people (crowd, passers-by, unnamed NPCs): only models with real
-// animation clips. assets.js preloads the first of each list.
-const GENERIC_MALE = ['cast_Ch12', 'cast_Ch06', 'cast_Ch08', 'cast_Ch23', 'cast_Ch31', 'cast_Ch01']
-const GENERIC_FEMALE = ['cast_Ch02', 'cast_Ch22', 'cast_Ch07', 'cast_Ch26']
+export const FEMALE_MODEL = { mummy: 'cast_Ch22', mother: 'cast_Ch22', aunty: 'cast_Ch02', daughter: 'cast_Ch02' }
+const GENERIC_MALE = [MAN]
+const GENERIC_FEMALE = ['cast_Ch02', 'cast_Ch22']
 let spawnCount = 0
 const hashStr = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h) }
 function template(key, female) {
@@ -153,12 +149,12 @@ function prepare(def) {
   // The shipped "idle" is often a 2-key T-pose. Build a relaxed breathing idle
   // from the last frame of crouch_to_stand, or sway the bones directly when the
   // model has no animations at all (the female GLB ships zero clips).
-  const src = byName.crouch_to_stand
+  const src = byName.walk
   if (src && (!idle || short(idle))) {
     const q = new THREE.Quaternion(), d = new THREE.Quaternion()
     const times = [0, 1.7, 3.4]
-    const tracks = src.tracks.map(t => {
-      const n = t.getValueSize(), last = Array.from(t.values.slice(t.values.length - n))
+    const tracks = src.tracks.filter(t => t.name.endsWith(".quaternion")).map(t => {
+      const n = t.getValueSize(), last = Array.from(t.values.slice(0, n)) // first frame: the walk's contact pose
       const node = boneKey(t.name.split('.')[0])
       let mid = last
       if (t.name.endsWith('.quaternion') && /^(Spine\d*|Spine0\d|Head|Neck\d*)$/.test(node)) {
@@ -172,20 +168,6 @@ function prepare(def) {
     // Clip-less rigs still need a living pose: a zero-length clip marks "idle"
     // so update() can apply the procedural breathing sway (see _breathe).
     def.animations = def.animations.concat(new THREE.AnimationClip('idle', 0, []))
-  }
-  // Conversation clips share the Mixamo skeleton; only the bone-name prefix differs.
-  let hips = null
-  def.scene.traverse(n => { if (!hips && n.isBone && /^mixamorig\d*:?Hips$/.test(n.name)) hips = n })
-  const prefix = hips ? hips.name.replace(/Hips$/, '') : null
-  if (prefix !== null && assets.state.talkClips.length) {
-    const have = new Set(def.animations.map(c => c.name))
-    for (const src of assets.state.talkClips) {
-      if (have.has(src.name)) continue
-      const c = src.clone()
-      c.tracks = c.tracks.filter(t => !t.name.endsWith('.scale'))
-      for (const t of c.tracks) t.name = t.name.replace(/^mixamorig\d*:?/, prefix)
-      def.animations.push(c)
-    }
   }
   // Source files disagree on scale (some are half height); normalise to 1.72 m.
   def.scene.updateMatrixWorld(true)
@@ -325,18 +307,6 @@ function makeGlbHuman(o = {}) {
           : (POSE_CLIP[this.pose] || 'idle')
         // sitting / eating / drinking poses only make sense while stationary.
         if (moving && /sit_|drink/.test(this.pose)) want = 'walk'
-        // Speaking: play a conversation clip while the lip-sync level is up. A short
-        // hold stops the clip flickering between syllables; each new utterance
-        // starts the next talk clip so people do not repeat one gesture loop.
-        if (this.mouth > 0.08) {
-          if (!(this._speakHold > 0)) this._talkIdx = ((this._talkIdx ?? hashStr(String(keyOf(o)) || 'x')) + 1) % 5
-          this._speakHold = 0.7
-        } else if (this._speakHold > 0) this._speakHold -= dt
-        if (this._speakHold > 0 && !moving) {
-          const sitting = /^sit/.test(this.pose)
-          const c = sitting ? 'sit_talk' : 'talk' + (1 + this._talkIdx)
-          if (clips[c]) want = c
-        }
         if (!clips[want]) want = clips.idle ? 'idle' : ''
         if (want && want !== actionName) {
           const next = clips[want] ? mixer.clipAction(clips[want]) : null
@@ -359,6 +329,14 @@ function makeGlbHuman(o = {}) {
           const k = this.t * 1.6
           head.rotation.x += Math.sin(k) * 0.012
           spine.rotation.y += Math.sin(k * 0.5) * 0.01
+        }
+        // Speaking: the lip-sync level drives a small nod and torso sway.
+        const sp = Math.min(1, this.mouth * 2)
+        if (sp > 0.05) {
+          const k = this.t * 3.1
+          head.rotation.x += Math.sin(k) * 0.05 * sp
+          head.rotation.z += Math.sin(k * 0.6 + 1) * 0.035 * sp
+          spine.rotation.y += Math.sin(k * 0.5) * 0.04 * sp
         }
         this.mouth = Math.max(0, this.mouth * 0.8)
         head.rotation.y += this.lookY * 0.55
