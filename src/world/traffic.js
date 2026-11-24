@@ -31,7 +31,7 @@ export function makeTraffic(L, G, pts, o = {}) {
   const vs = []
   // Registered vehicle GLBs (jeep, pickup, tuk-tuk, Phoenix) occasionally
   // replace the procedural silhouette so the road has real model variety.
-  const GLB_VEHICLES = ['vehicle_phoenix455', 'vehicle_transport', 'vehicle_tuktuk', 'vehicle_vehicle2']
+  const GLB_VEHICLES = ['vehicle_phoenix455', 'vehicle_transport', 'vehicle_tuktuk', 'vehicle_vehicle2', 'vehicle_jeep', 'vehicle_pickup']
   const mkMesh = (kind, seed) => {
     if (kind === 'car' || kind === 'auto') {
       const slot = GLB_VEHICLES[Math.abs(Math.floor(Math.sin(seed * 11) * 10000)) % GLB_VEHICLES.length]

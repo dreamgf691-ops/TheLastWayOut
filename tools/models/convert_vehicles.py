@@ -59,6 +59,8 @@ jobs = [
     ('transport', os.path.join(TMP, 'Models', '1.obj')),
     ('tuktuk', os.path.join(TMP, 'Tuk Tuk.blend')),
     ('vehicle2', os.path.join(TMP, '202009122216-2.blend')),
+    ('jeep', os.path.join(ROOT, 'models', 'vehicles', 'jeep', 'jeep.fbx')),
+    ('pickup', os.path.join(ROOT, 'models', 'vehicles', 'pickup', 'Pick-Up old.blend')),
 ]
 # Phoenix GLBs are already ready — copy the smaller one.
 phx = glob.glob(os.path.join(ROOT, "Phoenix 455 '71", '*.glb'))

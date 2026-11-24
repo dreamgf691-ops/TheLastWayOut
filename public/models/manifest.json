@@ -761,6 +761,50 @@
       ],
       "tris": 0,
       "note": "Added vehicle model (root archive converted by convert_vehicles.py)"
+    },
+    "vehicle_jeep": {
+      "file": "vehicles/jeep.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "vehicles/jeep.glb"
+        },
+        "med": {
+          "file": "vehicles/jeep.glb"
+        },
+        "high": {
+          "file": "vehicles/jeep.glb"
+        }
+      },
+      "size": [
+        2,
+        2,
+        4.2
+      ],
+      "tris": 0,
+      "note": "Converted vehicle (models/vehicles/<name>)"
+    },
+    "vehicle_pickup": {
+      "file": "vehicles/pickup.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "vehicles/pickup.glb"
+        },
+        "med": {
+          "file": "vehicles/pickup.glb"
+        },
+        "high": {
+          "file": "vehicles/pickup.glb"
+        }
+      },
+      "size": [
+        2,
+        2,
+        4.2
+      ],
+      "tris": 0,
+      "note": "Converted vehicle (models/vehicles/<name>)"
     }
   }
 }
