@@ -30,14 +30,20 @@ const keyOf = (o) => String(o.key || o.name || o.outfit || o.id || '')
 // Each named cast member gets their own Chxx model; everyone else reuses the
 // generic Mixamo body. The mapping keeps recurring characters visually stable.
 export const CAST_MODEL = {
+  // named camp crew — distinct Chxx bodies
   manish: 'cast_Ch01', nikhil: 'cast_Ch02', suraj: 'cast_Ch06', abhishek: 'cast_Ch07',
   adarsh: 'cast_Ch08', aditya: 'cast_Ch12', karan: 'cast_Ch20', daksh: 'cast_Ch21',
-  harsh: 'cast_Ch22', chacha: 'cast_Ch23', uncle: 'cast_Ch26', father: 'cast_Ch31',
-  chaiwala: 'cast_Ch42', police: 'cast_Ch01', shopkeeper: 'cast_Ch02',
-  neighbor: 'cast_Ch06', farmer: 'cast_Ch07', nishan: 'cast_Ch08', nishant: 'cast_Ch12'
+  harsh: 'cast_Ch22', chaiwala: 'cast_Ch42',
+  // family / villagers — the added Indian character models
+  chacha: 'char_nawaz', uncle: 'char_indian_man', father: 'char_indian_male',
+  police: 'char_alex', shopkeeper: 'char_overweight', neighbor: 'cast_Ch26',
+  farmer: 'cast_Ch07', nishan: 'char_teenager', nishant: 'char_teenager_alt'
 }
+// Female-presenting characters use the dedicated female model.
+export const FEMALE_MODEL = { mummy: 'char_female', mother: 'char_female', aunty: 'char_female', daughter: 'char_female' }
 function template(key) {
-  const slot = CAST_MODEL[String(key || '').toLowerCase()] || 'mixamoHuman'
+  const k = String(key || '').toLowerCase()
+  const slot = FEMALE_MODEL[k] || CAST_MODEL[k] || 'mixamoHuman'
   const d = assets.state.animated.get(slot) || assets.state.animated.get('mixamoHuman')
   return d && d.scene ? d : null
 }

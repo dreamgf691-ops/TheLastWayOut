@@ -1,0 +1,11 @@
+Model Information:
+* title:	Indian Male Character
+* source:	https://sketchfab.com/3d-models/indian-male-character-a311adcb82a3457db16a548a8d261114
+* author:	Kalakar (https://sketchfab.com/Kalakar)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Indian Male Character" (https://sketchfab.com/3d-models/indian-male-character-a311adcb82a3457db16a548a8d261114) by Kalakar (https://sketchfab.com/Kalakar) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

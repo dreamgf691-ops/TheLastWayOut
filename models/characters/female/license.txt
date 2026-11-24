@@ -1,0 +1,11 @@
+Model Information:
+* title:	Female test
+* source:	https://sketchfab.com/3d-models/female-test-33c10384926c4cb6925015b44885d9d4
+* author:	CloudHubOmniTeam (https://sketchfab.com/cloudhub)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Female test" (https://sketchfab.com/3d-models/female-test-33c10384926c4cb6925015b44885d9d4) by CloudHubOmniTeam (https://sketchfab.com/cloudhub) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -805,6 +805,182 @@
       ],
       "tris": 0,
       "note": "Converted vehicle (models/vehicles/<name>)"
+    },
+    "char_alex": {
+      "file": "characters/alex.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "characters/alex.glb"
+        },
+        "med": {
+          "file": "characters/alex.glb"
+        },
+        "high": {
+          "file": "characters/alex.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated character (models/characters/<name> + retargeted clips)"
+    },
+    "char_female": {
+      "file": "characters/female.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "characters/female.glb"
+        },
+        "med": {
+          "file": "characters/female.glb"
+        },
+        "high": {
+          "file": "characters/female.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated character (models/characters/<name> + retargeted clips)"
+    },
+    "char_indian_male": {
+      "file": "characters/indian_male.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "characters/indian_male.glb"
+        },
+        "med": {
+          "file": "characters/indian_male.glb"
+        },
+        "high": {
+          "file": "characters/indian_male.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated character (models/characters/<name> + retargeted clips)"
+    },
+    "char_indian_man": {
+      "file": "characters/indian_man.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "characters/indian_man.glb"
+        },
+        "med": {
+          "file": "characters/indian_man.glb"
+        },
+        "high": {
+          "file": "characters/indian_man.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated character (models/characters/<name> + retargeted clips)"
+    },
+    "char_nawaz": {
+      "file": "characters/nawaz.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "characters/nawaz.glb"
+        },
+        "med": {
+          "file": "characters/nawaz.glb"
+        },
+        "high": {
+          "file": "characters/nawaz.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated character (models/characters/<name> + retargeted clips)"
+    },
+    "char_overweight": {
+      "file": "characters/overweight.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "characters/overweight.glb"
+        },
+        "med": {
+          "file": "characters/overweight.glb"
+        },
+        "high": {
+          "file": "characters/overweight.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated character (models/characters/<name> + retargeted clips)"
+    },
+    "char_teenager": {
+      "file": "characters/teenager.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "characters/teenager.glb"
+        },
+        "med": {
+          "file": "characters/teenager.glb"
+        },
+        "high": {
+          "file": "characters/teenager.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated character (models/characters/<name> + retargeted clips)"
+    },
+    "char_teenager_alt": {
+      "file": "characters/teenager_alt.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "characters/teenager_alt.glb"
+        },
+        "med": {
+          "file": "characters/teenager_alt.glb"
+        },
+        "high": {
+          "file": "characters/teenager_alt.glb"
+        }
+      },
+      "size": [
+        0.55,
+        1.72,
+        0.35
+      ],
+      "tris": 0,
+      "note": "Animated character (models/characters/<name> + retargeted clips)"
     }
   }
 }
