@@ -6,56 +6,57 @@
 // skinned model without changing their call sites. Falls back to null before
 // the GLB is loaded (callers keep their own procedural fallback).
 //
-// No mannequin body is ever used: named cast get their own Chxx model and
-// everyone else draws from the generic human models preloaded by assets.js.
+// No mannequin body is ever used: every person draws from the UV-textured male
+// Mixamo body (HumanSkin / HumanCloth maps) preloaded by assets.js. All clips
+// are authored on that same skeleton, so play back requires no retargeting.
 import * as THREE from 'three'
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { assets } from './assets.js'
 import { OUTFITS } from './people.js'
 import { markShared } from '../core/resources.js'
 import { clamp, damp } from '../core/util.js'
+import { sanitizeClips } from './clipSanitize.js'
 
-const POSE_CLIP = {
+// Every pose used by actors/story must resolve to one of the 15 Mixamo clips
+// on mixamoHuman. Nothing here may name a clip that is not in that set, or the
+// character silently falls back to idle and loses its gesture.
+export const POSE_CLIP = {
   stand: 'idle', idle: 'idle', walk: 'walk', run: 'run',
-  talk: 'idle', point: 'angry', rub: 'idle', wrench: 'crouch_walk',
+  talk: 'talk', point: 'angry', rub: 'idle', wrench: 'crouch_walk',
   photo: 'idle', sit: 'sit_laugh', sit_eat: 'sit_laugh', sit_drink: 'sit_laugh',
-  strike: 'angry', crouch: 'crouch_walk', legpush: 'idle', steer: 'idle',
+  // Hand-to-mouth beats reuse the Mixamo drink clip; the goodbye wave uses the
+  // stand-up clip (the nearest arm-raise in the shipped set).
+  sip: 'drink', eat: 'drink', wave: 'stand_up', pillion: 'sit_laugh',
+  fallen: 'fall', fall: 'fall', push: 'wrench', crouch_to_stand: 'crouch_to_stand',
+  strike: 'angry', crouch: 'crouch_walk', legpush: 'crouch_walk', steer: 'idle',
   hands_up: 'stand_up', fall: 'fall', trip: 'trip', drink: 'drink',
   dance: 'dance_silly', dance_silly: 'dance_silly', dance_hiphop: 'dance_hiphop',
-  // Distinct ambient gesture lines for crowd / companion variety. Models that
-  // ship these clips animate; the rest settle on the idle sway (see update()).
-  idle1: 'idle', idle2: 'idle', idle3: 'dance_silly', idle4: 'drink', idle5: 'stand_up',
+  // Distinct ambient gesture lines for crowd / companion variety.
+  idle1: 'idle', idle2: 'talk', idle3: 'dance_silly', idle4: 'drink', idle5: 'stand_up',
   argue: 'angry'
 }
-// Only these characters are female; every name the user listed is male.
-const FEMALE = /^(daughter|mother|mummy|aunty|sister)$/i
-const keyOf = (o) => String(o.key || o.name || o.outfit || o.id || '')
-
-// Each named cast member gets their own Chxx model; everyone else reuses a
-// generic human body. The mapping keeps recurring characters visually stable.
-// Only three bodies play the shared Mixamo clips cleanly (the other ten tore
-// apart: their rest frames differ from the clips'), so they are the whole cast.
-// One man body and two women; variety comes from height and clothes tint.
-const MAN = 'cast_Ch06'
+// One male body with UV skin/cloth textures for the whole cast. Distinct
+// characters keep their identity through height/clothing tint and animation,
+// never through a separate female body or clip set.
+const MAN = 'mixamoHuman'
 export const CAST_MODEL = {
-  manish: MAN, nikhil: MAN, suraj: MAN, abhishek: MAN, adarsh: MAN, aditya: MAN, karan: MAN, daksh: MAN, harsh: MAN,
-  chaiwala: MAN, chacha: MAN, uncle: MAN, father: MAN, police: MAN, shopkeeper: MAN, neighbor: MAN, farmer: MAN,
-  nishan: MAN, nishant: MAN
+  nishan: MAN, nishant: MAN, manish: MAN, nikhil: MAN, suraj: MAN, abhishek: MAN,
+  adarsh: MAN, aditya: MAN, karan: MAN, daksh: MAN, harsh: MAN,
+  chaiwala: MAN, chacha: MAN, uncle: MAN, father: MAN, police: MAN,
+  shopkeeper: MAN, neighbor: MAN, farmer: MAN,
+  mummy: MAN, mother: MAN, aunty: MAN, daughter: MAN, sister: MAN
 }
-export const FEMALE_MODEL = { mummy: 'cast_Ch22', mother: 'cast_Ch22', aunty: 'cast_Ch02', daughter: 'cast_Ch02' }
+export const FEMALE_MODEL = {}
 const GENERIC_MALE = [MAN]
-const GENERIC_FEMALE = ['cast_Ch02', 'cast_Ch22']
 let spawnCount = 0
 const hashStr = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h) }
-function template(key, female) {
+function template(key) {
   const k = String(key || '').toLowerCase()
-  let slot = FEMALE_MODEL[k] || CAST_MODEL[k]
+  let slot = CAST_MODEL[k]
   if (!slot || !assets.state.animated.has(slot)) {
-    // Not named, or its model has not arrived yet: stand in with a generic human.
-    const pool = female ? GENERIC_FEMALE : GENERIC_MALE
-    slot = pool[(k ? hashStr(k) : spawnCount++) % pool.length]
-    if (!assets.state.animated.has(slot)) slot = pool.find(x => assets.state.animated.has(x)) || [...GENERIC_MALE, ...GENERIC_FEMALE].find(x => assets.state.animated.has(x))
-    if (slot && !assets.state.animated.has(slot)) slot = null
+    // Cast fallback (or the GLB has not loaded yet): the same male body.
+    slot = GENERIC_MALE[(k ? hashStr(k) : spawnCount++) % GENERIC_MALE.length]
+    if (slot && !assets.state.animated.has(slot)) slot = GENERIC_MALE.find(x => assets.state.animated.has(x)) || null
   }
   const d = slot && assets.state.animated.get(slot)
   if (!d || !d.scene) return null
@@ -105,7 +106,7 @@ function retierMeshes(root, meshes, targetScene, o) {
 // Reduce every scheme to one canonical key before aliasing.
 const boneKey = (n) => String(n)
   .replace(/^mixamorig\d*:?/, '')
-  .replace(/^Default_CC_Base_/, '')
+  .replace(/^(Default_)?CC_Base_/, '')
   .replace(/^Avatar/, '')
   .replace(/_Default_?\d*$/, '')
   .replace(/_[A-Za-z]+_\d+$/, (m) => m.replace(/_\d+$/, ''))
@@ -143,36 +144,51 @@ function prepare(def) {
   if (def.prepared) return
   def.prepared = true
   for (const c of def.animations) c.name = clipKey(c.name)
+  sanitizeClips(def.animations)
   const byName = Object.fromEntries(def.animations.map(c => [c.name, c]))
   const idle = byName.idle
   const short = (c) => c && c.tracks.every(t => t.times.length <= 3)
-  // The shipped "idle" is often a 2-key T-pose. Build a relaxed breathing idle
-  // from the last frame of crouch_to_stand, or sway the bones directly when the
-  // model has no animations at all (the female GLB ships zero clips).
-  const src = byName.walk
-  if (src && (!idle || short(idle))) {
+  // Keep the shipped idle clip when it has real animation (the Mixamo body's
+  // idle breathes and hangs the arms naturally). Only synthesize from walk's
+  // first frame when no usable idle exists — that frame is a near T-pose.
+  const src = (idle && !short(idle)) ? null : (byName.walk || null)
+  if (src) {
     const q = new THREE.Quaternion(), d = new THREE.Quaternion()
     const times = [0, 1.7, 3.4]
     const tracks = src.tracks.filter(t => t.name.endsWith(".quaternion")).map(t => {
-      const n = t.getValueSize(), last = Array.from(t.values.slice(0, n)) // first frame: the walk's contact pose
+      const n = t.getValueSize(), last = Array.from(t.values.slice(0, n))
       const node = boneKey(t.name.split('.')[0])
-      let mid = last
-      if (t.name.endsWith('.quaternion') && /^(Spine\d*|Spine0\d|Head|Neck\d*)$/.test(node)) {
+      let first = last, mid = last
+      if (/^(Spine\d*|Spine0\d|Head|Neck\d*)$/.test(node)) {
         const amp = node === 'Head' ? 0.03 : 0.018
         q.fromArray(last); d.setFromAxisAngle(new THREE.Vector3(1, 0, 0), amp); q.multiply(d); mid = q.toArray()
       }
-      return new t.constructor(t.name, times, [...last, ...mid, ...last])
+      return new t.constructor(t.name, times, [...first, ...mid, ...first])
     })
     def.animations = def.animations.filter(c => c.name !== 'idle').concat(new THREE.AnimationClip('idle', 3.4, tracks))
   } else if (!idle) {
     // Clip-less rigs still need a living pose: a zero-length clip marks "idle"
-    // so update() can apply the procedural breathing sway (see _breathe).
+    // so update() can apply the procedural breathing sway.
     def.animations = def.animations.concat(new THREE.AnimationClip('idle', 0, []))
   }
-  // Source files disagree on scale (some are half height); normalise to 1.72 m.
+  // Normalise by HEAD height, not bounding-box height: the Mixamo mesh has a
+  // tall hair/top spike that made bbox scaling shrink every character so heads
+  // sat at ~1.45 m. Target head height is 1.72 m.
   def.scene.updateMatrixWorld(true)
-  const height = new THREE.Box3().setFromObject(def.scene).getSize(new THREE.Vector3()).y
-  def.fit = height > 0.3 ? 1.72 / height : 1
+  let headY = 0
+  def.scene.traverse(n => {
+    if (n.isBone && /(^|:)Head$/.test(n.name)) {
+      const v = new THREE.Vector3(); n.getWorldPosition(v)
+      if (v.y > headY) headY = v.y
+    }
+  })
+  if (headY < 0.3) {
+    const box = new THREE.Box3().setFromObject(def.scene)
+    headY = box.max.y
+  }
+  // 1.85 target compensates for idle/sit poses lowering the head ~0.25 m from
+  // its rest height, keeping standing heads near eye level (~1.7 m) in game.
+  def.fit = headY > 0.3 ? 1.85 / headY : 1
 }
 
 function seatOnGround(root) {
@@ -185,17 +201,20 @@ function seatOnGround(root) {
   }
 }
 
-// Light skin-tone / clothes variation for generic people only. Faces, eyes,
-// hair and teeth keep the artist's textures; named characters are untouched.
-// Skin is detected from the material name, never by painting over the face.
+// Clothes / skin variation layered over the UV textures. The UV skin map itself
+// is never replaced: a light tint only nudges tone so female-presenting roles
+// read differently while everyone shares one male Mixamo body and rig.
 const SKIN_MAT = /(^|[_\s])(skin|body|head|arm|leg|joint)([_\s]|$)|skin/i
 const CLOTH_MAT = /outfit|shirt|top|cloth|kurta|fabric|pant|jean|bottom|fit_shirt|slim_fit/i
-function tint(material, outfit, name) {
+// Roles that present as female: only their CLOTH is tinted (saree colours etc.).
+const FEMALE_PRESENTING = /^(daughter|mother|mummy|aunty|sister)$/i
+function tint(material, outfit, name, clothOnly = false) {
   const skin = SKIN_MAT.test(name), cloth = CLOTH_MAT.test(name)
   if (!skin && !cloth) return material
-  const target = skin ? outfit.skin : (Array.isArray(outfit.top) ? outfit.top[0] : outfit.top)
+  if (clothOnly && skin) return material
+  const target = skin ? outfit.skin : (Array.isArray(outfit.top) ? outfit.top[0] : (outfit.saree && outfit.saree[0]) || outfit.top)
   if (!target || !material.color) return material
-  material.color.lerp(new THREE.Color(target), skin ? 0.22 : 0.3)
+  material.color.lerp(new THREE.Color(target), skin ? 0.22 : (clothOnly ? 0.55 : 0.3))
   return material
 }
 
@@ -204,18 +223,19 @@ export function glbHumanFromOutfit(key, over = {}) {
   const k = String(key || '').toLowerCase()
   // Kick off a lazy fetch for a specific cast body; until it arrives a generic
   // human is used, so no frame ever blocks on a large download.
-  const body = FEMALE_MODEL[k] || CAST_MODEL[k]
+  const body = CAST_MODEL[k] || MAN
   if (body && !assets.hasAnimated(body)) assets.ensureAnimated(body)
   return makeGlbHuman({
     ...base, ...over, key,
     named: !!OUTFITS[key],
-    female: over.female !== undefined ? over.female : !!base.female
+    tintCloth: FEMALE_PRESENTING.test(k), // female-presenting roles are tinted, skin UV untouched
+    female: false // every character uses the male Mixamo body and its male clips
   })
 }
 export function glbHumanFromOptions(o = {}) { return makeGlbHuman({ ...o, named: !!o.named }) }
 
 function makeGlbHuman(o = {}) {
-  const t = template(o.key || o.name || o.outfit || o.id, !!o.female)
+  const t = template(o.key || o.name || o.outfit || o.id)
   if (!t) return null
   let { def } = t
   const { slot } = t
@@ -230,8 +250,10 @@ function makeGlbHuman(o = {}) {
       // SkeletonUtils.clone shares geometry with the template — never dispose it.
       if (n.geometry) markShared(n.geometry)
       n.material = n.material.clone()
-      // Named cast keep their artist-painted skin; only generic crowd gets tinted.
+      // Named cast keep their artist-painted UV skin; female-presenting roles
+      // get a cloth tint, and the generic crowd gets a light skin/cloth tint.
       if (!o.named) tint(n.material, o, n.material.name || '')
+      else if (o.tintCloth) tint(n.material, o, n.material.name || '', true)
       n.castShadow = true; n.receiveShadow = true
     }
   })
@@ -246,6 +268,10 @@ function makeGlbHuman(o = {}) {
   const h = clamp(o.h || 1.72, 0.9, 2.6)
   const scale = (h / 1.72) * (def.fit || 1)
   if (Math.abs(scale - 1) > 1e-3) root.scale.multiplyScalar(scale)
+  // Re-seat after scaling: scaling the mesh also scales the pre-scale Y drop.
+  root.updateMatrixWorld(true)
+  const post = new THREE.Box3().setFromObject(root)
+  if (Number.isFinite(post.min.y)) root.position.y -= post.min.y
 
   const mixer = new THREE.AnimationMixer(root)
   const clips = {}
@@ -262,10 +288,10 @@ function makeGlbHuman(o = {}) {
     neck, head, arms: { 0: leftHand, 1: rightHand }, legs: {}, fingers: {}, mouthM, mouth: 0,
     lookX: 0, lookY: 0, crouch: 0, tremble: 0, held: null,
     pose: 'stand', seatY: 0.3, o: { h }, legL: 0.88, fat: o.build === 'heavy' ? 1.15 : 1,
-    t: 0, speed: 0, _baseHeadX: head.rotation.x, _baseSpineY: spine.rotation.y,
+    t: 0, speed: 0, _baseHeadX: head.rotation.x, _baseHeadY: head.rotation.y, _baseSpineY: spine.rotation.y,
     lod: { level: 2, core: meshes, hi: [], proxy: [], min: 0, max: 2, forced: 0 },
-    glb: true, female: FEMALE.test(keyOf(o)) || !!o.female,
-    _slot: slot, _tier: assets.state.tier,
+    glb: true, female: false,
+    _slot: slot, _tier: assets.state.tier, _mixer: mixer,
 
     // Live graphics-tier swap: reuse this root/skeleton/mixer and only replace
     // mesh geometry + material. All animation, LOD and attached props survive.
@@ -273,6 +299,12 @@ function makeGlbHuman(o = {}) {
       const next = assets.state.animated.get(slot)
       if (!next || next === def || this._tier === assets.state.tier) return
       def = next
+      // Tier variants can bring their own clip objects; strip root motion and
+      // lower shoulders again so a graphics switch cannot reintroduce flying.
+      sanitizeClips(def.animations)
+      for (const name in clips) delete clips[name]
+      for (const c of def.animations) clips[c.name] = c
+      if (action) { action.stop(); action = null; actionName = '' }
       retierMeshes(root, meshes, next.scene, o)
       this._tier = assets.state.tier
     },
@@ -292,27 +324,42 @@ function makeGlbHuman(o = {}) {
     setLOD(level) {
       level = clamp(level | 0, this.lod.min, this.lod.max)
       this.lod.level = level
-      // The far proxy is the skinned model itself; freeze motion at distance to
-      // save mixer work but keep the silhouette visible.
-      this._frozen = level === 0
+      const frozen = level === 0
+      // Coming back into view: drop a frozen mid-stride action so the person
+      // resumes from a neutral pose instead of a snapped half-step.
+      if (this._frozen && !frozen && action) {
+        action.stop(); action = null; actionName = ''
+      }
+      // Far rigs keep their silhouette visible but stop spending mixer time.
+      this._frozen = frozen
     },
 
     update(dt, spd = 0) {
       this.t += dt
       this.speed = damp(this.speed, spd || 0, 8, dt)
       if (!this._frozen) {
-        const fast = Math.abs(this.speed) > 2.4
+        // 3.2 m/s separates player sprint (3.5) from a brisk companion walk
+        // (2.9); at the old 2.4 threshold ordinary following played "run".
+        const fast = Math.abs(this.speed) > 3.2
         const moving = Math.abs(this.speed) > 0.35
-        let want = moving ? (fast ? 'run' : (this.female && clips['walk_female'] ? 'walk_female' : 'walk'))
-          : (POSE_CLIP[this.pose] || 'idle')
-        // sitting / eating / drinking poses only make sense while stationary.
-        if (moving && /sit_|drink/.test(this.pose)) want = 'walk'
+        // Locomotion may only replace FREE-STANDING poses. A rider seated on a
+        // moving vehicle, a crash victim, a crouching mechanic or a pillion
+        // passenger must keep their own clip even though the rig is translating
+        // through the world (their speed is the vehicle's, not their walking).
+        const HELD_POSE = /^(sit|sit_eat|sit_drink|steer|pillion|legpush|fallen|fall|trip|crouch|wrench|push)$/
+        let want = (moving && !HELD_POSE.test(this.pose)) ? (fast ? 'run' : 'walk') : (POSE_CLIP[this.pose] || 'idle')
         if (!clips[want]) want = clips.idle ? 'idle' : ''
         if (want && want !== actionName) {
           const next = clips[want] ? mixer.clipAction(clips[want]) : null
           if (next) {
             next.reset().play()
-            if (action) action.crossFadeTo(next, 0.28, false)
+            // Smoother crossfade: locomotion transitions blend longer (0.35 s)
+            // to avoid the "spaghetti snap" when switching walk↔run↔idle.
+            // Longer crossfades prevent the "spaghetti snap" when switching clips.
+        // idle↔walk: 0.5 s (the biggest visual jump); walk↔run: 0.4 s.
+        const fadeDur = (want === 'idle' || actionName === 'idle') ? 0.5
+              : (want === 'run' || actionName === 'run') ? 0.4 : 0.42
+            if (action) action.crossFadeTo(next, fadeDur, true)
             action = next; actionName = want
           }
         }
@@ -320,10 +367,10 @@ function makeGlbHuman(o = {}) {
         // Reset additive look/sway channels before the mixer's next write so a
         // long session cannot accumulate head pitch (matches humanRig tests).
         head.rotation.x = this._baseHeadX
+        head.rotation.y = this._baseHeadY
         spine.rotation.y = this._baseSpineY
 
-        // Breathing sway for idle poses — also the only motion clip-less models
-        // (e.g. the female GLB) have. Slight chest rise keeps people alive.
+        // Breathing sway for idle poses — slight chest rise keeps people alive.
         const idlePose = !moving && (!want || want === 'idle')
         if (idlePose) {
           const k = this.t * 1.6

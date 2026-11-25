@@ -75,14 +75,21 @@ export class Scooter {
       this.fork.visible = false; this.wheelF.visible = false; this.wheelR.visible = false
       st.visible = false; this.keyFix.visible = false
       if (this.headGlow) this.headGlow.visible = false
+      // The rig's generated ignition-key parts sit at the steering head and
+      // read as a floating fob in first-person. Hide the pivot (its rotation
+      // still animates harmlessly); the readable key lives in the world items.
+      if (this.bones && this.bones.Key) this.bones.Key.visible = false
     }
     // physics
     const w = G.world, g = G.groups || { GROUND: 1, STATIC: 2, VEHICLE: 4, PROP: 8 }
-    this.chassis = new CANNON.Body({ mass: 150, material: G.mat.vehicle, allowSleep: false, linearDamping: 0.03, angularDamping: 0.45, collisionFilterGroup: g.VEHICLE, collisionFilterMask: g.GROUND | g.STATIC | g.PROP })
+    this.chassis = new CANNON.Body({ mass: 160, material: G.mat.vehicle, allowSleep: false, linearDamping: 0.06, angularDamping: 0.55, collisionFilterGroup: g.VEHICLE, collisionFilterMask: g.GROUND | g.STATIC | g.PROP })
     this.chassis.addShape(new CANNON.Box(new CANNON.Vec3(0.2, 0.15, 0.85)), new CANNON.Vec3(0, -0.12, 0)); this.chassis.angularFactor.set(0.12, 1, 0.12)
     this.chassis.position.set(0, 0.7, 0)
     this.vehicle = new CANNON.RaycastVehicle({ chassisBody: this.chassis, indexRightAxis: 0, indexUpAxis: 1, indexForwardAxis: 2 })
-    const o = { radius: 0.21, directionLocal: new CANNON.Vec3(0, -1, 0), axleLocal: new CANNON.Vec3(-1, 0, 0), suspensionStiffness: 45, suspensionRestLength: 0.22, frictionSlip: 3.4, dampingRelaxation: 3.6, dampingCompression: 5.2, maxSuspensionForce: 1e5, rollInfluence: 0, maxSuspensionTravel: 0.22, customSlidingRotationalSpeed: -30, useCustomSlidingRotationalSpeed: true }
+    // Better suspension: softer spring (28 vs 38) + longer travel absorbs bumpy
+    // forest tracks without pogo. Higher damping values (5.5/7.0) kill oscillation.
+    // frictionSlip 3.6 gives grip on dirt without making mud uncontrollable.
+    const o = { radius: 0.21, directionLocal: new CANNON.Vec3(0, -1, 0), axleLocal: new CANNON.Vec3(-1, 0, 0), suspensionStiffness: 28, suspensionRestLength: 0.3, frictionSlip: 3.6, dampingRelaxation: 5.5, dampingCompression: 7.0, maxSuspensionForce: 1.2e5, rollInfluence: 0.01, maxSuspensionTravel: 0.34, customSlidingRotationalSpeed: -30, useCustomSlidingRotationalSpeed: true }
     ;[[0.24, 0.62], [-0.24, 0.62], [0.24, -0.62], [-0.24, -0.62]].forEach(([x, z]) => this.vehicle.addWheel({ ...o, chassisConnectionPointLocal: new CANNON.Vec3(x, 0.02, z) }))
     this.vehicle.addToWorld(w)
     // swept collision + impact feedback: cannon has no built-in CCD, so at speed
@@ -94,7 +101,9 @@ export class Scooter {
       const v = Math.abs(e.contact.getImpactVelocityAlongNormal())
       this._impact(v, this.chassis.position)
     })
-    this.headLight = new THREE.SpotLight('#fff1cf', 0, 55, 0.5, 0.55, 1.4); this.headLight.position.set(0, 0.93, 0.6); this.headTarget = new THREE.Object3D(); this.headTarget.position.set(0, 0.5, 6); this.lean_g.add(this.headLight, this.headTarget); this.headLight.target = this.headTarget
+    // Aim the headlight straight down the road (+Z). The old target dropped to
+    // y=0.5 by z=6, so the cone lit the tank and handlebars in first-person.
+    this.headLight = new THREE.SpotLight('#fff1cf', 0, 55, 0.42, 0.6, 1.4); this.headLight.position.set(0, 0.98, 0.72); this.headTarget = new THREE.Object3D(); this.headTarget.position.set(0, 0.98, 8); this.lean_g.add(this.headLight, this.headTarget); this.headLight.target = this.headTarget
     this.sit = new THREE.Object3D(); this.sit.position.set(0, 0.66, -0.2); this.lean_g.add(this.sit)    // rider hip
     this.pillion = new THREE.Object3D(); this.pillion.position.set(0, 0.66, -0.52); this.lean_g.add(this.pillion)
     // Rider eye line: at face height over the bars — low enough to feel on the
@@ -297,10 +306,14 @@ export class Scooter {
       else this.headGlow.visible = !!this.lightOn
     }
     // Rigged bike controls: steering, wheel spin, stand and ignition key.
+    // The rig is turned -90° about Y (model +X -> world +Z), so its local wheel
+    // axle points world -X: a positive local rotation would roll the tyres
+    // BACKWARD while the bike moves forward. Negate it to match road motion.
     if (this.bones) {
+      const rigSpin = -this.wheelSpin
       if (this.bones.Steer) this.bones.Steer.rotation.y = this.steerValue * 0.9
-      if (this.bones.FrontWheel) this.bones.FrontWheel.rotation[this.spinAxis] = this.wheelSpin
-      if (this.bones.RearWheel) this.bones.RearWheel.rotation[this.spinAxis] = this.wheelSpin
+      if (this.bones.FrontWheel) this.bones.FrontWheel.rotation[this.spinAxis] = rigSpin
+      if (this.bones.RearWheel) this.bones.RearWheel.rotation[this.spinAxis] = rigSpin
       if (this.bones.Stand) this.bones.Stand.rotation.x = damp(this.bones.Stand.rotation.x, this.standTarget ? 0.95 : 0, 9, dt)
       if (this.bones.Key) this.bones.Key.rotation.y = damp(this.bones.Key.rotation.y, this.G.engineOn ? 1.1 : 0, 10, dt)
     }

@@ -1,5 +1,5 @@
 // Swappable, graphics-tiered model slots. Each slot ("bike", "car", "truck", "sofa", "table") has a
-// low / med / high GLB in public/models/ (made by tools/models/convert.mjs, or your own: forward = +Z,
+// low / med / high GLB in public/models/ (made by tools/models/convert.js, or your own: forward = +Z,
 // metres, origin at the bottom centre). Low graphics loads the cheapest variant; High/Ultra the finest.
 // If a slot, tier or file is missing or fails to load, the PROCEDURAL model is used instead, so a bad
 // file can never break the game.
@@ -13,8 +13,36 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { markShared } from '../core/resources.js'
 import { MODEL_TIERS, modelTier } from '../core/quality.js'
+import { sanitizeClips } from './clipSanitize.js'
+import { retargetClips } from './retarget.js'
 
 const state = { loaded: new Map(), animated: new Map(), animatedTiers: new Map(), clipCache: new Map(), mixers: [], manifest: null, promise: null, off: false, errors: [], tier: 'med' }
+
+// Cast GLB clips were copied from a Mixamo source skeleton whose rest bones
+// differ from the Chxx skeletons — applying them raw twists the limbs into a
+// spaghetti pose. Retarget once per clip set against the baked source rest
+// table, then every body/tier can play the corrected clips.
+let restTable = null
+async function humanClips(def, gltf, slot = '') {
+  let clips = def.clips && def.clips !== (def.file || '') ? state.clipCache.get(def.clips) : null
+  if (!clips) {
+    clips = (await fetchGLB(loaderSingleton(), def.clips || def.file)).animations || []
+    if (def.clips) state.clipCache.set(def.clips, clips)
+  }
+  if (!clips.length) clips = gltf.animations || []
+  sanitizeClips(clips)
+  // Normalise clip names the same way glbHuman.js does, so the slot always
+  // exposes "idle", "walk", "run" etc. regardless of GLTF exporter suffix.
+  const clipKey = (n) => String(n || '')
+    .replace(/_Armature_GLTF_created_0(\.\d+)?$/, '')
+    .replace(/_Armature(\.\d+)?$/, '')
+    .replace(/\.\d+$/, '')
+    .replace(/_GLTF_created_0$/, '')
+  for (const c of clips) c.name = clipKey(c.name)
+  return clips
+}
+let _loader = null
+const loaderSingleton = () => (_loader || (_loader = new GLTFLoader()))
 
 // Load one GLB from the manifest (shared by static and animated paths).
 async function fetchGLB(loader, file) {
@@ -33,17 +61,7 @@ async function loadHumanTier(loader, slot, def, tier) {
   const file = variants[tier]?.file || def.file
   if (!file) return null
   const gltf = await fetchGLB(loader, file)
-  let clips = []
-  const clipFile = def.clips && def.clips !== file ? def.clips : null
-  if (clipFile) {
-    let cached = state.clipCache.get(clipFile)
-    if (!cached) {
-      cached = (await fetchGLB(loader, clipFile)).animations || []
-      state.clipCache.set(clipFile, cached)
-    }
-    clips = cached
-  }
-  if (!clips.length) clips = gltf.animations || []
+  const clips = await humanClips(def, gltf, slot)
   return { scene: gltf.scene, animations: clips, size: def.size || null }
 }
 const roleMats = new Map(), paintMats = new Map()
@@ -141,9 +159,10 @@ export const assets = {
         }))
         if (Object.keys(tiers).length) state.loaded.set(slot, { tiers, size: def.size || null })
       }))
-      // Generic people use these; load them up front so nobody spawns as a stand-in.
-      await Promise.all(['cast_Ch06', 'cast_Ch02', 'cast_Ch22']
-        .map(slot => assets.ensureAnimated(slot)))
+      // One UV-textured male Mixamo body serves every character. It is already
+      // loaded by the main loop above (skinned + clips), so do not pull in the
+      // large unused Chxx cast GLBs — that was minutes of load on cold cache.
+      await assets.ensureAnimated('mixamoHuman')
     })()
     return state.promise
   },
@@ -187,8 +206,12 @@ export const assets = {
     const def = state.animated.get(slot); if (!def) return null
     const root = skeletonClone(def.scene)
     const mixer = new THREE.AnimationMixer(root)
-    const clips = o.action ? def.animations.filter(c => c.name === o.action) : def.animations
-    for (const clip of clips) mixer.clipAction(clip).play()
+    sanitizeClips(def.animations)
+    // Start ONE action only. Playing every clip at once twists a skeleton into
+    // a mangled pose; callers that need another clip select it on the mixer.
+    const picked = o.action ? def.animations.find(c => c.name === o.action)
+      : (def.animations.find(c => c.name === 'idle') || def.animations[0])
+    if (picked) mixer.clipAction(picked).play()
     const bones = {}, parts = {}
     root.traverse(o => {
       if (o.isBone) bones[o.name] = o
@@ -198,7 +221,22 @@ export const assets = {
     state.mixers.push(handle)
     return handle
   },
-  update(dt) { if (!state.off) for (const m of state.mixers) m.mixer.update(dt) },
+  // Stop and forget a one-off mixer (humanModel guests, model previews). The
+  // global list otherwise grew for the whole session and kept stepping mixers
+  // for disposed levels.
+  release(handle) {
+    if (!handle) return
+    const i = state.mixers.indexOf(handle)
+    if (i >= 0) state.mixers.splice(i, 1)
+    try { handle.mixer.stopAllAction() } catch (e) {}
+    handle._released = true
+  },
+  update(dt) {
+    if (state.off) return
+    for (const m of state.mixers) m.mixer.update(dt)
+    // Baked animal meshes have no rig; step their cheap whole-body idle sway.
+    if (typeof this.onAnimalIdle === 'function') this.onAnimalIdle(performance.now() * 0.001)
+  },
   setTier(tier) {
     const t = MODEL_TIERS.includes(tier) ? tier : 'high'
     if (t === state.tier) return false

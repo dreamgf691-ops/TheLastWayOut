@@ -6,6 +6,7 @@ import { scatterBamboo, makeSiris, makeLog } from '../world/nature.js'
 import { signboard, bx, cyl, sph, motorbike, bikeSimpleModel, parkedBike, teaStall, stool, humanModel, fenceModel } from '../world/build.js'
 import { tex } from '../world/textures.js'
 import { enrichCamp, heroTree } from '../world/places.js'
+import { assets } from '../world/assets.js'
 
 
 export function build(G, opts = {}) {
@@ -28,14 +29,14 @@ export function build(G, opts = {}) {
       // noRibbon: the visible track is the custom ribbon below (matched to the road's spur at the handoff)
       { pts: entry, hw: 3.4, tex: 'mud', color: 0xffffff, name: 'entry', noRibbon: true },
       // The visible shoulder is 6.8 m wide, but the walk corridor is only 3.4.
-      // Keep trees off the whole shoulder so the approach reads as one road.
-      { pts: entry, hw: 7.8, name: 'entryClear', noRibbon: true, noWalk: true },
+      // Keep trees off the whole shoulder + extra margin so the approach stays clear.
+      { pts: entry, hw: 9.5, name: 'entryClear', noRibbon: true, noWalk: true },
       { pts: parkSpur, hw: 2.4, tex: 'mud', color: 0xf2e6d0, name: 'park' },
       { pts: toBamboo, hw: 1.8, name: 'toBamboo' }
     ],
-    bounds: [-110, -170, 110, 160], density: 0.075, seed: 71, groundSize: [340, 380, 0, 0],
-    avoid: [{ x: 0, z: 62, r: 17 }, { x: 18, z: 12, r: 11 }, { x: 36, z: 92, r: 8 }, { x: -30, z: 100, r: 14 }],
-    freeRoam: { stray: 60, pits: 8 }
+    bounds: [-140, -200, 140, 200], density: 0.065, seed: 71, groundSize: [380, 420, 0, 0],
+    avoid: [{ x: 0, z: 62, r: 24 }, { x: 18, z: 12, r: 15 }, { x: 36, z: 92, r: 12 }, { x: -30, z: 100, r: 18 }],
+    freeRoam: { stray: 120, pits: 8 }
   })
   L.entryPts = L.trails[0].pts
   // Wide packed shoulder under the wheel path, matching the forest-road look
@@ -112,7 +113,10 @@ export function build(G, opts = {}) {
   // Imported rigged humans using the merged Mixamo clips, standing around the stall.
   for (const [action, x, z, yaw] of [['idle', 11.6, 67.2, -1.4], ['talk', 9.2, 68.0, 0.6], ['dance_silly', 13.2, 64.5, -2.0]]) {
     const guest = humanModel(action)
-    if (guest) { guest.root.position.set(x, 0, z); guest.root.rotation.y = yaw; L.add(guest.root) }
+    if (guest) {
+      guest.root.position.set(x, 0, z); guest.root.rotation.y = yaw; L.add(guest.root)
+      L.disposers.push(() => assets.release(guest)) // stop the global mixer with the level
+    }
   }
   // The named camp crew — rider gang + chai-sutta regulars, each with their own
   // starting pose/task. townlife rotates them into other activities later.

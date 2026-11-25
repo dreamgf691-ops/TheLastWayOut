@@ -55,7 +55,7 @@ export function build(G, opts = {}) {
   const ext = [...pts, { x: la.x + (la.x - lb.x) / ll * 45, z: la.z + (la.z - lb.z) / ll * 45 }]
   L.rideCorr = { pts: ext, hw: HW4 }
   L.walk.corridor(ext, HW4, 'road')
-  L.walk.bound = { x0: -110, z0: -140, x1: 1240, z1: 260 }
+  L.walk.bound = { x0: -150, z0: -180, x1: 1280, z1: 300 }
   L.walk.free = true; L.core = [ext]; L.roam = { stray: 62, pits: 10, seed: 17 }
   L.noPit = { x: 60, z: 15, r: 170 }                // no pits in the neighbourhood
   L.projDist = (x, z) => projDist(pts, x, z)
@@ -114,7 +114,7 @@ export function build(G, opts = {}) {
   const segs = [[45, 180, 0.010], [180, 320, 0.014], [320, 450, 0.018], [450, 600, 0.024], [600, 880, 0.021], [880, 1100, 0.018]]
   for (const [a, b, d] of segs) {
     const A = side(a, 0), B = side(Math.min(len, b), 0)
-    const clear = a > 830 ? HW4 + 5 : HW4 + 2 // keep grass off the 15.5 m mud shoulder
+    const clear = a > 830 ? HW4 + 10 : HW4 + 7 // keep trees well clear of the mud shoulder
     // Only the early segments overlap the right-hand branch — no reason to
     // make the far forest pay for an extra polyline in every distance check.
     const branchTrail = a < 320 ? [{ pts: branchPts, hw: 3.2 }] : []

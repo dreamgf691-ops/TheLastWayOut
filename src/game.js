@@ -36,7 +36,7 @@ import { physics } from './core/physics.js'
 // One physics configuration for EVERY graphics preset: quality settings must never
 // change gameplay feel (scooter, push, collisions). 60 Hz is what the default
 // Medium preset has always run (runtime sanity check recorded in the milestone report).
-const PHYSICS = { hz: 60, maxSub: 5, iterations: 12 }
+const PHYSICS = { hz: 60, maxSub: 6, iterations: 14 }
 const LEVELS = import.meta.glob('./levels/*.js')
 // reusable scratch objects for the per-frame hot path (no per-frame allocation)
 const _va = new THREE.Vector3(), _vb = new THREE.Vector3(), _vc = new THREE.Vector3()
@@ -100,25 +100,26 @@ G.init = function (canvas) {
   // ---- physics: split GS solver (stable stacked/vehicle contacts), swept-AABB
   // broadphase, firm contact equations, and a fixed 120 Hz substep clock. ----
   G.world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) }); G.world.allowSleep = false
-  const gs = new CANNON.GSSolver(); gs.iterations = PHYSICS.iterations; gs.tolerance = 0.0005
+  const gs = new CANNON.GSSolver(); gs.iterations = PHYSICS.iterations; gs.tolerance = 0.0001
   G.world.solver = new CANNON.SplitSolver(gs)
-  G.world.defaultContactMaterial.contactEquationStiffness = 1e7
-  G.world.defaultContactMaterial.contactEquationRelaxation = 3
-  G.world.defaultContactMaterial.frictionEquationStiffness = 1e7
-  G.world.defaultContactMaterial.frictionEquationRelaxation = 3
-  G.world.solver.tolerance = 0.0005
+  G.world.defaultContactMaterial.contactEquationStiffness = 1e8
+  G.world.defaultContactMaterial.contactEquationRelaxation = 2.8
+  G.world.defaultContactMaterial.frictionEquationStiffness = 1e8
+  G.world.defaultContactMaterial.frictionEquationRelaxation = 2.8
+  G.world.solver.tolerance = 0.0001
   G.world.broadphase = new CANNON.SAPBroadphase(G.world); G.world.broadphase.useBoundingBoxes = true
   const dc = G.world.defaultContactMaterial
-  dc.friction = 0.5; dc.restitution = 0
-  dc.contactEquationStiffness = 1e8; dc.contactEquationRelaxation = 3
-  dc.frictionEquationStiffness = 1e8; dc.frictionEquationRelaxation = 3
+  dc.friction = 0.55; dc.restitution = 0.02
+  dc.contactEquationStiffness = 1e8; dc.contactEquationRelaxation = 2.8
+  dc.frictionEquationStiffness = 1e8; dc.frictionEquationRelaxation = 2.8
   // collision groups: keep the ground, solids, the bike and loose props separate
   G.groups = { GROUND: 1, STATIC: 2, VEHICLE: 4, PROP: 8 }
   G.mat = { ground: new CANNON.Material('ground'), vehicle: new CANNON.Material('vehicle'), prop: new CANNON.Material('prop') }
-  G.world.addContactMaterial(new CANNON.ContactMaterial(G.mat.ground, G.mat.vehicle, { friction: 0.45, restitution: 0 }))
-  G.world.addContactMaterial(new CANNON.ContactMaterial(G.mat.ground, G.mat.prop, { friction: 0.6, restitution: 0.25 }))
-  G.world.addContactMaterial(new CANNON.ContactMaterial(G.mat.prop, G.mat.prop, { friction: 0.35, restitution: 0.2 }))
-  G.world.addContactMaterial(new CANNON.ContactMaterial(G.mat.vehicle, G.mat.prop, { friction: 0.35, restitution: 0.15 }))
+  // Better contact materials: firmer grip, natural micro-bounce
+  G.world.addContactMaterial(new CANNON.ContactMaterial(G.mat.ground, G.mat.vehicle, { friction: 0.52, restitution: 0.02, contactEquationStiffness: 1e8, frictionEquationStiffness: 1e8 }))
+  G.world.addContactMaterial(new CANNON.ContactMaterial(G.mat.ground, G.mat.prop, { friction: 0.65, restitution: 0.3 }))
+  G.world.addContactMaterial(new CANNON.ContactMaterial(G.mat.prop, G.mat.prop, { friction: 0.4, restitution: 0.22 }))
+  G.world.addContactMaterial(new CANNON.ContactMaterial(G.mat.vehicle, G.mat.prop, { friction: 0.38, restitution: 0.18 }))
   const gb = new CANNON.Body({ mass: 0, material: G.mat.ground })
   gb.addShape(new CANNON.Plane()); gb.quaternion.setFromEuler(-Math.PI / 2, 0, 0)
   gb.collisionFilterGroup = G.groups.GROUND; gb.collisionFilterMask = -1
@@ -253,7 +254,10 @@ G.setClock = function (h, frozen = false, show = true) { G.time = h; G.clockFroz
 G.tickClock = function (dt, rate) { if (G.clockFrozen || !rate) return; G.time += dt * rate / 3600; ui.clock(fmtClock(G.time), false, G.clockShow) }
 
 // ---------------- levels ----------------
-const nextFrame = () => new Promise(r => requestAnimationFrame(r))
+// rAF is throttled/stopped in a backgrounded or occluded window. A loading
+// screen must not hang forever waiting for a frame that never comes, so race it
+// against a short timer.
+const nextFrame = () => new Promise(r => { let done = false; const go = () => { if (!done) { done = true; r() } }; requestAnimationFrame(go); setTimeout(go, 120) })
 G.setLoadProgress = function (p, label) {
   const bar = document.querySelector('#loading .ld-bar i')
   if (bar) { bar.style.animation = 'none'; bar.style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + '%' }
@@ -302,6 +306,9 @@ G.loadLevel = async function (name, opts = {}) {
     const L = await G.streamLevel(name, opts)
     if (L) return L
   }
+  // A failed stream handoff can still arrive here with keepPosition: remember
+  // the rider's world spot so a rebuilt camp does not teleport them to its spawn.
+  const keep = opts.keepPosition ? { x: G.player.pos.x, z: G.player.pos.z, yaw: G.player.yaw, mode: G.player.mode, push: G.player.push } : null
   G._loading = true
   G.levelId++
   G._walkthroughT = 0; G._ambientCam = null
@@ -348,7 +355,14 @@ G.loadLevel = async function (name, opts = {}) {
     // Rolling levels provide groundY; flat levels (road, home, tea, hospital)
     // do not — fall back to y=0 instead of throwing.
     const gy = L.groundY || (() => 0)
-    const p = G.player; p.pos.set(L.spawn.x, gy(L.spawn.x, L.spawn.z), L.spawn.z); p.yaw = L.spawn.yaw; p.pitch = 0
+    const p = G.player
+    if (keep) {
+      p.pos.set(keep.x, gy(keep.x, keep.z), keep.z); p.yaw = keep.yaw
+      p.mode = keep.mode; p.push = keep.push
+    } else {
+      p.pos.set(L.spawn.x, gy(L.spawn.x, L.spawn.z), L.spawn.z); p.yaw = L.spawn.yaw
+    }
+    p.pitch = 0
     G.env.indoors = false; G.env.fogMul = 1
     G.setLoadProgress(1, 'taiyyar · ready')
     await nextFrame()
@@ -479,7 +493,48 @@ G.streamLevel = async function (name, opts = {}) {
   G.player.pos.set(before.x, L.groundY ? L.groundY(before.x, before.z) : before.y, before.z)
   G.player.yaw = before.yaw
   G._streamed = true; G._streamedChapter = true
+  G._areaReady = G._areaReady || new Set(); G._areaReady.add(name)
   return L
+}
+
+// One continuous map: areas are built on approach, not swapped by chapter.
+// Story scripts still own the dialogue/objectives, but their load() sees the
+// pre-built level as the same level and continues in place (no teleport).
+const AREA_NEXT = {
+  road: 'camp', camp: 'night', night: 'bamboo', bamboo: 'village',
+  village: 'escort', escort: 'shamshan', shamshan: 'exit'
+}
+G.ensureAdjacent = function (dt) {
+  const L = G.level, p = G.player
+  if (!L || !L.name || !AREA_NEXT[L.name] || G._loading || G._areaBuilding) return
+  if (!p.canMove || G.camOverride || G._eventBusy || G.inCut || G.fastSim) return
+  if (G._areaReady && G._areaReady.has(L.name + '->' + AREA_NEXT[L.name])) return
+  // Only a wandering player with room to explore triggers the handoff; gates
+  // and in-place story beats hold the world still.
+  // Any main path / spur end counts as an exit (the camp turnoff is a kaccha
+  // spur, not the far end of the highway). Only ends well away from the spawn.
+  let toExit = Infinity
+  for (const trail of (L.core || [])) {
+    if (!trail || trail.length < 2) continue
+    const b = trail[trail.length - 1]
+    if (Math.hypot(b.x - (L.spawn ? L.spawn.x : 0), b.z - (L.spawn ? L.spawn.z : 0)) < 35) continue
+    toExit = Math.min(toExit, Math.hypot(p.pos.x - b.x, p.pos.z - b.z))
+  }
+  if (!Number.isFinite(toExit)) return
+  const fromSpawn = Math.hypot(p.pos.x - (L.spawn ? L.spawn.x : 0), p.pos.z - (L.spawn ? L.spawn.z : 0))
+  // Near the far end of this area (and well away from its entrance) build the
+  // next one. The streamed handoff places it ahead along the current heading,
+  // so the dirt track / road continues without a cut.
+  if (fromSpawn < 45 || toExit > 55) return
+  const next = AREA_NEXT[L.name]
+  if (G._areaReady && G._areaReady.has(next)) return // already visited/built
+  G._areaBuilding = true
+  const tag = L.name + '->' + next
+  G.streamLevel(next, { ...(L.envName ? { env: L.envName } : {}) }).then(() => {
+    ;(G._areaReady || (G._areaReady = new Set())).add(tag)
+    G._streamArmed = next // the story chapter for this area continues in place
+  }).catch(e => { console.warn('adjacent area build failed', next, e) })
+    .finally(() => { G._areaBuilding = false })
 }
 
 G.addActor = function (outfit, over) { const a = new Actor(G, outfit, over); G.actors.push(a); return a }
@@ -1000,6 +1055,8 @@ G.step = function (dt) {
     }
     sc.uprightCheck(dt); rideBound(sc)
   } else if (p.push) { G.legRiding = false; pushScooter(dt) } else { G.legRiding = false; sc.park() }; sc.sync(dt); audio.st.rpm = clamp(Math.abs(sc.speed) / 42, 0, 1); setClass('speedo', 'hidden', !(p.mode === 'ride')); if (p.mode === 'ride') setText('speedo-v', Math.round(Math.abs(sc.speed) * 3.6)) }
+  // Proximity streaming: build the next area on approach for one continuous map.
+  G.ensureAdjacent(dt)
   // Retired (already streamed-through) levels stay visible until the player is
   // well away from them, so the handoff reads as one continuous world.
   if (G.retired && G.retired.length) {
@@ -1007,9 +1064,11 @@ G.step = function (dt) {
       const r = G.retired[i]; r.t += dt
       const origin = r.at || r.level.spawn
       const d = Math.hypot(p.pos.x - origin.x, p.pos.z - origin.z)
-      // Keep the incoming road visible long enough to look back down the
-      // continuous track after the handoff, then release it.
-      if (r.t > 60 || d > 180) { try { r.level.dispose() } catch (e) {}; G.retired.splice(i, 1) }
+      // Open-world handoff: keep the neighbouring level in view while it is
+      // within sight (and for a few minutes after arrival), so walking back down
+      // the dirt track stays continuous. Retired levels do not run updaters and
+      // their decorative lights were disabled at handoff, so the cost is bounded.
+      if (r.t > 240 || d > 260) { try { r.level.dispose() } catch (e) {}; G.retired.splice(i, 1) }
     }
   }
   L.update(dt)
@@ -1085,23 +1144,27 @@ G.step = function (dt) {
 G.surfaceCap = (pos) => { const L = G.level, sf = L && L.surface ? L.surface(pos.x, pos.z) : 'road'; return ({ road: 42, tile: 16, dirt: 24, grass: 22, ash: 20, mud: 18 })[sf] || 16 }
 function rideBound(sc) {
   const L = G.level
+  // During a seamless area handoff (G._walkthroughT > 0) never push or toast —
+  // the new level is still settling into place and the corridor hasn't been
+  // fully extended yet.
+  const inHandoff = (G._walkthroughT || 0) > 0
   if (L.walk.free) { // free roam: only trees / props are solid
     const c = sc.chassis, q = { x: c.position.x, z: c.position.z }; L.walk.resolve(q, 0.55)
-    if (G.player.canMove && L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.toast('Yahan se aage raasta band hai · The way is blocked', 2.4) }
-    if (Math.abs(q.x - c.position.x) + Math.abs(q.z - c.position.z) > 1e-4) { c.position.x = q.x; c.position.z = q.z; c.velocity.x *= 0.35; c.velocity.z *= 0.35; if (!G._bonkT || performance.now() - G._bonkT > 600) { G._bonkT = performance.now(); audio.thud(null, 0.5); G.camShake(0.3) } }
+    if (!inHandoff && G.player.canMove && L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.toast('Yahan se aage raasta band hai · The way is blocked', 2.4) }
+    if (Math.abs(q.x - c.position.x) + Math.abs(q.z - c.position.z) > 1e-4) { c.position.x = q.x; c.position.z = q.z; c.velocity.x *= 0.35; c.velocity.z *= 0.35; if (!inHandoff && (!G._bonkT || performance.now() - G._bonkT > 600)) { G._bonkT = performance.now(); audio.thud(null, 0.5); G.camShake(0.3) } }
     return
   }
   if (!L.rideCorr) {
     if (L.rideWalk === false) return
     const c = sc.chassis, q = L.walk.query(c.position.x, c.position.z, 0.45)
-    if (q.d > 0) { c.position.x = q.x; c.position.z = q.z; c.velocity.x *= 0.85; c.velocity.z *= 0.85; if (!G._edgeT || performance.now() - G._edgeT > 1800) { G._edgeT = performance.now(); ui.toast('Raaste par hi raho.', 2) } }
+    if (q.d > 0) { c.position.x = q.x; c.position.z = q.z; c.velocity.x *= 0.85; c.velocity.z *= 0.85; if (!inHandoff && (!G._edgeT || performance.now() - G._edgeT > 1800)) { G._edgeT = performance.now(); ui.toast('Raaste par hi raho.', 2) } }
     return
   }
   const c = sc.chassis, n = nearestOnPoly(L.rideCorr.pts, c.position.x, c.position.z)
   // The visible carriageway narrows from four lanes to a forest track. Keep the
   // riding corridor matched to it instead of the constant 14 m town width.
   const hw = L.hwAt && L.projDist ? L.hwAt(L.projDist(c.position.x, c.position.z)) + 0.5 : L.rideCorr.hw
-  if (n.d > hw) { const k = hw / n.d; const nx = n.x + (c.position.x - n.x) * k, nz = n.z + (c.position.z - n.z) * k; c.position.x = nx; c.position.z = nz; { const ox = (c.position.x - n.x) / (L.rideCorr.hw || 1), oz = (c.position.z - n.z) / (L.rideCorr.hw || 1), vn = c.velocity.x * ox + c.velocity.z * oz; if (vn > 0) { c.velocity.x -= ox * vn; c.velocity.z -= oz * vn } } if (!G._edgeT || performance.now() - G._edgeT > 1500) { G._edgeT = performance.now(); ui.toast('Raaste par hi raho.', 2) } }
+  if (n.d > hw) { const k = hw / n.d; const nx = n.x + (c.position.x - n.x) * k, nz = n.z + (c.position.z - n.z) * k; c.position.x = nx; c.position.z = nz; { const ox = (c.position.x - n.x) / (L.rideCorr.hw || 1), oz = (c.position.z - n.z) / (L.rideCorr.hw || 1), vn = c.velocity.x * ox + c.velocity.z * oz; if (vn > 0) { c.velocity.x -= ox * vn; c.velocity.z -= oz * vn } } if (!inHandoff && (!G._edgeT || performance.now() - G._edgeT > 1500)) { G._edgeT = performance.now(); ui.toast('Raaste par hi raho.', 2) } }
 }
 // One arbiter for "a scripted beat owns the game right now". Player actions
 // must not fire on top of a line, a camera shot or a registered event.
@@ -1148,7 +1211,11 @@ function playerUpdate(dt) {
   if (p.mode === 'ride' || !p.canMove) { if (p.mode !== 'ride') { p.vel = damp(p.vel, 0, 8, dt); p.crouch = damp(p.crouch, wantCrouch ? 1 : 0, 8, dt) } return }
   const ax = input.axis(), run = input.down('Shift') || (input.touch && input.down('ShiftLeft'))
   // While standing at the bars, A/D steer the bike instead of strafing sideways.
-  if (p.push && Math.abs(ax.x) > 0.05) p.yaw += ax.x * dt * 1.5
+  // Camera forward is (sin yaw, cos yaw) with camera.rotation.y = yaw + PI, so
+  // INCREASING yaw turns the view LEFT on screen. Push-steer must therefore
+  // subtract ax.x (right = +1) to turn right. Previously this added ax.x,
+  // inverting left/right on BOTH laptop (A/D) and mobile (stick / D-pad).
+  if (p.push && Math.abs(ax.x) > 0.05) p.yaw -= ax.x * dt * 1.5
   const tiredF = 1 - p.tired * 0.28
   let sp = 1.55 * tiredF
   // stamina with hysteresis: after exhaustion you must regain 30% before sprinting again (no flicker)
@@ -1179,8 +1246,9 @@ function playerUpdate(dt) {
   const nx = p.pos.x + mx * sp * dt, nz = p.pos.z + mz * sp * dt
   const np = { x: nx, z: nz }; L.walk.resolve(np, 0.33)
   // Only warn on a real, player-driven boundary hit — never on the scripted
-  // intro / a stationary clamp, which produced a spurious red warning at start.
-  if (p.canMove && mag > 0.001 && L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.reason('Aage ghana andhera jungle hai — is raaste se aage koi rasta nahi, wapas chalna padega') }
+  // intro, a handoff window, or a stationary clamp.
+  const inHandoff = (G._walkthroughT || 0) > 0
+  if (!inHandoff && p.canMove && mag > 0.001 && L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.reason('Aage ghana andhera jungle hai — is raaste se aage koi rasta nahi, wapas chalna padega') }
   if (G.scooter && p.push) { /* scooter is a collider while pushing */ }
   else if (G.scooter && !p.push) { const c = G.scooter.chassis.position; const dx = np.x - c.x, dz = np.z - c.z, d = Math.hypot(dx, dz); const R2 = 0.75; if (d < R2) { const k = R2 / (d || 1e-3); np.x = c.x + dx * k; np.z = c.z + dz * k } }
   p.pos.x = np.x; p.pos.z = np.z
@@ -1356,8 +1424,12 @@ function updateCamera(dt) {
 
 function updateAudioState(dt) {
   const p = G.player, S = audio.st, env = G.env, L = G.level
-  // torch smooth
-  const tl = G.torch; tl.intensity = damp(tl.intensity, G.torchActive() ? 70 * G.torchPow : 0, 18, dt); G.torchFill.intensity = tl.intensity * 0.03
+  // Camera torch is the PHONE light. On the bike the headlight is already a
+  // real SpotLight attached to the bike; driving both at once blows out the
+  // tank and handlebars. Keep the phone torch off while riding so only the
+  // bike's headlight lights the road ahead.
+  const phoneTorch = !G.onBike() && !!G.torchOn
+  const tl = G.torch; tl.intensity = damp(tl.intensity, phoneTorch ? 42 * G.torchPow : 0, 18, dt); G.torchFill.intensity = tl.intensity * 0.025
   G.torchTarget.position.x = damp(G.torchTarget.position.x, 0, 4, dt)
   // env -> audio
   const indoor = L.isIndoors ? L.isIndoors(p.pos.x, p.pos.z) : 0
