@@ -78,6 +78,10 @@ export function refreshHumanTiers() {
 }
 // Hooked once from assets.setAnimatedTier() so no reverse import is needed.
 assets.onAnimatedTierChange = refreshHumanTiers
+// Hooked from assets.makeAnimated() so cast GLB idles are synthesised from
+// walk's first frame before any direct viewer or build.js caller plays them.
+// Without this, mid-stride idles look like spaghetti in the model viewer.
+assets.onPrepareDef = prepare
 
 // Replace a rig's mesh geometry/material from another tier of the same slot.
 // Skeletons across tiers are byte-identical (same bone names + order), so the
@@ -202,12 +206,106 @@ function seatOnGround(root) {
 }
 
 // Clothes / skin variation layered over the UV textures. The UV skin map itself
-// is never replaced: a light tint only nudges tone so female-presenting roles
-// read differently while everyone shares one male Mixamo body and rig.
+// is never replaced unless explicitly edited via the Skin Editor: a light tint
+// nudges tone/cloth so characters read distinctly while sharing the Mixamo UV rig.
 const SKIN_MAT = /(^|[_\s])(skin|body|head|arm|leg|joint)([_\s]|$)|skin/i
 const CLOTH_MAT = /outfit|shirt|top|cloth|kurta|fabric|pant|jean|bottom|fit_shirt|slim_fit/i
-// Roles that present as female: only their CLOTH is tinted (saree colours etc.).
+// Roles that present as female: stronger cloth tint (saree colours etc.).
 const FEMALE_PRESENTING = /^(daughter|mother|mummy|aunty|sister)$/i
+
+const CUSTOM_SKINS_KEY = 'tlwo_custom_skins_v1'
+const _texLoader = new THREE.TextureLoader()
+const _skinTexCache = new Map()
+
+function readCustomSkins() {
+  try {
+    const raw = typeof localStorage !== 'undefined' && localStorage.getItem(CUSTOM_SKINS_KEY)
+    return raw ? JSON.parse(raw) : {}
+  } catch (e) { return {} }
+}
+function writeCustomSkins(all) {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(CUSTOM_SKINS_KEY, JSON.stringify(all))
+  } catch (e) {}
+}
+export function getCustomSkin(key) {
+  if (!key) return null
+  return readCustomSkins()[String(key).toLowerCase()] || null
+}
+export function setCustomSkin(key, patch) {
+  const k = String(key || 'nishan').toLowerCase()
+  const all = readCustomSkins()
+  all[k] = { ...(all[k] || {}), ...patch }
+  writeCustomSkins(all)
+  refreshHumanSkins(k)
+  return all[k]
+}
+export function clearCustomSkin(key) {
+  const k = String(key || '').toLowerCase()
+  const all = readCustomSkins()
+  if (k) delete all[k]
+  else for (const x of Object.keys(all)) delete all[x]
+  writeCustomSkins(all)
+  refreshHumanSkins(k || null)
+}
+export function listCustomSkins() { return readCustomSkins() }
+
+function loadSkinTex(url, mat) {
+  if (!url) return
+  if (_skinTexCache.has(url)) {
+    mat.map = _skinTexCache.get(url)
+    mat.needsUpdate = true
+    return
+  }
+  _texLoader.load(url, (t) => {
+    t.colorSpace = THREE.SRGBColorSpace
+    t.flipY = false // GLTF UV convention
+    _skinTexCache.set(url, t)
+    mat.map = t
+    mat.needsUpdate = true
+  })
+}
+
+export function applySkinToMeshes(meshes, outfit = {}, custom = null) {
+  const key = String(outfit.key || '').toLowerCase()
+  const female = FEMALE_PRESENTING.test(key)
+  const clothTarget = custom?.clothColor || (Array.isArray(outfit.top) ? outfit.top[0] : (outfit.saree && outfit.saree[0]) || outfit.top)
+  const skinTarget = custom?.skinColor || (!outfit.named ? outfit.skin : null)
+  const clothStr = custom?.clothStrength ?? (female ? 0.55 : (outfit.named ? 0.28 : 0.32))
+  const skinStr = custom?.skinStrength ?? (custom?.skinColor ? 0.45 : 0.22)
+
+  for (const m of meshes) {
+    const mat = m.material
+    if (!mat) continue
+    const name = mat.name || ''
+    const isSkin = SKIN_MAT.test(name), isCloth = CLOTH_MAT.test(name)
+    if (!isSkin && !isCloth) continue
+
+    if (!mat.userData._origColor && mat.color) mat.userData._origColor = mat.color.clone()
+    if (mat.userData._origMap === undefined) mat.userData._origMap = mat.map || null
+
+    if (mat.userData._origColor && mat.color) mat.color.copy(mat.userData._origColor)
+    if (isSkin) {
+      if (custom?.skinUrl) loadSkinTex(custom.skinUrl, mat)
+      else if (mat.map !== mat.userData._origMap) { mat.map = mat.userData._origMap; mat.needsUpdate = true }
+      if (skinTarget && mat.color) mat.color.lerp(new THREE.Color(skinTarget), skinStr)
+    } else if (isCloth) {
+      if (custom?.clothUrl) loadSkinTex(custom.clothUrl, mat)
+      else if (mat.map !== mat.userData._origMap) { mat.map = mat.userData._origMap; mat.needsUpdate = true }
+      if (clothTarget && mat.color) mat.color.lerp(new THREE.Color(clothTarget), clothStr)
+    }
+  }
+}
+
+export function refreshHumanSkins(key = null) {
+  const k = key ? String(key).toLowerCase() : null
+  for (const rig of liveHumans) {
+    if (!rig.root || !rig.root.parent) { liveHumans.delete(rig); continue }
+    if (k && rig._key !== k) continue
+    rig.setSkin(getCustomSkin(rig._key) || {})
+  }
+}
+
 function tint(material, outfit, name, clothOnly = false) {
   const skin = SKIN_MAT.test(name), cloth = CLOTH_MAT.test(name)
   if (!skin && !cloth) return material
@@ -244,19 +342,18 @@ function makeGlbHuman(o = {}) {
   seatOnGround(root)
 
   const bones = findBones(root), meshes = []
+  const charKey = String(o.key || o.name || o.outfit || o.id || '').toLowerCase()
   root.traverse(n => {
     if (n.isMesh) {
       meshes.push(n)
       // SkeletonUtils.clone shares geometry with the template — never dispose it.
       if (n.geometry) markShared(n.geometry)
       n.material = n.material.clone()
-      // Named cast keep their artist-painted UV skin; female-presenting roles
-      // get a cloth tint, and the generic crowd gets a light skin/cloth tint.
-      if (!o.named) tint(n.material, o, n.material.name || '')
-      else if (o.tintCloth) tint(n.material, o, n.material.name || '', true)
       n.castShadow = true; n.receiveShadow = true
     }
   })
+  // Apply outfit differentiation + any saved custom skin edits from the Skin Editor.
+  applySkinToMeshes(meshes, o, getCustomSkin(charKey))
   const head = bones.Head || bones.Neck || root
   const neck = bones.Neck || head
   const hips = bones.Hips || root
@@ -291,7 +388,12 @@ function makeGlbHuman(o = {}) {
     t: 0, speed: 0, _baseHeadX: head.rotation.x, _baseHeadY: head.rotation.y, _baseSpineY: spine.rotation.y,
     lod: { level: 2, core: meshes, hi: [], proxy: [], min: 0, max: 2, forced: 0 },
     glb: true, female: false,
-    _slot: slot, _tier: assets.state.tier, _mixer: mixer,
+    _key: charKey, _slot: slot, _tier: assets.state.tier, _mixer: mixer, _meshes: meshes,
+
+    // Live skin / outfit editor hook: pass { skinColor, clothColor, skinStrength, clothStrength, skinUrl, clothUrl }.
+    setSkin(custom = {}) {
+      applySkinToMeshes(meshes, o, custom)
+    },
 
     // Live graphics-tier swap: reuse this root/skeleton/mixer and only replace
     // mesh geometry + material. All animation, LOD and attached props survive.
@@ -306,6 +408,7 @@ function makeGlbHuman(o = {}) {
       for (const c of def.animations) clips[c.name] = c
       if (action) { action.stop(); action = null; actionName = '' }
       retierMeshes(root, meshes, next.scene, o)
+      this.setSkin(getCustomSkin(charKey) || {})
       this._tier = assets.state.tier
     },
 

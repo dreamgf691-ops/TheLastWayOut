@@ -22,6 +22,19 @@ const state = { loaded: new Map(), animated: new Map(), animatedTiers: new Map()
 // differ from the Chxx skeletons — applying them raw twists the limbs into a
 // spaghetti pose. Retarget once per clip set against the baked source rest
 // table, then every body/tier can play the corrected clips.
+const clipKey = (n) => String(n || '')
+  .replace(/_Armature_GLTF_created_0(\.\d+)?$/, '')
+  .replace(/_Armature(\.\d+)?$/, '')
+  .replace(/\.\d+$/, '')
+  .replace(/_GLTF_created_0$/, '')
+
+function normalizeClips(clips) {
+  if (!clips || !clips.length) return clips
+  sanitizeClips(clips)
+  for (const c of clips) c.name = clipKey(c.name)
+  return clips
+}
+
 let restTable = null
 async function humanClips(def, gltf, slot = '') {
   let clips = def.clips && def.clips !== (def.file || '') ? state.clipCache.get(def.clips) : null
@@ -30,16 +43,7 @@ async function humanClips(def, gltf, slot = '') {
     if (def.clips) state.clipCache.set(def.clips, clips)
   }
   if (!clips.length) clips = gltf.animations || []
-  sanitizeClips(clips)
-  // Normalise clip names the same way glbHuman.js does, so the slot always
-  // exposes "idle", "walk", "run" etc. regardless of GLTF exporter suffix.
-  const clipKey = (n) => String(n || '')
-    .replace(/_Armature_GLTF_created_0(\.\d+)?$/, '')
-    .replace(/_Armature(\.\d+)?$/, '')
-    .replace(/\.\d+$/, '')
-    .replace(/_GLTF_created_0$/, '')
-  for (const c of clips) c.name = clipKey(c.name)
-  return clips
+  return normalizeClips(clips)
 }
 let _loader = null
 const loaderSingleton = () => (_loader || (_loader = new GLTFLoader()))
@@ -143,7 +147,8 @@ export const assets = {
               if (o.name === 'BikeRoot' || o.name === 'FrontFork') rigged = true
             })
             if (skinned || rigged || (gltf.animations && gltf.animations.length)) {
-              state.animated.set(slot, { scene: gltf.scene, animations: gltf.animations || [], size: v.size || def.size || null })
+              const clips = normalizeClips(gltf.animations || [])
+              state.animated.set(slot, { scene: gltf.scene, animations: clips, size: v.size || def.size || null })
               return
             }
             const root = gltf.scene.children[0] || gltf.scene
@@ -204,6 +209,11 @@ export const assets = {
   },
   makeAnimated(slot, o = {}) {
     const def = state.animated.get(slot); if (!def) return null
+    // Synthesise a proper standing idle from walk's first frame and fit head
+    // height — the same step glbHuman.prepare() does for every live actor.
+    // Without this, cast GLB idles baked at mid-stride look like spaghetti in
+    // the model viewer and any direct makeAnimated() caller.
+    if (typeof this.onPrepareDef === 'function') this.onPrepareDef(def)
     const root = skeletonClone(def.scene)
     const mixer = new THREE.AnimationMixer(root)
     sanitizeClips(def.animations)
