@@ -31,7 +31,8 @@ const ROLE_BIAS = {
   harsh: { laugh: 2.0, watch: 1.2 },
   aunty: { sit: 1.8, watch: .8 },
   police: { watch: 2.4, walk: 1.0 },
-  mother: { sit: 1.4, phone: .8, watch: .8 },
+  mother: { sit: 2.2, phone: .8, watch: 1.6, laugh: .4, walk: 0 },
+  mummy: { sit: 2.2, phone: .8, watch: 1.6, laugh: .4, walk: 0 },
   uncle: { sit: 1.6, argue: .8 },
   chacha: { sit: 1.2, walk: 1.0, phone: .6 }
 }
@@ -69,7 +70,10 @@ export const townlife = {
       const special = { phone: 'idle2', laugh: 'idle3', drink: 'idle4', argue: 'argue', watch: 'idle' }
       a.P.setPose(special[act.id] || act.pose)
     }
-    if (act.walk) {
+    // Mummy stays where the story placed her: she may sit, stand and turn to
+    // face the player, but never drifts in an arc across the room.
+    const stationary = /^(mummy|mother)$/i.test(key) && act.walk
+    if (act.walk && !stationary) {
       const ang = R.range(0, Math.PI * 2), rad = R.range(3, 8)
       a._walkTarget = { x: a.pos.x + Math.sin(ang) * rad, z: a.pos.z + Math.cos(ang) * rad }
       a.walkTo(a._walkTarget.x, a._walkTarget.z, 1.15)
