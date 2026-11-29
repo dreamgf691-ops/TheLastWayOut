@@ -516,7 +516,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch01 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch01 · real clothes + 15 clips",
       "clips": "cast/Ch01.glb"
     },
     "cast_Ch02": {
@@ -538,7 +538,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch02 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch02 · real clothes + 15 clips",
       "clips": "cast/Ch02.glb"
     },
     "cast_Ch06": {
@@ -560,7 +560,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch06 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch06 · real clothes + 15 clips",
       "clips": "cast/Ch06.glb"
     },
     "cast_Ch07": {
@@ -582,7 +582,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch07 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch07 · real clothes + 15 clips",
       "clips": "cast/Ch07.glb"
     },
     "cast_Ch08": {
@@ -604,7 +604,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch08 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch08 · real clothes + 15 clips",
       "clips": "cast/Ch08.glb"
     },
     "cast_Ch12": {
@@ -626,7 +626,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch12 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch12 · real clothes + 15 clips",
       "clips": "cast/Ch12.glb"
     },
     "cast_Ch20": {
@@ -648,7 +648,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch20 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch20 · real clothes + 15 clips",
       "clips": "cast/Ch20.glb"
     },
     "cast_Ch21": {
@@ -670,7 +670,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch21 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch21 · real clothes + 15 clips",
       "clips": "cast/Ch21.glb"
     },
     "cast_Ch22": {
@@ -692,7 +692,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch22 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch22 · real clothes + 15 clips",
       "clips": "cast/Ch22.glb"
     },
     "cast_Ch23": {
@@ -714,7 +714,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch23 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch23 · real clothes + 15 clips",
       "clips": "cast/Ch23.glb"
     },
     "cast_Ch26": {
@@ -736,7 +736,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch26 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch26 · real clothes + 15 clips",
       "clips": "cast/Ch26.glb"
     },
     "cast_Ch31": {
@@ -758,7 +758,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch31 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch31 · real clothes + 15 clips",
       "clips": "cast/Ch31.glb"
     },
     "cast_Ch42": {
@@ -780,7 +780,7 @@
         1.72,
         0.35
       ],
-      "note": "Mixamo Ch42 \u00b7 real clothes + 15 clips",
+      "note": "Mixamo Ch42 · real clothes + 15 clips",
       "clips": "cast/Ch42.glb"
     },
     "helmetRigged": {
@@ -792,6 +792,27 @@
         0.35
       ],
       "note": "Arai helmet model with visor"
+    },
+    "cigarette": {
+      "file": "props/cigarette.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "props/cigarette.glb"
+        },
+        "med": {
+          "file": "props/cigarette.glb"
+        },
+        "high": {
+          "file": "props/cigarette.glb"
+        }
+      },
+      "size": [
+        0.02,
+        0.02,
+        0.1
+      ],
+      "note": "Cigarette prop for camp NPCs (sutta)"
     }
   }
 }

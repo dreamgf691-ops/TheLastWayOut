@@ -35,6 +35,9 @@ export const POSE_CLIP = {
   idle1: 'idle', idle2: 'talk', idle3: 'dance_silly', idle4: 'drink', idle5: 'stand_up',
   argue: 'angry'
 }
+// Five distinct Mixamo talking clips. NPCs cycle through them so a crowd does
+// not mime the exact same gestures in lockstep.
+const TALK_VARIANTS = ['talk', 'talk1', 'talk2', 'talk3', 'talk4', 'talk5']
 // All human bodies come exclusively from models/human/characters (Ch01..Ch42),
 // built with their embedded textures and 15 rigged Mixamo animation clips.
 const MAN = 'cast_Ch06'
@@ -457,6 +460,15 @@ function makeGlbHuman(o = {}) {
         // through the world (their speed is the vehicle's, not their walking).
         const HELD_POSE = /^(sit|sit_eat|sit_drink|steer|pillion|legpush|fallen|fall|trip|crouch|wrench|push)$/
         let want = (moving && !HELD_POSE.test(this.pose)) ? (fast ? 'run' : 'walk') : (POSE_CLIP[this.pose] || 'idle')
+        // Cycle the distinct talking clips per actor so a group of NPCs does
+        // not all gesture in exactly the same way.
+        if (want === 'talk') {
+          const available = TALK_VARIANTS.filter(c => clips[c])
+          if (available.length) {
+            this._talkIdx = ((this._talkIdx || 0) + 1) % available.length
+            want = available[this._talkIdx]
+          }
+        }
         if (!clips[want]) want = clips.idle ? 'idle' : ''
         if (want && want !== actionName) {
           const next = clips[want] ? mixer.clipAction(clips[want]) : null

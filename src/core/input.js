@@ -1,6 +1,7 @@
 // Unified keyboard / mouse (pointer lock, drag fallback) / touch input
 import { icons } from './icons.js'
 import { isTyping } from './util.js'
+import { items } from './items.js'
 
 // Touch buttons keep their text labels (legible at a glance) and gain a small
 // icon above the label. Phone uses the project's own handset artwork; the rest
@@ -198,16 +199,26 @@ export const input = {
     const label = (id, text, icon) => {
       const b = document.getElementById(id); if (!b) return
       const s = b.querySelector('span'); if (s && s.textContent !== text) s.textContent = text
-      const img = b.querySelector('img'); if (img && icon) img.src = icon
+      const img = b.querySelector('img'); if (img && icon && b.dataset.icon !== icon) { img.src = icon; b.dataset.icon = icon }
+      // Grey out buttons that have no target in the current context.
+      b.classList.toggle('inactive', /^(—|OFF)$/.test(text))
     }
     const riding = p.mode === 'ride'
-    label('b-bike', riding ? 'OFF' : 'RIDE', icons.bike)
-    label('b-use', riding ? 'ENGINE' : 'USE', icons.use)
-    label('b-talk', 'TALK', icons.talk)
-    label('b-torch', riding ? 'LAMP' : 'LIGHT', icons.torch)
+    const nearBike = !riding && G.scooter && Math.hypot(p.pos.x - G.scooter.chassis.position.x, p.pos.z - G.scooter.chassis.position.z) < 3.2
+    const talking = G.speaking || document.getElementById('subs')?.classList.contains('show')
+    const nearNPC = (G.actors || []).some(a => a !== G.comp && a.pos && !a._disposed &&
+      Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z) < 2.6)
+    const nearItem = items.near(G)
+    // BIKE: mount when close, dismount when riding, — when far.
+    label('b-bike', riding ? 'OFF' : (nearBike ? 'RIDE' : '—'), icons.bike)
+    // USE: engine while riding; pick up / use an item when one is near; else —.
+    label('b-use', riding ? 'ENGINE' : (nearItem ? 'PICK' : '—'), riding ? icons.bike : (nearItem ? icons.use : icons.use))
+    // TALK only when a person is actually nearby.
+    label('b-talk', nearNPC ? 'TALK' : '—', icons.talk)
+    label('b-torch', riding ? 'LAMP' : (G.torchOn ? 'OFF' : 'LIGHT'), icons.torch)
     label('b-camera', G.tpp ? 'FPP' : 'TPP', icons.camera)
-    label('b-visor', G.visorDown ? 'UP' : 'VISOR', icons.helmet)
-    label('b-put', 'PUT', icons.bag)
-    label('b-skip', G.speaking ? 'SKIP' : 'WAIT', icons.talk)
+    label('b-visor', G.hasHelmet ? (G.visorDown ? 'UP' : 'VISOR') : '—', icons.helmet)
+    label('b-put', G.itemTaken && Object.keys(G.itemTaken).length ? 'PUT' : '—', icons.bag)
+    label('b-skip', talking ? 'SKIP' : '—', icons.talk)
   }
 }

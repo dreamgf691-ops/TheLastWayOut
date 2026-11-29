@@ -1,7 +1,7 @@
 // Chapter 3-4 of the final script: the campsite (warm, funny, ordinary) and then THE LOOP (the bike is in plain sight and unreachable).
 import { G, ui, audio, THREE, N, T, say, wait, load, startScene, setTime, reveal, fear, gate, snapTo, go, use, caption, spawn, choose, compHold, apparition, dread , lw, lv, xz } from './helpers.js'
 import { fire } from '../core/fire.js'
-import { makeBiscuit, makeChai, makeMatchbox, makeGuitar, makeDroneCase, makeEarphones, makeFlask } from '../world/props.js'
+import { makeBiscuit, makeChai, makeMatchbox, makeGuitar, makeDroneCase, makeEarphones, makeFlask, makeCigarette } from '../world/props.js'
 
 const P = () => G.player
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z)
@@ -80,6 +80,13 @@ export async function ch2(s) {
     if (!a.P) continue
     const cup = makeChai(); a.P.hold(cup, 1, [0, 0.02, 0.11], 'mouth'); teaCups.push(a)
     a.pose('sit_drink')
+  }
+  // A couple of the others smoke — the "drink" clip carries the hand-to-mouth
+  // beat, so the sutta reads naturally without a bespoke animation.
+  for (const a of [aman, karan]) {
+    if (!a.P) continue
+    const cig = makeCigarette(); a.P.hold(cig, 1, [0, 0.01, 0.09], 'mouth')
+    a.pose('drink')
   }
   c.mode = 'hold'; c.place(FP.x - 1.4, FP.z + 1.6, 0); c.face({ x: FP.x, z: FP.z })
   c.P.seatY = 0.42; c.pose('sit_drink'); c.P.hold(makeChai(), 1, [0, 0.02, 0.11], 'mouth')

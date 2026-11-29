@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { tex } from './textures.js'
 import { lighter } from './build.js'
+import { assets } from './assets.js'
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.06, envMapIntensity: 0.8, ...o })
 const STEEL = M('#9aa2a3', { metalness: 0.78, roughness: 0.32, envMapIntensity: 1.4 })
@@ -250,6 +251,24 @@ export function makeEarphones() {
     const bud = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), M('#111'))
     bud.position.set(s * 0.09, -0.04, 0); g.add(bud)
   }
+  return g
+}
+
+// A cigarette ("sutta") for camp NPCs. Uses the converted Malboro GLB when
+// available; a cheap procedural stick keeps the beat working offline.
+export function makeCigarette() {
+  const glb = assets.make('cigarette')
+  if (glb) {
+    glb.scale.setScalar(1)
+    return glb
+  }
+  const g = new THREE.Group()
+  const paper = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.084, 8), M('#e8e2d2', { roughness: 0.9 }))
+  paper.rotation.x = Math.PI / 2; g.add(paper)
+  const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.012, 8), M('#8a5a30'))
+  tip.rotation.x = Math.PI / 2; tip.position.z = -0.036; g.add(tip)
+  const ember = new THREE.Mesh(new THREE.SphereGeometry(0.004, 6, 5), new THREE.MeshBasicMaterial({ color: '#ff7a2a' }))
+  ember.position.z = 0.044; g.add(ember)
   return g
 }
 

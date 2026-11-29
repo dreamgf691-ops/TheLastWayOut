@@ -157,10 +157,10 @@ console.warn = realWarn; console.error = realError
   }
 }
 
-// 9. The cast human bodies ship all 15 clips.
+// 9. The cast human bodies ship 20 clips (15 core + 5 talking variants).
 {
   const def = assets.state.animated.get('cast_Ch06')
-  check('cast human loads with 15 clips', !!def && def.animations.length === 15,
+  check('cast human loads with 20 clips', !!def && def.animations.length === 20,
     def ? `${def.animations.length} clips` : 'missing')
   const t = assets.state.animatedTiers.get('cast_Ch06')
   check('cast human resolves at the active tier', !!t && !!t.med, 'tier map')
@@ -223,7 +223,7 @@ console.warn = realWarn; console.error = realError
   const walkPlaying = walker._mixer && walker._mixer._actions.filter(a => a.isRunning()).map(a => a.getClip().name)
   check('moving walker plays walk', !!walkPlaying && walkPlaying.includes('walk'),
     walkPlaying ? walkPlaying.join(',') : 'no mixer exposed')
-  check('all clip names are real', names.size === 15)
+  check('all clip names are real', names.size === 20)
 }
 
 const failed = results.filter(r => !r.ok)
