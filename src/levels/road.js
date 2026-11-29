@@ -257,6 +257,18 @@ export function build(G, opts = {}) {
     const g = new THREE.Group(), h = floors * 3.3 + 0.6, dd = 7
     const sd = new THREE.MeshStandardMaterial({ color, roughness: 0.95 }), fr = new THREE.MeshStandardMaterial({ map: facadeTex(color, floors, Math.max(2, Math.round(w / 2.4))), roughness: 0.9 })
     const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), [sd, sd, sd, sd, fr, sd]); body.position.y = h / 2; body.castShadow = true; g.add(body)
+    // Real depth: a parapet, a ground-floor plinth and recessed shutters so
+    // the frontage reads as a building instead of a single fake flat block.
+    const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.28, dd + 0.3), new THREE.MeshStandardMaterial({ color: '#b9ad96', roughness: 0.95 }))
+    parapet.position.y = h + 0.14; g.add(parapet)
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.22, dd + 0.1), new THREE.MeshStandardMaterial({ color: '#8e8574', roughness: 1 }))
+    plinth.position.y = 0.11; g.add(plinth)
+    const shutter = new THREE.MeshStandardMaterial({ color: '#3d464a', roughness: 0.8, metalness: 0.25 })
+    for (let c2 = 0; c2 < Math.max(2, Math.round(w / 2.4)); c2++) {
+      const x = -w / 2 + 1.2 + c2 * (w - 2.4) / Math.max(1, Math.round(w / 2.4) - 1)
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.1, 0.1), shutter)
+      sh.position.set(x, 1.25, dd / 2 + 0.05); g.add(sh)
+    }
     const aw = new THREE.Mesh(new THREE.BoxGeometry(w * 0.92, 0.08, 1.5), new THREE.MeshStandardMaterial({ color: signBg, roughness: 0.9 })); aw.position.set(0, 2.9, dd / 2 + 0.7); aw.rotation.x = 0.28; g.add(aw)
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w * 0.85, 7), 0.95), new THREE.MeshBasicMaterial({ map: tex.sign(name, signBg, '#f6efd8', 512, 128, '700 54px Inter, sans-serif') })); sg.position.set(0, 3.6, dd / 2 + 0.06); g.add(sg)
     const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.1, 10), new THREE.MeshStandardMaterial({ color: '#2a3a52', roughness: 0.7 })); tank.position.set(w * 0.25, h + 0.55, 0); g.add(tank)

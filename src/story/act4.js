@@ -317,7 +317,9 @@ export async function ch13a(s) {
   c.place(...H.local(-2.1, 0, 5.6).toArray().filter((v, i) => i !== 1), 0.6); c.pose('sit')
   p.pos.set(...H.local(-2.1, 0, -0.2).toArray()); p.pos.y = 0
   p.yaw = Math.atan2(-2.9 + 2.1, 0.4 + 0.2) // look at the table
-  mom.place(...H.local(-1.0, 0, -1.2).toArray().filter((v, i) => i !== 1), 0)
+  // Mummy stays where she was placed — turn to face the table, never slide
+  // across the room in an arc to meet the player.
+  mom.face(p.pos)
   await ui.fade(0, 1.4)
   p.canMove = false
   await say('Mummy', 'Ab bolo, hua kya tha?', 'Now tell me, what happened?', { pos: mom.pos, dur: 2.6 })
@@ -658,8 +660,10 @@ export async function ch13c(s) {
   reveal('samadhi', 'microsleep')
   nurse.walkTo(R.door.x, R.door.z + 3, 1.4)
   await wait(3)
-  const mom = spawn('mother', R.door.x, R.door.z + 1.5, Math.PI)
-  mom.walkTo(R.inside.x, R.inside.z - 0.6, 1.9)
+  // Place Mummy at her final spot and let her only turn to face the player.
+  // Walking in from the door made her arc sideways across the room.
+  const mom = spawn('mother', R.inside.x, R.inside.z - 0.6, Math.PI)
+  mom.face(p.pos)
   await say('Mummy', 'Beta! Dono ko dekho... Bhagwan ka shukar hai.', 'My boys! Thank God, thank God.', { pos: mom.pos, dur: 3.6 })
   await N('Mummy... hum shaam tak aana chahte the.', 'Mom... we meant to be back by evening.', { dur: 3 })
   await wait(4)
