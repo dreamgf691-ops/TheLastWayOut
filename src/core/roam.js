@@ -106,16 +106,25 @@ function updatePit(G, dt) {
         // They are cleaned up after the beat instead of leaking into the level.
         if (!P.helpers) {
           P.helpers = []
-          for (let i = 0; i < 2; i++) {
-            const a = 0.7 + i * 2.4
-            const h = G.addActor(i ? 'neighbor' : 'farmer')
+          // Prefer whoever was actually nearby so the world feels continuous.
+          const nearby = (G.actors || []).filter(a => a !== G.comp && a.pos &&
+            Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z) < 34).slice(0, 3)
+          const pool = nearby.length ? nearby.map(a => a.key || 'neighbor') : ['farmer', 'neighbor', 'shopkeeper']
+          const n = pool.length > 2 && Math.random() < 0.4 ? 3 : 2
+          for (let i = 0; i < n; i++) {
+            const a = 0.7 + i * (Math.PI * 2 / n)
+            const spawned = !nearby[i]
+            const h = spawned ? G.addActor(pool[i % pool.length]) : nearby[i]
+            h._crashHelper = spawned
             h.place(p.pos.x + Math.cos(a) * 7, p.pos.z + Math.sin(a) * 7, 0)
             h.sfx = false; h.collide = false
-            h.walkTo(p.pos.x + Math.cos(a) * 2.4, p.pos.z + Math.sin(a) * 2.4, 2.2)
+            h.walkTo(p.pos.x + Math.cos(a) * 1.9, p.pos.z + Math.sin(a) * 1.9, 2.0)
             h.look(p.pos)
             P.helpers.push(h)
           }
-          ui.caption('[Brakes squeal. Two people from the road run over — "Sab theek ho? Pakdo mera haath."]', 4.5)
+          ui.caption(n > 2
+            ? '[Brakes squeal. Three people from the road run over — "Sab theek ho? Pakdo mera haath."]'
+            : '[Brakes squeal. Two people from the road run over — "Sab theek ho? Pakdo mera haath."]', 4.5)
         }
         if (P.t < 3.4) return // let them actually arrive before recovery ends
         if (sc) { sc.place(p.pos.x + 2.0, p.pos.z + 1.0, sc.yaw); sc.park(); sc.setStand && sc.setStand(true) }
@@ -172,7 +181,9 @@ function finishPit(G) {
         const a = Math.atan2(h.pos.x - p.pos.x, h.pos.z - p.pos.z)
         h.stop(); h.face(p.pos); h.walkTo(p.pos.x + Math.cos(a) * 4.5, p.pos.z + Math.sin(a) * 4.5, 1.5)
       }
-      G.wait(2).then(() => { if (!h._disposed) G.removeActor(h) }).catch(() => {})
+      // Only dispose helpers we spawned for the beat; existing townsfolk stay
+      // in the world and resume their own routine.
+      G.wait(2).then(() => { if (!h._disposed && h._crashHelper) G.removeActor(h) }).catch(() => {})
     }
   }
   G.camOverride = null; G.showBody = false; G.bodyPose = null; p.push = !!P.wasPush; p.vel = 0; p.canMove = true; G.assistT = 0
