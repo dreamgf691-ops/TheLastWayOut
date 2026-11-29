@@ -74,7 +74,9 @@ export function scatterForest(G, opts) {
     return { x0: x0 - pad, z0: z0 - pad, x1: x1 + pad, z1: z1 + pad, t }
   })
   const farFromTrails = (x, z, m) => {
-    const wob = natural ? noise2(x * 0.035, z * 0.035) * 3.6 : 0
+    // Wider, noise-modulated clearance keeps real breathing space beside paths
+    // instead of two tidy walls of trees closing in on the rider.
+    const wob = natural ? (noise2(x * 0.03, z * 0.03) + 1) * 3.2 : 0
     for (const b of trailBoxes) if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && nearestOnPoly(b.t.pts, x, z).d < b.t.hw + m + wob) return false
     for (const a of noGo) if (Math.hypot(x - a.x, z - a.z) < a.r) return false
     return true
@@ -123,7 +125,7 @@ export function scatterForest(G, opts) {
     if (wrap && !natural) { const per = wrap.z1 - wrap.z0; place(x, z, per); place(x, z, -per) }
   }
   // undergrowth (ferns, grass cards, bushes)
-  const U = Math.floor(area * 0.06 * G.cfg.density)
+  const U = Math.floor(area * 0.035 * G.cfg.density)
   for (const [x, z] of samplePoints(U, 1.4)) {
     if (!farFromTrails(x, z, 0.5)) continue
     const dzs = wrap ? [0, wrap.z1 - wrap.z0, wrap.z0 - wrap.z1] : [0]

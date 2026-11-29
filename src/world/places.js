@@ -47,6 +47,19 @@ export function petrolPump(L, G, o = {}) {
   }
   const board = signboard(label, '#b3261e', '#f4f0e0', 4.4, 1.1)
   board.position.set(0, 0, 5.6); g.add(board)
+  // Real forecourt detail: price board, air/water point and canopy strip lights.
+  const price = signboard('PETROL 96.7   DIESEL 89.4', '#14161a', '#e8c766', 5.2, 0.9)
+  price.position.set(0, 3.6, 4.6); g.add(price)
+  bx(g, 1.4, 0.9, 0.5, dark, -6.8, 0, -6)
+  for (const cx of [-7.6, 0, 7.6]) {
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.06, 0.12), new THREE.MeshBasicMaterial({ color: '#fff3d0' }))
+    strip.position.set(cx, 4.78, 0); g.add(strip)
+  }
+  // Separate entry and exit drives so traffic can flow through the forecourt.
+  const entry = [toWorld(-5, 15), toWorld(-5, 5)]
+  const exit = [toWorld(5, 5), toWorld(5, 15)]
+  L.ribbon(entry.map(([px, pz]) => [px, pz]), 2.6, 'cement', 2, 0.013, 0xffffff, false)
+  L.ribbon(exit.map(([px, pz]) => [px, pz]), 2.6, 'cement', 2, 0.013, 0xffffff, false)
 
   // driveway surface + walk corridor so the bike can actually ride in
   const toWorld = (lx, lz) => {

@@ -50,9 +50,12 @@ export async function load(name, opts = {}, comp = { x: 0, z: 0, outfit: 'nishan
     if (opts.scooter && !G.scooter) { const sp = G.level.spawn; G.addScooter(G.level, sp.x, sp.z, sp.yaw) }
     return G.level
   }
-  // Stream only when there is a DIFFERENT, already-built level to stream from.
-  // A chapter started directly from the menu has no old world and must hard-load.
-  const stream = armed && !!G.level && !same
+  // Stream whenever there is a DIFFERENT, already-built level to connect to.
+  // Requiring the story's `armed` flag made many chapter handoffs hard-load and
+  // drop the player at the next area's spawn — a visible teleport. The world
+  // itself is continuous, so any adjacent level can be streamed in place; the
+  // flag only decides whether a chapter continues in the SAME level.
+  const stream = !!G.level && !same
   let L
   try {
     L = await G.loadLevel(name, stream ? { ...opts, stream: true } : opts)
@@ -118,6 +121,22 @@ export function snapTo(x, z) {
   const p = G.player
   if (p.mode === 'ride' && G.scooter) { const c = G.scooter.chassis; c.position.set(x, 0.6, z); c.velocity.set(0, 0, 0) }
   else { G.teleportPlayer(x, z); if (G.scooter && p.push) { const c = G.scooter.chassis; c.position.set(x, 0.6, z) } }
+}
+// Ease the player to a staging point instead of cutting there. Used at chapter
+// starts so a handoff reads as walking/riding into the next area, not a blink.
+export async function walkTo(x, z, sec = 0.9) {
+  const p = G.player, sx = p.pos.x, sz = p.pos.z, sy = p.pos.y
+  const t0 = performance.now()
+  if (p.mode !== 'ride' && p.canMove !== false) p.canMove = false
+  for (let k = 0; k < 1;) {
+    await wait(1 / 60)
+    k = Math.min(1, (performance.now() - t0) / (sec * 1000))
+    const e = k * k * (3 - 2 * k)
+    p.pos.x = sx + (x - sx) * e; p.pos.z = sz + (z - sz) * e
+    p.pos.y = G.level && G.level.groundY ? G.level.groundY(p.pos.x, p.pos.z) : sy
+    if (p.mode === 'ride' && G.scooter) { const c = G.scooter.chassis; c.position.set(p.pos.x, 0.6, p.pos.z); c.velocity.set(0, 0, 0) }
+  }
+  p.canMove = true
 }
 // ---- waypoint goal (drives the map / compass / on-screen marker) ----
 const setGoal = (g) => { g.prev = G.goal || null; G.goal = g; return g }

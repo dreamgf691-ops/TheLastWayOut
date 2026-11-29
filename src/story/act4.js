@@ -1,5 +1,5 @@
 // Chapters 9-11 (escort, shadow, cremation ground + branch) and both endings.
-import { G, ui, audio, THREE, N, T, U, say, wait, load, startScene, endScene, setTime, compHold, reveal, fear, tired, use, gate, snapTo, go, goTrail, trailLen, lookFor, lookedAway, around, stepsAt, spawn, caption, followAlong, stopFollow, pushOff, choose , lw, xz, lyaw } from './helpers.js'
+import { G, ui, audio, THREE, N, T, U, say, wait, load, startScene, endScene, setTime, compHold, reveal, fear, tired, use, gate, snapTo, walkTo, go, goTrail, trailLen, lookFor, lookedAway, around, stepsAt, spawn, caption, followAlong, stopFollow, pushOff, choose , lw, xz, lyaw } from './helpers.js'
 import { ptAt, sideAt } from '../world/common.js'
 import { makePickaxe, makeSteelGlass } from '../world/people.js'
 import { makeChai } from '../world/props.js'
@@ -94,7 +94,7 @@ export async function ch10(s) {
   const L = await load('escort', { scooter: true }, { dx: 1.2 })
   const c = G.comp, W = L.pathPts, p = P()
   G.hasSignal = false; G.torchOn = true
-  const q = ptAt(W, 150); snapTo(q.x, q.z); G.scooter.place(q.x + 0.7, q.z + 1.4, q.yaw)
+  const q = ptAt(W, 150); await walkTo(q.x, q.z, 1.2); G.scooter.place(q.x + 0.7, q.z + 1.4, q.yaw)
   const un = spawn('uncle', q.x - 0.3, q.z + 3.2, q.yaw); followAlong(W, [{ a: un, off: 3.0 }], 1.5)
   await startScene(1.6)
   ui.titleCard('CHAPTER 10', 'Parchhai', '3:58 AM', 3.4)
