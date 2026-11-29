@@ -36,7 +36,21 @@ export function makeTraffic(L, G, pts, o = {}) {
     if (kind === 'car' || kind === 'auto') {
       const slot = GLB_VEHICLES[Math.abs(Math.floor(Math.sin(seed * 11) * 10000)) % GLB_VEHICLES.length]
       const glb = assets.make(slot)
-      if (glb) { glb.userData.glbVehicle = true; return glb }
+      if (glb) {
+        // Some source GLBs (Phoenix 455) are authored with their long axis on X
+        // while traffic drives everything facing +Z. Left uncorrected they skim
+        // sideways down the road. Rotate X-long bodies onto the Z axis once.
+        glb.updateMatrixWorld(true)
+        const bb = new THREE.Box3().setFromObject(glb), s = bb.getSize(new THREE.Vector3())
+        if (s.x > s.z * 1.35) {
+          const fix = new THREE.Group(); fix.add(glb)
+          fix.rotation.y = -Math.PI / 2
+          fix.userData.glbVehicle = true
+          return fix
+        }
+        glb.userData.glbVehicle = true
+        return glb
+      }
     }
     const variants = VARIANTS[kind] || ['standard']
     const n = Math.abs(Math.floor(Math.sin(seed) * 10000)) % variants.length
@@ -54,6 +68,27 @@ export function makeTraffic(L, G, pts, o = {}) {
     if (m.userData.wheels && m.userData.wheels.length) return m.userData.wheels
     const found = []
     m.traverse(n => { if (n.userData.spin && !found.includes(n.userData.spin)) found.push(n.userData.spin) })
+    if (found.length) return found
+    // GLB vehicles have no wheel descriptors: derive four wheel hubs from the
+    // body bounds so their rims visibly roll instead of sliding frozen.
+    const root = m.userData.glbVehicle ? m : null
+    if (root) {
+      m.updateMatrixWorld(true)
+      const bb = new THREE.Box3().setFromObject(m), s = bb.getSize(new THREE.Vector3())
+      const wide = s.x > s.z, halfL = (wide ? s.x : s.z) * 0.32, halfW = (wide ? s.z : s.x) * 0.42, r = Math.min(0.34, s.y * 0.32)
+      const out = []
+      for (const sl of [-1, 1]) for (const sz of [-1, 1]) {
+        const g = new THREE.Group()
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.55, r * 0.55, 0.04, 12), new THREE.MeshStandardMaterial({ color: '#20242a', metalness: 0.6, roughness: 0.5 }))
+        rim.rotation.z = Math.PI / 2; g.add(rim)
+        // Local coords inside m: the body was centred at origin before L.add().
+        g.position.set((wide ? sz * halfL : sl * halfW), -s.y / 2 + r, (wide ? sl * halfW : sz * halfL))
+        m.add(g)
+        out.push({ mesh: g, radius: r, axis: 'x', sign: -1 })
+      }
+      m.userData.wheels = out
+      return out
+    }
     return found
   }
   // Roll wheels by distance travelled. Each descriptor carries its own axle and
