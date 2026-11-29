@@ -770,7 +770,11 @@ export function motorbike(color = '#1c1e22', riding = false) {
   if (riding && assets.hasAnimated('splendorRideable')) {
     const a = assets.makeAnimated('splendorRideable')
     if (a) {
-      const root = a.root
+      // Wrap the rig so traffic/game can set the OUTER yaw freely while the
+      // inner -90° converts the model's +X forward to the game's +Z. Writing
+      // yaw straight on `root` previously wiped this conversion, leaving NPC
+      // bikers perpendicular to the road.
+      const wrap = new THREE.Group(); wrap.add(root)
       root.rotation.y = -Math.PI / 2  // model forward +X -> game forward +Z
       root.userData.lean = root; root.userData.headMesh = null
       root.userData.parts = a.parts
@@ -789,7 +793,11 @@ export function motorbike(color = '#1c1e22', riding = false) {
         Steer: get('FrontFork'), FrontWheel: get('FrontWheel'), RearWheel: get('RearWheel'),
         Stand: get('Kickstand'), Key: get('IgnitionKey')
       }
-      return root
+      wrap.userData = root.userData
+      wrap.userData.lean = root
+      wrap.userData.parts = a.parts
+      wrap.userData.spinAxis = 'z'
+      return wrap
     }
   }
   if (!riding) { const m = assets.make('bike', { color }); if (m) { m.userData.lean = m; m.userData.headMesh = null; return m } }

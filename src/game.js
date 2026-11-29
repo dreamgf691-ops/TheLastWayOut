@@ -1066,6 +1066,8 @@ G.step = function (dt) {
   // player
   playerUpdate(dt)
   roamUpdate(G, dt); fire.update(G, dt); townlife.tick(G, dt)
+  // Refresh mobile button labels/icons (ride/enter, engine, visor, skip...).
+  if (input.updateTouchContext) input.updateTouchContext(G)
   // physics
   // 120 Hz substeps are only needed for fast contact on the stronger presets;
   // 60 Hz halves the solver cost on integrated graphics without changing feel.

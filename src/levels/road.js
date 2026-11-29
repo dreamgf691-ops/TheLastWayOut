@@ -111,6 +111,15 @@ export function build(G, opts = {}) {
   // A visible gradient: sparse near town, thickest in the middle stretch, then
   // easing off again at the reserve board so the sign and the road stay legible
   // instead of being swallowed by a solid wall of trunks.
+  // The dirt spur into the camp is defined here (before the forest scatter) so
+  // trees are excluded along it — the ch1->ch2 handoff must be a clear track,
+  // not a wall of trunks blocking the rider.
+  const s0 = side(len - 60, hwAt(len - 60) + 0.6)
+  const spur = smoothPts([
+    [s0.x, s0.z], [s0.x + 9, s0.z + 8], [s0.x + 20, s0.z + 24], [s0.x + 14, s0.z + 48],
+    [s0.x + 30, s0.z + 72], [s0.x + 44, s0.z + 96], [s0.x + 36, s0.z + 124],
+    [s0.x + 54, s0.z + 152], [s0.x + 62, s0.z + 176], [s0.x + 68, s0.z + 194]
+  ], 6)
   const segs = [[45, 180, 0.010], [180, 320, 0.014], [320, 450, 0.018], [450, 600, 0.024], [600, 880, 0.021], [880, 1100, 0.018]]
   for (const [a, b, d] of segs) {
     const A = side(a, 0), B = side(Math.min(len, b), 0)
@@ -119,7 +128,8 @@ export function build(G, opts = {}) {
     // make the far forest pay for an extra polyline in every distance check.
     const branchTrail = a < 320 ? [{ pts: branchPts, hw: 3.2 }] : []
     const laneTrails = fieldLanes.filter(lp => lp.some(q => q.x > A.x - 60 && q.x < B.x + 60)).map(lp => ({ pts: lp, hw: 2.2 }))
-    L.add(scatterForest(G, { bounds: [Math.min(A.x, B.x) - 95, Math.min(A.z, B.z) - 95, Math.max(A.x, B.x) + 95, Math.max(A.z, B.z) + 95], trails: [{ pts, hw: clear }, ...branchTrail, ...laneTrails], density: d * 0.95, seed: Math.floor(a) + 5, walk: L.walk, allTrees: true, avoid: NO_TREES, mode: 'natural', level: L }))
+    const spurTrail = b > len - 240 ? [{ pts: spur, hw: 8 }] : []
+    L.add(scatterForest(G, { bounds: [Math.min(A.x, B.x) - 95, Math.min(A.z, B.z) - 95, Math.max(A.x, B.x) + 95, Math.max(A.z, B.z) + 95], trails: [{ pts, hw: clear }, ...branchTrail, ...laneTrails, ...spurTrail], density: d * 0.95, seed: Math.floor(a) + 5, walk: L.walk, allTrees: true, avoid: NO_TREES, mode: 'natural', level: L }))
   }
   // ---- vivid countryside: pavements, lanes into the fields, crops, orchards and homes ----
   {
@@ -383,17 +393,9 @@ export function build(G, opts = {}) {
 
   // ---- the reserve board and the dirt track that runs deep into the forest ----
   {
-    // Start just past the reserve board so the player turns right without
-    // backtracking; the board itself sits at d = len - 75.
-    const s0 = side(len - 60, hwAt(len - 60) + 0.6)
-    // A long, gently bending soil road. The player stays on the bike from the
-    // board all the way to the camp; the next level streams onto its far end.
-    const spur = smoothPts([
-      [s0.x, s0.z], [s0.x + 9, s0.z + 8], [s0.x + 20, s0.z + 24], [s0.x + 14, s0.z + 48],
-      [s0.x + 30, s0.z + 72], [s0.x + 44, s0.z + 96], [s0.x + 36, s0.z + 124],
-      [s0.x + 54, s0.z + 152], [s0.x + 62, s0.z + 176], [s0.x + 68, s0.z + 194]
-    ], 6)
-    // The junction must READ as a turn onto a rougher road, not a second carriageway:
+    // The spur path (s0/spur) is defined above with the forest scatter so the
+    // track stays clear of trees. The junction must READ as a turn onto a
+    // rougher road, not a second carriageway:
     //  - the mouth flares out of the tarmac edge, then the track narrows as the forest closes in
     //    (ribbon() takes a HALF-width, so the old constant 7.2 made a 14 m wide orange plain);
     //  - the surface darkens gradually from dry packed dirt to damp, then wet mud (vertex colours,

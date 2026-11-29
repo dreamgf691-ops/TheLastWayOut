@@ -188,5 +188,26 @@ export const input = {
       this._mouseShiftUntil = performance.now() + 500
     })
     bind('b-pause', 'Escape')
+  },
+
+  // Dynamic on-screen button labels/icons: a mobile player has no keyboard
+  // hints, so each button must say what it will DO in the current context.
+  updateTouchContext(G) {
+    if (!this.touch || !G || !G.player) return
+    const p = G.player
+    const label = (id, text, icon) => {
+      const b = document.getElementById(id); if (!b) return
+      const s = b.querySelector('span'); if (s && s.textContent !== text) s.textContent = text
+      const img = b.querySelector('img'); if (img && icon) img.src = icon
+    }
+    const riding = p.mode === 'ride'
+    label('b-bike', riding ? 'OFF' : 'RIDE', icons.bike)
+    label('b-use', riding ? 'ENGINE' : 'USE', icons.use)
+    label('b-talk', 'TALK', icons.talk)
+    label('b-torch', riding ? 'LAMP' : 'LIGHT', icons.torch)
+    label('b-camera', G.tpp ? 'FPP' : 'TPP', icons.camera)
+    label('b-visor', G.visorDown ? 'UP' : 'VISOR', icons.helmet)
+    label('b-put', 'PUT', icons.bag)
+    label('b-skip', G.speaking ? 'SKIP' : 'WAIT', icons.talk)
   }
 }
