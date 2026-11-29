@@ -259,6 +259,35 @@ function renderPauseInfo() {
     + mini(icons.matchbox, G.matches || 0)
     + mini(icons.camera, G.photos || 0)
 }
+// ---------- back navigation (Escape / Android hardware back) ----------
+// The Android back button never produces a keydown, so it must be routed
+// through the same screen stack logic as Escape — otherwise it falls through
+// to Capacitor's default, which exits the app from any screen.
+function handleBack() {
+  const vis = (id2) => { const el = $(id2); return !!el && !el.classList.contains('hidden') }
+  if (invOpen) { closeInventory(); return true }
+  if (mapOpen) { window.__closeMap && window.__closeMap(); backTo = 'pause'; showScreen('pause'); return true }
+  if (vis('pause')) { resumeGame(); return true }
+  if (vis('models')) { modelViewer.hide(); backTo = 'menu'; showScreen('menu'); return true }
+  if (vis('charscreen')) { if (charFromMenu) { hitBack('cs-back'); return true } return true }
+  if (vis('endcard')) { hitBack('e-menu'); return true }
+  if (['settings', 'controls', 'chapters', 'report'].some(vis)) {
+    const b = document.querySelector('.screen:not(.hidden) .back, #r-close:not(.hidden)')
+    if (b) { b.click(); return true }
+  }
+  if (vis('menu')) return true // already at the root; do not exit on back
+  if (inGame) { pauseGame(); return true }
+  return true // swallow: never let the OS exit the app via a screen back
+}
+function hitBack(id) { const el = $(id); if (el && !el.classList.contains('hidden')) el.click() }
+// Capacitor fires a backButton event on Android. Registering this listener
+// disables the default OS exit behaviour.
+try {
+  import('@capacitor/core').then(({ App }) => {
+    if (App && App.addListener) App.addListener('backButton', () => handleBack())
+  }).catch(() => {})
+} catch (e) {}
+
 // ---------- keyboard shortcuts for every menu: the highlighted letter ----------
 addEventListener('keydown', e => {
   // Never turn typing into game/menu shortcuts.
@@ -283,7 +312,7 @@ addEventListener('keydown', e => {
   const hit = (id) => { const el = $(id); if (el && !el.classList.contains('hidden')) { e.preventDefault(); e.stopImmediatePropagation(); el.click(); return true } return false }
   // Escape resumes from the pause screen — but only when no modal sits over it.
   // The map owns Escape while open, and the inventory owns it while open.
-  if (k === 'Escape' && vis('pause') && !invOpen && !mapOpen) { e.preventDefault(); e.stopImmediatePropagation(); resumeGame(); return }
+  if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); handleBack(); return }
   if (k === 'I' && inGame) {
     e.preventDefault(); e.stopImmediatePropagation()
     if (invOpen) closeInventory(); else if (vis('pause')) openInventory(true); else if (!pausedNow) openInventory(false)

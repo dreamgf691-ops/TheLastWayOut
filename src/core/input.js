@@ -104,10 +104,17 @@ export const input = {
     const dpad = document.getElementById('dpad')
     if (!joy || !look) return
     let jid = null, lid = null, lx = 0, ly = 0, ox = 0, oy = 0, pad = false
+    // Start on the analog stick every session; a stale toggle from a previous
+    // run must not leave the D-pad covering the stick.
+    this.padMode = 'joy'
+    joy.classList.remove('hidden')
+    if (dpad) dpad.classList.add('hidden')
+    const padBtn = document.getElementById('b-pad')
+    if (padBtn) padBtn.textContent = 'PAD'
     addEventListener('touchstart', () => { this.touch = true; if (this.enabled) document.getElementById('touch').classList.remove('hidden') }, { passive: true })
     // --- analog joystick ---
     joy.addEventListener('touchstart', e => { const t = e.changedTouches[0]; jid = t.identifier; const r = joy.getBoundingClientRect(); ox = r.left + r.width / 2; oy = r.top + r.height / 2; e.preventDefault() }, { passive: false })
-    joy.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === jid) { const x = (t.clientX - ox) / 55, y = (t.clientY - oy) / 55; const l = Math.hypot(x, y) || 1, k = Math.min(1, l) / l; this.joy.x = x * k; this.joy.y = -y * k; joy.firstElementChild.style.transform = `translate(${x * k * 30}px,${y * k * 30}px)` } e.preventDefault() }, { passive: false })
+    joy.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === jid) { const x = (t.clientX - ox) / 62, y = (t.clientY - oy) / 62; const l = Math.hypot(x, y) || 1, k = Math.min(1, l) / l; this.joy.x = x * k; this.joy.y = -y * k; joy.firstElementChild.style.transform = `translate(${x * k * 36}px,${y * k * 36}px)` } e.preventDefault() }, { passive: false })
     const jend = () => { jid = null; this.joy.x = this.joy.y = 0; joy.firstElementChild.style.transform = '' }
     joy.addEventListener('touchend', jend); joy.addEventListener('touchcancel', jend)
     // --- D-pad (toggle with PAD button) ---
@@ -118,7 +125,6 @@ export const input = {
       const off = () => { this.joy.x = this.joy.y = 0; b.classList.remove('down') }
       b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off); b.addEventListener('touchcancel', off)
     })
-    const padBtn = document.getElementById('b-pad')
     if (padBtn) padBtn.addEventListener('touchstart', e => {
       pad = !pad; this.padMode = pad ? 'dpad' : 'joy'
       joy.classList.toggle('hidden', pad); dpad.classList.toggle('hidden', !pad)
