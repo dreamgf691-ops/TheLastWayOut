@@ -1229,15 +1229,33 @@ function playerUpdate(dt) {
     if (input.hit('KeyE') && !lineOnScreen) G.toggleEngine()
   } else input.consumeClick()
   if (input.hit('F3')) { G._dbg = !G._dbg; document.getElementById('dbg').classList.toggle('hidden', !G._dbg) }
+  // Player-action keys pressed while a line/cutscene owns the game are buffered
+  // for a short window instead of being dropped by input.endFrame(). Without
+  // this, tapping X/V mid-ride (while a subtitle is up) did nothing and the
+  // player had to press again — "the keys don't work immediately".
+  const ACTION_CODES = ['KeyF', 'KeyH', 'KeyP', 'KeyV', 'KeyX', 'KeyG', 'KeyR', 'KeyB']
+  // Only the harmless view/toggle keys are buffered; B (mount/dismount) must
+  // never fire late after the bike has moved on.
+  const BUFFERED = ['KeyF', 'KeyV', 'KeyX', 'KeyG']
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+  if (!G._keyQueue) G._keyQueue = new Map()
+  for (const code of BUFFERED) if (input.hit(code)) G._keyQueue.set(code, now + 600)
+  const fireAction = (code, shift) => {
+    if (code === 'KeyF') G.toggleLight()
+    else if (code === 'KeyH') nav.help()
+    else if (code === 'KeyP') phone.toggle()
+    else if (code === 'KeyV') G.toggleVisor()
+    else if (code === 'KeyX') G.toggleCam()
+    else if (code === 'KeyG') G.pushToggle()
+    else if (code === 'KeyR') fire.build(G) // T is talk; fire building moved to R
+    else if (code === 'KeyB') { if (shift) G.toggleBikeHelmet(); else G.bikeAction() }
+  }
   if (!busy) {
-    if (input.hit('KeyF')) G.toggleLight()
-    if (input.hit('KeyH')) nav.help()
-    if (input.hit('KeyP')) phone.toggle()
-    if (input.hit('KeyV')) G.toggleVisor()
-    if (input.hit('KeyX')) G.toggleCam()
-    if (input.hit('KeyG')) G.pushToggle()
-    if (input.hit('KeyR')) fire.build(G) // T is talk; fire building moved to R
-    if (input.hit('KeyB')) { if (input.down('Shift')) G.toggleBikeHelmet(); else G.bikeAction() }
+    const pending = [...G._keyQueue.keys()]
+    G._keyQueue.clear()
+    for (const code of pending) fireAction(code, input.down('Shift'))
+  } else {
+    for (const [code, until] of G._keyQueue) if (now > until) G._keyQueue.delete(code)
   }
   if (input.hit('KeyC') && G.noCrouch) ui.reason('Is scene mein jhukna nahi — pehle scene khatam karo')
   const wantCrouch = input.down('KeyC') && !G.noCrouch

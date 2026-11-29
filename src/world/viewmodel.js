@@ -144,6 +144,20 @@ export const vm = {
       this.pos.set(s[1], s[2], s[3]); this.rot.set(s[4], s[5], s[6])
       this.phoneM.visible = false; this.keyM.visible = s[7] === 1 && kind !== 'dismount'
       const fix = A.sc && A.sc.keyFix
+      // The hand lives in camera space (viewmodel convention), so a fixed
+      // screen-space keyframe never actually reaches the bike's ignition — it
+      // floats in mid-air. While the key is at the lock, snap the hand to the
+      // lock's screen-projected position so the two meet on screen.
+      if (fix && (kind === 'start' || kind === 'stop')) {
+        const atLock = kind === 'start' ? A.t >= 1.0 && A.t <= 1.7 : A.t >= 0.55 && A.t <= 0.75
+        if (atLock) {
+          G.camera.updateMatrixWorld(true)
+          const wp = new THREE.Vector3(); fix.getWorldPosition(wp)
+          const local = G.camera.worldToLocal(wp.clone())
+          const k = kind === 'start' ? Math.min(1, (A.t - 1.0) / 0.25) : Math.min(1, (A.t - 0.55) / 0.15)
+          this.pos.lerp(local, k)
+        }
+      }
       if (kind === 'start') {
         if (A.t >= 1.25 && fix) { fix.visible = true; fix.userData.inner.rotation.z = A.t >= 1.6 ? 1.1 : Math.min(1.1, Math.max(0, (A.t - 1.25) / 0.35 * 1.1)) }
         if (A.t >= 1.5 && !A.fired.has('twist')) { A.fired.add('twist'); A.onEvent && A.onEvent('twist') }

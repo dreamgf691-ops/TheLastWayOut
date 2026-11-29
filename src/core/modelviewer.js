@@ -15,7 +15,6 @@ const LABELS = {
   car: 'car · 3D', carAlt: 'carAlt · 3D', carUnpainted: 'carUnpainted · 3D',
   truck: 'truck · 3D', cow: 'cow · 3D (baked rig)', dog: 'dog · 3D (baked rig)',
   street: 'street · 3D', fence: 'fence · 3D',
-  mixamoHuman: 'human · 3D rigged (15 clips)',
   bikeRigged: 'bike · 3D rigged (disabled)',
   splendorRideable: 'rideable bike · SPLENDOR RIG (steer/wheels/stand/key)',
   '_proc_bike': 'rideable bike · PROCEDURAL (fallback only)'
@@ -109,8 +108,10 @@ export const modelViewer = {
       if (!assets.has(e.id) && !assets.hasAnimated(e.id)) await assets.ensureAnimated(e.id)
       if (assets.hasAnimated(e.id)) {
         const def = assets.state.animated.get(e.id)
-        this.activeClips = def?.animations || []
         const a = assets.makeAnimated(e.id); root = a && a.root
+        // Read animations AFTER makeAnimated() so prepare(def) has already
+        // replaced any baked mid-stride idle clip with the synthesized idle.
+        this.activeClips = def?.animations || []
         this._activeHandle = a || null; this.activeMixer = a?.mixer || null
       } else { this.activeClips = []; this.activeMixer = null; this._activeHandle = null; root = assets.make(e.id, { tier: TIERS[this.tier] }) }
       if (!root && !assets.has(e.id)) root = assets.make(e.id, { tier: TIERS[this.tier] })
@@ -220,7 +221,7 @@ export const modelViewer = {
   _syncSkinBar(slotId, root) {
     const bar = document.getElementById('model-skin-bar')
     if (!bar) return
-    const isHuman = slotId === 'mixamoHuman' || slotId.startsWith('cast_')
+    const isHuman = slotId.startsWith('cast_')
     bar.classList.toggle('hidden', !isHuman)
     this._skinMeshes = []
     if (!isHuman || !root) return
@@ -317,15 +318,31 @@ export const modelViewer = {
   prev() { this.select(this.index - 1) },
 
   show() {
-    const go = () => { this.build(); if (this.renderer && !this.raf) this._loop() }
+    const go = () => {
+      this.build()
+      // The panel was display:none when init() measured it, so the renderer can
+      // still be at the 800x600 fallback while CSS stretches the canvas to the
+      // panel — every model then renders distorted ("spaghetti"). Re-measure
+      // now that the screen is visible, and on any later layout change.
+      this._resize()
+      if (!this._ro && typeof ResizeObserver !== 'undefined' && this.canvas) {
+        this._ro = new ResizeObserver(() => this._resize())
+        this._ro.observe(this.canvas)
+      }
+      if (this.renderer && !this.raf) this._loop()
+    }
     if (!assets.state.manifest) assets.preload().then(go)
     else go()
   },
-  hide() { if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0 } },
+  hide() {
+    if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0 }
+    if (this._ro) { this._ro.disconnect(); this._ro = null }
+  },
 
   _resize() {
     if (!this.renderer) return
-    const c = this.canvas, w = c.clientWidth || 800, h = c.clientHeight || 600
+    const c = this.canvas, w = c.clientWidth, h = c.clientHeight
+    if (!w || !h) return
     this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix()
     // Re-frame the current model so a narrow/portrait canvas never crops it.

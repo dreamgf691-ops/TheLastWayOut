@@ -18,7 +18,7 @@ import { clamp, damp } from '../core/util.js'
 import { sanitizeClips } from './clipSanitize.js'
 
 // Every pose used by actors/story must resolve to one of the 15 Mixamo clips
-// on mixamoHuman. Nothing here may name a clip that is not in that set, or the
+// on the cast ChXX models. Nothing here may name a clip that is not in that set, or the
 // character silently falls back to idle and loses its gesture.
 export const POSE_CLIP = {
   stand: 'idle', idle: 'idle', walk: 'walk', run: 'run',
@@ -35,28 +35,35 @@ export const POSE_CLIP = {
   idle1: 'idle', idle2: 'talk', idle3: 'dance_silly', idle4: 'drink', idle5: 'stand_up',
   argue: 'angry'
 }
-// One male body with UV skin/cloth textures for the whole cast. Distinct
-// characters keep their identity through height/clothing tint and animation,
-// never through a separate female body or clip set.
-const MAN = 'mixamoHuman'
+// All human bodies come exclusively from models/human/characters (Ch01..Ch42),
+// built with their embedded textures and 15 rigged Mixamo animation clips.
+const MAN = 'cast_Ch06'
 export const CAST_MODEL = {
-  nishan: MAN, nishant: MAN, manish: MAN, nikhil: MAN, suraj: MAN, abhishek: MAN,
-  adarsh: MAN, aditya: MAN, karan: MAN, daksh: MAN, harsh: MAN,
-  chaiwala: MAN, chacha: MAN, uncle: MAN, father: MAN, police: MAN,
-  shopkeeper: MAN, neighbor: MAN, farmer: MAN,
-  mummy: MAN, mother: MAN, aunty: MAN, daughter: MAN, sister: MAN
+  nishan: 'cast_Ch42', nishant: 'cast_Ch12',
+  manish: 'cast_Ch23', nikhil: 'cast_Ch12', suraj: 'cast_Ch06', abhishek: 'cast_Ch31',
+  adarsh: 'cast_Ch08', aditya: 'cast_Ch20', karan: 'cast_Ch31', daksh: 'cast_Ch21', harsh: 'cast_Ch23',
+  chaiwala: 'cast_Ch01', chacha: 'cast_Ch01', uncle: 'cast_Ch23', father: 'cast_Ch08',
+  police: 'cast_Ch08', shopkeeper: 'cast_Ch31', neighbor: 'cast_Ch20', farmer: 'cast_Ch01',
+  arunab: 'cast_Ch21', aman: 'cast_Ch20', rohan: 'cast_Ch21', stranger: 'cast_Ch06', kid: 'cast_Ch21'
 }
-export const FEMALE_MODEL = {}
-const GENERIC_MALE = [MAN]
+export const FEMALE_MODEL = {
+  mummy: 'cast_Ch07', mother: 'cast_Ch07', aunty: 'cast_Ch26', daughter: 'cast_Ch22', sister: 'cast_Ch02'
+}
+const GENERIC_MALE = ['cast_Ch06', 'cast_Ch12', 'cast_Ch01', 'cast_Ch08', 'cast_Ch20', 'cast_Ch21', 'cast_Ch23', 'cast_Ch31', 'cast_Ch42']
+const GENERIC_FEMALE = ['cast_Ch02', 'cast_Ch22', 'cast_Ch07', 'cast_Ch26']
 let spawnCount = 0
 const hashStr = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h) }
-function template(key) {
+function template(key, female = false) {
   const k = String(key || '').toLowerCase()
-  let slot = CAST_MODEL[k]
+  let slot = FEMALE_MODEL[k] || CAST_MODEL[k]
   if (!slot || !assets.state.animated.has(slot)) {
-    // Cast fallback (or the GLB has not loaded yet): the same male body.
-    slot = GENERIC_MALE[(k ? hashStr(k) : spawnCount++) % GENERIC_MALE.length]
-    if (slot && !assets.state.animated.has(slot)) slot = GENERIC_MALE.find(x => assets.state.animated.has(x)) || null
+    const pool = female ? GENERIC_FEMALE : GENERIC_MALE
+    slot = pool[(k ? hashStr(k) : spawnCount++) % pool.length]
+    if (!assets.state.animated.has(slot)) {
+      slot = pool.find(x => assets.state.animated.has(x))
+        || [...GENERIC_MALE, ...GENERIC_FEMALE].find(x => assets.state.animated.has(x))
+        || null
+    }
   }
   const d = slot && assets.state.animated.get(slot)
   if (!d || !d.scene) return null
@@ -149,50 +156,45 @@ function prepare(def) {
   def.prepared = true
   for (const c of def.animations) c.name = clipKey(c.name)
   sanitizeClips(def.animations)
+  // The rebuilt cast clips were retargeted from a source whose first idle frame
+  // is a T-pose — playing it left the arms sticking straight out on the
+  // character-select screen. Author a calm standing idle from a mid-stride
+  // frame of walk (arms down), held gently, and with a small breathing sway.
   const byName = Object.fromEntries(def.animations.map(c => [c.name, c]))
-  const idle = byName.idle
-  const short = (c) => c && c.tracks.every(t => t.times.length <= 3)
-  // Keep the shipped idle clip when it has real animation (the Mixamo body's
-  // idle breathes and hangs the arms naturally). Only synthesize from walk's
-  // first frame when no usable idle exists — that frame is a near T-pose.
-  const src = (idle && !short(idle)) ? null : (byName.walk || null)
-  if (src) {
-    const q = new THREE.Quaternion(), d = new THREE.Quaternion()
+  const walk = byName.walk
+  if (walk) {
     const times = [0, 1.7, 3.4]
-    const tracks = src.tracks.filter(t => t.name.endsWith(".quaternion")).map(t => {
-      const n = t.getValueSize(), last = Array.from(t.values.slice(0, n))
+    const tracks = walk.tracks.filter(t => t.name.endsWith('.quaternion')).map(t => {
+      const n = t.getValueSize()
+      // Use a mid-clip frame: walk starts from a T-pose but settles into a
+      // natural arms-down stride a third of the way through.
+      const k = Math.floor(t.values.length / n * 0.35) * n
+      const calm = Array.from(t.values.slice(k, k + n))
       const node = boneKey(t.name.split('.')[0])
-      let first = last, mid = last
+      const q = new THREE.Quaternion(), d = new THREE.Quaternion()
+      let mid = calm
       if (/^(Spine\d*|Spine0\d|Head|Neck\d*)$/.test(node)) {
-        const amp = node === 'Head' ? 0.03 : 0.018
-        q.fromArray(last); d.setFromAxisAngle(new THREE.Vector3(1, 0, 0), amp); q.multiply(d); mid = q.toArray()
+        const amp = node === 'Head' ? 0.02 : 0.012
+        q.fromArray(calm); d.setFromAxisAngle(new THREE.Vector3(1, 0, 0), amp); q.multiply(d); mid = q.toArray()
       }
-      return new t.constructor(t.name, times, [...first, ...mid, ...first])
+      return new t.constructor(t.name, times, [...calm, ...mid, ...calm])
     })
-    def.animations = def.animations.filter(c => c.name !== 'idle').concat(new THREE.AnimationClip('idle', 3.4, tracks))
-  } else if (!idle) {
-    // Clip-less rigs still need a living pose: a zero-length clip marks "idle"
-    // so update() can apply the procedural breathing sway.
+    if (tracks.length) {
+      def.animations = def.animations.filter(c => c.name !== 'idle').concat(new THREE.AnimationClip('idle', 3.4, tracks))
+    }
+  } else if (!def.animations.some(c => c.name === 'idle')) {
     def.animations = def.animations.concat(new THREE.AnimationClip('idle', 0, []))
   }
-  // Normalise by HEAD height, not bounding-box height: the Mixamo mesh has a
-  // tall hair/top spike that made bbox scaling shrink every character so heads
-  // sat at ~1.45 m. Target head height is 1.72 m.
+  // The Cast GLBs are already normalised to ~1.72 m tall by the Blender build,
+  // so no extra scaling is needed. The old head-bone fit scaled the whole body
+  // ~1.43x (a head BONE sits at ~1.3 m, not 1.85 m) — that produced the
+  // stretched, spike-limbed mannequin on the character-select screen.
+  // Only correct genuinely mis-scaled rigs: use the model's own bounding-box
+  // height, and stay near 1 unless the source is far off (e.g. half-scale).
   def.scene.updateMatrixWorld(true)
-  let headY = 0
-  def.scene.traverse(n => {
-    if (n.isBone && /(^|:)Head$/.test(n.name)) {
-      const v = new THREE.Vector3(); n.getWorldPosition(v)
-      if (v.y > headY) headY = v.y
-    }
-  })
-  if (headY < 0.3) {
-    const box = new THREE.Box3().setFromObject(def.scene)
-    headY = box.max.y
-  }
-  // 1.85 target compensates for idle/sit poses lowering the head ~0.25 m from
-  // its rest height, keeping standing heads near eye level (~1.7 m) in game.
-  def.fit = headY > 0.3 ? 1.85 / headY : 1
+  const box = new THREE.Box3().setFromObject(def.scene)
+  const h = box.max.y - box.min.y
+  def.fit = h > 0.5 && (h < 1.2 || h > 2.6) ? 1.72 / h : 1
 }
 
 function seatOnGround(root) {
@@ -319,21 +321,24 @@ function tint(material, outfit, name, clothOnly = false) {
 export function glbHumanFromOutfit(key, over = {}) {
   const base = OUTFITS[key] || OUTFITS.nishan
   const k = String(key || '').toLowerCase()
-  // Kick off a lazy fetch for a specific cast body; until it arrives a generic
-  // human is used, so no frame ever blocks on a large download.
-  const body = CAST_MODEL[k] || MAN
+  const female = !!(base.female || over.female || FEMALE_PRESENTING.test(k))
+  // Kick off a lazy fetch for a specific cast body; until it arrives a preloaded
+  // cast body from models/human/characters is used, so no frame ever blocks.
+  const body = FEMALE_MODEL[k] || CAST_MODEL[k] || (female ? GENERIC_FEMALE[0] : MAN)
   if (body && !assets.hasAnimated(body)) assets.ensureAnimated(body)
   return makeGlbHuman({
     ...base, ...over, key,
     named: !!OUTFITS[key],
-    tintCloth: FEMALE_PRESENTING.test(k), // female-presenting roles are tinted, skin UV untouched
-    female: false // every character uses the male Mixamo body and its male clips
+    tintCloth: female,
+    female
   })
 }
 export function glbHumanFromOptions(o = {}) { return makeGlbHuman({ ...o, named: !!o.named }) }
 
 function makeGlbHuman(o = {}) {
-  const t = template(o.key || o.name || o.outfit || o.id)
+  const k = String(o.key || o.name || o.outfit || o.id || '').toLowerCase()
+  const female = !!(o.female || FEMALE_PRESENTING.test(k))
+  const t = template(k, female)
   if (!t) return null
   let { def } = t
   const { slot } = t

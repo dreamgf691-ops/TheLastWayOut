@@ -57,6 +57,9 @@ let inGame = false, screenStack = [], pausedNow = false
 const SCREENS = ['charscreen', 'menu', 'chapters', 'settings', 'controls', 'pause', 'report', 'endcard', 'map', 'inventory', 'models']
 function showScreen(id) {
   if (id !== 'models' && modelViewer) modelViewer.hide()
+  // The phone is a full-screen DOM overlay: leaving it open made its handset
+  // sit over the models gallery (and every other menu) in the bottom-right.
+  if (phone && phone.open) phone.close()
   SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id))
   ui.show('hud', false) // keep the compass/HUD from bleeding through translucent screens
   screenStack.push(id)
