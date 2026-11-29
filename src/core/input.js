@@ -9,7 +9,8 @@ const TOUCH_ICONS = {
   phone: icons.phone, torch: icons.torch, use: icons.use, talk: icons.talk,
   bike: icons.bike, push: icons.push, fire: icons.fire, run: icons.run,
   map: icons.map, bag: icons.bag, crouch: icons.crouch, help: icons.help,
-  pad: icons.pad, pause: icons.pause
+  pad: icons.pad, pause: icons.pause,
+  camera: icons.camera, visor: icons.helmet
 }
 
 export const input = {
@@ -174,6 +175,18 @@ export const input = {
     // inventory straight from the HUD on touch.
     bind('b-bag', 'KeyI', () => { if (typeof window !== 'undefined' && window.__openInventory) window.__openInventory(false) })
     bind('b-crouch', 'KeyC'); bind('b-help', 'KeyH')
+    // Extra mobile-only actions: camera, visor, dialogue skip and put-back.
+    bind('b-camera', 'KeyX')
+    bind('b-visor', 'KeyV', () => {
+      const G = this.hooks && this.hooks.G
+      if (G && G.toggleVisor) G.toggleVisor()
+    })
+    bind('b-skip', 'Space')
+    bind('b-put', 'KeyE', () => {
+      // Shift+E puts a held item back; hold Shift briefly while pressing USE.
+      this.keys.Shift = true
+      this._mouseShiftUntil = performance.now() + 500
+    })
     bind('b-pause', 'Escape')
   }
 }

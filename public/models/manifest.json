@@ -477,7 +477,7 @@
     },
     "vehicle_pickup": {
       "file": "vehicles/pickup.glb",
-      "enabled": true,
+      "enabled": false,
       "variants": {
         "low": {
           "file": "vehicles/pickup.glb"

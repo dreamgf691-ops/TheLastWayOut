@@ -28,7 +28,14 @@ export async function ch2(s) {
   arunab.pose('sit'); karan.pose('sit'); rohan.pose('sit'); aman.pose('sit') // all four crew sit, as in the script
   // Their defining props, from the script: flask, guitar, drone case, earphones.
   if (arunab.P) arunab.P.hold(makeFlask(), 1, [0, -0.3, 0.14])
-  if (karan.P) karan.P.hold(makeGuitar(), 1, [0, -0.45, 0.28])
+  if (karan.P) {
+    // Keep the guitar on Karan for the whole camp beat. The hand-held copy is
+    // swapped for a tea cup later, so a second one rides on his back and stays.
+    karan.P.hold(makeGuitar(), 1, [0, -0.45, 0.28])
+    const backGuitar = makeGuitar(); backGuitar.scale.setScalar(0.72)
+    backGuitar.position.set(0, 0.04, -0.18); backGuitar.rotation.set(0.12, 0, -0.42)
+    karan.P.chest && karan.P.chest.add(backGuitar)
+  }
   if (aman.P) aman.P.hold(makeDroneCase(), 1, [0, -0.32, 0.16])
   if (rohan.P) { const ep = makeEarphones(); ep.position.set(0, 0.06, 0); rohan.P.head.add(ep); rohan.P.earphones = ep }
   // The approach is a quiet forest road: nobody waits there. Only the four campsite

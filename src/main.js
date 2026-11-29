@@ -423,7 +423,7 @@ function wire() {
 
 // ---------- boot ----------
 try {
-  G.init($('c')); ui.init(); input.init($('c'), { onPause: pauseGame, onPhone: () => phone.toggle() }); keyaid.init(); controlGuide.init(); mouseCtl.init(); bindSettings(); applySettings(); wire(); tips.init()
+  G.init($('c')); ui.init(); input.init($('c'), { onPause: pauseGame, onPhone: () => phone.toggle(), G }); keyaid.init(); controlGuide.init(); mouseCtl.init(); bindSettings(); applySettings(); wire(); tips.init()
   agentChat.init()
   charPreview.init($('char-preview'))
   window.__charPreview = charPreview

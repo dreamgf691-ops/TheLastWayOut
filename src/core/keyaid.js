@@ -71,6 +71,12 @@ export const keyaid = {
         if (G.goal)
             out.push(['H', 'help · twice = hop']);
         out.push(['I', 'inventory'], ['Esc', 'pause']);
+        // On touch devices the keyboard hints are meaningless: swap each key
+        // for the on-screen button that actually performs the action.
+        if (typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches) {
+            const MOBILE = { B: 'BIKE', E: 'USE', F: 'LIGHT', T: 'TALK', P: 'PHONE', I: 'BAG', G: 'PUSH', R: 'FIRE', C: 'CROUCH', H: 'HELP', Esc: 'II', Click: 'TAP', '⇧E': 'USE', '⇧B': 'BIKE', '⇧W': 'RUN' }
+            for (const h of out) h[0] = MOBILE[h[0]] || h[0]
+        }
         return out;
     },
     update(dt, G) {

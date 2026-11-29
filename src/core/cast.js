@@ -203,6 +203,76 @@ export const CAST = {
       ['Rasta seedha hai, bas dhyaan se chalna.', 'The road is straight — just ride carefully.']
     ]
   },
+  akash: {
+    name: 'Aakash', role: 'dost · kaam dhaam',
+    pose: 'idle', activity: 'watch', place: 'gaon',
+    lines: [
+      ['Bhai, kahaan chal diye the kal?', 'Bro, where did you go yesterday?'],
+      ['Subah se bike garam karke baitha hoon.', 'I have been warming up the bike since morning.'],
+      ['Chai pi le, thoda ruk ja.', 'Have some tea, stay a while.'],
+      ['Mausam ajeeb lag raha hai aaj.', 'The weather feels strange today.']
+    ]
+  },
+  sagar: {
+    name: 'Sagar', role: 'dost · daukaan ke paas',
+    pose: 'idle2', activity: 'phone', place: 'gaon',
+    lines: [
+      ['Bhaiya, kuch le na — free mein nahi milta.', 'Bro, buy something — nothing is free.'],
+      ['Kal raat kya hua tha, suna?', 'Did you hear what happened last night?'],
+      ['Mobile charge kar lo, raat mein ilaaj nahi milta.', 'Charge your phone — no help at night.'],
+      ['Seedha ghar ja, der ho rahi hai.', 'Go straight home, it is getting late.']
+    ]
+  },
+  meena: {
+    name: 'Meena Aunty', role: 'pados wali · bachchon ke saath',
+    pose: 'sit', activity: 'sit', place: 'ghar',
+    lines: [
+      ['Beta, bachche bahar khel rahe hain, dhyaan rakho.', 'Son, the kids are playing outside — keep an eye on them.'],
+      ['Chai banayi hai, pee lo.', 'I made tea, have some.'],
+      ['Priya! Rahul! Ghar ke paas rehna.', 'Priya! Rahul! Stay near the house.'],
+      ['Raat ho gayi, ab kahin mat jaana.', 'Night has fallen — do not go anywhere now.']
+    ]
+  },
+  ramesh: {
+    name: 'Ramesh Uncle', role: 'gaon ke bade · kisan',
+    pose: 'sit', activity: 'sit', place: 'gaon',
+    lines: [
+      ['Khet ka kaam karke ab bairtha hoon.', 'I am resting after working in the fields.'],
+      ['Tum log shaam se pehle ghar aa jaana.', 'You lot be home before evening.'],
+      ['Barsaad mein kachcha raasta phisalata hai.', 'The dirt track gets slippery in the rain.'],
+      ['Kisi ajnabi se baat mat karna.', 'Do not talk to strangers.']
+    ]
+  },
+  suresh: {
+    name: 'Suresh Uncle', role: 'gaon ke bade · dukaandaar',
+    pose: 'watch', activity: 'watch', place: 'gaon',
+    lines: [
+      ['Dukaan subah kholte hain, shaam band.', 'The shop opens in the morning, closes at evening.'],
+      ['Plan bana liya? Aage ka raasta poochh lo.', 'Made a plan? Ask about the road ahead.'],
+      ['Mobile network yahin tak hai.', 'The mobile network ends here.'],
+      ['Jo chahiye, abhi le lo.', 'Take what you need now.']
+    ]
+  },
+  priya: {
+    name: 'Priya', role: 'Meena Aunty ki beti',
+    pose: 'idle3', activity: 'laugh', place: 'ghar',
+    lines: [
+      ['Bhaiya, khelne chaloge?', 'Bro, will you come play?'],
+      ['Mummy ne kaha bahar mat jaana.', 'Mommy said not to go outside.'],
+      ['Mere paas naye khilone hain!', 'I have new toys!'],
+      ['Tumhari bike kitni tez hai?', 'How fast is your bike?']
+    ]
+  },
+  rahul: {
+    name: 'Rahul', role: 'Meena Aunty ka beta',
+    pose: 'idle3', activity: 'laugh', place: 'ghar',
+    lines: [
+      ['Bhaiya, cycle chalao na!', 'Bro, let me ride the cycle!'],
+      ['Main bada hokar bike chalaaunga.', 'When I grow up I will ride a bike.'],
+      ['Chocolate do na, bas ek!', 'Give me a chocolate, just one!'],
+      ['Aaj school nahi tha.', 'No school today.']
+    ]
+  },
   kid: {
     name: 'Bachcha', role: 'gaon ka bachcha',
     pose: 'idle3', activity: 'laugh', place: 'ghar',

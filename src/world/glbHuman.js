@@ -44,7 +44,8 @@ export const CAST_MODEL = {
   adarsh: 'cast_Ch08', aditya: 'cast_Ch20', karan: 'cast_Ch31', daksh: 'cast_Ch21', harsh: 'cast_Ch23',
   chaiwala: 'cast_Ch01', chacha: 'cast_Ch01', uncle: 'cast_Ch23', father: 'cast_Ch08',
   police: 'cast_Ch08', shopkeeper: 'cast_Ch31', neighbor: 'cast_Ch20', farmer: 'cast_Ch01',
-  arunab: 'cast_Ch21', aman: 'cast_Ch20', rohan: 'cast_Ch21', stranger: 'cast_Ch06', kid: 'cast_Ch21'
+  arunab: 'cast_Ch21', aman: 'cast_Ch20', rohan: 'cast_Ch21', stranger: 'cast_Ch06', kid: 'cast_Ch21',
+  akash: 'cast_Ch12', sagar: 'cast_Ch20', ramesh: 'cast_Ch08', suresh: 'cast_Ch31', rahul: 'cast_Ch21'
 }
 export const FEMALE_MODEL = {
   mummy: 'cast_Ch07', mother: 'cast_Ch07', aunty: 'cast_Ch26', daughter: 'cast_Ch22', sister: 'cast_Ch02'
@@ -499,6 +500,13 @@ function makeGlbHuman(o = {}) {
         neck.rotation.y += this.lookY * 0.2
         if (this.tremble > 0) hips.rotation.z += Math.sin(this.t * 17) * this.tremble * 0.02
         if (this.crouch > 0) hips.position.y -= this.crouch * 0.22
+        // Seated poses must drop the hips onto the seat. The procedural rig
+        // does this via seatY; without it the GLB rider sits ~0.4 m too high
+        // and looks enormous above the bike.
+        if (/^(sit|sit_eat|sit_drink|sit_laugh|pillion|legpush|steer)$/.test(this.pose)) {
+          const drop = clamp(this.seatY ?? 0.3, 0, 0.9)
+          hips.position.y -= drop
+        }
       }
     }
   }

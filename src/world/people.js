@@ -40,7 +40,14 @@ export const OUTFITS = {
   daksh: { skin: '#946141', hair: '#15100c', top: ['#c85a1e', '#f0b060', 'print'], bottom: '#3a3030', h: 1.52 },
   harsh: { skin: '#8a5a3b', hair: '#1a1410', top: ['#2f6a9a', '#e8e8e8', 'stripe'], bottom: '#243040', h: 1.73 },
   police: { skin: '#8a5a3b', hair: '#12100c', top: ['#2a3a5a', '#6a7a9a', 'plain'], bottom: '#222a38', h: 1.78 },
-  shopkeeper: { skin: '#8c5a38', hair: '#17110d', top: ['#d8cba8', '#b09a70', 'check'], bottom: '#3a3a34', h: 1.68 }
+  shopkeeper: { skin: '#8c5a38', hair: '#17110d', top: ['#d8cba8', '#b09a70', 'check'], bottom: '#3a3a34', h: 1.68 },
+  akash: { skin: '#9a6643', hair: '#13100c', top: ['#2f4a6a', '#90a8c0', 'stripe'], bottom: '#2c3440', h: 1.73 },
+  sagar: { skin: '#8a5a3b', hair: '#16110d', top: ['#6a4a2a', '#c8a070', 'plain'], bottom: '#343a30', h: 1.7 },
+  meena: { skin: '#a0704c', hair: '#3a2c22', top: ['#8b1d2c', '#e0b13a', 'print'], long: true, bottom: '#6a3a48', h: 1.56, female: true },
+  ramesh: { skin: '#8a5838', hair: '#b9b4a8', hairStyle: 'thin', top: ['#e8e0cc', '#b09a70', 'plain'], long: true, bottom: '#efe9d8', h: 1.66, age: 2 },
+  suresh: { skin: '#946141', hair: '#201a14', top: ['#d8cba8', '#a09070', 'check'], bottom: '#3a3a34', h: 1.68, glasses: true, age: 2 },
+  priya: { skin: '#9c6a48', hair: '#0e0a08', hairStyle: 'braids', top: ['#d8a62a', '#b0581e', 'print'], long: true, bottom: '#b0581e', h: 1.22, female: true },
+  rahul: { skin: '#996444', hair: '#0e0a08', hairStyle: 'short', top: ['#2f6a9a', '#e8e8e8', 'stripe'], bottom: '#243040', h: 1.26 }
 }
 
 
