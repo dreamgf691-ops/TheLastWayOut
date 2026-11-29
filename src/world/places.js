@@ -45,6 +45,11 @@ export function petrolPump(L, G, o = {}) {
     const t = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.1, 6, 12), tyreMat)
     t.rotation.x = Math.PI / 2; t.position.set(-7.2, 0.1 + i * 0.2, -6.5); g.add(t)
   }
+  // driveway surface + walk corridor so the bike can actually ride in
+  const toWorld = (lx, lz) => {
+    const v = new THREE.Vector3(lx, 0, lz).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw)
+    return [v.x + x, v.z + z]
+  }
   const board = signboard(label, '#b3261e', '#f4f0e0', 4.4, 1.1)
   board.position.set(0, 0, 5.6); g.add(board)
   // Real forecourt detail: price board, air/water point and canopy strip lights.
@@ -61,11 +66,6 @@ export function petrolPump(L, G, o = {}) {
   L.ribbon(entry.map(([px, pz]) => [px, pz]), 2.6, 'cement', 2, 0.013, 0xffffff, false)
   L.ribbon(exit.map(([px, pz]) => [px, pz]), 2.6, 'cement', 2, 0.013, 0xffffff, false)
 
-  // driveway surface + walk corridor so the bike can actually ride in
-  const toWorld = (lx, lz) => {
-    const v = new THREE.Vector3(lx, 0, lz).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw)
-    return [v.x + x, v.z + z]
-  }
   const drive = [toWorld(0, 14), toWorld(0, 5), toWorld(0, -6)]
   L.ribbon(drive.map(([px, pz]) => [px, pz]), 3.2, 'cement', 2, 0.014, 0xffffff, false)
   L.walk.corridor(drive, 3.2, 'pump_drive')
