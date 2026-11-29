@@ -776,6 +776,15 @@ export function motorbike(color = '#1c1e22', riding = false) {
       root.userData.parts = a.parts
       root.userData.spinAxis = 'z'   // GLB wheel axle is Z; Scooter spins bones on Y by default
       const get = n => root.getObjectByName(n)
+      // Keep only the tyre under each spinning wheel pivot. A mudguard or
+      // suspension node authored inside a wheel would rotate with it; lift
+      // those out to the fork/chassis so they stay with the bike.
+      for (const [wheel, host] of [[get('FrontWheel'), get('FrontFork')], [get('RearWheel'), get('Chassis')]]) {
+        if (!wheel || !host) continue
+        for (const child of [...wheel.children]) {
+          if (/mud|guard|fork|susp|shock|gaiter|fender/i.test(child.name || '')) host.add(child)
+        }
+      }
       root.userData.bones = {
         Steer: get('FrontFork'), FrontWheel: get('FrontWheel'), RearWheel: get('RearWheel'),
         Stand: get('Kickstand'), Key: get('IgnitionKey')
@@ -893,11 +902,12 @@ export function keyModel() {
   return g
 }
 
-// Rigged human from the mixamoHuman GLB (idle / walk / run / ... clips).
+// Rigged human from the models/human/characters cast GLBs (idle / walk / run / ... clips).
 // Returns the handle { root, mixer, bones } so the caller can re-parent it.
-export function humanModel(action = 'idle') {
-  const a = assets.makeAnimated('mixamoHuman', { action }); if (!a) return null
+export function humanModel(action = 'idle', slot = 'cast_Ch06') {
+  const target = assets.hasAnimated(slot) ? slot : (['cast_Ch06', 'cast_Ch42', 'cast_Ch12', 'cast_Ch02', 'cast_Ch22'].find(s => assets.hasAnimated(s)) || slot)
+  const a = assets.makeAnimated(target, { action }); if (!a) return null
   const outer = new THREE.Group() // Mixamo exports Y-up, so no corrective rotation
   outer.add(a.root)
-  return { ...a, root: outer, clip: action, slot: 'mixamoHuman' }
+  return { ...a, root: outer, clip: action, slot: target }
 }
