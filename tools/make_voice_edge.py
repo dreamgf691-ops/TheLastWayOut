@@ -65,6 +65,8 @@ V = {
  'Chacha':   ('hi-IN-MadhurNeural', '-9%',  '-10Hz', 'en-IN-PrabhatNeural',   '-10%', '-16Hz'),
  'Ajnabi':   ('hi-IN-MadhurNeural', '-10%', '-14Hz', 'en-US-ChristopherNeural','-6%', '-8Hz'),
  'Chaiwala': ('hi-IN-MadhurNeural', '-3%',  '-6Hz',  'en-IN-PrabhatNeural',   '-2%',  '-6Hz'),
+ 'Aunty':    ('hi-IN-SwaraNeural',  '-6%',  '-6Hz',  'en-IN-NeerjaNeural',    '-6%',  '-6Hz'),
+ 'Beti':     ('hi-IN-SwaraNeural',  '+4%',  '+10Hz', 'en-IN-NeerjaNeural',    '+4%',  '+12Hz'),
 }
 DEF = V['Nishant']
 os.makedirs('public/voice/hi', exist_ok=True); os.makedirs('public/voice/en', exist_ok=True); os.makedirs('/tmp/vo', exist_ok=True)

@@ -29,7 +29,7 @@ const check = (name, ok, detail) => {
 // browser's preload/ensureAnimated path without needing fetch or a DOM.
 const loader = new GLTFLoader()
 const manifest = JSON.parse(fs.readFileSync('public/models/manifest.json', 'utf8'))
-const humanSlots = Object.keys(manifest.slots).filter(s => s.startsWith('cast_') || s.startsWith('char_') || s === 'mixamoHuman')
+const humanSlots = Object.keys(manifest.slots).filter(s => (s.startsWith('cast_') || s.startsWith('char_')) && manifest.slots[s]?.enabled !== false)
 // Headless texture decode warnings are expected (no real Image in bun); the
 // rig only reads material colours, not pixel data.
 const realWarn = console.warn, realError = console.error
@@ -157,13 +157,13 @@ console.warn = realWarn; console.error = realError
   }
 }
 
-// 9. The single kept human body ships all 15 clips.
+// 9. The cast human bodies ship all 15 clips.
 {
-  const def = assets.state.animated.get('mixamoHuman')
-  check('mixamo human loads with 15 clips', !!def && def.animations.length === 15,
+  const def = assets.state.animated.get('cast_Ch06')
+  check('cast human loads with 15 clips', !!def && def.animations.length === 15,
     def ? `${def.animations.length} clips` : 'missing')
-  const t = assets.state.animatedTiers.get('mixamoHuman')
-  check('mixamo human resolves at the active tier', !!t && !!t.med, 'tier map')
+  const t = assets.state.animatedTiers.get('cast_Ch06')
+  check('cast human resolves at the active tier', !!t && !!t.med, 'tier map')
 }
 
 // 10. The chosen high-quality rig actually animates bones during a walk cycle.
@@ -186,7 +186,7 @@ console.warn = realWarn; console.error = realError
 // 11. Every pose used in the game must resolve to a real clip on the one body.
 // A missed name silently falls back to idle, so a gesture "connects" to nothing.
 {
-  const def = assets.state.animated.get('mixamoHuman')
+  const def = assets.state.animated.get('cast_Ch06')
   const names = new Set((def?.animations || []).map(c => c.name))
   const used = new Set()
   const walk = (dir) => {
@@ -207,7 +207,7 @@ console.warn = realWarn; console.error = realError
 
 // 12. A moving rider keeps its seated/steer clip; a moving walker walks.
 {
-  const def = assets.state.animated.get('mixamoHuman')
+  const def = assets.state.animated.get('cast_Ch06')
   const names = new Set((def?.animations || []).map(c => c.name))
   // Inspect the playing actions on each rig's exposed mixer.
   const rider = glbHumanFromOutfit('manish')

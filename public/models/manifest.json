@@ -314,30 +314,6 @@
       "tris": 8449,
       "kb": 293.4
     },
-    "mixamoHuman": {
-      "file": "mixamoHumanTextured.glb",
-      "enabled": true,
-      "variants": {
-        "low": {
-          "file": "mixamoHumanTextured.glb"
-        },
-        "med": {
-          "file": "mixamoHumanTextured.glb"
-        },
-        "high": {
-          "file": "mixamoHumanTextured.glb"
-        }
-      },
-      "size": [
-        0.6,
-        1.8,
-        0.32
-      ],
-      "tris": 49112,
-      "kb": 4300,
-      "note": "Textured Mixamo human (models/human/textures) with 15 animation clips",
-      "clips": "mixamoHumanTextured.glb"
-    },
     "fence": {
       "file": "low/fence.glb",
       "enabled": false,

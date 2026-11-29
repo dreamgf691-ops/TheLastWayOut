@@ -164,10 +164,10 @@ export const assets = {
         }))
         if (Object.keys(tiers).length) state.loaded.set(slot, { tiers, size: def.size || null })
       }))
-      // One UV-textured male Mixamo body serves every character. It is already
-      // loaded by the main loop above (skinned + clips), so do not pull in the
-      // large unused Chxx cast GLBs — that was minutes of load on cold cache.
-      await assets.ensureAnimated('mixamoHuman')
+      // Preload core cast bodies from models/human/characters so protagonists,
+      // generic men, and generic women are immediately available; remaining cast
+      // bodies lazy-load on demand via ensureAnimated().
+      await Promise.all(['cast_Ch42', 'cast_Ch12', 'cast_Ch06', 'cast_Ch02', 'cast_Ch22'].map(s => assets.ensureAnimated(s)))
     })()
     return state.promise
   },
