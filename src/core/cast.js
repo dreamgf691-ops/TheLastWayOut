@@ -215,7 +215,8 @@ export const CAST = {
   }
 }
 
-// Female-presenting cast should use the female walk clip (already in the GLB).
+// Role keys kept for dialogue/animation tuning only. Every character uses the
+// same UV-textured male Mixamo body, so there is no female clip or model.
 export const FEMALE_KEYS = new Set(['mummy', 'mother', 'daughter', 'aunty', 'sister'])
 
 export function castTopics(key) {

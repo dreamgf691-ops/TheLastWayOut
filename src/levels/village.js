@@ -63,9 +63,12 @@ export function build(G, opts = {}) {
       e.m.getWorldPosition(_v); _v.sub(G.camera.position); const dist = _v.length(); _v.normalize()
       const dot = _v.dot(_d)
       if (e.gone > 0) { e.gone -= dt; e.m.visible = false; continue }
-      if (dist > 30) { e.m.visible = false; continue }
-      if (dot > 0.965 && e.m.visible) { e.m.visible = false; e.gone = 7 + Math.random() * 6; continue }       // looked straight at them: gone
-      e.t -= dt; if (e.t <= 0) { e.m.visible = dot > 0.35 && dot < 0.94 && dist < 26 && (e.show !== false); e.t = 0.4 }
+      if (dist > 26) { e.m.visible = false; continue }
+      // Only the far periphery (dot < 0.55). The instant the gaze reaches them
+      // they vanish and stay gone for this visit — no lingering white eyes.
+      if (dot > 0.55 && e.m.visible) { e.m.visible = false; e.gone = 30 + Math.random() * 20; continue }
+      e.t -= dt
+      if (e.t <= 0) { e.m.visible = dot > 0.2 && dot < 0.5 && dist < 22 && (e.show !== false); e.t = 0.4 }
     }
   })
   L.flashEyes = (house) => { for (const e of eyes) if (e.m.parent === house.group) { e.gone = 0; e.m.visible = true; e.t = 3 } }

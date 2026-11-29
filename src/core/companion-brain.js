@@ -99,11 +99,12 @@ export const companionBrain = {
       case 'follow': {
         // Aim for a point BEHIND and slightly beside the player, not his exact
         // position — that is what produced the old endless circling.
-        const back = 2.0, side = (c.role === 'hearer' ? .55 : -.55)
+        const back = 4.0, side = (c.role === 'hearer' ? 1.4 : -1.4)
         const f = { x: Math.sin(p.yaw), z: Math.cos(p.yaw) }
         const tx = p.pos.x - f.x * back - f.z * side
         const tz = p.pos.z - f.z * back + f.x * side
-        if (dp > 2.3 || Math.hypot(c.pos.x - tx, c.pos.z - tz) > 2.8) {
+        // Give the player space: only close the gap when clearly left behind.
+        if (dp > 5.0 || Math.hypot(c.pos.x - tx, c.pos.z - tz) > 5.5) {
           c.path = [{ x: tx, z: tz }]; c.walkSpeed = Math.abs(p.vel || 0) > 4 ? 2.9 : 1.75
         } else c.path = []
         if (this.lookT <= 0) { c.look(null); this.lookT = R.range(2, 5) }

@@ -43,7 +43,7 @@
   <div id="stam"><i></i></div>
   <div id="objective"><small>OBJECTIVE · लक्ष्य</small><span id="objective-t"></span><em id="objective-d"></em></div>
   <div id="compass"><canvas id="compass-c" width="720" height="48"></canvas><div id="compass-t"></div></div>
-  <div id="minimap-w"><canvas id="minimap" width="340" height="340"></canvas><div id="minimap-hint"><kbd>M</kbd> map · <kbd>H</kbd> madad · <kbd>Tab</kbd> keys</div></div>
+  <div id="minimap-w"><canvas id="minimap" width="500" height="500"></canvas><div id="minimap-hint"><kbd>M</kbd> map · <kbd>H</kbd> madad · <kbd>Tab</kbd> keys</div></div>
   <div id="wp"><i></i><b id="wp-d"></b></div>
   <div id="phone"></div>
   <div id="speedo" class="hidden"><b id="speedo-v">0</b><small>km/h</small></div>
@@ -58,19 +58,35 @@
 <div id="wakeblink" class="layer"></div>
 <div id="loading" class="hidden"><div class="ld-t">THE LAST WAY OUT</div><div class="ld-bar"><i></i></div><div class="ld-s">loading…</div><div class="ld-tip rot-tip" id="loading-tip"></div></div>
 <div id="dbg" class="hidden"></div>
+<button id="agent-toggle" title="Agent chat (backtick)">AGENT ⌁</button>
 
-<!-- touch controls (landscape only) -->
+<!-- touch controls (landscape only) — Wuthering-Waves-inspired layout -->
 <div id="touch" class="hidden">
+  <!-- left: movement — analog stick with an always-available 4-way pad -->
   <div id="joy"><i></i></div>
-  <div id="dpad" class="hidden">
-    <button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="right">▶</button><button data-dir="down">▼</button>
+  <div id="dpad">
+    <button data-dir="up" aria-label="Up / throttle"><span class="di">▲</span><small>UP</small></button>
+    <button data-dir="left" aria-label="Left / steer left"><span class="di">◀</span><small>LEFT</small></button>
+    <button data-dir="right" aria-label="Right / steer right"><span class="di">▶</span><small>RIGHT</small></button>
+    <button data-dir="down" aria-label="Down / brake"><span class="di">▼</span><small>DOWN</small></button>
   </div>
   <div id="look"></div>
+  <!-- right: action cluster — icons above short labels -->
   <div id="touch-actions">
-    <button id="b-use">USE</button><button id="b-talk">TALK</button><button id="b-phone">PHONE</button><button id="b-torch">LIGHT</button>
-    <button id="b-bike">BIKE</button><button id="b-push">PUSH</button><button id="b-fire">FIRE</button><button id="b-run">RUN</button>
-    <button id="b-map">MAP</button><button id="b-bag">BAG</button><button id="b-crouch">CROUCH</button><button id="b-help">HELP</button>
-    <button id="b-pad">PAD</button><button id="b-pause">II</button>
+    <button id="b-use"><img class="bi" data-icon="use" alt=""><span>USE</span></button>
+    <button id="b-talk"><img class="bi" data-icon="talk" alt=""><span>TALK</span></button>
+    <button id="b-phone"><img class="bi" data-icon="phone" alt=""><span>PHONE</span></button>
+    <button id="b-torch"><img class="bi" data-icon="torch" alt=""><span>LIGHT</span></button>
+    <button id="b-bike"><img class="bi" data-icon="bike" alt=""><span>BIKE</span></button>
+    <button id="b-push"><img class="bi" data-icon="push" alt=""><span>PUSH</span></button>
+    <button id="b-fire"><img class="bi" data-icon="fire" alt=""><span>FIRE</span></button>
+    <button id="b-run"><img class="bi" data-icon="run" alt=""><span>RUN</span></button>
+    <button id="b-map"><img class="bi" data-icon="map" alt=""><span>MAP</span></button>
+    <button id="b-bag"><img class="bi" data-icon="bag" alt=""><span>BAG</span></button>
+    <button id="b-crouch"><img class="bi" data-icon="crouch" alt=""><span>CROUCH</span></button>
+    <button id="b-help"><img class="bi" data-icon="help" alt=""><span>HELP</span></button>
+    <button id="b-pad"><img class="bi" data-icon="pad" alt=""><span>PAD</span></button>
+    <button id="b-pause"><img class="bi" data-icon="pause" alt=""><span>II</span></button>
   </div>
 </div>
 <div id="rotate-tip"><div>↻</div><b>ROTATE YOUR DEVICE</b><small>Landscape mode only</small></div>
@@ -137,6 +153,18 @@
     <div id="model-list" class="model-list"></div>
     <canvas id="models-canvas"></canvas>
   </div>
+  <div class="model-anim"><label>Animation <select id="model-clip"><option value="">— none —</option></select></label><button id="model-play">⏸ Pause</button><span id="model-clip-status">no rig</span></div>
+  <div id="model-skin-bar" class="model-anim hidden" style="flex-wrap:wrap;gap:6px;">
+    <label>Cast <select id="skin-char"></select></label>
+    <label>Skin <input id="skin-color" type="color" value="#9a6544"/></label>
+    <label>Cloth <input id="skin-cloth" type="color" value="#27424a"/></label>
+    <label>Strength <input id="skin-str" type="range" min="0" max="1" step="0.05" value="0.45" style="width:70px"/></label>
+    <label style="cursor:pointer">UV Skin <input id="skin-uv-file" type="file" accept="image/*" style="display:none"/><button type="button" id="skin-uv-btn">Upload Skin</button></label>
+    <label style="cursor:pointer">UV Cloth <input id="cloth-uv-file" type="file" accept="image/*" style="display:none"/><button type="button" id="cloth-uv-btn">Upload Cloth</button></label>
+    <button type="button" id="skin-save">Save</button>
+    <button type="button" id="skin-reset">Reset</button>
+  </div>
+  <div class="model-viewctl"><span>View</span><button id="mv-left" title="Rotate left">↶</button><button id="mv-right" title="Rotate right">↷</button><button id="mv-up" title="Tilt up">↑</button><button id="mv-down" title="Tilt down">↓</button><button id="mv-in" title="Zoom in">＋</button><button id="mv-out" title="Zoom out">－</button><button id="mv-reset" title="Reset view">⟲ Reset</button><button id="mv-spin" title="Auto-rotate">Auto ✓</button></div>
   <div class="model-foot">
     <span id="model-info">—</span>
     <span class="model-tier">Quality <input id="model-quality" type="range" min="1" max="3" value="3" step="1"/><b id="model-tier-label">High</b> <small id="model-tris"></small></span>
@@ -200,32 +228,16 @@
   <button class="back"><span>← Back</span><kbd>B</kbd></button>
 </div></div>
 
-<div id="controls" class="screen hidden"><div class="panel">
-  <h3>Controls</h3>
-  <table class="keys">
-    <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Walk (on the bike: throttle / steer / brake)</td></tr>
-    <tr><td>Mouse</td><td>Look around</td></tr>
-    <tr><td><kbd>Shift</kbd>+<kbd>W</kbd></td><td>Run (you will get tired). While pushing the bike: your friend joins in; two people push about twice as fast as one</td></tr>
-    <tr><td><kbd>C</kbd></td><td>Crouch / hide (hold)</td></tr>
-    <tr><td><kbd>X</kbd></td><td>Switch first-person / third-person camera</td></tr>
-    <tr><td><kbd>F</kbd></td><td>Flashlight on / off. While you push the bike it switches the bike's headlight instead of the phone</td></tr>
-    <tr><td><kbd>E</kbd></td><td>Interact · at any table: leave / pick up your phone and key</td></tr>
-    <tr><td><kbd>E</kbd></td><td>Pick up twigs · at a fire-pit: light it (2 twigs) or feed it</td></tr>
-    <tr><td><kbd>R</kbd></td><td>Build a fire where you stand (3 twigs). Warmth eases tiredness and fear</td></tr>
-    <tr><td><kbd>E</kbd> / <kbd>T</kbd></td><td>Talk to a person you are looking at · interact with things using E</td></tr>
-    <tr><td><kbd>Shift</kbd>+<kbd>E</kbd></td><td>Put an item back (key / phone / helmet)</td></tr>
-    <tr><td>Left click (while riding)</td><td>Horn</td></tr>
-    <tr><td><kbd>E</kbd> (while riding)</td><td>Start / stop the engine</td></tr>
-    <tr><td><kbd>Shift</kbd>+<kbd>B</kbd></td><td>Near the bike: hang the helmet on the rear holder by its chin strap, or take it back</td></tr>
-    <tr><td><kbd>G</kbd></td><td>Push the bike by hand (rough ground) · <kbd>B</kbd> to ride it</td></tr>
-    <tr><td><kbd>B</kbd></td><td>Bike: get on / get off (needs the key). Engine is <kbd>E</kbd> while riding</td></tr>
-    <tr><td><kbd>I</kbd></td><td>Inventory: phone, key, helmets, twigs, matches, plug, petrol... (also in the pause menu)</td></tr>
-    <tr><td><kbd>P</kbd></td><td>Phone on / off (bottom-right: time, network, flashlight, settings, menu)</td></tr>
-    <tr><td><kbd>M</kbd></td><td>Open the map (shows where you are, which way you face, and where to go)</td></tr>
-    <tr><td><kbd>H</kbd></td><td>Stuck? Hops you a few metres ahead along the route</td></tr>
-    <tr><td><kbd>Esc</kbd></td><td>Pause. In menus: press the highlighted letter (N New game, S Settings, M Main menu...), B to go back</td></tr>
-  </table>
-  <p class="dim">No fighting. No inventory. Just two friends, and a night. The gold marker always shows where to go next.</p>
+<div id="controls" class="screen hidden"><div class="panel ctl-panel">
+  <div class="ctl-head"><h3>CONTROLS · नियंत्रण</h3>
+    <div class="ctl-tabs" role="tablist">
+      <button class="ctl-tab active" data-layout="laptop" role="tab">⌨ LAPTOP</button>
+      <button class="ctl-tab" data-layout="mobile" role="tab">📱 MOBILE</button>
+    </div>
+  </div>
+  <div id="ctl-laptop" class="ctl-view"></div>
+  <div id="ctl-mobile" class="ctl-view hidden"></div>
+  <p class="dim">No fighting. Just two friends, and a night. The gold marker always shows where to go next.</p>
   <button class="back"><span>← Back</span><kbd>B</kbd></button>
 </div></div>
 
@@ -252,7 +264,7 @@
 
 <div id="map" class="screen hidden"><div class="panel map-panel">
   <div class="map-head"><h3 id="map-title">Naksha · Map</h3><div id="map-obj"></div></div>
-  <div class="map-body"><canvas id="map-c" width="1000" height="640"></canvas>
+  <div class="map-body"><canvas id="map-c" width="1400" height="900"></canvas>
     <div class="map-side">
       <div class="map-legend"><p><i class="lg you"></i> Aap · You (arrow = jis taraf dekh rahe ho)</p><p><i class="lg goal"></i> Manzil · Where to go</p><p><i class="lg route"></i> Raasta · Suggested route</p><p><i class="lg comp"></i> Nishant</p><p><i class="lg sc"></i> Bike</p></div>
       <div class="map-btns"><button id="map-zi">＋ Zoom</button><button id="map-zo">－ Zoom</button></div>

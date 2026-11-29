@@ -49,11 +49,19 @@ export function floatGhost(g, dt) { if (g && g.userData.float) { const f = g.use
 // Vehicle variants from a small set of parameters; existing base models reused.
 // Wheels are a shared helper so the different Indian-road vehicles read clearly
 // even at a distance (silhouette matters more than detail here).
+// Wheels are tagged so traffic can roll them at the right speed and direction.
+// The cylinder's local Y is its axle; after rotation.z = PI/2 the axle lies on
+// world X, so spinning local Y (not world X) rolls the wheel forward correctly.
 const wheel = (g, x, y, z, r, w, col = '#161616') => {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 12), mat(col))
   m.rotation.z = Math.PI / 2; m.position.set(x, y, z); g.add(m)
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.35, r * 0.35, w + 0.02, 8), mat('#8a8a86'))
   hub.rotation.z = Math.PI / 2; hub.position.set(x, y, z); g.add(hub)
+  // z rotation puts the axle on world X; local +Y points -X, so rolling forward
+  // requires a negative local-Y rotation.
+  const spin = { mesh: m, hub, radius: r, axis: 'y', sign: -1 }
+  m.userData.spin = spin; hub.userData.spin = spin
+  ;(g.userData.wheels || (g.userData.wheels = [])).push(spin)
   return m
 }
 export function vehicle(o = {}) {
@@ -105,9 +113,13 @@ export function vehicle(o = {}) {
   } else if (kind === 'cycle') {
     g = new THREE.Group()
     for (const z of [-0.62, 0.62]) {
+      const wheelG = new THREE.Group(); wheelG.position.set(0, 0.35, z); g.add(wheelG)
       const rim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.025, 6, 16), mat('#3a3a38'))
-      rim.position.set(0, 0.35, z); rim.rotation.y = Math.PI / 2; g.add(rim) // axle along X
-      for (let i = 0; i < 6; i++) { const spoke = cyl(g, 0.006, 0.006, 0.66, mat('#888'), 0, 0.35, z, 4); spoke.rotation.x = i * Math.PI / 6 }
+      rim.rotation.y = Math.PI / 2; wheelG.add(rim) // axle along X
+      for (let i = 0; i < 6; i++) { const spoke = cyl(wheelG, 0.006, 0.006, 0.66, mat('#888'), 0, 0, 0, 4); spoke.rotation.x = i * Math.PI / 6 }
+      wheelG.rotation.y = Math.PI / 2 // wheel plane into YZ so it rolls along +Z
+      wheelG.userData.spin = { mesh: wheelG, radius: 0.34, axis: 'z', sign: 1 }
+      ;(g.userData.wheels || (g.userData.wheels = [])).push(wheelG.userData.spin)
     }
     cyl(g, 0.025, 0.025, 1.2, mat(col), 0, 0.55, 0, 6).rotation.x = 1.1
     cyl(g, 0.025, 0.025, 0.9, mat(col), 0, 0.75, -0.2, 6).rotation.x = -0.5
@@ -119,9 +131,13 @@ export function vehicle(o = {}) {
     bx(g, 1.7, 0.16, 2.2, mat('#6b4a2c'), 0, 0.72, 0)
     for (const s of [-1, 1]) bx(g, 0.1, 0.5, 2.1, mat('#4a331c'), s * 0.8, 0.95, 0)
     for (const s of [-1, 1]) {
+      const wheelG = new THREE.Group(); wheelG.position.set(s * 0.95, 0.56, 0); g.add(wheelG)
       const rim = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.045, 6, 16), mat('#5a4128'))
-      rim.position.set(s * 0.95, 0.56, 0); rim.rotation.y = Math.PI / 2; g.add(rim)
-      for (let i = 0; i < 8; i++) { const sp = cyl(g, 0.012, 0.012, 1.05, mat('#6b5136'), s * 0.95, 0.56, 0, 4); sp.rotation.x = i * Math.PI / 8 }
+      rim.rotation.y = Math.PI / 2; wheelG.add(rim)
+      for (let i = 0; i < 8; i++) { const sp = cyl(wheelG, 0.012, 0.012, 1.05, mat('#6b5136'), 0, 0, 0, 4); sp.rotation.x = i * Math.PI / 8 }
+      wheelG.rotation.y = Math.PI / 2 // wheel plane into YZ so it rolls along +Z
+      wheelG.userData.spin = { mesh: wheelG, radius: 0.56, axis: 'z', sign: 1 }
+      ;(g.userData.wheels || (g.userData.wheels = [])).push(wheelG.userData.spin)
       cyl(g, 0.04, 0.04, 2.4, mat('#6b4a2c'), s * 0.55, 0.8, 1.9, 6).rotation.x = Math.PI / 2
     }
   } else {

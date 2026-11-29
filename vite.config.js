@@ -10,7 +10,9 @@ const CSP = [
   "img-src 'self' data: blob:",
   "media-src 'self' blob: data:",
   "font-src 'self' data:",
-  "connect-src 'self' blob: data:",
+  // Loopback WS to the local agent bridge (bun tools/agent-bridge.js), so the
+  // in-game chat can reach it from the privileged app:// origin.
+  "connect-src 'self' blob: data: ws://127.0.0.1:49375 ws://localhost:49375",
   "object-src 'none'", "base-uri 'none'", "form-action 'none'"
 ].join('; ')
 const cspPlugin = () => ({

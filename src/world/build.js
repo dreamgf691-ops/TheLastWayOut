@@ -837,15 +837,36 @@ export function parkedBike(i = 0) {
   return motorbikeProcedural('#1c1e22', false)
 }
 
-// Imported animals. Both sources are rigged, but the converter bakes the rest
-// pose into a static low-poly GLB (the game's existing animals are static too),
-// so the joint hierarchy is not needed at runtime.
+// Imported animals. The source rigs were baked into single static meshes, so
+// there are no joints to drive. Give each one cheap whole-body idle life instead:
+// a slow breathing rise, a gentle sway and (for the dog) an occasional head bob.
+// The animator is registered once and ticked by the game loop via `assets.update`.
+function idleAnimal(m, kind) {
+  if (!m) return m
+  const baseY = m.position.y
+  const phase = Math.random() * 6.28
+  const rate = kind === 'dog' ? 2.1 : 1.15
+  const amp = kind === 'dog' ? 0.018 : 0.012
+  m.userData.animalIdle = (t) => {
+    m.position.y = baseY + Math.sin(t * rate + phase) * amp
+    m.rotation.z = Math.sin(t * rate * 0.5 + phase) * (kind === 'dog' ? 0.02 : 0.012)
+  }
+  return m
+}
+// Every live animal idle is stepped from assets.update() so no level code needs
+// to know about it. Entries expire when the level disposes the meshes.
+const animalIdles = new Set()
+assets.onAnimalIdle = (t) => { for (const f of animalIdles) f(t) }
+function trackAnimal(m) {
+  if (m && m.userData.animalIdle) animalIdles.add(m.userData.animalIdle)
+  return m
+}
 export function cow() {
   const m = assets.make('cow'); if (!m) return cowProcedural()
   m.rotation.y = -Math.PI / 2 // source length is on X; every caller expects +Z like the procedural cow
-  return m
+  return trackAnimal(idleAnimal(m, 'cow'))
 }
-export function dogModel() { return assets.make('dog') || dogProceduralModel() }
+export function dogModel() { return trackAnimal(idleAnimal(assets.make('dog') || dogProceduralModel(), 'dog')) }
 
 // Scooter / pocket key from the USDZ source. makeKeyMesh() in viewmodel.js uses
 // the same slot so the hook, ignition, pocket and hand all show one key model.

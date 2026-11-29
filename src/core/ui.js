@@ -3,6 +3,7 @@ import { audio } from './audio.js'
 import { lineId } from './hash.js'
 import { inlineIcons } from './icons.js'
 import { setOpacity, setText, setClass, setChildWidth } from './dom.js'
+import { isTyping } from './util.js'
 const $ = (id) => document.getElementById(id)
 const sleep = (ms) => new Promise(r => setTimeout(r, ms))
 const F0 = { Nishan: 118, Nishant: 132, Uncle: 98, Beti: 250, Mummy: 215, Chacha: 105, Papa: 100, Stranger: 112, Aadmi: 108, Chaiwala: 115, Awaaz: 135 }
@@ -139,7 +140,7 @@ class UI {
       const pick = (i) => { if (done) return; done = true; cleanup(); G._choiceRej = null; res(i) }
       G._choiceRej = (e) => { if (done) return; done = true; cleanup(true); G._choiceRej = null; rej(e) }
       opts.forEach((o, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}.  ${o}`; b.onclick = () => pick(i); box.appendChild(b) })
-      const kd = (e) => { const n = parseInt(e.key); if (n >= 1 && n <= opts.length) pick(n - 1) }
+      const kd = (e) => { if (isTyping()) return; const n = parseInt(e.key); if (n >= 1 && n <= opts.length) pick(n - 1) }
       addEventListener('keydown', kd)
       input.enabled = false
       this.show('choice', true); input.unlock()

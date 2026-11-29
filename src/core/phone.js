@@ -1,6 +1,6 @@
 // In-game phone: bottom-right HUD widget. P toggles it, F toggles the flashlight (also via the phone icon).
 import { audio } from './audio.js'
-import { fmtClock } from './util.js'
+import { fmtClock, isTyping } from './util.js'
 import { ui } from './ui.js'
 
 const $ = (id) => document.getElementById(id)
@@ -38,7 +38,7 @@ export const phone = {
       b.addEventListener('click', run); b.addEventListener('touchstart', run, { passive: false })
     })
     addEventListener('keydown', e => {
-      if (e.repeat || !this.open || !this.G.input.enabled) return
+      if (e.repeat || isTyping() || !this.open || !this.G.input.enabled) return
       if (e.code === 'Digit1') this.action('torch')
       else if (e.code === 'Digit2') this.action('settings')
       else if (e.code === 'Digit3') this.action('menu')

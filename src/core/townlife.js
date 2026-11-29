@@ -2,7 +2,7 @@
 // (sit, laugh, phone, drink, argue, wander, people-watch) that rotates on its own
 // timer, and talking to them interrupts it with a short "talking" beat before
 // they go back to a DIFFERENT activity. Story actors and the companion are left
-// alone. Uses the clip names exposed by glbHuman, including walk_female.
+// alone. Uses the clip names exposed by glbHuman.
 import { R, clamp } from './util.js'
 
 const ACTIVITIES = [

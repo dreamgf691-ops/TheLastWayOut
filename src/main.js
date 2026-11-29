@@ -5,6 +5,8 @@ import '@fontsource/noto-sans-devanagari/devanagari-400.css'
 import '@fontsource/noto-sans-devanagari/devanagari-700.css'
 import './style.css'
 import { G } from './game.js'
+import { assets } from './world/assets.js'
+import * as THREE from 'three'
 import { audio } from './core/audio.js'
 import { input } from './core/input.js'
 import { ui } from './core/ui.js'
@@ -14,19 +16,21 @@ import { CHAPTERS, play, stopStory } from './story/story.js'
 import { nav } from './core/nav.js'
 import { phone } from './core/phone.js'
 import { fire } from './core/fire.js'
-import { fmtClock } from './core/util.js'
+import { fmtClock, isTyping } from './core/util.js'
 import { GFX_KEYS, GFX_LABELS, detectCapabilities, recommendPreset, validateSettings, SETTING_CLASS } from './core/quality.js'
 import { charPreview } from './core/charpreview.js'
 import { icons, iconTag as icon } from './core/icons.js'
 import { keyaid } from './core/keyaid.js'
+import { controlGuide } from './core/controlguide.js'
 import { mouseCtl } from './core/mouse.js'
 import { modelViewer } from './core/modelviewer.js'
+import { agentChat } from './core/agentchat.js'
 
 const $ = (id) => document.getElementById(id)
 const SKEY = 'tlwo_settings_v1'
 const defaults = {
   master: 0.8, voice: 1, amb: 0.8, sfx: 1, sens: 1, mouselook: 'auto', subs: 'both', caps: true,
-  gfx: 'med', antialias: 'auto', presetInAuto: 'med', renderScale: 1, shadows: '', shadowSize: '', foliage: '',
+  gfx: 'high', antialias: 'auto', presetInAuto: 'high', renderScale: 1, shadows: '', shadowSize: '', foliage: '',
   effects: '', viewDistance: '', anisotropy: '', lightBudget: '', textureQuality: 'high',
   shake: false, flash: false, vpack: 'heygen', vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off', _mouseMigrated: false
 }
@@ -175,7 +179,7 @@ function closeMap() {
   mapOpen = false; document.body.classList.remove('map-open'); pausedNow = false; hideScreens(); G.paused = false; input.enabled = true; if (audio.ctx) audio.ctx.resume(); input.lock()
 }
 addEventListener('keydown', e => {
-  if (e.repeat) return
+  if (e.repeat || isTyping()) return
   // M is the map only while actually playing. On the pause screen the letter M
   // means "Main menu" — so leave that keydown for the menu handler below.
   if (e.code === 'KeyM') {
@@ -254,6 +258,8 @@ function renderPauseInfo() {
 }
 // ---------- keyboard shortcuts for every menu: the highlighted letter ----------
 addEventListener('keydown', e => {
+  // Never turn typing into game/menu shortcuts.
+  if (isTyping()) return
   // Ctrl/Cmd+V — screenshot (V on its own is the helmet visor)
   if ((e.ctrlKey || e.metaKey) && e.code === 'KeyV') {
     e.preventDefault(); e.stopImmediatePropagation()
@@ -353,6 +359,7 @@ function wire() {
   $('m-models').onclick = () => {
     backTo = 'menu'; showScreen('models')
     modelViewer.init($('models-canvas'), $('model-list'), $('model-info'), $('model-quality'), $('model-tier-label'), $('model-tris'))
+    window.__mv = modelViewer
     modelViewer.show()
   }
   $('model-prev').onclick = () => modelViewer.prev()
@@ -384,9 +391,41 @@ function wire() {
 
 // ---------- boot ----------
 try {
-  G.init($('c')); ui.init(); input.init($('c'), { onPause: pauseGame }); keyaid.init(); mouseCtl.init(); bindSettings(); applySettings(); wire(); tips.init()
+  G.init($('c')); ui.init(); input.init($('c'), { onPause: pauseGame, onPhone: () => phone.toggle() }); keyaid.init(); controlGuide.init(); mouseCtl.init(); bindSettings(); applySettings(); wire(); tips.init()
+  agentChat.init()
   charPreview.init($('char-preview'))
   window.__charPreview = charPreview
+  // Live-test hook: lets the in-game chat verify that typing never feeds input.
+  window.__inputState = () => ({ keys: { ...input.keys }, pressed: [...input.pressed], typing: isTyping() })
+  // Inspect every live actor's hand/head height — proves whether retargeting
+  // kept limbs at the body instead of tearing them apart.
+  window.__actorPose = () => (G.actors || []).map(a => {
+    const get = (bone) => {
+      if (!a.P) return null
+      const h = bone === 'head' ? a.P.head : (bone === 'lh' ? a.P.arms?.[0] : a.P.arms?.[1])
+      if (!h) return null
+      const v = new THREE.Vector3(); h.getWorldPosition(v)
+      return v.toArray().map(n => +n.toFixed(2))
+    }
+    return { key: a.key, head: get('head'), lh: get('lh'), rh: get('rh'), pose: a.P?.pose }
+  })
+  // Screenshot hook: render a fresh frame first so toDataURL is not blank.
+  window.__captureScreen = () => {
+    try { if (G.scene && G.camera && G.renderer) G.renderer.render(G.scene, G.camera) } catch {}
+    try { return G.canvas.toDataURL('image/jpeg', 0.75) } catch { return null }
+  }
+  // Live runtime introspection for the agent bridge — real state, not guesses.
+  window.__runtimeState = () => ({
+    modelsOff: assets.state.off,
+    modelErrors: assets.state.errors.slice(-30),
+    loaded: [...assets.state.loaded.keys()],
+    animated: [...assets.state.animated.keys()],
+    clipCache: [...assets.state.clipCache.keys()],
+    tier: assets.state.tier,
+    level: G.level?.name, chapter: G.chapter, mode: G.player?.mode,
+    actors: G.actors?.length, mixers: assets.state.mixers.length,
+    ready: !!G.level && !!G.renderer
+  })
 } catch (err) {
   // Graceful degradation when WebGL2 is unavailable: explain instead of a black page.
   console.error(err)

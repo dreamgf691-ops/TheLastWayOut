@@ -3,6 +3,18 @@
 // Narrative strings use [ic:name] tokens — no emoji glyphs remain in the source.
 import phone from '../../icons/phone.svg'
 import key from '../../icons/key.svg'
+import use from '../../icons/use.svg'
+import talk from '../../icons/talk.svg'
+import bike from '../../icons/bike.svg'
+import push from '../../icons/push.svg'
+import fire from '../../icons/fire.svg'
+import run from '../../icons/run.svg'
+import map from '../../icons/map.svg'
+import bag from '../../icons/bag.svg'
+import crouch from '../../icons/crouch.svg'
+import help from '../../icons/help.svg'
+import pad from '../../icons/pad.svg'
+import pause from '../../icons/pause.svg'
 import helmet from '../../icons/helmet.svg'
 import money from '../../icons/money.svg'
 import matchbox from '../../icons/matchbox.svg'
@@ -17,7 +29,8 @@ import network from '../../icons/network.svg'
 import networkOff from '../../icons/network-off.svg'
 import tyre from '../../icons/tyre.svg'
 
-export const icons = { phone, key, helmet, money, matchbox, lighter, wood, sparkPlug, petrol, torch, tiffin, camera, network, networkOff, tyre }
+export const icons = { phone, key, helmet, money, matchbox, lighter, wood, sparkPlug, petrol, torch, tiffin, camera, network, networkOff, tyre,
+  use, talk, bike, push, fire, run, map, bag, crouch, help, pad, pause }
 
 // Legacy emoji glyphs, still accepted at runtime in case a string is built
 // dynamically. Every authored string now uses the [ic:name] token below.

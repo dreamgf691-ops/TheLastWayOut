@@ -45,10 +45,31 @@ export function makeTraffic(L, G, pts, o = {}) {
       : COLORS[Math.abs(Math.floor(Math.sin(seed * 3) * 10000)) % COLORS.length]
     return vehicle({ kind, variant, color })
   }
-  // every vehicle gets a rider with an age / build / role variety
+  // Every vehicle gets a rider on the same UV-textured male Mixamo body. Gender
+  // variety is conveyed by clothing tint only; female-presenting riders are not
+  // a separate rig (the one skeleton keeps every Mixamo clip in sync).
+  // Collect wheel descriptors from procedural vehicles (tagged in variety.js /
+  // splendor.js) so traffic can roll its wheels instead of leaving them frozen.
+  const wheelsOf = (m) => {
+    if (m.userData.wheels && m.userData.wheels.length) return m.userData.wheels
+    const found = []
+    m.traverse(n => { if (n.userData.spin && !found.includes(n.userData.spin)) found.push(n.userData.spin) })
+    return found
+  }
+  // Roll wheels by distance travelled. Each descriptor carries its own axle and
+  // sign so cylinders (local Y after a Z rotation) and wheel groups (local Z)
+  // both spin the way the vehicle is actually moving.
+  const rollWheels = (v, dist) => {
+    if (!v.wheels) v.wheels = wheelsOf(v.m)
+    for (const w of v.wheels) {
+      if (!w || !w.mesh) continue
+      const a = (dist / (w.radius || 0.35)) * (w.sign ?? 1)
+      w.mesh.rotation[w.axis || 'y'] = a % (Math.PI * 2) // keep long runs numerically tidy
+    }
+  }
   const addRider = (mesh, kind, seed) => {
     const ages = ['teen', 'adult', 'adult', 'elder']
-    const p = human({ age: ages[Math.abs(Math.floor(Math.sin(seed * 7) * 10000)) % ages.length], female: kind === 'cycle' || kind === 'cart' ? false : (seed % 5) === 0 })
+    const p = human({ age: ages[Math.abs(Math.floor(Math.sin(seed * 7) * 10000)) % ages.length], female: false })
     lod.register(p) // full rig up close, 3-mesh proxy far away
     const SCALE = { car: 0.66, truck: 0.8, bike: 0.88, auto: 0.85, van: 0.7, tractor: 0.9, cycle: 0.86, cart: 0.9 }
     const SEAT = {
@@ -82,6 +103,7 @@ export function makeTraffic(L, G, pts, o = {}) {
   }
   // lateral coordinate along the path normal (+ = the "off > 0" side) for a vehicle in lane offset `lane` of heading `dir`
   const latOf = (dir, lane) => (dir > 0 ? -lane : lane)
+  const groundAt = (x, z) => (L.groundY ? L.groundY(x, z) : 0)
   let init = false
   L.updaters.push((dt) => {
     const riding = G.player.mode === 'ride' && G.scooter
@@ -127,14 +149,22 @@ export function makeTraffic(L, G, pts, o = {}) {
       // ---- horn at whoever is in the way ----
       v.honkT -= dt
       if (v.blockedByPlayer && gapNet < 9 && v.speed < v.want * 0.6 && v.honkT <= 0 && G.audio.ctx) { v.honkT = 3.5 + Math.random() * 2; G.audio.horn({ x: v.m.position.x, y: 1, z: v.m.position.z }, hornOf(v.kind)) }
-      v.d += v.dir * v.speed * dt
+      const moved = v.dir * v.speed * dt
+      v.d += moved
       const out = v.dir > 0 ? v.d > p0 + 280 : v.d < p0 - 170
       if (out) { respawn(v, p0); v.wait = R.range(0, 8); v.lat = latOf(v.dir, lanes[0]); v.m.visible = false; continue }
       if (v.d < 0 || v.d > len) { v.m.visible = false; continue }
       const q = ptAt(pts, v.d), yaw = v.dir > 0 ? q.yaw : q.yaw + Math.PI
       // lateral position along the path normal; a small yaw during a lane change
       const nx = -Math.cos(q.yaw), nz = Math.sin(q.yaw), tgt = latOf(v.dir, lane), steer = (v.lat - tgt) * 0.04 * v.dir
-      v.m.position.set(q.x + nx * v.lat, 0, q.z + nz * v.lat); v.m.rotation.y = yaw + steer; v.m.visible = true; v.placed = true
+      // Sit the wheels on the terrain. Traffic is kinematic (no cannon body), so
+      // without this the models hover above rolling ground or sink into it — the
+      // "flying / horizontal driving" symptom on forest roads.
+      const wx = q.x + nx * v.lat, wz = q.z + nz * v.lat
+      v.m.position.set(wx, groundAt(wx, wz), wz)
+      v.m.rotation.y = yaw + steer
+      v.m.visible = true; v.placed = true
+      rollWheels(v, moved)
       if (v.rider) { v.rider.update(dt, v.speed); v.rider.root.rotation.z = steer * 1.6 }
       const dx = v.m.position.x - pl.x, dz = v.m.position.z - pl.z, dist = Math.hypot(dx, dz)
       if (!v.near && dist < 40) { v.near = true; if (G.audio.ctx) { const a = { x: v.m.position.x, y: 1, z: v.m.position.z }; G.audio.passBy(a, { x: pl.x, y: 1, z: pl.z }, 3.5, hornOf(v.kind)); if (Math.random() < 0.55) setTimeout(() => G.audio.horn(a, hornOf(v.kind)), 900) } }

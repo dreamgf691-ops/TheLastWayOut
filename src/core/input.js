@@ -1,4 +1,17 @@
 // Unified keyboard / mouse (pointer lock, drag fallback) / touch input
+import { icons } from './icons.js'
+import { isTyping } from './util.js'
+
+// Touch buttons keep their text labels (legible at a glance) and gain a small
+// icon above the label. Phone uses the project's own handset artwork; the rest
+// use compact line icons from /icons. Vite inlines them as data URLs.
+const TOUCH_ICONS = {
+  phone: icons.phone, torch: icons.torch, use: icons.use, talk: icons.talk,
+  bike: icons.bike, push: icons.push, fire: icons.fire, run: icons.run,
+  map: icons.map, bag: icons.bag, crouch: icons.crouch, help: icons.help,
+  pad: icons.pad, pause: icons.pause
+}
+
 export const input = {
   keys: {}, pressed: new Set(), clicked: false, dx: 0, dy: 0, locked: false, enabled: false, touch: false,
   joy: { x: 0, y: 0 }, sens: 1, canvas: null, drag: false, noLock: false, mouseMode: 'auto', _lx: undefined, _ly: undefined,
@@ -27,15 +40,19 @@ export const input = {
     // A short synthetic window lets on-screen buttons (Shift+E put-back) hold
     // Shift without a real key press; mouse movement must not cancel it.
     const syncShift = e => { if (this._mouseShiftUntil && performance.now() < this._mouseShiftUntil) return; if (e.shiftKey !== undefined) this.keys.Shift = !!e.shiftKey }
-    addEventListener('keyup', syncShift, true); addEventListener('mousemove', syncShift, true); addEventListener('mousedown', syncShift, true)
+    const shiftSafe = (e) => { if (!isTyping()) syncShift(e) }
+    addEventListener('keyup', shiftSafe, true); addEventListener('mousemove', shiftSafe, true); addEventListener('mousedown', shiftSafe, true)
     addEventListener('keydown', e => {
+      // Chat text field owns the keyboard: don't record game keys and let the
+      // browser handle normal typing. Clear held keys so movement stops at once.
+      if (isTyping()) { this.keys = {}; this.pressed.clear(); this.clearDrag(); return }
       syncShift(e)
       if (e.repeat) { if (this.enabled) e.preventDefault(); return }
       this.keys[e.code] = true; this.pressed.add(e.code)
       if (e.code === 'Escape' && this.enabled) hooks.onPause && hooks.onPause()
       if (this.enabled && ['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault()
     })
-    addEventListener('keyup', e => { this.keys[e.code] = false })
+    addEventListener('keyup', e => { if (!isTyping()) this.keys[e.code] = false })
     addEventListener('blur', () => { this.keys = {} })
     document.addEventListener('pointerlockchange', () => {
       const was = this.locked
@@ -112,17 +129,45 @@ export const input = {
     look.addEventListener('touchstart', e => { const t = e.changedTouches[0]; lid = t.identifier; lx = t.clientX; ly = t.clientY; e.preventDefault() }, { passive: false })
     look.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === lid) { this.dx += (t.clientX - lx) * 1.6; this.dy += (t.clientY - ly) * 1.6; lx = t.clientX; ly = t.clientY } e.preventDefault() }, { passive: false })
     look.addEventListener('touchend', () => { lid = null })
+    // --- icon + label setup (keeps text, adds the glyph above it) ---
+    document.querySelectorAll('#touch .bi').forEach(img => {
+      const src = TOUCH_ICONS[img.dataset.icon]
+      if (src) img.src = src
+    })
+
     // --- action buttons: one map for nearly every keyboard action ---
-    const bind = (id, code) => {
+    const bind = (id, code, onPress) => {
       const b = document.getElementById(id); if (!b) return
-      b.addEventListener('touchstart', e => { this.keys[code] = true; this.pressed.add(code); b.classList.add('down'); e.preventDefault() }, { passive: false })
-      const off = () => { this.keys[code] = false; b.classList.remove('down') }
+      const on = e => {
+        // Custom-action buttons (phone, bag) handle their own effect; pushing a
+        // key code for them would double-fire the keyboard handler.
+        if (!onPress) { this.keys[code] = true; this.pressed.add(code) }
+        b.classList.add('down')
+        // A touch "Shift" must behave like the real key everywhere (sprint,
+        // helmet, put-back, FOV) — not only in the walking sprint fallback.
+        if (code === 'ShiftLeft') { this.keys.Shift = true; this._mouseShiftUntil = performance.now() + 600 }
+        if (onPress) onPress()
+        e.preventDefault()
+      }
+      const off = () => {
+        if (!onPress) this.keys[code] = false
+        b.classList.remove('down')
+        if (code === 'ShiftLeft') { this.keys.Shift = false; this._mouseShiftUntil = 0 }
+      }
+      b.addEventListener('touchstart', on, { passive: false })
       b.addEventListener('touchend', off); b.addEventListener('touchcancel', off)
     }
-    bind('b-run', 'ShiftLeft'); bind('b-use', 'KeyE'); bind('b-talk', 'KeyT')
-    bind('b-phone', 'KeyP'); bind('b-torch', 'KeyF'); bind('b-bike', 'KeyB')
+    bind('b-run', 'ShiftLeft') // sets Shift too — full sprint, stamina threshold honoured in game.js
+    bind('b-use', 'KeyE'); bind('b-talk', 'KeyT')
+    // Phone: open directly so it works even during a busy beat; KeyP still
+    // feeds the normal handler for keyboard players.
+    bind('b-phone', 'KeyP', () => { if (this.hooks && this.hooks.onPhone) this.hooks.onPhone() })
+    bind('b-torch', 'KeyF'); bind('b-bike', 'KeyB')
     bind('b-push', 'KeyG'); bind('b-fire', 'KeyR'); bind('b-map', 'KeyM')
-    bind('b-bag', 'KeyI'); bind('b-crouch', 'KeyC'); bind('b-help', 'KeyH')
+    // BAG: I was bound but never handled outside the pause screen — open the
+    // inventory straight from the HUD on touch.
+    bind('b-bag', 'KeyI', () => { if (typeof window !== 'undefined' && window.__openInventory) window.__openInventory(false) })
+    bind('b-crouch', 'KeyC'); bind('b-help', 'KeyH')
     bind('b-pause', 'Escape')
   }
 }

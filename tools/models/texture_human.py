@@ -11,10 +11,10 @@ import bpy, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SRC = os.path.join(ROOT, 'public', 'models', 'mixamoHuman.glb')
-TEX = os.path.join(ROOT, 'models', 'human', 'textures')
+TEX = '/tmp/opencode/texflat'  # flattened 1024px atlases (no alpha → fast JPEG export)
 OUT = os.path.join(ROOT, 'public', 'models', 'mixamoHumanTextured.glb')
-SKIN = 'middleage_lightskinned_male_diffuse2.png'
-CLOTH = 'male_casualsuit03_diffuse.png'
+SKIN = 'middleage_lightskinned_male_diffuse2.jpg'
+CLOTH = 'male_casualsuit03_diffuse.jpg'
 
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
@@ -55,6 +55,7 @@ bpy.ops.export_scene.gltf(
     filepath=OUT, export_format='GLB', use_selection=True, export_yup=True,
     export_apply=False, export_animations=True, export_skins=True,
     export_image_format='JPEG', export_jpeg_quality=88,
+
     export_texcoords=True, export_normals=True,
 )
 print('WROTE', OUT, round(os.path.getsize(OUT) / 1e6, 2), 'MB')

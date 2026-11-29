@@ -9,6 +9,7 @@ import { tex } from '../world/textures.js'
 import { R } from '../core/util.js'
 import { makeTraffic } from '../world/traffic.js'
 import { teaStall, wires as wiresFn } from '../world/build.js'
+import { assets } from '../world/assets.js'
 
 const ROAD_HW = 14 // four-lane carriageway half-width
 
@@ -227,7 +228,10 @@ export function populateHome(G, L, night, o = {}) {
   const tul = bush(0.6); tul.position.set(4.6, 0, -8.5); L.add(tul)
   // Imported rigged human (idle clip) standing in the yard; procedural NPCs remain.
   const guest = humanModel('idle')
-  if (guest) { guest.root.position.set(6.2, 0, -6.5); guest.root.rotation.y = 1.1; L.add(guest.root) }
+  if (guest) {
+    guest.root.position.set(6.2, 0, -6.5); guest.root.rotation.y = 1.1; L.add(guest.root)
+    L.disposers.push(() => assets.release(guest)) // stop the global mixer with the level
+  }
   cyl(L.group, 0.28, 0.22, 0.4, withPBR(new THREE.MeshStandardMaterial({ map: tex.mudwall() })), 4.6, 0, -8.5, 10)
   const mt2 = matka(); mt2.position.set(-5.5, 0, -8); L.add(mt2)
   // gate wall

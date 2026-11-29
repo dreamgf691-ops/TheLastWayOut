@@ -3,7 +3,7 @@
 // that do not already have an interaction at their position.
 import { ui } from './ui.js'
 import { townlife } from './townlife.js'
-import { castTopics, castName, FEMALE_KEYS } from './cast.js'
+import { castTopics, castName } from './cast.js'
 
 const NAMES = {
   chacha: 'Chacha', mother: 'Mummy', farmer: 'Aadmi', chaiwala: 'Chaiwala',
@@ -129,7 +129,6 @@ export const chat = {
       if ((G.interacts || []).some(i => !i.ambient && !i.aux && Math.hypot(i.pos.x - a.pos.x, i.pos.z - a.pos.z) < 1.8)) continue
       const name = castName(key) || NAMES[key] || (a.key ? a.key[0].toUpperCase() + a.key.slice(1) : 'Aadmi')
       const pool = castTopics(key) || TOPICS[key] || TOPICS.default
-      if (FEMALE_KEYS.has(key) && a.P) a.P.female = true
       a._ambientChat = true
       let n = Math.floor(Math.random() * pool.length)
       G.addInteract({

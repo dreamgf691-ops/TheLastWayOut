@@ -13,6 +13,7 @@ import { clamp, damp, lerp, angDiff, fmtClock, R, nearestOnPoly, smoothstep } fr
 import { Scooter } from './world/scooter.js'
 import { motorbike, mergeStaticMeshes, ridingHelmet } from './world/build.js'
 import { humanFromOutfit } from './world/humanRig.js'
+import { setCustomSkin, clearCustomSkin, getCustomSkin, listCustomSkins } from './world/glbHuman.js'
 import { tex } from './world/textures.js'
 import { nav } from './core/nav.js'
 import { phone } from './core/phone.js'
@@ -167,6 +168,16 @@ function updateVegChunks(cam) {
   // Retired levels are still rendered during a handoff; their chunks must be
   // culled too, or all of their vegetation stays visible and doubles draw calls.
   const levels = G.level ? [G.level, ...((G.retired || []).map(r => r.level))] : []
+  const maxD = Math.min(280, Math.max(120, (G.cfg.viewDistance || 380) * 0.55))
+  const hideD = maxD + 30
+  // Camera horizontal forward vector for behind-camera chunk culling.
+  let fx = 0, fz = 1, hasFwd = false
+  if (G.camera) {
+    G.camera.getWorldDirection(_va)
+    const fl = Math.hypot(_va.x, _va.z)
+    if (fl > 1e-4) { fx = _va.x / fl; fz = _va.z / fl; hasFwd = true }
+  }
+  const shOn = !!(G.renderer && G.renderer.shadowMap && G.renderer.shadowMap.enabled)
   for (const L of levels) {
     const list = L && L.vegChunks
     if (!list) continue
@@ -175,8 +186,30 @@ function updateVegChunks(cam) {
       // Level.place(), so compare in world space.
       const par = c.group.parent
       if (par) { _vb.set(c.x, 0, c.z); par.localToWorld(_vb) } else _vb.set(c.x, 0, c.z)
-      const d = Math.hypot(_vb.x - cam.x, _vb.z - cam.z)
-      c.group.visible = c.group.visible ? d < 270 : d < 240 // hysteresis
+      const dx = _vb.x - cam.x, dz = _vb.z - cam.z
+      const d = Math.hypot(dx, dz)
+      let vis = c.group.visible ? d < hideD : d < maxD
+      // Cull distant chunks that are well behind the camera (keep a 155 m bubble
+      // around the player to cover the 200 m cell half-diagonal so nothing pops).
+      if (vis && hasFwd && d > 155) {
+        const dot = (dx * fx + dz * fz) / (d || 1)
+        if (dot < -0.35) vis = false
+      }
+      c.group.visible = vis
+      // Only chunks overlapping the sun shadow frustum cast shadows; distant
+      // chunks skip the shadow pass entirely.
+      if (vis && shOn) {
+        const wantCast = d < 175
+        if (c._cast !== wantCast) {
+          c._cast = wantCast
+          for (const ch of c.group.children) {
+            if (ch.isInstancedMesh && ch.userData._canShadow !== false) {
+              if (ch.userData._canShadow === undefined) ch.userData._canShadow = ch.castShadow
+              if (ch.userData._canShadow) ch.castShadow = wantCast
+            }
+          }
+        }
+      }
     }
   }
 }
@@ -1452,3 +1485,8 @@ function updateAudioState(dt) {
 
 // pointer events for debug in tests
 window.__G = G
+// Live human skin / outfit editor API (also usable from browser console)
+G.editSkin = (charKey = 'nishan', patch = {}) => setCustomSkin(charKey, patch)
+G.resetSkin = (charKey = null) => clearCustomSkin(charKey)
+G.getSkin = (charKey = 'nishan') => getCustomSkin(charKey)
+G.listSkins = () => listCustomSkins()

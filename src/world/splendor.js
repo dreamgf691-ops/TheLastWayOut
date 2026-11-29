@@ -416,6 +416,9 @@ function buildWheel(front, parent) {
   cyl(g, .012, .012, .14, M.chrome, 0, 0, 0, 10, Math.PI/2, 0, 0)                             // axle
   cyl(g, .019, .019, .02, M.chrome, 0, 0, front ? .078 : -.078, 8, Math.PI/2, 0, 0)
   g.userData.staticWheel = true
+  // The rideable root is turned -90° about Y (model +X -> world +Z), so the
+  // wheel's local +Z axle points world -X: rolling forward spins local Z back.
+  g.userData.spin = { mesh: g, radius: R, axis: 'z', sign: -1 }
   parent.add(g)
   return shadow(g)
 }

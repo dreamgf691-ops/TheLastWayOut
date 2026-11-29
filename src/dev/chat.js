@@ -1,7 +1,7 @@
 // DEV AI-AGENT CHATBOX — opened with F2. Part of the opt-in ?dev=1 harness.
 // Human types issues here; the agent can also post findings (__dev.chat.issue()).
 // Messages persist in localStorage. The agent-side CDP driver flushes them to
-// fixNeeded.txt in the project root (see tools/agent-driver.mjs save-issues).
+// fixNeeded.txt in the project root (see tools/agent-driver.js save-issues).
 // A browser-only "Download" fallback saves the same file via a Blob.
 
 const KEY = 'tlwo_dev_chat_v1'

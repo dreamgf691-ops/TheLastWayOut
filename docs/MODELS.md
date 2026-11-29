@@ -102,8 +102,35 @@ because the converter emits static GLBs, not skinned ones. The converter still d
 one ever reaches it. No animation is available from these files, so a static baked pose is the honest
 result — the animals in this game are static anyway.
 
-Characters use the real procedural joint rig in `src/world/humanRig.js` with NEAR / MID / FAR LOD,
-driven by `src/world/lod.js`. That is the rig used by the player, companion and every NPC.
+### Human quality tiers
+
+Every human is a real skinned GLB (no mannequin). Named cast use their own `cast_Ch*` body;
+everyone else draws from the generic `char_*` / `mixamoHuman` models. Each human slot in
+`public/models/manifest.json` has three variants:
+
+| Tier | Source | Typical triangles | Textures |
+|---|---|---:|---|
+| low | `<name>_low.glb` (decimated, extras dropped) | ~4.5–8k | ≤256 px |
+| med | `<name>_med.glb` (decimated) | ~14k | ≤512 px |
+| high | `<name>.glb` (canonical) | ~40–70k | original |
+
+Slots without `_low` / `_med` files reuse the canonical file for every tier. The optimised
+variants have identical bone names but duplicated or missing animation clips, so clips always
+come from one clean canonical set (`manifest.clips`) and are bound by name to whichever tier's
+skeleton is active. That means **all three tiers animate identically** — lowering quality never
+costs a gesture. `assets.setAnimatedTier()` hot-swaps cached variants on a graphics change; every
+**already-spawned human rebinds in place** — its root, skeleton, mixer, running animation, LOD
+registration and attached props (held items, helmet, torch) all survive, because only mesh
+geometry and material are replaced. Meshes the low tier drops (teeth, corneas, lashes) are
+hidden, not removed, so they come back instantly at higher tiers.
+
+`src/world/glbHuman.js` resolves bones across the Mixamo (`mixamorig12:*`), Indian
+(`Default_CC_Base_*`) and female (`Head_08`) naming schemes and authors a breathing idle for
+rigs that ship no idle clip. `bun tools/glb-human-check.mjs` verifies all of this headlessly,
+including a live in-place tier swap.
+
+The procedural joint rig in `src/world/humanRig.js` (NEAR / MID / FAR LOD, driven by
+`src/world/lod.js`) remains the fallback before preload finishes and when `?models=off` is set.
 
 ## Mouse default
 
@@ -147,13 +174,27 @@ bike mesh) and no useful animation.
 
 ## Mobile controls (landscape only)
 
-`index.html` has a touch layer with an analog joystick, a switchable D-pad (`PAD` button), a
-look/drag area on the right half, and a 14-button action grid: USE (E), TALK (T), PHONE (P), LIGHT
-(F), BIKE (B), PUSH (G), FIRE (R), RUN (Shift), MAP (M), BAG (I), CROUCH (C), HELP (H), PAD and
-pause. `src/core/input.js` `setupTouch()` binds them all to the same keyboard codes, so mobile and
-keyboard share one action implementation. Android is locked to landscape in
-`android/app/src/main/AndroidManifest.xml`; a portrait "rotate your device" overlay covers the web
-build. Audio and model quality do not change on mobile — the tiered GLBs keep Low affordable.
+`index.html` has a Wuthering-Waves-inspired touch layer: a left analog stick with an **always
+visible 4-way pad** (up/down = throttle/brake, left/right = steer on the bike — right = right,
+left = left on both mobile and laptop; the push-yaw sign was corrected in `game.js`), a look/drag area on
+the right half, and a right-side cluster of round action buttons — each keeps its **text label with
+a small icon above it**: USE (E), TALK (T), PHONE (P), LIGHT (F), BIKE (B), PUSH (G), FIRE (R), RUN,
+MAP (M), BAG (I), CROUCH (C), HELP (H), PAD (stick ↔ pad toggle) and pause.
+
+`src/core/input.js` `setupTouch()` binds them all to the same keyboard codes, so mobile and keyboard
+share one action implementation. RUN sets the full `Shift` state (not just the touch fallback), so
+sprint, helmet, put-back and FOV all work and the stamina / no-run threshold in `game.js` is
+honoured. PHONE calls `phone.toggle()` directly; BAG calls `window.__openInventory()` (the `I`
+key was previously unhandled outside the pause menu). Button icons come from `/icons/` and are
+inlined by Vite in `src/core/icons.js`.
+
+The **Controls** screen (`#controls`) is now an icon-wise guide with LAPTOP and MOBILE tabs:
+laptop shows keycaps, mobile shows the touch-button layout and the 4-way pad. It is built by
+`src/core/controlguide.js` from one shared action table.
+
+Android is locked to landscape in `android/app/src/main/AndroidManifest.xml`; a portrait "rotate
+your device" overlay covers the web build. Audio and model quality do not change on mobile — the
+tiered GLBs keep Low affordable.
 
 ## Startup stall in the morning bed scene
 

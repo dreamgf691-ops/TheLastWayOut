@@ -162,7 +162,9 @@ export const vm = {
     const T = POSES[want]
     this.pos.x = damp(this.pos.x, T[0], 8, dt); this.pos.y = damp(this.pos.y, T[1], want === 'pocket' ? 7 : 5.5, dt); this.pos.z = damp(this.pos.z, T[2], 8, dt)
     this.rot.x = damp(this.rot.x, T[3], 8, dt); this.rot.y = damp(this.rot.y, T[4], 8, dt); this.rot.z = damp(this.rot.z, T[5], 8, dt)
-    this.lens.visible = !!G.torchActive()
+    // The phone's lit lens only shows when the PHONE torch is on — not when
+    // the bike headlight is on, which uses torchActive() while riding.
+    this.lens.visible = !G.onBike() && !!G.torchOn
     root.visible = !hidden && (want !== 'pocket' || this.pos.y > -0.8)
     this._apply()
   },

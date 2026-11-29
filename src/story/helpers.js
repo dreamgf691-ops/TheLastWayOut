@@ -53,7 +53,16 @@ export async function load(name, opts = {}, comp = { x: 0, z: 0, outfit: 'nishan
   // Stream only when there is a DIFFERENT, already-built level to stream from.
   // A chapter started directly from the menu has no old world and must hard-load.
   const stream = armed && !!G.level && !same
-  const L = await G.loadLevel(name, stream ? { ...opts, stream: true } : opts)
+  let L
+  try {
+    L = await G.loadLevel(name, stream ? { ...opts, stream: true } : opts)
+  } catch (e) {
+    // A failed handoff must never dump the player at the next chapter's spawn.
+    // Retry as a position-preserving load so riding straight into camp stays
+    // continuous even if streaming (preload/compile) threw.
+    if (!armed) throw e
+    L = await G.loadLevel(name, { ...opts, keepPosition: true })
+  }
   G._streamArmed = null
   if (!stream && comp !== false) {
     const sp = L.spawn, f = { x: Math.sin(sp.yaw), z: Math.cos(sp.yaw) }
@@ -63,7 +72,7 @@ export async function load(name, opts = {}, comp = { x: 0, z: 0, outfit: 'nishan
   G.player.canMove = true; G.player.canLook = true
   // A streamed handoff continues the current activity — in particular the
   // player can stay on the bike and ride straight into the next chapter.
-  if (!stream) { G.player.mode = 'walk'; G.player.push = false }
+  if (!stream && !opts.keepPosition) { G.player.mode = 'walk'; G.player.push = false }
   G.camOverride = null; G.clearInteracts(); G.lookLimit = null; G.noRun = false; G.goal = null; G.skipFn = null
   if (opts.scooter && !G.scooter) {
     const sp = L.spawn, f = { x: Math.sin(sp.yaw), z: Math.cos(sp.yaw) }

@@ -15,9 +15,12 @@ export const charPreview = {
 
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
     this.scene = new THREE.Scene()
-    this.camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50)
-    this.camera.position.set(0, 1.35, 3.05)
-    this.camera.lookAt(0, 1.0, 0)
+    // Fit a full ~1.85 m body: at 3.2 m with a 42° FOV the visible height is
+    // ~2.45 m, so head and feet are both in frame (the old 30°/2.65 m setup
+    // cropped the legs and made the textured model read as a floating doll).
+    this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 50)
+    this.camera.position.set(0, 1.12, 3.2)
+    this.camera.lookAt(0, 0.92, 0)
     this.scene.add(new THREE.HemisphereLight(0xc8d8ee, 0x2a2015, 1.25))
     const key = new THREE.DirectionalLight(0xffe3b0, 2.3); key.position.set(2.2, 4, 3); this.scene.add(key)
     const rim = new THREE.DirectionalLight(0x86add8, 1.1); rim.position.set(-3, 2.4, -2.5); this.scene.add(rim)
@@ -42,6 +45,9 @@ export const charPreview = {
     const r = humanFromOutfit(name.toLowerCase())
     if (!r) return null
     r.setPose('stand')
+    // Settle the rig into its idle pose before the first frame so the preview
+    // never flashes a T-pose while the mixer binds its clips.
+    for (let i = 0; i < 6; i++) r.update(1 / 60, 0)
     return { ...r, model: !!r.glb }
   },
   _buildRigs() {
@@ -78,7 +84,11 @@ export const charPreview = {
     if (rig) {
       this.t += 0.016
       rig.update(0.016, 0)             // GLB mixer or procedural fallback
-      rig.root.rotation.y = Math.sin(this.t * 0.5) * 0.42
+      // Humans face +Z in game, and the camera sits at +Z looking back at the
+      // origin — so the model already faces the lens. Rotating by PI here was
+      // showing its back, which read as an untextured mannequin. Keep a small
+      // turntable sway around zero so the face and clothes stay visible.
+      rig.root.rotation.y = Math.sin(this.t * 0.5) * 0.28
     }
     this.renderer.render(this.scene, this.camera)
   },
