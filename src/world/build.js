@@ -774,6 +774,7 @@ export function motorbike(color = '#1c1e22', riding = false) {
       // inner -90° converts the model's +X forward to the game's +Z. Writing
       // yaw straight on `root` previously wiped this conversion, leaving NPC
       // bikers perpendicular to the road.
+      const root = a.root
       const wrap = new THREE.Group(); wrap.add(root)
       root.rotation.y = -Math.PI / 2  // model forward +X -> game forward +Z
       root.userData.lean = root; root.userData.headMesh = null
