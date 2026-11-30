@@ -354,7 +354,7 @@ async function startGame(chIdx = 0) {
   // otherwise later chapters see zero money and no spare plug/tank.
   if (chIdx !== 0 || skipHome) {
     G.sparePlug = true; G.tankFull = true; G.money = 500; G.hasTiffin = true
-    G.petrol = true; G.brand = true; G.batteryOverride = 100
+    G.petrol = true; G.brand = true; G.batteryOverride = 74 // matches Chapter 1's opening caption
   }
   G.helmetOnBike = false
   G.torchOn = false

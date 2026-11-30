@@ -153,11 +153,10 @@ export class Scooter {
   // A short flicker when the ignition/light comes on, like a real bulb warming.
   flashHeadlight() { this._flashT = 0.42 }
   place(x, z, yaw = 0) {
-    // Rolling levels raise/lower the visual ground while the physics plane stays
-    // at y=0, so use the level's height at this spot instead of a flat constant.
-    const L = this.G && this.G.level
-    const gy = L && L.groundY ? L.groundY(x, z) : 0
-    const c = this.chassis; c.position.set(x, gy + 0.62, z); c.velocity.set(0, 0, 0); c.angularVelocity.set(0, 0, 0); c.quaternion.setFromEuler(0, yaw, 0); this.steer = 0; this.lean = 0
+    // The physics ground is a flat plane at y=0; sync() adds the level's visual
+    // groundY when drawing the bike. Keep the body at the physics-space height
+    // only — adding groundY here would double-count and lift the model off it.
+    const c = this.chassis; c.position.set(x, 0.62, z); c.velocity.set(0, 0, 0); c.angularVelocity.set(0, 0, 0); c.quaternion.setFromEuler(0, yaw, 0); this.steer = 0; this.lean = 0
     // Reset the swept-collision ray origin too — otherwise the next drive()
     // sees a huge jump from the old position and snaps the bike back there.
     if (this._lastPos) this._lastPos.copy(c.position); else this._lastPos = c.position.clone()

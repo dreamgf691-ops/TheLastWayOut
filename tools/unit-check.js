@@ -157,6 +157,29 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   check('free roam ignores bounds', q.x === 20 && q.z === 20)
 }
 
+// ---- static startup smoke guards ----------------------------------------
+// These catch the two config regressions that pure-module tests previously
+// missed: a CSP that blocks GLB textures, and missing screen/dialog markup.
+{
+  const fs = await import('node:fs')
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  const csp = (html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || ''
+  const connect = (csp.match(/connect-src([^;]*)/) || [])[1] || ''
+  check('CSP connect-src allows blob: (GLB textures)', /\bblob:/.test(connect), connect.trim())
+  check('CSP connect-src allows data:', /\bdata:/.test(connect))
+  check('CSP script-src has no unsafe-inline', !/script-src[^;]*'unsafe-inline'/.test(csp))
+  // Every screen the JS shows via showScreen() must exist in the document.
+  const ids = ['charscreen', 'menu', 'models', 'chapters', 'settings', 'controls', 'pause', 'inventory', 'map', 'report', 'endcard', 'choice']
+  const missing = ids.filter(id => !new RegExp(`id="${id}"`).test(html))
+  check('all screens present in HTML', missing.length === 0, missing.join(',') || `${ids.length} screens`)
+  const dialogs = (html.match(/role="dialog"/g) || []).length
+  check('screens carry dialog roles', dialogs >= ids.length, `${dialogs} dialog roles`)
+  // Touch buttons referenced by input.js must all exist.
+  const touchIds = ['joy', 'look', 'dpad', 'b-bike', 'b-use', 'b-talk', 'b-phone', 'b-torch', 'b-map', 'b-bag', 'b-run', 'b-crouch', 'b-push', 'b-fire', 'b-camera', 'b-visor', 'b-skip', 'b-put', 'b-help', 'b-pad', 'b-pause']
+  const missingTouch = touchIds.filter(id => !new RegExp(`id="${id}"`).test(html))
+  check('all touch buttons present in HTML', missingTouch.length === 0, missingTouch.join(',') || `${touchIds.length} controls`)
+}
+
 const failed = results.filter(r => !r.ok)
 console.log(JSON.stringify({ total: results.length, failed: failed.length }))
 process.exit(failed.length ? 1 : 0)

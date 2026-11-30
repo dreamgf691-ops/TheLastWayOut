@@ -59,7 +59,7 @@ export const phone = {
     else if (app === 'menu') { this.close(); this.hooks.menu && this.hooks.menu() }
     else this.refresh()
   },
-  battery() { const G = this.G; if (G.batteryOverride) return G.batteryOverride; return Math.max(6, Math.round(78 - (G.time >= 19 ? (G.time - 19) * 6 : 0))) },
+  battery() { const G = this.G; if (G.batteryOverride) return G.batteryOverride; return Math.max(6, Math.round(74 - (G.time >= 19 ? (G.time - 19) * 6 : 0))) },
   refresh() {
     const G = this.G, t = fmtClock(G.time), sig = !!G.hasSignal, bat = this.battery()
     $('ph-time').textContent = t; $('ph-clock').textContent = t
