@@ -1,3 +1,4 @@
+// @ts-check
 // Chapter-boundary save. The story is a chain of chapters that hand state to
 // each other through a few `G.*` fields plus the story-local `s` object
 // (branch, pref, fire). A save is written when a chapter finishes and records
@@ -12,11 +13,19 @@ const BOOLS = ['sparePlug', 'tankFull', 'hasTiffin', 'petrol', 'brand', 'hasPhon
 const NUMS = ['money', 'photos', 'matches', 'batteryOverride']
 const BRANCHES = [null, 'A', 'B', 'C']
 
+/** @param {any} v @param {number} lo @param {number} hi @returns {boolean} */
 const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi
 
 // What to store after a chapter finishes. `nextIdx` is the chapter that will
 // run next; `s` is the story-local state object.
+/**
+ * @param {Record<string, any>} G live game state
+ * @param {Record<string, any> | null | undefined} s story-local state
+ * @param {number} nextIdx
+ * @param {number} [now]
+ */
 export function snapshot(G, s, nextIdx, now = Date.now()) {
+  /** @type {Record<string, any>} */
   const g = {}
   for (const k of BOOLS) if (typeof G[k] === 'boolean') g[k] = G[k]
   for (const k of NUMS) if (num(G[k], -1e6, 1e6)) g[k] = G[k]
@@ -35,10 +44,12 @@ export function snapshot(G, s, nextIdx, now = Date.now()) {
 
 // Returns a clean save object, or null if anything is off. A corrupt or
 // hand-edited save must never reach the story code.
+/** @param {any} raw @param {number} chapterCount @returns {ReturnType<typeof snapshot> | null} */
 export function validate(raw, chapterCount) {
   if (!raw || typeof raw !== 'object' || raw.v !== SAVE_VERSION) return null
   if (!Number.isInteger(raw.idx) || raw.idx < 0 || raw.idx >= chapterCount) return null
   if (!BRANCHES.includes(raw.branch ?? null)) return null
+  /** @type {Record<string, any>} */
   const g = {}
   const src = raw.g && typeof raw.g === 'object' ? raw.g : {}
   for (const k of BOOLS) if (typeof src[k] === 'boolean') g[k] = src[k]
@@ -55,15 +66,19 @@ export function validate(raw, chapterCount) {
 }
 
 // Apply a validated save onto the live game.
+/** @param {Record<string, any>} G @param {{ g: Record<string, any>, rampV: number }} save */
 export function restore(G, save) {
   Object.assign(G, save.g)
   if (G.horror && typeof G.horror.rampV === 'number') G.horror.rampV = Math.max(G.horror.rampV, save.rampV)
 }
 
+/** @param {Pick<Storage, 'setItem'>} storage @param {any} snap @returns {boolean} */
 export function write(storage, snap) {
   try { storage.setItem(SAVE_KEY, JSON.stringify(snap)); return true } catch (e) { return false }
 }
+/** @param {Pick<Storage, 'getItem'>} storage @param {number} chapterCount */
 export function read(storage, chapterCount) {
   try { return validate(JSON.parse(storage.getItem(SAVE_KEY) || 'null'), chapterCount) } catch (e) { return null }
 }
+/** @param {Pick<Storage, 'removeItem'>} storage */
 export function clear(storage) { try { storage.removeItem(SAVE_KEY) } catch (e) {} }

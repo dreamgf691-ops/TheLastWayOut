@@ -1,4 +1,6 @@
+// @ts-check
 // cyrb53 string hash -> short id (shared by the runtime and tools/extract_lines.js)
+/** @param {string} [who] @param {string} [hi] @returns {string} */
 export function lineId(who, hi) {
     const s = (who || '') + '|' + (hi || '');
     let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
