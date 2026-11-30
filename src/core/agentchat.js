@@ -4,9 +4,16 @@
 // screenshots attach as inline image bubbles so you and the agent see the same
 // screen. The agent sees attached images because the bridge saves them to /tmp
 // and sends them as file attachments with the prompt.
-const WS_URL = (() => {
-  try { return new URLSearchParams(location.search).get('agentws') || 'ws://127.0.0.1:49375/ws' }
-  catch { return 'ws://127.0.0.1:49375/ws' }
+// Agent bridge URL. On a phone, `adb reverse tcp:49375 tcp:49375` makes the
+// phone's own 127.0.0.1:49375 reach the dev machine, so the default works.
+// Override via ?agentws=... or localStorage 'tlwo_agent_ws' if needed.
+let WS_URL = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get('agentws')
+    if (q) { try { localStorage.setItem('tlwo_agent_ws', q) } catch (e) {} return q }
+    const saved = localStorage.getItem('tlwo_agent_ws')
+    return saved || 'ws://127.0.0.1:49375/ws'
+  } catch { return 'ws://127.0.0.1:49375/ws' }
 })()
 
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
@@ -26,6 +33,8 @@ export const agentChat = {
         <span class="ac-avatar">A</span>
         <div class="ac-who"><b>AGENT</b><small id="ac-sess">connecting…</small></div>
         <span class="ac-spacer"></span>
+        <input id="ac-server" class="ac-server" value="${esc(WS_URL)}" title="Agent bridge URL (adb reverse or LAN IP)" spellcheck="false" />
+        <button class="ac-tool" id="ac-reconnect" title="Reconnect to changed server">↻</button>
         <button class="ac-tool" data-cmd="build" title="Rebuild dist">BUILD</button>
         <button class="ac-tool" data-cmd="tests" title="Run tests">TEST</button>
         <button class="ac-tool" data-cmd="shot" title="Attach current screen">📷</button>
@@ -83,6 +92,19 @@ export const agentChat = {
       addEventListener('mouseup', end); addEventListener('touchend', end); addEventListener('touchcancel', end)
       toggle.onclick = () => { if (!moved) this.toggle(); moved = false }
     }
+    const serverEl = el.querySelector('#ac-server')
+    const reconnect = () => {
+      const url = (serverEl.value || '').trim()
+      if (!url) return
+      try { localStorage.setItem('tlwo_agent_ws', url) } catch (e) {}
+      WS_URL = url
+      if (this.ws) { try { this.ws.onclose = null; this.ws.close() } catch (e) {} }
+      this.ws = null; this.pending = []
+      this.connect()
+      this.status && (this.status.textContent = 'connecting…')
+    }
+    el.querySelector('#ac-reconnect').onclick = reconnect
+    serverEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); reconnect(); serverEl.blur() } e.stopPropagation() })
     el.querySelector('#ac-close').onclick = () => this.toggle(false)
     el.querySelector('#ac-send').onclick = () => this.send()
     this.input.addEventListener('keydown', e => {

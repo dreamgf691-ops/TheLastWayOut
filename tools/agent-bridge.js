@@ -193,9 +193,10 @@ async function startEventStream() {
 }
 startEventStream()
 
+const HOST = process.env.TLWO_AGENT_HOST || '127.0.0.1'
 const server = Bun.serve({
   port: PORT,
-  hostname: '127.0.0.1',
+  hostname: HOST,
   fetch(req, srv) {
     const u = new URL(req.url)
     if (u.pathname === '/health') return Response.json({ ok: true, session: sessionID, clients: clients.size })

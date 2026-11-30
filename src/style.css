@@ -178,6 +178,8 @@ body:has(#agent-chat:not(.hidden)) #agent-toggle{display:none}
 .ac-spacer{flex:1}
 .ac-head button{font:10px Inter,sans-serif;letter-spacing:.06em;margin:0;padding:4px 7px;min-width:0;border:1px solid #5a5342;border-radius:6px;background:rgba(20,22,20,.9);color:#d9cbb0;cursor:pointer}
 .ac-head button:hover{border-color:#d9a441;color:#ffe6a8}
+.ac-server{min-width:0;width:130px;flex:0 1 130px;font:10px Inter,sans-serif;padding:4px 6px;border:1px solid #5a5342;border-radius:6px;background:rgba(10,12,12,.9);color:#e8d9b6;outline:none}
+.ac-server:focus{border-color:#d9a441}
 .ac-close{font-size:16px!important;padding:0 6px!important;line-height:1}
 .ac-log{flex:1;min-height:120px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(circle at 50% 0,rgba(217,164,65,.05),transparent 60%)}
 .ac-note{align-self:center;max-width:85%;text-align:center;font-size:10.5px;color:#9c9686;line-height:1.6;padding:8px 12px;border:1px dashed #4a4436;border-radius:8px}
