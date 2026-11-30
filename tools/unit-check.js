@@ -6,6 +6,7 @@ import * as lights from '../src/core/lights.js'
 import * as perf from '../src/core/perf.js'
 import { markShared, disposeResource, disposeTree, isDisposed } from '../src/core/resources.js'
 import { Walk } from '../src/world/walk.js'
+import * as saves from '../src/core/savegame.js'
 
 const results = []
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`) }
@@ -201,6 +202,37 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   check('world.step uses preset stepHz', /world\.step\(1 \/ PHYSICS\.stepHz/.test(game))
 }
 
+
+// ---- chapter-boundary save ---------------------------------------------------
+{
+  const fs = await import('node:fs')
+  const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)) }, removeItem: (k) => { m.delete(k) } } }
+  const N = 14
+  const G = { sparePlug: true, tankFull: false, hasTiffin: true, petrol: true, brand: true, hasPhone: true, hasKey: true, hasHelmet: true, helmetOnBike: true, hasSignal: false, money: 350, photos: 2, matches: 2, batteryOverride: 40, itemTaken: { key: true, phone: true, helmet: false }, horror: { rampV: 0.4 }, evil: 'x' }
+  const snap = saves.snapshot(G, { branch: 'B', pref: 1, fire: { made: true, best: false, ring: true } }, 8, 1700000000000)
+  check('save: snapshot keeps only known fields', !('evil' in snap.g) && !('horror' in snap.g) && snap.idx === 8 && snap.branch === 'B' && snap.pref === 1)
+  const st = mem()
+  check('save: write then read round-trips', saves.write(st, snap) && JSON.stringify(saves.read(st, N)) === JSON.stringify(saves.validate(snap, N)) && saves.read(st, N).g.money === 350)
+  const live = { horror: { rampV: 0.1 } }
+  saves.restore(live, saves.read(st, N))
+  check('save: restore applies state and never lowers dread', live.money === 350 && live.helmetOnBike === true && live.horror.rampV === 0.4 && live.itemTaken.helmet === false)
+  const bad = (raw) => saves.validate(raw, N)
+  check('save: rejects wrong version / out-of-range chapter', bad({ ...snap, v: 99 }) === null && bad({ ...snap, idx: N }) === null && bad({ ...snap, idx: -1 }) === null && bad({ ...snap, idx: 1.5 }) === null)
+  check('save: rejects unknown branch, accepts null', bad({ ...snap, branch: 'Z' }) === null && bad({ ...snap, branch: null }) !== null)
+  const hostile = bad({ v: 1, idx: 3, branch: null, pref: 99, rampV: 7, g: { money: 'a lot', hasKey: 'yes', batteryOverride: Infinity, __proto__: { x: 1 }, itemTaken: 5 } })
+  check('save: hostile fields are dropped, not trusted', hostile && hostile.pref === null && hostile.rampV === 0 && !('money' in hostile.g) && !('hasKey' in hostile.g) && !('batteryOverride' in hostile.g) && hostile.g.itemTaken.key === false)
+  const junk = mem(); junk.setItem(saves.SAVE_KEY, '{not json')
+  check('save: corrupt JSON reads as no save', saves.read(junk, N) === null && saves.read(mem(), N) === null)
+  saves.clear(st)
+  check('save: clear removes it', saves.read(st, N) === null)
+  const throwing = { getItem() { throw new Error('denied') }, setItem() { throw new Error('quota') }, removeItem() { throw new Error('denied') } }
+  check('save: storage failures never throw', saves.write(throwing, snap) === false && saves.read(throwing, N) === null && (saves.clear(throwing), true))
+  // wiring guards (these read source text, so they only catch deletion, not behaviour)
+  const story = fs.readFileSync(new URL('../src/story/story.js', import.meta.url), 'utf8')
+  check('save: story writes a save after each chapter and clears it at the end', /saves\.write\(localStorage, saves\.snapshot\(G, s, j\)\)/.test(story) && /saves\.clear\(localStorage\)/.test(story) && /resume\.branch/.test(story))
+  const mainSrc = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8')
+  check('save: menu has a Continue path that restores state', /startGame\(sv\.idx, sv\)/.test(mainSrc) && /saves\.restore\(G, save\)/.test(mainSrc) && /id="m-continue"/.test(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')))
+}
 const failed = results.filter(r => !r.ok)
 console.log(JSON.stringify({ total: results.length, failed: failed.length }))
 process.exit(failed.length ? 1 : 0)

@@ -13,6 +13,7 @@ import { ui } from './core/ui.js'
 import { tips } from './core/tips.js'
 import { REALITY, getUnlocked } from './reality.js'
 import { CHAPTERS, play, stopStory } from './story/story.js'
+import * as saves from './core/savegame.js'
 import { nav } from './core/nav.js'
 import { phone } from './core/phone.js'
 import { fire } from './core/fire.js'
@@ -65,6 +66,7 @@ function showScreen(id) {
   // sit over the models gallery (and every other menu) in the bottom-right.
   if (phone && phone.open) phone.close()
   SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id))
+  if (id === 'menu') refreshContinue()
   ui.show('hud', false) // keep the compass/HUD from bleeding through translucent screens
   screenStack.push(id)
   G._pausedDirty = true // render the frozen scene once, then idle until unpaused
@@ -332,7 +334,7 @@ addEventListener('keydown', e => {
     if (k === 'Escape' && charFromMenu) { hit('cs-back'); return }
     return
   }
-  if (vis('menu')) { const m = { N: 'm-start', C: 'm-chapters', R: 'm-log', S: 'm-settings', K: 'm-controls', Q: 'm-quit', V: 'm-char', M: 'm-models' }; if (m[k]) hit(m[k]); return }
+  if (vis('menu')) { const m = { U: 'm-continue', N: 'm-start', C: 'm-chapters', R: 'm-log', S: 'm-settings', K: 'm-controls', Q: 'm-quit', V: 'm-char', M: 'm-models' }; if (m[k]) hit(m[k]); return }
   if (vis('models')) { if (k === 'Escape' || k === 'M') { modelViewer.hide(); backTo = 'menu'; showScreen('menu') } else if (k === 'ArrowRight') modelViewer.next(); else if (k === 'ArrowLeft') modelViewer.prev(); return }
   if (vis('pause')) { const m = { R: 'p-resume', S: 'p-settings', C: 'p-controls', M: 'p-menu', Q: 'p-quit' }; if (m[k]) hit(m[k]); return }
   if (vis('endcard')) { const m = { R: 'e-report', M: 'e-menu' }; if (m[k]) hit(m[k]); return }
@@ -342,7 +344,14 @@ addEventListener('keydown', e => {
 window.__openInventory = openInventory
 
 // ---------- game start ----------
-async function startGame(chIdx = 0) {
+// Continue button: shown only when a valid chapter-boundary save exists.
+function refreshContinue() {
+  const b = $('m-continue'); if (!b) return
+  const sv = saves.read(localStorage, CHAPTERS.length)
+  b.classList.toggle('hidden', !sv)
+  if (sv) b.firstElementChild.textContent = 'Continue · ' + String((CHAPTERS[sv.idx] || {}).title || '').split(' — ')[0]
+}
+async function startGame(chIdx = 0, save = null) {
   audio.init(); applySettings()
   // Per the definitive script: a NEW GAME starts with nothing — the phone, key
   // and helmets are picked up during Chapter 1. Chapter-select starts equipped.
@@ -356,14 +365,15 @@ async function startGame(chIdx = 0) {
     G.sparePlug = true; G.tankFull = true; G.money = 500; G.hasTiffin = true
     G.petrol = true; G.brand = true; G.batteryOverride = 74 // matches Chapter 1's opening caption
   }
-  G.helmetOnBike = false
+  if (save) saves.restore(G, save) // Continue: the saved state replaces the chapter-select defaults
+  G.helmetOnBike = !!(save && save.g.helmetOnBike)
   G.torchOn = false
   hideScreens(); inGame = true; pausedNow = false; G.paused = false
   ui.fadeInstant(1)
   input.enabled = false
   if (!G.running) G.start()
   try {
-    const res = await play(chIdx, { onEnd: showEnd })
+    const res = await play(chIdx, { onEnd: showEnd, resume: save })
   } catch (e) {
     if (e !== 'abort') {
       console.error(e)
@@ -397,6 +407,7 @@ function wire() {
   $('m-char-btn').onclick = toChars
   $('cs-back').onclick = () => { audio.click && audio.click(); showScreen('menu') }
   $('m-start').onclick = () => startGame(0)
+  $('m-continue').onclick = () => { const sv = saves.read(localStorage, CHAPTERS.length); if (sv) startGame(sv.idx, sv) }
   $('m-chapters').onclick = () => { const L = $('chapter-list'); L.innerHTML = ''; CHAPTERS.forEach((c, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}.  ${c.title}`; b.onclick = () => startGame(i); L.appendChild(b) }); showScreen('chapters') }
   $('m-log').onclick = () => { renderReport(null); backTo = 'menu'; showScreen('report') }
   $('m-settings').onclick = () => { backTo = 'menu'; showScreen('settings') }

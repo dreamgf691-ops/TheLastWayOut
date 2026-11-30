@@ -1,5 +1,6 @@
 // Story state machine: chapters run in order; chapter 11 decides branch A or B.
 import { G, ui, audio } from './helpers.js'
+import * as saves from '../core/savegame.js'
 import { ch1, ch1b } from './act1.js'
 import { ch2 as campCh, } from './camp.js'
 import { ch5 as lostCh, ch6 as fireCh } from './lost.js'
@@ -31,9 +32,13 @@ export function stopStory() { token++; G.abort() }
 // entrance can be placed exactly where the player stands at the handoff.
 const LEVEL_OF = ['road', 'camp', 'night', 'bamboo', 'village', 'escort', 'escort', 'shamshan', 'exit', 'home', 'shamshan', 'shamshan', 'tea', 'hospital']
 
-export async function play(idx, { onEnd }) {
+export async function play(idx, { onEnd, resume = null }) {
   const my = ++token
-  G.abort(); G.beginRun(); G.flags = G.flags || {}; const s = { onEnd, branch: (CHAPTERS[idx] && CHAPTERS[idx].branch) || null, idx }
+  G.abort(); G.beginRun(); G.flags = G.flags || {}
+  // A finished story ends the save: Continue must not offer a chapter after the credits.
+  const endStory = (...a) => { try { saves.clear(localStorage) } catch (e) {} return onEnd(...a) }
+  const s = { onEnd: endStory, branch: (CHAPTERS[idx] && CHAPTERS[idx].branch) || null, idx }
+  if (resume) { s.branch = resume.branch; s.pref = resume.pref; if (resume.fire) s.fire = { ...resume.fire } }
   G.chapter = idx; G._chachaStoryDone = false
   G.flags = {}; G._streamed = false; G._streamedChapter = false; G._streamArmed = null
   if (ui.objText) ui.objective(null)
@@ -59,6 +64,8 @@ export async function play(idx, { onEnd }) {
       let j = i + 1
       while (j < CHAPTERS.length && CHAPTERS[j].branch && CHAPTERS[j].branch !== s.branch) j++
       G._streamArmed = LEVEL_OF[j] || null
+      // Chapter boundary save: records the NEXT chapter to run (never mid-scene).
+      if (j < CHAPTERS.length) { try { saves.write(localStorage, saves.snapshot(G, s, j)) } catch (e) {} }
     }
   } catch (e) { if (e !== 'abort') throw e }
 }
