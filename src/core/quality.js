@@ -48,9 +48,6 @@ export const SETTING_CLASS = {
   foliage: 'live',
   // density is read when a level is built, so only the next level picks it up.
   density: 'rebuild',
-  // NOT IMPLEMENTED yet: stored but nothing consumes them. Texture anisotropy is
-  // fixed at texture creation; changing it needs a texture re-upload.
-  effects: 'not-implemented', anisotropy: 'not-implemented', textureQuality: 'not-implemented',
   // Fixed at renderer / Env construction.
   antialias: 'restart', powerPreference: 'restart', rainBufferSize: 'restart'
 }

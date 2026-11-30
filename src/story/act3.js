@@ -14,6 +14,10 @@ export async function ch7(s) {
   const H = L.house, c = G.comp, p = P()
   G.hasSignal = false; G.torchOn = true; G.env.set('still')
   await startScene(1.8)
+  // The forest chapter ended at 9:15 PM. The night passes off-screen here; say
+  // so explicitly, otherwise the clock looks like it jumped by six hours.
+  caption('[Hours later. Somewhere in the dark between the trees, the village appears again — closer this time. Neither of you remembers walking here.]', 6)
+  await wait(2)
   ui.titleCard('CHAPTER 7', 'Gaon', '3:20 AM', 3.4)
   G.clockRate = 6; fear(0.35); tired(0.85)
   await wait(1)

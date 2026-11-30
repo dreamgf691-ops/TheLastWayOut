@@ -75,10 +75,14 @@ Conclusions: render scale is the only large lever; shadows ~6 ms; anisotropy, sh
 are within ~2-3 ms noise, so defaults were left unchanged. The adaptive steps (1, .85, .7, .6, .5)
 match the measured curve.
 
-## Known story/timeline mismatch (not changed: it touches voiced lines)
-From the village chapter on, title-card times in code run ~6 h off the document's fixed timeline
-(code 3:20 AM / 4:00 AM vs document ~9:50 PM / midnight) and chapter numbers differ by one
-(code "CHAPTER 7 Gaon" vs document Chapter 8). Needs a decision on which is canonical.
+## Story timeline / chapter numbering
+The in-game clock runs 10:15 AM → 9:15 PM on day one, then the village chapter opens at
+3:20 AM (the night passes off-screen between chapters). The voiced lines are written for
+deep night ("itni raat ko", "raat bhar", "stay until morning"), so the 3:20–4:00 AM times
+are kept. A caption at the start of the village chapter now states the time passage, and
+the duplicate "CHAPTER 6" card is labelled "LATE NIGHT" instead. The external story
+document (not in this repo) still numbers chapters one higher ("Gaon" = Chapter 8 there);
+renumbering would also mean re-recording voiced lines, so it is left as-is.
 
 ## Start-of-game freeze (measured with long-task observer + CPU profiler, HD 620)
 - Cause 1 (largest): `Grid` in `core/nav.js` tested every 1.2 m cell against every collision circle/box.

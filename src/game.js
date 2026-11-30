@@ -273,7 +273,7 @@ G.setGfx = function (q = 'med', overrides = {}) {
       if (shChanged) a.forEach(x => { x.needsUpdate = true })
     }
   })
-  G.cfg.pendingRebuild = ['density', 'anisotropy', 'textureQuality'].filter(k => overrides && overrides[k] !== undefined)
+  G.cfg.pendingRebuild = ['density'].filter(k => overrides && overrides[k] !== undefined)
   G.cfg.adaptiveStatus = auto ? 'auto' : 'manual'
   try { window.dispatchEvent(new CustomEvent('tlwo-gfx-changed', { detail: { preset: key, gfx: q, auto } })) } catch (e) {}
 }

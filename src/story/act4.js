@@ -223,7 +223,7 @@ export async function ch12a(s) {
   const c = G.comp, W = L.pathPts, len = trailLen(W), sc = G.scooter
   G.hasSignal = false; G.torchOn = true
   await startScene(1.8)
-  ui.titleCard('ENDING A', 'Antim raasta', '', 3)
+  ui.titleCard('ENDING A', 'Antim raasta', '4:10 AM', 3)
   G.clockRate = 0; fear(0.5); tired(1)
   const gap = (a = 2, b = 3) => wait(a + Math.random() * (b - a))
   await N('Uncle ne jis taraf kaha tha, usi taraf.', 'The direction the uncle pointed. Only that.', { dur: 3 })
@@ -306,7 +306,7 @@ export async function ch13a(s) {
   const dad = G.addActor('chacha'); dad.sfx = false; { const m = H.local(2.4, 0, -6.45); dad.place(m.x, m.z, Math.PI) } dad.pose('sit')
   G.clockRate = 0
   await startScene(2)
-  ui.titleCard('ENDING A', 'Ghar', '', 3)
+  ui.titleCard('ENDING A', 'Ghar', '6:24 AM', 3)
   if (!G._streamed) G.player.pos.set(L.spawn.x, 0, L.spawn.z)
   await wait(0.8)
   await say('Mummy', 'Beta! Dono ko dekho... ye kya haal bana rakha hai!', 'Look at you both! What state are you in!', { pos: mom.pos, dur: 3.4 })

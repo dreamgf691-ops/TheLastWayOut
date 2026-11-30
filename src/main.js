@@ -35,7 +35,7 @@ const defaults = {
   master: 0.8, voice: 1, amb: 0.8, sfx: 1, sens: 1, mouselook: 'auto', subs: 'both', caps: true,
   gfx: TOUCH ? 'med' : 'high', antialias: TOUCH ? 'off' : 'auto', presetInAuto: TOUCH ? 'med' : 'high',
   renderScale: 1, shadows: '', shadowSize: '', foliage: '',
-  effects: '', viewDistance: '', anisotropy: TOUCH ? 2 : '', lightBudget: '', textureQuality: TOUCH ? 'low' : 'high',
+  viewDistance: '', lightBudget: '',
   shake: false, flash: false, vpack: 'heygen', vlang: 'hi', nav: TOUCH ? 'compass' : 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off', _mouseMigrated: false
 }
 const GFX_LABEL = GFX_LABELS
@@ -104,9 +104,7 @@ function applySettings() {
   if (S.shadows !== '') overrides.shadows = S.shadows === 'on'
   if (S.shadowSize !== '') overrides.shadowSize = +S.shadowSize
   if (S.foliage !== '') overrides.foliage = S.foliage === 'on'
-  if (S.effects !== '') overrides.effects = +S.effects
   if (S.viewDistance !== '') overrides.viewDistance = +S.viewDistance
-  if (S.anisotropy !== '') overrides.anisotropy = +S.anisotropy
   if (S.lightBudget !== '') overrides.lightBudget = +S.lightBudget
   G.cfg.overrides = { ...overrides } // adaptive quality layers its reductions on top of these
   if (G.renderer) G.setGfx(S.gfx, overrides); else G.cfg.gfx = S.gfx
@@ -118,9 +116,10 @@ function applySettings() {
 }
 function bindSettings() {
   const map = { 's-master': 'master', 's-voice': 'voice', 's-amb': 'amb', 's-sfx': 'sfx', 's-sens': 'sens', 's-mouselook': 'mouselook', 's-subs': 'subs', 's-caps': 'caps', 's-shake': 'shake', 's-flash': 'flash', 's-vpack': 'vpack', 's-nav': 'nav', 's-fov': 'fov', 's-subsz': 'subsz', 's-keyaid': 'keyaid',
-    's-preset-auto': 'presetInAuto', 's-render-scale': 'renderScale', 's-shadows': 'shadows', 's-shadow-size': 'shadowSize', 's-foliage': 'foliage', 's-effects': 'effects', 's-view-distance': 'viewDistance', 's-anisotropy': 'anisotropy', 's-antialias': 'antialias', 's-light-budget': 'lightBudget', 's-texture-quality': 'textureQuality' }
+    's-preset-auto': 'presetInAuto', 's-render-scale': 'renderScale', 's-shadows': 'shadows', 's-shadow-size': 'shadowSize', 's-foliage': 'foliage', 's-view-distance': 'viewDistance', 's-antialias': 'antialias', 's-light-budget': 'lightBudget' }
   for (const [id, k] of Object.entries(map)) {
-    const el = $(id); if (el.type === 'checkbox') el.checked = !!S[k]; else el.value = S[k]
+    const el = $(id); if (!el) continue
+    if (el.type === 'checkbox') el.checked = !!S[k]; else el.value = S[k]
     el.addEventListener('input', () => { S[k] = el.type === 'checkbox' ? el.checked : (el.tagName === 'SELECT' ? el.value : +el.value); applySettings() })
   }
   const gf = $('s-gfx')
@@ -129,7 +128,7 @@ function bindSettings() {
   const hint = $('gfx-hint'); if (hint) hint.textContent = reco.note
   if ($('gfx-reco')) $('gfx-reco').onclick = () => {
     S.gfx = reco.key; S.presetInAuto = reco.key; S.renderScale = 1
-    for (const k of ['shadows', 'shadowSize', 'foliage', 'effects', 'viewDistance', 'anisotropy', 'lightBudget']) S[k] = ''
+    for (const k of ['shadows', 'shadowSize', 'foliage', 'viewDistance', 'lightBudget']) S[k] = ''
     applySettings(); ui.toast('Recommended graphics applied', 2)
   }
   addEventListener('tlwo-auto-gfx', (e) => { if (e.detail && e.detail.gfx) { S.gfx = e.detail.gfx; applySettings() } })

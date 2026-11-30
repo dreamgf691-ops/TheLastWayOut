@@ -290,9 +290,11 @@ export async function ch6(s) {
   G.noBuild = false; G.torchOn = true
   caption('[in every path, Nishan tucks a fragment of the burnt stick into his pocket. It stays warm for an unusually long time]', 5)
   c.mode = 'follow'; p.canMove = true; G.hasSignal = false
-  // ---------------- CHAPTER 7: THE VILLAGE THAT RETURNS (same ground, no cut) ----------------
+  // ---------------- THE VILLAGE THAT RETURNS (same ground, no cut) ----------------
+  // This is a beat inside chapter 6, not a new chapter — it used to say
+  // "CHAPTER 6" a second time, which read as a numbering glitch.
   await wait(1.6)
-  ui.titleCard('CHAPTER 6', 'The village that returns', '9:15 PM', 3.2)
+  ui.titleCard('LATE NIGHT', 'The village that returns', '9:15 PM', 3.2)
   setTime(21.25, 0, false, true); G.clockRate = 3; G.env.set('rain')
   if (!L.mirage.group.visible) L.setLight(true)
   const OUT = L.trails.find(t => t.name === 'out').pts
