@@ -11,6 +11,9 @@ The in-game AGENT bubble talks to a local bridge on your dev machine. On a phone
    bun tools/agent-bridge.js
    ```
    It listens on `ws://127.0.0.1:49375/ws` and checks `http://127.0.0.1:49375/health`.
+   On startup it prints a **token** (also saved to `/tmp/opencode/tlwo-agent-token.txt`).
+   The bridge exposes shell/readFile, so it rejects any connection without this token.
+   Lazily set one yourself with `TLWO_AGENT_TOKEN=… bun tools/agent-bridge.js`.
 
 2. With the phone connected by USB, reverse the port so the phone's own
    localhost reaches your PC:
@@ -19,8 +22,13 @@ The in-game AGENT bubble talks to a local bridge on your dev machine. On a phone
    ```
    Verify: `adb shell curl http://127.0.0.1:49375/health` (or just open the game).
 
-3. Launch the installed APK. The AGENT bubble (draggable) connects to
-   `ws://127.0.0.1:49375/ws` by default, which now reaches your PC.
+3. Launch the installed APK **with the token** in the URL:
+   ```
+   <apk-launch-url>?devtoken=<token-from-bridge>
+   ```
+   Use the exact token the bridge printed. The AGENT bubble (draggable) then
+   connects to `ws://127.0.0.1:49375/ws?token=<token>` and reaches your PC.
+   Opening the game without `?devtoken=` keeps the agent chat disabled.
 
 ## Alternative (no USB / LAN)
 

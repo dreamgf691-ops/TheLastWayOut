@@ -24,6 +24,13 @@ const PORT = Number(process.env.TLWO_AGENT_PORT || 49375)
 const ROOT = process.cwd()
 const SESSION_ENV = process.env.OPENCODE_SESSION_ID || ''
 const sessionCache = '/tmp/opencode/tlwo-agent-session.txt'
+// Local-only auth: any webpage can open a WebSocket to 127.0.0.1, and this
+// bridge exposes shell/readFile, so require a token on every WS connection.
+// Set TLWO_AGENT_TOKEN yourself, or let the bridge generate one and print it.
+const TOKEN = process.env.TLWO_AGENT_TOKEN || crypto.randomUUID().replace(/-/g, '')
+const tokenCache = '/tmp/opencode/tlwo-agent-token.txt'
+try { await Bun.write(tokenCache, TOKEN) } catch {}
+console.log('[agent-bridge] token: ' + TOKEN + '  (open the game with ?devtoken=' + TOKEN + ')')
 
 function api(method, path, body) {
   const args = ['api', method, path]
@@ -199,11 +206,13 @@ const server = Bun.serve({
   hostname: HOST,
   fetch(req, srv) {
     const u = new URL(req.url)
-    if (u.pathname === '/health') return Response.json({ ok: true, session: sessionID, clients: clients.size })
+    const authed = u.searchParams.get('token') === TOKEN
+    if (u.pathname === '/health') return Response.json({ ok: true, session: sessionID, clients: clients.size, authed })
     if (u.pathname === '/ws') {
+      if (!authed) return new Response('unauthorized', { status: 401 })
       return srv.upgrade(req, { data: {} }) ? undefined : new Response('upgrade failed', { status: 400 })
     }
-    return new Response('TLWO agent bridge · /ws · /health', { status: 200 })
+    return new Response('TLWO agent bridge · /ws?token=… · /health', { status: 200 })
   },
   websocket: {
     open(ws) {

@@ -1532,8 +1532,8 @@ function updateAudioState(dt) {
   // clock label visible only when allowed
 }
 
-// pointer events for debug in tests
-window.__G = G
+// Debug handle for tests / the opt-in dev harness. Not exposed in normal play.
+if (new URLSearchParams(location.search).has('dev')) window.__G = G
 // Live human skin / outfit editor API (also usable from browser console)
 G.editSkin = (charKey = 'nishan', patch = {}) => setCustomSkin(charKey, patch)
 G.resetSkin = (charKey = null) => clearCustomSkin(charKey)

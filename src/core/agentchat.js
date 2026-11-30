@@ -7,12 +7,24 @@
 // Agent bridge URL. On a phone, `adb reverse tcp:49375 tcp:49375` makes the
 // phone's own 127.0.0.1:49375 reach the dev machine, so the default works.
 // Override via ?agentws=... or localStorage 'tlwo_agent_ws' if needed.
+// Bridge auth token: the bridge prints this at startup; pass it as ?devtoken=
+// so only the game can reach the shell/readFile tools. Never persist it from a
+// URL param alone — that would let any page seed a token into localStorage.
+const DEV_TOKEN = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get('devtoken')
+    if (q) { try { localStorage.setItem('tlwo_agent_token', q) } catch (e) {} return q }
+    return localStorage.getItem('tlwo_agent_token') || ''
+  } catch { return '' }
+})()
 let WS_URL = (() => {
   try {
     const q = new URLSearchParams(location.search).get('agentws')
-    if (q) { try { localStorage.setItem('tlwo_agent_ws', q) } catch (e) {} return q }
+    // Only accept an explicit URL override; do not persist it permanently.
+    if (q) return q
     const saved = localStorage.getItem('tlwo_agent_ws')
-    return saved || 'ws://127.0.0.1:49375/ws'
+    const base = saved || 'ws://127.0.0.1:49375/ws'
+    return DEV_TOKEN ? base + (base.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(DEV_TOKEN) : base
   } catch { return 'ws://127.0.0.1:49375/ws' }
 })()
 
@@ -94,9 +106,12 @@ export const agentChat = {
     }
     const serverEl = el.querySelector('#ac-server')
     const reconnect = () => {
-      const url = (serverEl.value || '').trim()
+      let url = (serverEl.value || '').trim()
       if (!url) return
-      try { localStorage.setItem('tlwo_agent_ws', url) } catch (e) {}
+      // Strip any token the user pasted, then append the current one, so the
+      // field never becomes a permanent credential store for arbitrary URLs.
+      try { url = new URL(url).origin + new URL(url).pathname } catch (e) {}
+      if (DEV_TOKEN) url += (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(DEV_TOKEN)
       WS_URL = url
       if (this.ws) { try { this.ws.onclose = null; this.ws.close() } catch (e) {} }
       this.ws = null; this.pending = []

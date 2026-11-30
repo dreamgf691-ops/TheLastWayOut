@@ -168,6 +168,10 @@ function resumeGame() {
   if (!pausedNow) return
   pausedNow = false; hideScreens(); G.paused = false; input.enabled = true; if (audio.ctx) audio.ctx.resume(); input.lock()
 }
+// Leaving the tab / app must never leave the game running in the background:
+// audio keeps playing and physics/story keep advancing while the player is away.
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame() })
+addEventListener('blur', () => pauseGame())
 // Escape on the pause screen is handled together with the other menu letters
 // below, so it can check which screen is actually visible (and yield to the
 // map / inventory handlers) instead of firing on every paused state.
@@ -429,9 +433,11 @@ function wire() {
 try {
   G.init($('c')); ui.init(); input.init($('c'), { onPause: pauseGame, onPhone: () => phone.toggle(), G }); keyaid.init(); controlGuide.init(); mouseCtl.init(); bindSettings(); applySettings(); wire(); tips.init()
   // The agent bridge exposes shell/file tools. Only initialise the in-game chat
-  // when explicitly enabled (?dev=1 or a stored opt-in), so a normal build never
-  // connects to an unauthenticated local WebSocket.
-  const agentEnabled = new URLSearchParams(location.search).has('dev') ||
+  // when explicitly enabled (?dev=1, a valid ?devtoken=, or a stored opt-in), so
+  // a normal build never connects to the local WebSocket. The token is required
+  // by the bridge itself; passing it here also enables the chat UI.
+  const qs = new URLSearchParams(location.search)
+  const agentEnabled = qs.has('dev') || qs.has('devtoken') ||
     (() => { try { return localStorage.getItem('tlwo_agent_enabled') === '1' } catch (e) { return false } })()
   if (agentEnabled) agentChat.init()
   else { const a = $('agent-toggle'); if (a) a.classList.add('hidden') }

@@ -3,6 +3,6 @@
   "appName": "The Last Way Out",
   "webDir": "dist",
   "android": {
-    "allowMixedContent": true
+    "allowMixedContent": false
   }
 }
