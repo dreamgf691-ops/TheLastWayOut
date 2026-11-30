@@ -158,6 +158,12 @@ export class Scooter {
     // height (0.40) — the old 0.62 made it visibly drop ~0.2 m on placement.
     // Adding groundY here would double-count and lift the model off the terrain.
     const c = this.chassis; c.position.set(x, 0.40, z); c.velocity.set(0, 0, 0); c.angularVelocity.set(0, 0, 0); c.quaternion.setFromEuler(0, yaw, 0); this.steer = 0; this.lean = 0
+    // Keep interpolation in sync after a teleport, otherwise the render would
+    // glide from the old spot to the new one for a frame.
+    if (c.interpolatedPosition) c.interpolatedPosition.copy(c.position)
+    if (c.interpolatedQuaternion) c.interpolatedQuaternion.copy(c.quaternion)
+    if (c.previousPosition) c.previousPosition.copy(c.position)
+    if (c.previousQuaternion) c.previousQuaternion.copy(c.quaternion)
     // Reset the swept-collision ray origin too — otherwise the next drive()
     // sees a huge jump from the old position and snaps the bike back there.
     if (this._lastPos) this._lastPos.copy(c.position); else this._lastPos = c.position.clone()
@@ -316,7 +322,12 @@ export class Scooter {
       // bike and tilt the root to match the slope (physics plane stays flat).
       const h = this.G.level.groundY, x = ip.x, z = ip.z, d = 1.2
       const hx = h(x + d, z) - h(x - d, z), hz = h(x, z + d) - h(x, z - d)
-      const pitch = Math.atan2(hz, 2 * d), roll = -Math.atan2(hx, 2 * d)
+      // Project the world-slope gradient onto the bike's heading. Positive
+      // pitch about local X drops the nose, so negate the uphill component.
+      const yaw = this.yaw
+      const along = hx * Math.sin(yaw) + hz * Math.cos(yaw)
+      const across = hx * Math.cos(yaw) - hz * Math.sin(yaw)
+      const pitch = -Math.atan2(along, 2 * d), roll = Math.atan2(across, 2 * d)
       _q.set(iq.x, iq.y, iq.z, iq.w)
       _e.setFromQuaternion(_q, 'YXZ')
       _e.x += pitch; _e.z += roll

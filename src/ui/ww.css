@@ -239,12 +239,14 @@ body.ww #touch #b-pause .bi,body.ww #touch #b-map .bi,body.ww #touch #b-bag .bi,
 /* Context utilities had no ww position and stacked on top of each other.
    Put them in a 2x2 grid in the bottom CENTRE — clear of the minimap/objective
    (top-left), the stick (bottom-left) and the action arc (bottom-right). */
-body.ww #b-camera,body.ww #b-visor,body.ww #b-skip,body.ww #b-put{--s:44;left:auto;right:auto;top:auto;
+/* NB: #touch-utils button{left:auto} has (0,1,2) specificity, so these need
+   #touch in the selector (0,2,1) or the buttons collapse to the left edge. */
+body.ww #touch #b-camera,body.ww #touch #b-visor,body.ww #touch #b-skip,body.ww #touch #b-put{--s:44;right:auto;top:auto;
   bottom:calc(6vh + env(safe-area-inset-bottom,0px))}
-body.ww #b-camera{left:calc(30vw + env(safe-area-inset-left,0px));bottom:calc(6vh + 52px + env(safe-area-inset-bottom,0px))}
-body.ww #b-visor {left:calc(30vw + 52px + env(safe-area-inset-left,0px));bottom:calc(6vh + 52px + env(safe-area-inset-bottom,0px))}
-body.ww #b-skip  {left:calc(30vw + env(safe-area-inset-left,0px));bottom:calc(6vh + env(safe-area-inset-bottom,0px))}
-body.ww #b-put   {left:calc(30vw + 52px + env(safe-area-inset-left,0px));bottom:calc(6vh + env(safe-area-inset-bottom,0px))}
+body.ww #touch #b-camera{left:calc(30vw + env(safe-area-inset-left,0px));bottom:calc(6vh + 52px + env(safe-area-inset-bottom,0px))}
+body.ww #touch #b-visor {left:calc(30vw + 52px + env(safe-area-inset-left,0px));bottom:calc(6vh + 52px + env(safe-area-inset-bottom,0px))}
+body.ww #touch #b-skip  {left:calc(30vw + env(safe-area-inset-left,0px));bottom:calc(6vh + env(safe-area-inset-bottom,0px))}
+body.ww #touch #b-put   {left:calc(30vw + 52px + env(safe-area-inset-left,0px));bottom:calc(6vh + env(safe-area-inset-bottom,0px))}
 /* movement: stick + cross share one centre */
 body.ww #joy{left:calc(5vw + env(safe-area-inset-left,0px));bottom:calc(8vh + env(safe-area-inset-bottom,0px));width:calc(124*var(--u));height:calc(124*var(--u));
   border:1px solid var(--line-hot);background:radial-gradient(circle,rgba(255,255,255,.05),rgba(0,0,0,.3));box-shadow:0 0 0 5px rgba(0,0,0,.35),0 0 0 6px var(--line),inset 0 0 18px rgba(0,0,0,.5)}

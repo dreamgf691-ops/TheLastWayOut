@@ -178,11 +178,18 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   const touchIds = ['joy', 'look', 'dpad', 'b-bike', 'b-use', 'b-talk', 'b-phone', 'b-torch', 'b-map', 'b-bag', 'b-run', 'b-crouch', 'b-push', 'b-fire', 'b-camera', 'b-visor', 'b-skip', 'b-put', 'b-help', 'b-pad', 'b-pause']
   const missingTouch = touchIds.filter(id => !new RegExp(`id="${id}"`).test(html))
   check('all touch buttons present in HTML', missingTouch.length === 0, missingTouch.join(',') || `${touchIds.length} controls`)
-  // The context column used to sit on the left edge and overlapped the minimap
-  // and objective panel. Guard that it stays in the bottom-centre 2x2 grid.
+  // The context buttons used to collapse to the left edge: a generic
+  // `#touch-utils button{left:auto}` outranked the per-button left offsets.
+  // Guard that the positioning rules now carry #touch (specificity 0,2,1).
   const css = fs.readFileSync(new URL('../src/ui/ww.css', import.meta.url), 'utf8')
-  check('context buttons use the centre grid (clear of minimap)', /#b-camera\{left:calc\(30vw/.test(css))
+  check('context grid rules outrank #touch-utils button', /#touch #b-camera\{left:calc\(30vw/.test(css))
   check('context buttons no longer stack on the left edge', !/#b-camera\{bottom:calc\(6vh \+ 138/.test(css))
+  // Slope tilt must be projected onto the bike heading, with the uphill sign
+  // corrected (positive pitch drops the nose in three.js).
+  const scooter = fs.readFileSync(new URL('../src/world/scooter.js', import.meta.url), 'utf8')
+  check('slope tilt is heading-projected', /const along = hx \* Math\.sin\(yaw\) \+ hz \* Math\.cos\(yaw\)/.test(scooter))
+  check('slope pitch sign corrected', /const pitch = -Math\.atan2\(along/.test(scooter))
+  check('place() resets interpolated transform', /interpolatedPosition\.copy\(c\.position\)/.test(scooter))
   // Physics must keep real-time speed when frames drop on weak presets.
   const game = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8')
   check('physics stepHz set per preset', /PHYSICS\.stepHz = key === 'low' \? 40 : key === 'med' \? 50 : 60/.test(game))
