@@ -72,7 +72,7 @@ export const townlife = {
     }
     // Mummy stays where the story placed her: she may sit, stand and turn to
     // face the player, but never drifts in an arc across the room.
-    const stationary = /^(mummy|mother)$/i.test(key) && act.walk
+    const stationary = /^(mummy|mother)$/i.test(a.key || '') && act.walk
     if (act.walk && !stationary) {
       const ang = R.range(0, Math.PI * 2), rad = R.range(3, 8)
       a._walkTarget = { x: a.pos.x + Math.sin(ang) * rad, z: a.pos.z + Math.cos(ang) * rad }

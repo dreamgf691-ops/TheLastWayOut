@@ -57,7 +57,7 @@ export async function ch5(s) {
   await T('Ek baar bhi nahi.', 'Not even once.', { dur: 1.6 })
   await goTrail(W, 100)
   caption('[a stump with a handprint pressed into the mud beside it. Ten minutes later: the same stump, the same handprint, a little deeper. Neither of them says it out loud]', 7)
-  reveal('shadow')
+  reveal('shadow', 'loop', 'bamboo', 'parent', 'puff', 'man', 'storm', 'animals')
   await goTrail(W, 118)
   { const q = around(7, Math.PI, 0.5); audio.crack && audio.crack(q, 1); G.horrorTurn(V(q.x, 1.2, q.z), 1.2, 0.6, 0.3) }
   caption('[when Nishan brakes, the footsteps stop a full second later than they should]', 4)

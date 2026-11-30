@@ -1,4 +1,4 @@
-package com.nishu.thelastwayout;
+package com.nishan.thelastwayout;
 
 import android.os.Bundle;
 import android.view.WindowManager;

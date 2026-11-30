@@ -48,15 +48,9 @@ function createWindow() {
     webPreferences: { preload: path.join(import.meta.dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
   })
   Menu.setApplicationMenu(null)
-  // Electron's default CSP for privileged schemes blocks ws:// to the local
-  // agent bridge. Allow loopback WebSocket while keeping everything else local.
-  win.webContents.session.webRequest.onHeadersReceived((details, cb) => {
-    const headers = { ...details.responseHeaders }
-    for (const k of Object.keys(headers)) {
-      if (k.toLowerCase() === 'content-security-policy') delete headers[k]
-    }
-    cb({ responseHeaders: headers })
-  })
+  // CSP is declared in index.html (allows loopback ws to the opt-in agent
+  // bridge); do not strip response headers here — that left the game with no
+  // CSP at all. `allow-running-insecure-content` below covers the app:// origin.
   // Hardening: the game never opens windows or leaves its own app:// origin.
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://game/')) e.preventDefault() })

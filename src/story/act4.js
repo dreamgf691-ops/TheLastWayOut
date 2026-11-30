@@ -500,7 +500,7 @@ export async function ch12b(s) {
   tall.P.hold(makePickaxe(), 1, [0.05, -0.2, 0.05]); tall.pose('stand')
   G.torchOn = true
   await G.turnTo(V(tall.pos.x, 2.1, tall.pos.z), 0.9)
-  reveal('tall', 'samadhi')
+  reveal('tall', 'samadhi', 'peepal')
   G.camShake(0.35)
   ui.fear(1)
   audio.heartbeat(1)

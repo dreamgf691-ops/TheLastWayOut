@@ -428,7 +428,13 @@ function wire() {
 // ---------- boot ----------
 try {
   G.init($('c')); ui.init(); input.init($('c'), { onPause: pauseGame, onPhone: () => phone.toggle(), G }); keyaid.init(); controlGuide.init(); mouseCtl.init(); bindSettings(); applySettings(); wire(); tips.init()
-  agentChat.init()
+  // The agent bridge exposes shell/file tools. Only initialise the in-game chat
+  // when explicitly enabled (?dev=1 or a stored opt-in), so a normal build never
+  // connects to an unauthenticated local WebSocket.
+  const agentEnabled = new URLSearchParams(location.search).has('dev') ||
+    (() => { try { return localStorage.getItem('tlwo_agent_enabled') === '1' } catch (e) { return false } })()
+  if (agentEnabled) agentChat.init()
+  else { const a = $('agent-toggle'); if (a) a.classList.add('hidden') }
   charPreview.init($('char-preview'))
   window.__charPreview = charPreview
   // Live-test hook: lets the in-game chat verify that typing never feeds input.

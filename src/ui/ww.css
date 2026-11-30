@@ -194,7 +194,12 @@ body.ww .ld-s{font-family:var(--mono);letter-spacing:.3em}
 body.ww #touch{--k:1;--u:calc(1px*var(--k));--pr:calc(3vw + env(safe-area-inset-right,0px));--pb:calc(5vh + env(safe-area-inset-bottom,0px))}
 @media (max-height:430px){body.ww #touch{--k:.84}}
 @media (max-height:360px){body.ww #touch{--k:.72}}
-body.ww #touch-actions{display:contents}
+/* The touch markup nests buttons inside #touch-primary / #touch-utils. Make
+   those wrappers transparent to layout so the absolute right/bottom offsets
+   below are measured against #touch itself (as the arcs assume). */
+body.ww #touch-actions,
+body.ww #touch-primary,
+body.ww #touch-utils{display:contents}
 body.ww #touch button{--s:56;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   width:calc(var(--s)*var(--u));height:calc(var(--s)*var(--u));padding:0;border-radius:50%;
   background:radial-gradient(circle at 50% 30%,rgba(34,38,40,.78),rgba(6,8,9,.82));
@@ -204,6 +209,10 @@ body.ww #touch button .bi{width:calc(22*var(--u));height:calc(22*var(--u))}
 body.ww #touch button span{font-size:0;line-height:0}
 body.ww #touch button.down{background:radial-gradient(circle at 50% 40%,rgba(179,38,30,.85),rgba(60,8,6,.9));border-color:#ff8a7e;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 18px rgba(179,38,30,.7)}
 /* primary */
+/* Neutralise the base skin's percentage left/top on primary buttons so the
+   ww right/bottom arc offsets are actually used. */
+body.ww #touch-primary button,
+body.ww #touch-utils button{left:auto;top:auto;margin:0}
 body.ww #b-use{--s:86;right:var(--pr);bottom:var(--pb);border-color:var(--gold);box-shadow:0 0 0 4px rgba(0,0,0,.4),0 0 0 5px rgba(217,164,65,.5),0 8px 18px rgba(0,0,0,.6)}
 body.ww #b-use .bi{width:calc(34*var(--u));height:calc(34*var(--u))}
 body.ww #b-use span{font-size:calc(9*var(--u));line-height:1;letter-spacing:.2em;color:var(--gold)}
