@@ -660,7 +660,7 @@ export function ridingHelmet(color = '#c02020') {
   // Custom high-detail helmet from the project root. It ships as a single
   // static shell, so add a hinged tinted shield of our own — every caller then
   // still gets the familiar `userData.visor` pivot to raise/lower.
-  const custom = assets.make('helmet_custom_a') || assets.make('helmet_custom_b')
+  const custom = assets.make('helmet_custom_a')
   if (custom) {
     const g = new THREE.Group()
     const shell = custom

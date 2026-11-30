@@ -287,7 +287,7 @@ function hitBack(id) { const el = $(id); if (el && !el.classList.contains('hidde
 // Capacitor fires a backButton event on Android. Registering this listener
 // disables the default OS exit behaviour.
 try {
-  import('@capacitor/core').then(({ App }) => {
+  import('@capacitor/app').then(({ App }) => {
     if (App && App.addListener) App.addListener('backButton', () => handleBack())
   }).catch(() => {})
 } catch (e) {}

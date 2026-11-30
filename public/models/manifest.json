@@ -370,10 +370,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch01_low.glb"
+          "file": "cast/Ch01.glb"
         },
         "med": {
-          "file": "cast/Ch01_med.glb"
+          "file": "cast/Ch01.glb"
         },
         "high": {
           "file": "cast/Ch01.glb"
@@ -392,10 +392,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch02_low.glb"
+          "file": "cast/Ch02.glb"
         },
         "med": {
-          "file": "cast/Ch02_med.glb"
+          "file": "cast/Ch02.glb"
         },
         "high": {
           "file": "cast/Ch02.glb"
@@ -414,10 +414,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch06_low.glb"
+          "file": "cast/Ch06.glb"
         },
         "med": {
-          "file": "cast/Ch06_med.glb"
+          "file": "cast/Ch06.glb"
         },
         "high": {
           "file": "cast/Ch06.glb"
@@ -436,10 +436,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch07_low.glb"
+          "file": "cast/Ch07.glb"
         },
         "med": {
-          "file": "cast/Ch07_med.glb"
+          "file": "cast/Ch07.glb"
         },
         "high": {
           "file": "cast/Ch07.glb"
@@ -458,10 +458,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch08_low.glb"
+          "file": "cast/Ch08.glb"
         },
         "med": {
-          "file": "cast/Ch08_med.glb"
+          "file": "cast/Ch08.glb"
         },
         "high": {
           "file": "cast/Ch08.glb"
@@ -480,10 +480,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch12_low.glb"
+          "file": "cast/Ch12.glb"
         },
         "med": {
-          "file": "cast/Ch12_med.glb"
+          "file": "cast/Ch12.glb"
         },
         "high": {
           "file": "cast/Ch12.glb"
@@ -502,10 +502,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch20_low.glb"
+          "file": "cast/Ch20.glb"
         },
         "med": {
-          "file": "cast/Ch20_med.glb"
+          "file": "cast/Ch20.glb"
         },
         "high": {
           "file": "cast/Ch20.glb"
@@ -524,10 +524,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch21_low.glb"
+          "file": "cast/Ch21.glb"
         },
         "med": {
-          "file": "cast/Ch21_med.glb"
+          "file": "cast/Ch21.glb"
         },
         "high": {
           "file": "cast/Ch21.glb"
@@ -546,10 +546,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch22_low.glb"
+          "file": "cast/Ch22.glb"
         },
         "med": {
-          "file": "cast/Ch22_med.glb"
+          "file": "cast/Ch22.glb"
         },
         "high": {
           "file": "cast/Ch22.glb"
@@ -568,10 +568,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch23_low.glb"
+          "file": "cast/Ch23.glb"
         },
         "med": {
-          "file": "cast/Ch23_med.glb"
+          "file": "cast/Ch23.glb"
         },
         "high": {
           "file": "cast/Ch23.glb"
@@ -590,10 +590,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch26_low.glb"
+          "file": "cast/Ch26.glb"
         },
         "med": {
-          "file": "cast/Ch26_med.glb"
+          "file": "cast/Ch26.glb"
         },
         "high": {
           "file": "cast/Ch26.glb"
@@ -612,10 +612,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch31_low.glb"
+          "file": "cast/Ch31.glb"
         },
         "med": {
-          "file": "cast/Ch31_med.glb"
+          "file": "cast/Ch31.glb"
         },
         "high": {
           "file": "cast/Ch31.glb"
@@ -634,10 +634,10 @@
       "enabled": true,
       "variants": {
         "low": {
-          "file": "cast/Ch42_low.glb"
+          "file": "cast/Ch42.glb"
         },
         "med": {
-          "file": "cast/Ch42_med.glb"
+          "file": "cast/Ch42.glb"
         },
         "high": {
           "file": "cast/Ch42.glb"
@@ -702,27 +702,6 @@
         0.23
       ],
       "note": "Custom helmet model A (project root)"
-    },
-    "helmet_custom_b": {
-      "file": "helmets/helmet_custom_b.glb",
-      "enabled": true,
-      "variants": {
-        "low": {
-          "file": "helmets/helmet_custom_b.glb"
-        },
-        "med": {
-          "file": "helmets/helmet_custom_b.glb"
-        },
-        "high": {
-          "file": "helmets/helmet_custom_b.glb"
-        }
-      },
-      "size": [
-        0.3,
-        0.29,
-        0.25
-      ],
-      "note": "Custom helmet model B (project root)"
     },
     "guitar_real": {
       "file": "props/guitar_real.glb",
