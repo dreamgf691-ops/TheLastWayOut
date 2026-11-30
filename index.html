@@ -42,11 +42,11 @@
   <div id="crosshair"></div>
   <div id="prompt"><kbd>E</kbd> <span id="prompt-t"></span></div>
   <div id="holdbar"><i></i></div>
-  <div id="caption"></div>
-  <div id="subs"><div id="subs-who"></div><div id="subs-hi"></div><div id="subs-en"></div></div>
-  <div id="toast"></div>
+  <div id="caption" aria-live="polite" aria-atomic="true"></div>
+  <div id="subs" aria-live="polite" aria-atomic="true"><div id="subs-who"></div><div id="subs-hi"></div><div id="subs-en"></div></div>
+  <div id="toast" role="status" aria-live="polite"></div>
   <div id="stam"><i></i></div>
-  <div id="objective"><small>OBJECTIVE · लक्ष्य</small><span id="objective-t"></span><em id="objective-d"></em></div>
+  <div id="objective" aria-live="polite" aria-atomic="true"><small>OBJECTIVE · लक्ष्य</small><span id="objective-t"></span><em id="objective-d"></em></div>
   <div id="compass"><canvas id="compass-c" width="720" height="48"></canvas><div id="compass-t"></div></div>
   <div id="minimap-w"><canvas id="minimap" width="500" height="500"></canvas><div id="minimap-hint"><kbd>M</kbd> map · <kbd>H</kbd> madad · <kbd>Tab</kbd> keys</div></div>
   <div id="wp"><i></i><b id="wp-d"></b></div>
@@ -57,8 +57,8 @@
   <div id="keycard"></div>
 </div>
 
-<div id="choice" class="hidden"><div id="choice-q"></div><div id="choice-opts"></div></div>
-<div id="titlecard" class="hidden"><div id="tc-chapter"></div><div id="tc-title"></div><div id="tc-time"></div></div>
+<div id="choice" class="hidden" role="dialog" aria-modal="true" aria-labelledby="choice-q"><div id="choice-q" aria-live="polite"></div><div id="choice-opts" role="group" aria-label="Choices"></div></div>
+<div id="titlecard" class="hidden" aria-live="polite"><div id="tc-chapter"></div><div id="tc-title"></div><div id="tc-time"></div></div>
 <div id="fade" class="layer"></div>
 <div id="wakeblink" class="layer"></div>
 <div id="loading" class="hidden"><div class="ld-t">THE LAST WAY OUT</div><div class="ld-bar"><i></i></div><div class="ld-s">loading…</div><div class="ld-tip rot-tip" id="loading-tip"></div></div>
@@ -104,7 +104,7 @@
 <div id="rotate-tip"><div>↻</div><b>ROTATE YOUR DEVICE</b><small>Landscape mode only</small></div>
 
 <!-- CHARACTER SELECT -->
-<div id="charscreen" class="screen">
+<div id="charscreen" class="screen" role="dialog" aria-modal="true" aria-label="Choose your character">
   <div class="cs-inner">
     <div class="cs-kicker">THE LAST WAY OUT</div>
     <h2 class="cs-title">CHOOSE YOUR CHARACTER</h2>
@@ -136,7 +136,7 @@
 </div>
 
 <!-- MENU -->
-<div id="menu" class="screen">
+<div id="menu" class="screen" role="dialog" aria-modal="true" aria-label="Main menu">
   <div class="menu-inner">
     <div class="menu-kicker">a grounded psychological horror story</div>
     <h1>THE LAST WAY OUT</h1>
@@ -159,7 +159,7 @@
 </div>
 
 <!-- DEV: model gallery — remove this screen on request -->
-<div id="models" class="screen hidden"><div class="panel model-panel">
+<div id="models" class="screen hidden" role="dialog" aria-modal="true" aria-label="Model gallery (dev)"><div class="panel model-panel">
   <h2>MODELS USED IN GAME <small>dev preview</small></h2>
   <div class="model-body">
     <div id="model-list" class="model-list"></div>
@@ -184,11 +184,11 @@
   </div>
 </div></div>
 
-<div id="chapters" class="screen hidden"><div class="panel">
+<div id="chapters" class="screen hidden" role="dialog" aria-modal="true" aria-label="Chapters"><div class="panel">
   <h3>Chapters</h3><div id="chapter-list"></div><button class="back"><span>← Back</span><kbd>B</kbd></button>
 </div></div>
 
-<div id="settings" class="screen hidden"><div class="panel">
+<div id="settings" class="screen hidden" role="dialog" aria-modal="true" aria-label="Settings"><div class="panel">
   <h3>Settings</h3>
   <label>Master volume <input type="range" id="s-master" min="0" max="1" step="0.05" value="0.8"></label>
   <label>Voices <input type="range" id="s-voice" min="0" max="1" step="0.05" value="1"></label>
@@ -237,7 +237,7 @@
   <button class="back"><span>← Back</span><kbd>B</kbd></button>
 </div></div>
 
-<div id="controls" class="screen hidden"><div class="panel ctl-panel">
+<div id="controls" class="screen hidden" role="dialog" aria-modal="true" aria-label="Keys and controls"><div class="panel ctl-panel">
   <div class="ctl-head"><h3>CONTROLS · नियंत्रण</h3>
     <div class="ctl-tabs" role="tablist">
       <button class="ctl-tab active" data-layout="laptop" role="tab">⌨ LAPTOP</button>
@@ -250,7 +250,7 @@
   <button class="back"><span>← Back</span><kbd>B</kbd></button>
 </div></div>
 
-<div id="pause" class="screen hidden"><div class="panel center pause-panel">
+<div id="pause" class="screen hidden" role="dialog" aria-modal="true" aria-label="Paused"><div class="panel center pause-panel">
   <h3>Paused</h3>
   <div id="pause-info" class="pause-info"></div>
   <div class="menu-btns">
@@ -264,14 +264,14 @@
   <p class="dim">Esc — resume</p>
 </div></div>
 
-<div id="inventory" class="screen hidden"><div class="panel wide inv-panel">
+<div id="inventory" class="screen hidden" role="dialog" aria-modal="true" aria-label="Inventory"><div class="panel wide inv-panel">
   <h3>Inventory · Saaman</h3>
   <div id="inv-grid"></div>
   <p id="inv-tip" class="dim"></p>
   <button id="inv-close" class="primary"><span>Close</span><kbd>I</kbd></button>
 </div></div>
 
-<div id="map" class="screen hidden"><div class="panel map-panel">
+<div id="map" class="screen hidden" role="dialog" aria-modal="true" aria-label="Map"><div class="panel map-panel">
   <div class="map-head"><h3 id="map-title">Naksha · Map</h3><div id="map-obj"></div></div>
   <div class="map-body"><canvas id="map-c" width="1400" height="900"></canvas>
     <div class="map-side">
@@ -282,13 +282,13 @@
   <button id="map-close" class="primary">Wapas khel mein · Back to game (M)</button>
 </div></div>
 
-<div id="report" class="screen hidden"><div class="panel wide">
+<div id="report" class="screen hidden" role="dialog" aria-modal="true" aria-label="Reality report"><div class="panel wide">
   <div id="report-head"></div>
   <div id="report-cards"></div>
   <div class="center"><button id="r-close" class="primary">Continue</button></div>
 </div></div>
 
-<div id="endcard" class="screen hidden"><div class="center end-inner">
+<div id="endcard" class="screen hidden" role="dialog" aria-modal="true" aria-label="Ending"><div class="center end-inner">
   <div id="end-title"></div><div id="end-sub"></div>
   <div class="menu-btns"><button id="e-report" class="primary">Read the reality report</button><button id="e-menu">Main menu</button></div>
 </div></div>
