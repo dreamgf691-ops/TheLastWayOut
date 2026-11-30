@@ -151,16 +151,23 @@ export class Env {
     // rain geometry
     const on = c.rain > 0.04 && !this.indoors; this.rain.visible = on
     if (on) {
-      this.rainT += dt; const p = this.rain.geometry.attributes.position.array, n = Math.floor(this.rainN * Math.min(1, c.rain + 0.15) * this.G.cfg.rain), fall = 14, w = c.wind * 3
+      this.rainT += dt; const attr = this.rain.geometry.attributes.position, p = attr.array
+      // Cap drops by preset and only draw/upload the active slice. The old code
+      // always uploaded all 900 drops (21.6 KB) every frame even on LOW.
+      const cap = this.G.cfg.preset === 'low' ? 180 : this.G.cfg.preset === 'med' ? 400 : this.rainN
+      const n = Math.min(cap, Math.floor(this.rainN * Math.min(1, c.rain + 0.15) * this.G.cfg.rain))
+      const fall = 14, w = c.wind * 3
       for (let i = 0; i < n; i++) {
         const sx = this.rainSeed[i * 3], sy = this.rainSeed[i * 3 + 1], sz = this.rainSeed[i * 3 + 2]
         const y = ((sy - this.rainT * fall) % 14 + 14) % 14, x = camPos.x + ((sx + w * (14 - y) * 0.3 + 28) % 28) - 14, z = camPos.z + ((sz + 28) % 28) - 14, ln = 0.55
         p[i * 6] = x; p[i * 6 + 1] = camPos.y - 4 + y; p[i * 6 + 2] = z; p[i * 6 + 3] = x + w * 0.04; p[i * 6 + 4] = camPos.y - 4 + y + ln; p[i * 6 + 5] = z
       }
-      // Only hide drops that left the active range since the previous frame.
-      for (let i = n; i < (this.rainPrevN || 0); i++) { p[i * 6] = p[i * 6 + 3] = 0; p[i * 6 + 1] = p[i * 6 + 4] = -999 }
-      this.rainPrevN = n
-      this.rain.geometry.attributes.position.needsUpdate = true; this.rain.material.opacity = 0.18 + c.rain * 0.25
+      this.rain.geometry.setDrawRange(0, n * 2)
+      // Upload only the live portion of the buffer.
+      if (attr.clearUpdateRanges) attr.clearUpdateRanges()
+      if (attr.addUpdateRange) attr.addUpdateRange(0, n * 6)
+      attr.needsUpdate = true
+      this.rain.material.opacity = 0.18 + c.rain * 0.25
     }
   }
 }

@@ -23,22 +23,22 @@ export const count = () => items.length
 
 // Activate the highest-priority in-range lights up to `budget`; disable the
 // rest via .visible (cheap, reversible, no shader recompile or intensity loss).
+// Ranking at 8 Hz is plenty — lights do not need per-frame re-evaluation, and
+// the old sort called getWorldPosition 3x per light on every single frame.
 export function update(cameraPos, budget = 8) {
   if (!cameraPos) return
-  let n = 0
   for (let i = items.length - 1; i >= 0; i--) if (!items[i].light || !items[i].light.parent) items.splice(i, 1)
-  const ranked = items.slice()
-  ranked.sort((a, b) => {
+  // One world-position read per light, reused by the sort and the enable pass.
+  for (let i = 0; i < items.length; i++) {
+    items[i].light.getWorldPosition(_v)
+    items[i].d2 = (_v.x - cameraPos.x) ** 2 + (_v.z - cameraPos.z) ** 2
+  }
+  const ranked = items.slice().sort((a, b) => {
     if (b.priority !== a.priority) return b.priority - a.priority
-    a.light.getWorldPosition(_v); const da = (_v.x - cameraPos.x) ** 2 + (_v.z - cameraPos.z) ** 2
-    b.light.getWorldPosition(_v); const db = (_v.x - cameraPos.x) ** 2 + (_v.z - cameraPos.z) ** 2
-    return da - db
+    return a.d2 - b.d2
   })
-  for (const r of ranked) {
-    r.light.getWorldPosition(_v)
-    const d2 = (_v.x - cameraPos.x) ** 2 + (_v.z - cameraPos.z) ** 2
-    const on = n < budget && d2 < r.radius * r.radius
-    r.light.visible = on
-    if (on) n++
+  for (let i = 0; i < ranked.length; i++) {
+    const r = ranked[i]
+    r.light.visible = i < budget && r.d2 < r.radius * r.radius
   }
 }

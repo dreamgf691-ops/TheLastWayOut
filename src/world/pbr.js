@@ -29,6 +29,12 @@ const loadImg = (url) => new Promise((res) => { const im = new Image(); im.onloa
 let _pbrP = null
 export function preloadPBR() {
   if (_pbrP) return _pbrP
+  // Phones on LOW/MED skip the 28 MB Poly Haven set and use the cheap
+  // procedural canvas textures instead — this is the biggest texture/battery
+  // win. HIGH/ULTRA keep the full PBR look.
+  const gfx = (typeof window !== 'undefined' && window.__game && window.__game.cfg && window.__game.cfg.preset) ||
+    (typeof localStorage !== 'undefined' ? (() => { try { const s = JSON.parse(localStorage.getItem('tlwo_settings_v1') || '{}'); return s.gfx === 'auto' ? s.presetInAuto : s.gfx } catch (e) { return 'high' } })() : 'high')
+  if (gfx === 'low' || gfx === 'med') { _pbrP = Promise.resolve(); return _pbrP }
   const slugs = [...new Set([...Object.values(SETS).map(s => s.slug), 'rough_linen'])]
   _pbrP = Promise.all(slugs.map(async (slug) => {
     const [d, n, r] = await Promise.all(['diff', 'nor', 'rough'].map(k => loadImg(`./tex/${slug}_${k}.jpg`)))

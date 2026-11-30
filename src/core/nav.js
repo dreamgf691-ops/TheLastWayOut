@@ -181,8 +181,14 @@ export const nav = {
       setText('objective-d', `▸ ${Math.round(info.dist)} m · ${this.dirWord(info.rel)}`); setOpacity('objective-d', want ? 1 : 0)
     } else setOpacity('objective-d', 0)
     this.info = info
-    if (this.mode !== 'off') this.drawCompass(pose, info)
-    if (this.mode === 'full') this.drawMini(pose, goal, info)
+    // Canvas redraws are costly on phones; 12 Hz is visually smooth enough for
+    // a compass/map and frees the main thread for the 3D scene.
+    this._drawT = (this._drawT || 0) - (G.lastDt || 1 / 60)
+    if (this._drawT <= 0) {
+      this._drawT = 0.08
+      if (this.mode !== 'off') this.drawCompass(pose, info)
+      if (this.mode === 'full') this.drawMini(pose, goal, info)
+    }
   },
   // on-screen waypoint diamond (projected from the 3D goal position)
   wp(pose, goal) {

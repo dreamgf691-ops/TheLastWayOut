@@ -241,11 +241,20 @@ G.setGfx = function (q = 'med', overrides = {}) {
   G.cfg.density = o.density; G.cfg.rain = o.rain; G.cfg.effects = o.effects
   G.cfg.viewDistance = o.viewDistance; G.cfg.lightBudget = o.lightBudget
   G.cfg.anisotropy = o.anisotropy; G.cfg.foliage = !!o.foliage; G.cfg.shadowSize = o.shadowSize
-  G.cfg.renderScale = clamp(o.renderScale === undefined ? 1 : o.renderScale, 0.4, 2)
-  // Pixel ratio = preset base x independent render-scale multiplier.
-  G.renderer.setPixelRatio(clamp((o.pixelRatio || 0.7) * G.cfg.renderScale, 0.3, 3))
-  // Camera far is live, clamped so the 430 m horizon silhouette is never clipped.
-  if (G.camera) { G.camera.far = Math.max(460, Math.min(1200, o.viewDistance || 600)); G.camera.updateProjectionMatrix() }
+  const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches
+  G.cfg.renderScale = clamp(o.renderScale === undefined ? 1 : o.renderScale, 0.4, touch ? 1 : 2)
+  // Pixel ratio = preset base x render-scale. Phone screens with DPR 3 are
+  // capped at 1.0 on LOW/MED — that alone cuts fragment work by ~9x and heat.
+  const dprCap = touch && (key === 'low' || key === 'med') ? 1 : 3
+  G.renderer.setPixelRatio(clamp((o.pixelRatio || 0.7) * G.cfg.renderScale, 0.3, dprCap))
+  // Camera far is live; shorter on touch keeps distant vertices out of the pipe.
+  if (G.camera) { G.camera.far = Math.max(touch ? 380 : 460, Math.min(touch ? 480 : 1200, o.viewDistance || 600)); G.camera.updateProjectionMatrix() }
+  // Physics cost follows the preset — a phone should not pay a 14-iteration
+  // solver for a bike that looks identical at 8 iterations.
+  if (G.world && G.world.solver) {
+    G.world.solver.iterations = key === 'low' ? 7 : key === 'med' ? 9 : 14
+    PHYSICS.maxSub = key === 'low' ? 2 : key === 'med' ? 3 : 6
+  }
   const sh = !!o.shadows
   const shChanged = G.renderer.shadowMap.enabled !== sh
   G.renderer.shadowMap.enabled = sh; G.renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -1067,8 +1076,10 @@ G.step = function (dt) {
   // player
   playerUpdate(dt)
   roamUpdate(G, dt); fire.update(G, dt); townlife.tick(G, dt)
-  // Refresh mobile button labels/icons (ride/enter, engine, visor, skip...).
-  if (input.updateTouchContext) input.updateTouchContext(G)
+  // Refresh mobile button labels/icons at 10 Hz, not every frame — DOM
+  // class/text writes are cheap individually but add up on a phone at 60 fps.
+  G._touchUiT = (G._touchUiT || 0) - dt
+  if (G._touchUiT <= 0) { G._touchUiT = 0.1; if (input.updateTouchContext) input.updateTouchContext(G) }
   // physics
   // 120 Hz substeps are only needed for fast contact on the stronger presets;
   // 60 Hz halves the solver cost on integrated graphics without changing feel.
@@ -1110,7 +1121,10 @@ G.step = function (dt) {
   L.update(dt)
   for (const a of G.actors) a.update(dt)
   lod.update(G.camera.position, p.pos, dt)
-  lightRegistry.update(G.camera.position, G.cfg.lightBudget)
+  // Light ranking at ~8 Hz is enough; the registry still prunes detached
+  // lights immediately when called.
+  G._lightT = (G._lightT || 0) - dt
+  if (G._lightT <= 0) { G._lightT = 0.125; lightRegistry.update(G.camera.position, G.cfg.lightBudget) }
   updateVegChunks(G.camera.position)
   { // lip-sync: open the mouth of the speaking actor from the clip level
     const sp = G.speaking; let who = null, lv = 0

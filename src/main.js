@@ -28,11 +28,15 @@ import { agentChat } from './core/agentchat.js'
 
 const $ = (id) => document.getElementById(id)
 const SKEY = 'tlwo_settings_v1'
+// Touch devices start on a safe preset — a phone running full MSAA + 1.0 DPR
+// + shadows + 900 rain drops cooks the battery and throttles to a crawl.
+const TOUCH = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches
 const defaults = {
   master: 0.8, voice: 1, amb: 0.8, sfx: 1, sens: 1, mouselook: 'auto', subs: 'both', caps: true,
-  gfx: 'high', antialias: 'auto', presetInAuto: 'high', renderScale: 1, shadows: '', shadowSize: '', foliage: '',
-  effects: '', viewDistance: '', anisotropy: '', lightBudget: '', textureQuality: 'high',
-  shake: false, flash: false, vpack: 'heygen', vlang: 'hi', nav: 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off', _mouseMigrated: false
+  gfx: TOUCH ? 'med' : 'high', antialias: TOUCH ? 'off' : 'auto', presetInAuto: TOUCH ? 'med' : 'high',
+  renderScale: 1, shadows: '', shadowSize: '', foliage: '',
+  effects: '', viewDistance: '', anisotropy: TOUCH ? 2 : '', lightBudget: '', textureQuality: TOUCH ? 'low' : 'high',
+  shake: false, flash: false, vpack: 'heygen', vlang: 'hi', nav: TOUCH ? 'compass' : 'full', fov: 70, subsz: 1, playerChar: 'Nishan', keyaid: 'off', _mouseMigrated: false
 }
 const GFX_LABEL = GFX_LABELS
 // Capability-first recommendation; renderer name is only a hint.
