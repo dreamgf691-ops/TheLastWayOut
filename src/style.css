@@ -152,8 +152,15 @@ button.primary{border-color:var(--accent)!important;color:#fff!important}
 .model-viewctl>span{font-size:11px;color:var(--accent);letter-spacing:.1em;margin-right:4px}
 .model-viewctl button{margin:0!important;min-width:30px!important;padding:4px 9px!important;font-size:12px!important;background:rgba(20,22,20,.9);border:1px solid #5a5342;border-radius:6px;color:#e8e2d2;cursor:pointer}
 .model-viewctl button:hover{border-color:#d9a441;color:#ffe6a8}
-#agent-toggle{position:fixed;right:16px;bottom:16px;z-index:60;background:rgba(12,14,16,.88);color:#d9cbb0;border:1px solid #5a4a2d;border-radius:8px;padding:8px 12px;font:700 11px Inter,sans-serif;letter-spacing:.1em;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.6)}
-#agent-toggle:hover{border-color:#d9a441;color:#ffe6a8}
+/* Draggable agent bubble — stays where the player drops it, across screens. */
+#agent-toggle{position:fixed;right:16px;bottom:16px;z-index:60;width:54px;height:54px;border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,rgba(32,36,40,.92),rgba(8,10,12,.9));
+  color:#e8d9b6;border:1px solid rgba(217,164,65,.65);font:800 10px Inter,sans-serif;letter-spacing:.06em;
+  cursor:grab;touch-action:none;user-select:none;box-shadow:0 4px 16px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;text-align:center}
+#agent-toggle:active{cursor:grabbing}
+#agent-toggle:hover{border-color:#ffd77a;color:#ffe6a8}
+#agent-toggle.dragging{opacity:.85;transform:scale(1.06)}
 body:has(#agent-chat:not(.hidden)) #agent-toggle{display:none}
 
 /* ===== agentic chat overlay — normal chat bubbles (backtick toggle) ===== */
@@ -243,32 +250,53 @@ body:has(#agent-chat:not(.hidden)) #agent-toggle{display:none}
 #dpad button.down,#touch button.down{background:rgba(255,180,60,.55);border-color:#ffcf7a;
   box-shadow:0 0 14px rgba(255,180,60,.5)}
 
-/* RIGHT — action cluster: circular icon buttons, 2 columns of 7 */
-#touch-actions{position:absolute;right:calc(2.5vw + env(safe-area-inset-right,0));bottom:calc(3.5vh + env(safe-area-inset-bottom,0));
-  display:grid;grid-template-columns:repeat(2,58px);grid-auto-rows:58px;gap:8px;pointer-events:none}
+/* RIGHT — clean mobile layout. Five LARGE primary buttons on a thumb arc,
+   utilities in a single spaced column on the far-right edge. Generous gaps
+   between every button: what matters is spacing, not button count. */
 #touch button{pointer-events:auto;background:radial-gradient(circle at 50% 35%,rgba(30,38,46,.82),rgba(8,11,15,.78));
-  border:1px solid rgba(255,255,255,.34);color:#fff;border-radius:50%;width:58px;height:58px;
+  border:1px solid rgba(255,255,255,.34);color:#fff;border-radius:50%;
   font-size:9px;font-weight:600;letter-spacing:.03em;touch-action:none;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   box-shadow:0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(4px);
   -webkit-tap-highlight-color:transparent}
-#touch button.inactive{opacity:.35;filter:grayscale(.8)}
-#touch button .bi{width:22px;height:22px;object-fit:contain;display:block;opacity:.95;pointer-events:none;
+#touch button.inactive{opacity:.32;filter:grayscale(.85)}
+#touch button .bi{width:21px;height:21px;object-fit:contain;display:block;opacity:.95;pointer-events:none;
   filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
 #touch button span{line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#b-run{border-color:rgba(217,164,65,.7)}
-#b-run.down{background:radial-gradient(circle at 50% 35%,rgba(255,190,80,.9),rgba(160,90,20,.85))}
-#b-phone{border-color:rgba(143,227,168,.55)}
-#b-bag{border-color:rgba(127,180,255,.55)}
-#b-pause{position:absolute;right:calc(2vw + env(safe-area-inset-right,0));top:calc(2vh + env(safe-area-inset-top,0));
+/* Primary thumb arc — 66px buttons with ~30px gaps, bottom-right quadrant. */
+#touch-primary{position:absolute;right:calc(13vw + env(safe-area-inset-right,0));bottom:calc(5vh + env(safe-area-inset-bottom,0));
+  width:240px;height:220px;pointer-events:none}
+#touch-primary button{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px}
+#b-bike {left:38%;top:92%}
+#b-use  {left:73%;top:88%}
+#b-talk {left:97%;top:60%}
+#b-phone{left:62%;top:52%}
+#b-torch{left:26%;top:66%}
+/* Utility strip — one column, 44px buttons with 14px vertical gaps. */
+#touch-utils{position:absolute;right:calc(2vw + env(safe-area-inset-right,0));top:17vh;
+  display:flex;flex-direction:column;gap:14px;pointer-events:none}
+#touch-utils button{width:44px;height:44px;opacity:.88}
+#touch-utils button .bi{width:17px;height:17px}
+#touch-utils button span{font-size:7px}
+#b-run.down{background:radial-gradient(circle at 50% 35%,rgba(255,190,80,.9),rgba(160,90,20,.85));border-color:rgba(217,164,65,.8)}
+#b-pause{position:fixed;right:calc(2vw + env(safe-area-inset-right,0));top:calc(1.5vh + env(safe-area-inset-top,0));
   width:44px;height:44px;border-radius:50%}
+@media (max-height:430px){
+  #touch-primary button{width:58px;height:58px;margin:-29px 0 0 -29px}
+  #touch-utils{gap:9px;top:14vh}
+  #touch-utils button{width:38px;height:38px}
+  #joy{width:96px;height:96px}#joy i{left:26px;top:26px;width:42px;height:42px}
+}
 #rotate-tip{display:none;position:fixed;inset:0;z-index:30;background:#080a0d;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 #rotate-tip div{font-size:64px}#rotate-tip b{font-size:18px;letter-spacing:.12em}#rotate-tip small{color:#aaa}
 @media (orientation:portrait) and (pointer:coarse){#rotate-tip{display:flex}}
-@media (max-height:430px){#touch-actions{grid-template-columns:repeat(2,48px);grid-auto-rows:48px;gap:5px}
-  #touch button{width:48px;height:48px;font-size:8px}#touch button .bi{width:18px;height:18px}
+@media (max-height:430px){
+  #touch-primary button{width:58px;height:58px;margin:-29px 0 0 -29px}
+  #touch-utils{gap:9px;top:12vh}
+  #touch-utils button{width:38px;height:38px}
   #joy{width:96px;height:96px}#joy i{left:26px;top:26px;width:42px;height:42px}
-  #dpad{width:148px;height:148px}}
+  #dpad{width:148px;height:148px}
+}
 @media (max-width:700px){#subs-hi{font-size:18px}}
 
 #objective{position:absolute;left:24px;top:64px;max-width:340px;padding:8px 14px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0));border-left:2px solid var(--accent);opacity:0;transition:opacity .5s;pointer-events:none}

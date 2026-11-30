@@ -90,11 +90,14 @@ export function build(G, opts = {}) {
     const poleM = new THREE.MeshStandardMaterial({ color: '#70502e', roughness: 1 })
     const ropeM = new THREE.MeshStandardMaterial({ color: '#cfc3a4', roughness: 1 })
     for (const s of [-1, 1]) {
-      const roof = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.5), canvas)
-      roof.position.set(0, 1.0, s * 1.05); roof.rotation.x = s * 0.78; g.add(roof)
+      // Roof panels meet at the ridge (z=0, y=1.85) and slope down to the
+      // eaves (z=±1.35, y=0). Rotating about X by ±0.94 rad gives a clean A
+      // with no two planes crossing — the old ±0.78/±1.05 made the V overlap.
+      const roof = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.35), canvas)
+      roof.position.set(0, 0.93, s * 0.66); roof.rotation.x = s * 0.94; g.add(roof)
       const shape = new THREE.Shape(); shape.moveTo(-1.4, 0); shape.lineTo(1.4, 0); shape.lineTo(0, 1.85); shape.closePath()
       const end = new THREE.Mesh(new THREE.ShapeGeometry(shape), canvas)
-      end.position.set(s * 1.38, 0, 0); end.rotation.y = Math.PI / 2; g.add(end)
+      end.position.set(s * 1.46, 0, 0); end.rotation.y = Math.PI / 2; g.add(end)
       // guy rope from the ridge end to a peg in the ground
       const rope = cyl(g, 0.006, 0.006, 2.1, ropeM, s * 1.7, 0.02, 0, 5); rope.rotation.z = s * 0.85
     }
@@ -103,8 +106,8 @@ export function build(G, opts = {}) {
     const mat = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.0), new THREE.MeshStandardMaterial({ color: '#8a7352', roughness: 1 })); mat.rotation.x = -Math.PI / 2; mat.position.y = 0.02; g.add(mat)
     g.position.set(x, 0, z); g.rotation.y = ry; L.add(g); L.walk.circle(x, z, 1.8)
   }
-  tent(-11, 55, 0.4, '#c8602a'); tent(-12.5, 67, -0.3, '#3f7a4a'); tent(11, 56, 0.2, '#3a5a9a')
-  tent(-9.5, 72, -0.5, '#b8a24a'); tent(13, 70, 0.35, '#7a4a7a')
+  tent(-12, 54, 0.4, '#c8602a'); tent(-14, 68, -0.3, '#3f7a4a'); tent(13, 54, 0.2, '#3a5a9a')
+  tent(-10, 76, -0.5, '#b8a24a'); tent(15, 72, 0.35, '#7a4a7a')
   // A little chai stall at the edge of the clearing, with a vendor and a stool.
   const stall = teaStall(); stall.position.set(9.5, 0, 66); stall.rotation.y = -Math.PI / 2; L.add(stall)
   L.walk.circle(9.5, 66, 1.8)

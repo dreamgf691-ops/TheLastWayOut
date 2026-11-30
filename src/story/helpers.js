@@ -45,10 +45,13 @@ export async function load(name, opts = {}, comp = { x: 0, z: 0, outfit: 'nishan
   // (no loading screen, no reposition) instead of rebuilding and resetting the world.
   if (armed && same) {
     G._streamArmed = null; G._streamed = true
-    for (const a of G.actors.slice()) if (a !== G.comp) G.removeActor(a) // story-owned extras of the last chapter
-    // Snap the mood at a chapter handoff so rain/fog from the previous area
-    // does not bleed into the new one while the player is already riding in it.
-    if (opts.env) G.env.set(opts.env, true)
+    // Only remove actors the PREVIOUS story chapter spawned. A blanket wipe
+    // also deleted the level's own authored NPCs (camp crew/vendor) that the
+    // streamed handoff had just built — that is why camp looked empty.
+    for (const a of G.actors.slice()) if (a !== G.comp && a._storyOwned) G.removeActor(a)
+    // Snap the mood now AND on the next frame: a single _snap flag can be
+    // consumed by another env.set, leaving the old rain to lerp for seconds.
+    if (opts.env) { G.env.set(opts.env, true); const re = opts.env; G.onceUpdate = () => G.env.set(re, true) }
     chapterReset(opts)
     G.tiredT = opts.tired ?? G.tiredT
     G.sit(false); G.player.crouch = 0; G.pit = null; G.showBody = false; G.bodyPose = null
@@ -221,7 +224,11 @@ export const stopFollow = () => { G.onUpdate = null }
 // footsteps from a spot (n steps, gap seconds)
 export async function stepsAt(pos, n = 4, gap = 0.55, surface = 'mud') { for (let i = 0; i < n; i++) { audio.footstep(surface, 0.9, pos); await wait(gap) } }
 // spawn companion-like spare actor
-export function spawn(outfit, x, z, yaw = 0) { const a = G.addActor(outfit); a.place(x, z, yaw); a.sfx = false; return a }
+export function spawn(outfit, x, z, yaw = 0) {
+  const a = G.addActor(outfit); a.place(x, z, yaw); a.sfx = false
+  a._storyOwned = true // so a chapter handoff never wipes level-authored NPCs
+  return a
+}
 
 // generic wait-for-condition that the autopilot can skip (snap runs the "player did it" effect)
 export async function gate(fn, snap, timeout = 0, at) {

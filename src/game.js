@@ -533,7 +533,13 @@ G.streamLevel = async function (name, opts = {}) {
   for (const a of G.actors) if (a.P) lod.register(a.P)
   G.level = L
   G.pit = null; G.showBody = false; G.bodyPose = null
-  G.player.pos.set(before.x, L.groundY ? L.groundY(before.x, before.z) : before.y, before.z)
+  // Apply the incoming area's mood at the exact handoff, otherwise the old
+  // area's rain/fog lingers for seconds while the mood lerps.
+  if (opts.env) G.env.set(opts.env, true)
+  // Flat levels have ground y=0 — never reuse the previous level's rolling
+  // height (`before.y`) or the player floats above the road.
+  const gy = L.groundY ? L.groundY(before.x, before.z) : 0
+  G.player.pos.set(before.x, gy, before.z)
   G.player.yaw = before.yaw
   G._streamed = true; G._streamedChapter = true
   G._areaReady = G._areaReady || new Set(); G._areaReady.add(name)
@@ -746,7 +752,11 @@ G.dismount = function (x, z) {
     p.mode = 'walk'; audio.st.engine = 0; audio.st.rpm = 0; ui.show('speedo', false)
     sc.park(); sc.setStand && sc.setStand(true); G.torchOn = false; sc.light(false)
     const f = sc.fwd(); const px = x ?? sc.chassis.position.x - f.z * 0.9, pz = z ?? sc.chassis.position.z + f.x * 0.9
-    p.pos.set(px, G.level && G.level.groundY ? G.level.groundY(px, pz) : 0, pz); p.yaw = sc.yaw
+    const gy = G.level && G.level.groundY ? G.level.groundY(px, pz) : 0
+    p.pos.set(px, gy, pz); p.yaw = sc.yaw
+    // The chassis keeps the incoming level's ground height after a streamed
+    // handoff; align it with the player's ground so bike and feet agree.
+    if (sc.chassis) sc.chassis.position.y = (G.level && G.level.groundY ? G.level.groundY(sc.chassis.position.x, sc.chassis.position.z) : 0) + 0.2
     if (G.comp && G.comp.attach) { const c = G.comp; c.attach = null; c.pose('stand'); c.place(sc.chassis.position.x + f.z * 0.9, sc.chassis.position.z - f.x * 0.9, sc.yaw) }
     G._dismountBusy = false; G.keyBusy = false; p.canMove = true
   }
@@ -818,7 +828,10 @@ G.bikeAction = function () {
   if (p.mode === 'ride') {
     if (G._dismountBusy || G.keyBusy) return
     // B always means "get off". Starting/stopping the engine is E.
-    if (Math.abs(sc.speed) > 2.2) { ui.reason('Pehle bike roko (Space) — tab hi utar sakte ho'); return }
+    // Be forgiving at low speeds and auto-brake for touch players — otherwise
+    // a coasting bike would refuse every dismount press and trap the player.
+    if (Math.abs(sc.speed) > 4.5) { ui.reason('Pehle bike roko (Space) — tab hi utar sakte ho'); return }
+    if (Math.abs(sc.speed) > 1.2) { sc.chassis.velocity.scale(0.15, sc.chassis.velocity) }
     G.dismount(); return
   }
   if (G.cur && nearScooter(G.cur.pos)) return       // a story prompt on the scooter handles B itself
@@ -1043,6 +1056,7 @@ function loop(now) {
 }
 G.step = function (dt) {
   const p = G.player, L = G.level
+  if (G.onceUpdate) { const f = G.onceUpdate; G.onceUpdate = null; try { f(dt) } catch (e) {} }
   assets.update(dt) // advance rigged-model AnimationMixers (bike stand/key/wheels)
   if (!L) return
   // Safety valve: if a scripted beat leaves movement disabled with no line

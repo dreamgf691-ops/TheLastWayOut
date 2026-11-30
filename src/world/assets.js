@@ -70,8 +70,20 @@ async function loadHumanTier(loader, slot, def, tier) {
 }
 const roleMats = new Map(), paintMats = new Map()
 
-// Flat, cheap materials. `paint` is the colour-variant part (body paint, dress, skin ...).
+// Flat, cheap materials for the classic role-named GLBs. `paint` is the
+// colour-variant part (body paint, dress, skin ...). For modern textured assets
+// (helmet, guitar, cigarette) the material name is a UUID, so preserve the
+// source maps instead of flattening them to a single colour.
 function roleMaterial(role, src) {
+  // Textured / non-role materials: clone the original so maps survive. Cache by
+  // the source material identity so instances still share GPU resources.
+  if (src && (src.map || src.normalMap || !/^(dark|paint|cloth|skin|wood|metal|glass|tire|chrome|rubber|light|hide|fur|ceramic|steel)$/i.test(role))) {
+    if (!src.userData._sharedClone) {
+      const c = markShared(src.clone())
+      src.userData._sharedClone = c
+    }
+    return src.userData._sharedClone
+  }
   let m = roleMats.get(role)
   if (!m) { m = markShared(new THREE.MeshStandardMaterial({ color: src.color.clone(), roughness: src.roughness, metalness: src.metalness })); roleMats.set(role, m) }
   return m

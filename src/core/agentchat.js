@@ -46,7 +46,43 @@ export const agentChat = {
     this.status = el.querySelector('#ac-status')
 
     const toggle = document.getElementById('agent-toggle')
-    if (toggle) toggle.onclick = () => this.toggle()
+    if (toggle) {
+      // Draggable bubble: position persists across screens/sessions. A drag
+      // never triggers the chat — only a tap does.
+      let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0
+      try {
+        const p = JSON.parse(localStorage.getItem('tlwo_agent_bubble') || 'null')
+        if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) {
+          toggle.style.left = p.x + 'px'; toggle.style.top = p.y + 'px'
+          toggle.style.right = 'auto'; toggle.style.bottom = 'auto'
+        }
+      } catch (e) {}
+      const start = (e) => {
+        const t = e.changedTouches ? e.changedTouches[0] : e
+        dragging = true; moved = false; sx = t.clientX; sy = t.clientY
+        const r = toggle.getBoundingClientRect(); ox = r.left - sx; oy = r.top - sy
+        toggle.classList.add('dragging'); e.preventDefault()
+      }
+      const move = (e) => {
+        if (!dragging) return
+        const t = e.changedTouches ? e.changedTouches[0] : e
+        if (Math.hypot(t.clientX - sx, t.clientY - sy) > 6) moved = true
+        const x = Math.max(0, Math.min(innerWidth - 54, t.clientX + ox))
+        const y = Math.max(0, Math.min(innerHeight - 54, t.clientY + oy))
+        toggle.style.left = x + 'px'; toggle.style.top = y + 'px'
+        toggle.style.right = 'auto'; toggle.style.bottom = 'auto'
+        e.preventDefault()
+      }
+      const end = () => {
+        if (!dragging) return
+        dragging = false; toggle.classList.remove('dragging')
+        try { localStorage.setItem('tlwo_agent_bubble', JSON.stringify({ x: parseFloat(toggle.style.left), y: parseFloat(toggle.style.top) })) } catch (e) {}
+      }
+      toggle.addEventListener('mousedown', start); toggle.addEventListener('touchstart', start, { passive: false })
+      addEventListener('mousemove', move); addEventListener('touchmove', move, { passive: false })
+      addEventListener('mouseup', end); addEventListener('touchend', end); addEventListener('touchcancel', end)
+      toggle.onclick = () => { if (!moved) this.toggle(); moved = false }
+    }
     el.querySelector('#ac-close').onclick = () => this.toggle(false)
     el.querySelector('#ac-send').onclick = () => this.send()
     this.input.addEventListener('keydown', e => {
