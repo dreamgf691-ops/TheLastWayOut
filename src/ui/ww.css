@@ -226,7 +226,9 @@ body.ww #b-push{--s:48;right:calc(var(--pr) + 168*var(--u));bottom:calc(var(--pb
 body.ww #b-crouch{--s:48;right:calc(var(--pr) + 116*var(--u));bottom:calc(var(--pb) + 168*var(--u))}
 body.ww #b-fire{--s:48;right:calc(var(--pr) + 52*var(--u));bottom:calc(var(--pb) + 186*var(--u));border-color:rgba(255,138,126,.7)}
 /* system row, top-right */
-body.ww #b-pause,body.ww #b-map,body.ww #b-bag,body.ww #b-phone,body.ww #b-help,body.ww #b-pad{--s:44;top:calc(2vh + env(safe-area-inset-top,0px))}
+/* #touch qualifies this so it beats the generic #touch button{--s:56}; on
+   tablets (k=1) 56px buttons would collide across the 52px row spacing. */
+body.ww #touch #b-pause,body.ww #touch #b-map,body.ww #touch #b-bag,body.ww #touch #b-phone,body.ww #touch #b-help,body.ww #touch #b-pad{--s:44;top:calc(2vh + env(safe-area-inset-top,0px))}
 /* Touch devices: never shrink the system row below a 44px tap target. */
 @media (pointer:coarse){body.ww #b-pause,body.ww #b-map,body.ww #b-bag,body.ww #b-phone,body.ww #b-help,body.ww #b-pad{width:44px;height:44px}}
 body.ww #b-pause{right:calc(2vw + env(safe-area-inset-right,0px))}

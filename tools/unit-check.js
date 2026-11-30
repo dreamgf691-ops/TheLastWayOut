@@ -183,6 +183,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   // Guard that the positioning rules now carry #touch (specificity 0,2,1).
   const css = fs.readFileSync(new URL('../src/ui/ww.css', import.meta.url), 'utf8')
   check('context grid rules outrank #touch-utils button', /#touch #b-camera\{left:calc\(30vw/.test(css))
+  check('system row --s:44 outranks generic --s:56', /#touch #b-pause,body\.ww #touch #b-map[\s\S]*?\{--s:44/.test(css))
   check('context buttons no longer stack on the left edge', !/#b-camera\{bottom:calc\(6vh \+ 138/.test(css))
   // On narrow screens the compass must sit left of the top-right system row,
   // not centred underneath phone/help/pad.
