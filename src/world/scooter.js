@@ -16,6 +16,8 @@ const _e = new THREE.Euler()
 const _rayFrom = new CANNON.Vec3(), _rayTo = new CANNON.Vec3()
 
 export class Scooter {
+  /** Last ridden position, for Walk.sweep. Cleared by place() so a teleport is never swept across. @type {{x:number,z:number,t:number} | null} */
+  _walkPrev = null
   constructor(G, color = '#1c1e22') {
     this.G = G; this.punctured = false; this.parked = true; this.steer = 0; this.steerValue = 0; this.lean = 0; this.wheelSpin = 0
     this.root = new THREE.Group(); this.lean_g = new THREE.Group(); this.root.add(this.lean_g)
@@ -168,6 +170,7 @@ export class Scooter {
     // sees a huge jump from the old position and snaps the bike back there.
     if (this._lastPos) this._lastPos.copy(c.position); else this._lastPos = c.position.clone()
     this._hitT = 0
+    this._walkPrev = null // a teleport must not be swept across
   }
   get yaw() { const q = this.chassis.quaternion; _q.set(q.x, q.y, q.z, q.w); return _e.setFromQuaternion(_q, 'YXZ').y }
   get speed() { return this.vehicle.currentVehicleSpeedKmHour / 3.6 }

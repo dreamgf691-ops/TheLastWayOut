@@ -83,6 +83,36 @@ export class Walk {
     return { d: best, x: bx, z: bz }
   }
   dist(x, z) { return this.query(x, z, 0).d }
+  // Continuous version of resolve() for FAST movers (the bike). resolve() is a
+  // fix-up after the move, so a mover that travels further than half an
+  // obstacle's inflated width in one frame is pushed out the FAR side instead of
+  // being stopped (measured: a 0.5 m wall is crossed 100% of the time at 28 m/s
+  // and 30 fps). This walks the segment from -> to in <= `step` metre samples and
+  // stops at the first sample that touches something. Returns the point to use
+  // and whether it stopped early. A mover that starts inside an obstacle is left
+  // to the normal resolve(): sweeping out of contact would just stall it.
+  /**
+   * @param {{x:number,z:number}} from
+   * @param {{x:number,z:number}} to
+   * @param {number} [rad] mover radius
+   * @param {number} [step] sample spacing in metres
+   * @returns {{x:number,z:number,hit:boolean}}
+   */
+  sweep(from, to, rad = 0.35, step = 0.3) {
+    const dx = to.x - from.x, dz = to.z - from.z, dist = Math.hypot(dx, dz)
+    if (!(dist > step)) return { x: to.x, z: to.z, hit: false }
+    const probe = { x: from.x, z: from.z }
+    this.resolve(probe, rad)
+    if (Math.abs(probe.x - from.x) + Math.abs(probe.z - from.z) > 1e-4) return { x: to.x, z: to.z, hit: false }
+    const n = Math.min(64, Math.ceil(dist / step))
+    for (let i = 1; i < n; i++) {
+      const p = { x: from.x + dx * i / n, z: from.z + dz * i / n }
+      const sx = p.x, sz = p.z
+      this.resolve(p, rad)
+      if (Math.abs(p.x - sx) + Math.abs(p.z - sz) > 1e-4) return { x: p.x, z: p.z, hit: true }
+    }
+    return { x: to.x, z: to.z, hit: false }
+  }
   resolve(p, rad = 0.35) {
     this.lastClamp = false
     // Open world: free-roam levels have no invisible wall. Their `bounds` only

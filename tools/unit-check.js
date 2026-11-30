@@ -233,6 +233,44 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   const mainSrc = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8')
   check('save: menu has a Continue path that restores state', /startGame\(sv\.idx, sv\)/.test(mainSrc) && /saves\.restore\(G, save\)/.test(mainSrc) && /id="m-continue"/.test(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')))
 }
+
+// ---- Walk.sweep: continuous collision for fast movers ------------------------
+{
+  const fs = await import('node:fs')
+  const RAD = 0.55
+  const mk = () => { const w = new Walk(); w.free = true; w.box(-0.1, -20, 0.1, 20); return w }
+  // the bug this fixes: resolve() alone lets a fast mover jump a thin wall in one frame
+  const p0 = { x: -0.9, z: 0 }; const w0 = mk(); const jump = { x: p0.x + 28 / 30, z: 0 }; w0.resolve(jump, RAD)
+  check('sweep: (control) resolve() alone is pushed out the FAR side of a thin wall', jump.x > 0.1, 'x=' + jump.x.toFixed(2))
+  const w1 = mk(); const r1 = w1.sweep({ x: -2, z: 0 }, { x: 2, z: 0 }, RAD)
+  check('sweep: stops on the near side of a thin wall at 28 m/s, 30 fps', r1.hit && r1.x < -0.1, 'x=' + r1.x.toFixed(2))
+  check('sweep: stop point is in contact, not far short of the wall', r1.x > -0.1 - RAD - 0.4, 'x=' + r1.x.toFixed(2))
+  const r2 = mk().sweep({ x: -8, z: 30 }, { x: 8, z: 30 }, RAD) // wall ends at z=20, so z=30 is clear
+  check('sweep: a clear path is returned unchanged', !r2.hit && r2.x === 8 && r2.z === 30)
+  const r3 = mk().sweep({ x: -2, z: 0 }, { x: -1.9, z: 0 }, RAD)
+  check('sweep: tiny moves are left to resolve()', !r3.hit && r3.x === -1.9)
+  const r4 = mk().sweep({ x: 0, z: 0 }, { x: 3, z: 0 }, RAD)
+  check('sweep: starting inside an obstacle is not stalled', !r4.hit && r4.x === 3)
+  const wc = new Walk(); wc.free = true; for (let z = -10; z <= 10; z += 0.5) wc.circle(0, z, 0.25)
+  const r5 = wc.sweep({ x: -3, z: 0 }, { x: 3, z: 0 }, RAD)
+  check('sweep: stops at a fence of thin circles too', r5.hit && r5.x < 0, 'x=' + r5.x.toFixed(2))
+  // end to end: sweep then resolve (what rideBound does) never lets the bike cross, at any frame rate
+  let leaks = 0, trials = 0
+  for (const dt of [1 / 60, 1 / 30, 1 / 20]) for (const T of [0.2, 0.5, 1.2]) for (let off = 0; off < 1; off += 0.1) {
+    const w = new Walk(); w.free = true; w.box(-T / 2, -20, T / 2, 20)
+    const q = { x: -3 + off, z: 0 }; trials++
+    for (let k = 0; k < 400 && q.x < 3; k++) {
+      const prev = { x: q.x, z: q.z }; q.x += 28 * dt
+      const sw = w.sweep(prev, q, RAD); if (sw.hit) { q.x = sw.x; q.z = sw.z }
+      w.resolve(q, RAD)
+      if (q.x > T / 2 + 0.01) { leaks++; break }
+      if (q.x > -T / 2 - RAD + 0.02) break // in contact: stopped
+    }
+  }
+  check('sweep: 0 crossings over ' + trials + ' approaches (3 frame rates x 3 wall thicknesses)', leaks === 0, 'leaks=' + leaks)
+  const game = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8')
+  check('sweep: rideBound uses it, and only for sub-4 m moves (teleports are not swept)', /walk\.sweep\(sc\._walkPrev/.test(game) && /Math\.hypot\(q\.x - prev\.x, q\.z - prev\.z\) < 4/.test(game) && /performance\.now\(\) - prev\.t < 100/.test(game) && /wp\.t = performance\.now\(\)/.test(game))
+}
 const failed = results.filter(r => !r.ok)
 console.log(JSON.stringify({ total: results.length, failed: failed.length }))
 process.exit(failed.length ? 1 : 0)

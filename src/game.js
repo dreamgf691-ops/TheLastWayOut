@@ -1213,15 +1213,22 @@ G.step = function (dt) {
 // how fast the ground lets you go: tarmac is quick, mud and forest floor are slow
 G.surfaceCap = (pos) => { const L = G.level, sf = L && L.surface ? L.surface(pos.x, pos.z) : 'road'; return ({ road: 42, tile: 16, dirt: 24, grass: 22, ash: 20, mud: 18 })[sf] || 16 }
 function rideBound(sc) {
-  const L = G.level
+  const L = /** @type {any} */ (G.level) // G.level is declared `null` in the G literal, so TS infers `never`
   // During a seamless area handoff (G._walkthroughT > 0) never push or toast —
   // the new level is still settling into place and the corridor hasn't been
   // fully extended yet.
   const inHandoff = (G._walkthroughT || 0) > 0
   if (L.walk.free) { // free roam: only trees / props are solid
-    const c = sc.chassis, q = { x: c.position.x, z: c.position.z }; L.walk.resolve(q, 0.55)
+    const c = sc.chassis, q = { x: c.position.x, z: c.position.z }
+    // Fast riders cross a thin obstacle inside one frame, and resolve() alone then pushes
+    // them out the far side. Sweep last frame's spot -> this frame's first. Moves of 4 m or
+    // more are teleports (story snaps, streamed handoffs), which must not be swept.
+    const prev = sc._walkPrev
+    if (prev && performance.now() - prev.t < 100 && Math.hypot(q.x - prev.x, q.z - prev.z) < 4) { const sw = L.walk.sweep(sc._walkPrev, q, 0.55); if (sw.hit) { q.x = sw.x; q.z = sw.z } }
+    L.walk.resolve(q, 0.55)
     if (!inHandoff && G.player.canMove && L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.toast('Yahan se aage raasta band hai · The way is blocked', 2.4) }
     if (Math.abs(q.x - c.position.x) + Math.abs(q.z - c.position.z) > 1e-4) { c.position.x = q.x; c.position.z = q.z; c.velocity.x *= 0.35; c.velocity.z *= 0.35; if (!inHandoff && (!G._bonkT || performance.now() - G._bonkT > 600)) { G._bonkT = performance.now(); audio.thud(null, 0.5); G.camShake(0.3) } }
+    const wp = sc._walkPrev || (sc._walkPrev = { x: 0, z: 0, t: 0 }); wp.x = c.position.x; wp.z = c.position.z; wp.t = performance.now() // next frame sweeps from here
     return
   }
   if (!L.rideCorr) {

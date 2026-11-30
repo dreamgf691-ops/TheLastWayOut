@@ -28,7 +28,7 @@
  "src/core/ui.js": 112,
  "src/dev/chat.js": 47,
  "src/dev/harness.js": 102,
- "src/game.js": 1012,
+ "src/game.js": 998,
  "src/levels/bamboo.js": 32,
  "src/levels/camp.js": 36,
  "src/levels/escort.js": 15,
