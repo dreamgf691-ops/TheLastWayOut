@@ -187,6 +187,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   // On narrow screens the compass must sit left of the top-right system row,
   // not centred underneath phone/help/pad.
   check('narrow-screen compass parked clear of system row', /body\.ww #compass\{left:calc\(140px/.test(css))
+  check('compass breakpoint covers 915px phones', /@media \(max-width:1000px\)\{[\s\S]*?#compass\{left:calc\(140px/.test(css))
   // Slope tilt must be projected onto the bike heading, with the uphill sign
   // corrected (positive pitch drops the nose in three.js).
   const scooter = fs.readFileSync(new URL('../src/world/scooter.js', import.meta.url), 'utf8')

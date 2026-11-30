@@ -273,7 +273,7 @@ body.ww #dpad button small{display:none}
 body.ww #dpad button .di{font-size:calc(15*var(--u));color:var(--ink);opacity:.4}
 body.ww #dpad button.down .di{color:var(--gold);opacity:1}
 body.ww #dpad button.down{background:radial-gradient(circle,rgba(217,164,65,.28),transparent 70%)}
-@media (max-width:900px){
+@media (max-width:1000px){
   body.ww #ww-sys{display:none}
   /* Narrow screens: the system row occupies the top-right. Park the compass in
      the gap between the minimap (ends ~134px) and that row instead of centring
