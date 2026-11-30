@@ -496,7 +496,7 @@ try {
   const ld = $('loading')
   if (ld) {
     ld.classList.remove('hidden')
-    ld.innerHTML = '<div class="ld-t">THE LAST WAY OUT</div><div class="ld-s" style="margin-top:1em;max-width:34em;line-height:1.6">This game needs WebGL2, which your browser or graphics driver did not provide.<br>Try a current browser with hardware acceleration enabled.</div>'
+    ld.innerHTML = '<div class="ld-t">THE LAST WAY OUT</div><div class="ld-s ld-err">This game needs WebGL2, which your browser or graphics driver did not provide.<br>Try a current browser with hardware acceleration enabled.</div>'
   }
   throw err
 }

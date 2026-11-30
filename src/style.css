@@ -665,3 +665,11 @@ body.show-actionbar #actionbar{display:flex}
 .gfx-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
 .gfx-hint{font-size:11px;line-height:1.4;color:#a8a291;flex:1}
 .gfx-reco{margin:0!important;min-width:0!important;width:auto!important;padding:5px 10px!important;font-size:11px!important;letter-spacing:.04em!important;border-color:#8a7a4a!important;color:#e9c46a!important}
+
+/* classes replacing inline styles (CSP style-src without 'unsafe-inline') */
+#model-skin-bar{flex-wrap:wrap;gap:6px}
+#skin-str{width:70px}
+.pointer{cursor:pointer}
+#gfx-status{margin-top:.5em}
+.gfx-adv{margin-top:.6em}
+.ld-err{margin-top:1em;max-width:34em;line-height:1.6}

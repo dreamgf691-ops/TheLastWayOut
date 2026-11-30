@@ -169,6 +169,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   check('CSP connect-src allows blob: (GLB textures)', /\bblob:/.test(connect), connect.trim())
   check('CSP connect-src allows data:', /\bdata:/.test(connect))
   check('CSP script-src has no unsafe-inline', !/script-src[^;]*'unsafe-inline'/.test(csp))
+  check('CSP style-src has no unsafe-inline', !/style-src[^;]*'unsafe-inline'/.test(csp))
   // Every screen the JS shows via showScreen() must exist in the document.
   const ids = ['charscreen', 'menu', 'models', 'chapters', 'settings', 'controls', 'pause', 'inventory', 'map', 'report', 'endcard', 'choice']
   const missing = ids.filter(id => !new RegExp(`id="${id}"`).test(html))

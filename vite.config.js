@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline'", // the UI sets style attributes
+  "style-src 'self'", // no inline style="" attributes anywhere: styling is classes or CSSOM calls
   "img-src 'self' data: blob:",
   "media-src 'self' blob: data:",
   "font-src 'self' data:",

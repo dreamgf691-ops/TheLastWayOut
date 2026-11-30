@@ -130,6 +130,8 @@ function makePanel() {
       <button id="dev-chat-save" style="flex:1;background:#5a4a1e;color:#fff;border:0;padding:5px;border-radius:4px;cursor:pointer">Save file</button>
       <button id="dev-chat-clear" style="flex:1;background:#4a2626;color:#fff;border:0;padding:5px;border-radius:4px;cursor:pointer">Clear</button>
     </div>`
+  // CSP forbids style attributes in markup; re-apply them through CSSOM
+  panel.querySelectorAll('[style]').forEach((el) => { /** @type {HTMLElement} */ (el).style.cssText = el.getAttribute('style') || '' })
   document.body.appendChild(panel)
   logEl = panel.querySelector('#dev-chat-log')
   inputEl = panel.querySelector('#dev-chat-input')
