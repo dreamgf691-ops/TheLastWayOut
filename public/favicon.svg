@@ -1,7 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0a0b0d"/>
-  <path d="M32 6c-13 0-22 10-22 24 0 9 4 16 11 21l-2 8 8-5c2 .6 4 .9 5 .9s3-.3 5-.9l8 5-2-8c7-5 11-12 11-21C54 16 45 6 32 6z" fill="#17191c" stroke="#e8b45c" stroke-width="2.2"/>
-  <path d="M22 29c2-3 6-3 8 0-2 1-4 3-4 5-1-2-2-4-4-5zM42 29c-2-3-6-3-8 0 2 1 4 3 4 5 1-2 2-4 4-5z" fill="#e8b45c"/>
-  <path d="M25 44c4 3 10 3 14 0" stroke="#b3261e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-  <circle cx="32" cy="39" r="2" fill="#b3261e"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#1a1410"/>
+      <stop offset="100%" stop-color="#07080a"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff4a2a"/>
+      <stop offset="100%" stop-color="#7a1008"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <circle cx="256" cy="248" r="168" fill="none" stroke="#8a6a2e" stroke-width="4" opacity="0.55"/>
+  <circle cx="256" cy="248" r="184" fill="none" stroke="#3a2c18" stroke-width="2" opacity="0.5"/>
+  <!-- hooded silhouette -->
+  <path d="M256 74c-78 0-132 62-132 148 0 58 24 104 62 134l-18 74 48-34 40 26 40-26 48 34-18-74c38-30 62-76 62-134 0-86-54-148-132-148z" fill="#101114" stroke="#2a2620" stroke-width="6"/>
+  <path d="M256 104c-58 0-98 46-98 110 0 34 12 64 32 86l66-40 66 40c20-22 32-52 32-86 0-64-40-110-98-110z" fill="#050608"/>
+  <!-- eyes -->
+  <ellipse cx="220" cy="222" rx="20" ry="13" fill="url(#glow)"/>
+  <ellipse cx="292" cy="222" rx="20" ry="13" fill="url(#glow)"/>
+  <ellipse cx="220" cy="222" rx="8" ry="11" fill="#ffd9a0"/>
+  <ellipse cx="292" cy="222" rx="8" ry="11" fill="#ffd9a0"/>
+  <!-- mouth: a thin jagged scream -->
+  <path d="M228 292q28 22 56 0-10 30-28 30t-28-30z" fill="#1a0505" stroke="#7a1008" stroke-width="3"/>
+  <path d="M236 300l8 14 8-12 8 12 8-14" fill="none" stroke="#e8d8b0" stroke-width="3"/>
+  <!-- crown thorns -->
+  <path d="M256 74l-10-38 10 18 10-18-10 38z" fill="#8a6a2e"/>
 </svg>

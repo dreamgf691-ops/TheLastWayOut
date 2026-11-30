@@ -34,7 +34,7 @@ export function build(G, opts = {}) {
       { pts: parkSpur, hw: 2.4, tex: 'mud', color: 0xf2e6d0, name: 'park' },
       { pts: toBamboo, hw: 1.8, name: 'toBamboo' }
     ],
-    bounds: [-140, -200, 140, 200], density: 0.065, seed: 71, groundSize: [380, 420, 0, 0],
+    bounds: [-140, -200, 140, 200], density: 0.028, seed: 71, groundSize: [380, 420, 0, 0],
     avoid: [{ x: 0, z: 62, r: 24 }, { x: 18, z: 12, r: 15 }, { x: 36, z: 92, r: 12 }, { x: -30, z: 100, r: 18 }],
     freeRoam: { stray: 120, pits: 8 }
   })

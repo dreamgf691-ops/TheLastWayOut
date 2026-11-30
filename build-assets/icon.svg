@@ -1,20 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#1d222c"/>
-  <!-- helmet shell: solid red, no gradients (ImageMagick-safe) -->
-  <path d="M118 372C118 226 174 126 256 126s138 100 138 246v26H118z" fill="#c8231a" stroke="#3a0805" stroke-width="8"/>
-  <!-- crown highlight -->
-  <path d="M150 250c8-62 48-104 106-104s98 42 106 104c-30-46-66-64-106-64s-76 18-106 64z" fill="#e8452e"/>
-  <!-- visor -->
-  <path d="M150 268c22-30 62-44 106-44s84 14 106 44l-14 58H164z" fill="#4b6c85" stroke="#0a1219" stroke-width="6"/>
-  <path d="M166 266c18-24 54-36 90-36s72 12 90 36" fill="none" stroke="#d6e8f2" stroke-width="7" opacity="0.85"/>
-  <!-- chin bar -->
-  <path d="M160 350h192v34a16 16 0 0 1-16 16H176a16 16 0 0 1-16-16z" fill="#22272f" stroke="#05070a" stroke-width="5"/>
-  <rect x="222" y="356" width="68" height="14" rx="6" fill="#0a0c10"/>
-  <!-- vents -->
-  <rect x="232" y="156" width="48" height="12" rx="5" fill="#2a0805"/>
-  <rect x="150" y="262" width="10" height="32" rx="4" fill="#2a0805"/>
-  <rect x="352" y="262" width="10" height="32" rx="4" fill="#2a0805"/>
-  <!-- gold hinges -->
-  <circle cx="146" cy="306" r="11" fill="#e8b73e" stroke="#6b4e10" stroke-width="3"/>
-  <circle cx="366" cy="306" r="11" fill="#e8b73e" stroke="#6b4e10" stroke-width="3"/>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#1a1410"/>
+      <stop offset="100%" stop-color="#07080a"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff4a2a"/>
+      <stop offset="100%" stop-color="#7a1008"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <circle cx="256" cy="248" r="168" fill="none" stroke="#8a6a2e" stroke-width="4" opacity="0.55"/>
+  <circle cx="256" cy="248" r="184" fill="none" stroke="#3a2c18" stroke-width="2" opacity="0.5"/>
+  <!-- hooded silhouette -->
+  <path d="M256 74c-78 0-132 62-132 148 0 58 24 104 62 134l-18 74 48-34 40 26 40-26 48 34-18-74c38-30 62-76 62-134 0-86-54-148-132-148z" fill="#101114" stroke="#2a2620" stroke-width="6"/>
+  <path d="M256 104c-58 0-98 46-98 110 0 34 12 64 32 86l66-40 66 40c20-22 32-52 32-86 0-64-40-110-98-110z" fill="#050608"/>
+  <!-- eyes -->
+  <ellipse cx="220" cy="222" rx="20" ry="13" fill="url(#glow)"/>
+  <ellipse cx="292" cy="222" rx="20" ry="13" fill="url(#glow)"/>
+  <ellipse cx="220" cy="222" rx="8" ry="11" fill="#ffd9a0"/>
+  <ellipse cx="292" cy="222" rx="8" ry="11" fill="#ffd9a0"/>
+  <!-- mouth: a thin jagged scream -->
+  <path d="M228 292q28 22 56 0-10 30-28 30t-28-30z" fill="#1a0505" stroke="#7a1008" stroke-width="3"/>
+  <path d="M236 300l8 14 8-12 8 12 8-14" fill="none" stroke="#e8d8b0" stroke-width="3"/>
+  <!-- crown thorns -->
+  <path d="M256 74l-10-38 10 18 10-18-10 38z" fill="#8a6a2e"/>
 </svg>

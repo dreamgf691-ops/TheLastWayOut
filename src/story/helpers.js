@@ -41,7 +41,9 @@ export async function load(name, opts = {}, comp = { x: 0, z: 0, outfit: 'nishan
   if (armed && same) {
     G._streamArmed = null; G._streamed = true
     for (const a of G.actors.slice()) if (a !== G.comp) G.removeActor(a) // story-owned extras of the last chapter
-    if (opts.env) G.env.set(opts.env) // the mood eases in; a rebuild would have snapped it
+    // Snap the mood at a chapter handoff so rain/fog from the previous area
+    // does not bleed into the new one while the player is already riding in it.
+    if (opts.env) G.env.set(opts.env, true)
     chapterReset(opts)
     G.tiredT = opts.tired ?? G.tiredT
     G.sit(false); G.player.crouch = 0; G.pit = null; G.showBody = false; G.bodyPose = null
@@ -145,8 +147,10 @@ const endGoal = (g) => { if (G.goal === g) G.goal = g.prev || null }
 export const baseGoal = (x, z, label, pts, d) => { G.goal = { x, z, label, pts, d, skip: () => snapTo(x, z) } }
 const DEF_LABEL = 'Raaste par aage badho · Follow the path'
 const atGoal = (at, skip) => { if (!at) return null; const o = Array.isArray(at) ? { x: at[0], z: at[1], label: at[2] } : at; return { label: DEF_LABEL, ...o, skip } }
-// wait until player is within r of (x,z)
-export async function go(x, z, r = 2.4, label) {
+// Wait until the player ENTERS AN AREA around (x,z), not a pinpoint. The old
+// 2.4 m radius made checkpoints feel like they only fired after a precise
+// meet at one coordinate; a 7 m clearing reads as "you are in this place".
+export async function go(x, z, r = 7, label) {
   if (auto()) { await wait(0.5); snapTo(x, z); await wait(0.3); return }
   const g = setGoal({ x, z, label: label || DEF_LABEL, skip: () => snapTo(x, z) }); G.skipFn = g.skip
   try { await G.until(() => G.distToPlayer(x, z) < r) } finally { endGoal(g) }
@@ -159,6 +163,18 @@ export async function goTrail(pts, d, back = 0, label) {
 }
 export const trailD = (pts) => projDist(pts, G.player.pos.x, G.player.pos.z)
 export const trailLen = polyLen
+// Enter a named area (a level ref with a generous radius) and optionally use
+// it as the next checkpoint. Unlike a pinpoint gate, arriving anywhere in the
+// clearing/compound counts — the UI reads "you are here" instead of demanding
+// a conversation at an exact coordinate.
+export async function area(ref, r = 10, label) {
+  const at = typeof ref === 'string' ? G.level?.refs?.[ref] : ref
+  if (!at) return
+  const x = at.x, z = at.z
+  const g = setGoal({ x, z, label: label || ('Pahunch gaye · Arrived at ' + (typeof ref === 'string' ? ref : 'the area')), radius: r })
+  G.skipFn = g.skip
+  try { await G.until(() => G.distToPlayer(x, z) < r) } finally { endGoal(g) }
+}
 // interact with auto-press
 export async function use(pos, label, o = {}) {
   // T = talk to a person, E = interact with a thing, B = bike. Infer from the

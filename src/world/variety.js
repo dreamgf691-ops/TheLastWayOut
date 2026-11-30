@@ -84,21 +84,39 @@ export function vehicle(o = {}) {
       for (const z of [-1.2, -3.6]) for (const s of [-1, 1]) wheel(g, s * 1.1, 0.5, z, 0.5, 0.35)
     }
   } else if (kind === 'auto') {
-    // three-wheeled auto-rickshaw: green lower body, yellow canopy
+    // A real three-wheeled auto: rounded bonnet, curved canopy, side rails,
+    // windscreen, headlamps, mirrors and a visible driver seat.
     g = new THREE.Group()
-    bx(g, 1.5, 0.65, 2.1, mat(col), 0, 0.55, 0)
-    bx(g, 1.55, 0.55, 1.6, mat('#d8b02a'), 0, 1.2, -0.25)
-    bx(g, 1.4, 0.5, 0.04, mat('#2a3942', { transparent: true, opacity: 0.6 }), 0, 1.05, 0.78)
-    bx(g, 0.9, 0.25, 0.5, mat('#4a4a46'), 0, 0.55, 1.05)
-    wheel(g, 0, 0.38, 1.12, 0.36, 0.16)
-    for (const s of [-1, 1]) wheel(g, s * 0.78, 0.38, -0.75, 0.36, 0.16)
-    cyl(g, 0.03, 0.03, 0.6, mat('#333'), 0, 0.95, 1.0, 6)
+    const body = mat(col), yellow = mat(col === '#d8b02a' ? '#c8781a' : '#d8b02a')
+    bx(g, 1.5, 0.62, 2.2, body, 0, 0.55, 0)                       // lower tub
+    const bonnet = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), body)
+    bonnet.scale.set(1.45, 0.75, 1.0); bonnet.position.set(0, 0.78, 1.05); g.add(bonnet)
+    const canopy = new THREE.Mesh(new THREE.SphereGeometry(1.05, 14, 8, 0, Math.PI, 0, Math.PI / 2), yellow)
+    canopy.scale.set(0.82, 0.62, 1.0); canopy.position.set(0, 0.9, -0.35); g.add(canopy)
+    bx(g, 1.52, 0.08, 1.8, yellow, 0, 1.48, -0.35)               // roof edge
+    for (const s of [-1, 1]) {
+      bx(g, 0.06, 0.55, 1.7, yellow, s * 0.76, 1.18, -0.35)      // canopy pillars
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.42), mat('#6a8a96', { transparent: true, opacity: 0.55, side: THREE.DoubleSide }))
+      glass.rotation.y = Math.PI / 2; glass.position.set(s * 0.78, 1.18, 0.05); g.add(glass)
+      cyl(g, 0.02, 0.02, 0.3, mat('#222'), s * 0.7, 1.25, 1.15, 6).rotation.x = Math.PI / 2
+      bx(g, 0.06, 0.05, 0.03, mat('#9aa2a8', { emissive: '#554b28' }), s * 0.45, 0.7, 2.18) // headlamps
+    }
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.55), mat('#486170', { transparent: true, opacity: 0.55, side: THREE.DoubleSide }))
+    screen.position.set(0, 1.12, 0.72); screen.rotation.x = -0.28; g.add(screen)
+    bx(g, 0.55, 0.12, 0.5, mat('#23272a'), 0, 0.78, -0.15)       // driver seat
+    wheel(g, 0, 0.38, 1.15, 0.36, 0.16)
+    for (const s of [-1, 1]) wheel(g, s * 0.78, 0.38, -0.78, 0.36, 0.16)
+    cyl(g, 0.03, 0.03, 0.55, mat('#333'), 0, 0.92, 1.12, 6)
   } else if (kind === 'van') {
-    // tempo / small commercial van
+    // tempo / small commercial van with a real cab, windscreen and side windows
     g = new THREE.Group()
     bx(g, 1.9, 1.5, 4.2, mat(col), 0, 0.95, -0.2)
-    bx(g, 1.8, 0.9, 1.3, mat('#3a4a52'), 0, 1.35, 1.6)
-    bx(g, 1.7, 0.03, 0.05, mat('#93a6ad', { emissive: '#1a2a30' }), 0, 1.45, 2.24)
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.95, 1.35), mat(col)); cab.position.set(0, 1.35, 1.6); g.add(cab)
+    const glassM = mat('#3a4a52', { transparent: true, opacity: 0.72 })
+    const wind = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.75), glassM); wind.position.set(0, 1.42, 2.28); g.add(wind)
+    for (const s of [-1, 1]) { const side = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.6), glassM); side.rotation.y = Math.PI / 2; side.position.set(s * 0.94, 1.42, 1.6); g.add(side) }
+    bx(g, 1.7, 0.03, 0.05, mat('#cdd8d2', { emissive: '#333a30' }), 0, 1.45, 2.24) // bumper strip
+    for (const s of [-1, 1]) bx(g, 0.18, 0.12, 0.04, mat('#f2e6b8', { emissive: '#6a5a2a' }), s * 0.7, 0.72, 2.26)
     for (const z of [1.35, -1.6]) for (const s of [-1, 1]) wheel(g, s * 0.92, 0.45, z, 0.44, 0.22)
   } else if (kind === 'tractor') {
     g = new THREE.Group()
