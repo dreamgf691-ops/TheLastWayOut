@@ -24,6 +24,9 @@ function loop(fn, gap) { const h = { on: true }; (async () => { try { while (h.o
 
 /* ------------------------------------------------------------------ CH 9 */
 export async function ch9(s) {
+  // Chapter 8 ended around 3:33 AM. The walk to the uncle's friends takes a
+  // few minutes, so let the clock flow from 3:33 to the card's 3:50 instead of
+  // silently jumping between two disagreeing numbers.
   setTime(3.55, 0, false, true)
   const L = await load('escort', { scooter: true }, { dx: 1.2 })
   const c = G.comp, W = L.pathPts
@@ -33,6 +36,9 @@ export async function ch9(s) {
   const crew = [{ a: un, off: 3.0 }, { a: m1, off: 5.2 }, { a: m2, off: -3.2 }]
   followAlong(W, crew, 1.5)
   await startScene(1.8)
+  caption('[The road is quiet. A few minutes pass before the others arrive.]', 4)
+  await wait(1.2)
+  setTime(3.833, 0, false, true) // 3:50 AM — matches the title card below
   ui.titleCard('CHAPTER 9', 'Uncle ke do dost', '3:50 AM', 3.4)
   G.clockRate = 5; fear(0.35); tired(0.95)
   await T('Uncle aur unke dost... itni raat ko hamare liye nikle. Shukriya.', 'The uncle and his friends... coming out at this hour for us. Thank you.', { dur: 4 })
@@ -97,6 +103,11 @@ export async function ch10(s) {
   const q = ptAt(W, 150); await walkTo(q.x, q.z, 1.2); G.scooter.place(q.x + 0.7, q.z + 1.4, q.yaw)
   const un = spawn('uncle', q.x - 0.3, q.z + 3.2, q.yaw); followAlong(W, [{ a: un, off: 3.0 }], 1.5)
   await startScene(1.6)
+  // The chapter opens at 3:51 AM; the short walk to the shadow spot takes the
+  // clock to the card's 3:58, so the two numbers describe one continuous flow.
+  caption('[The uncle walks ahead. A few more minutes pass in silence.]', 4)
+  await wait(1.2)
+  setTime(3.967, 0, false, true) // 3:58 AM — matches the title card below
   ui.titleCard('CHAPTER 10', 'Parchhai', '3:58 AM', 3.4)
   G.clockRate = 3; fear(0.5); tired(1)
   ui.toast('Chalte raho', 3)

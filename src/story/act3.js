@@ -9,7 +9,7 @@ async function still(fn) { const p = P(); p.canMove = false; try { await fn() } 
 
 /* ------------------------------------------------------------------ CH 7 + 8 */
 export async function ch7(s) {
-  setTime(3.3, 0, false, true)
+  setTime(3.333, 0, false, true) // 3:20 AM — matches the title card
   const L = await load('village', {}, { dx: 1.2 })
   const H = L.house, c = G.comp, p = P()
   G.hasSignal = false; G.torchOn = true; G.env.set('still')
