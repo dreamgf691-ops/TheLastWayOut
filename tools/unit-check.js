@@ -178,6 +178,15 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   const touchIds = ['joy', 'look', 'dpad', 'b-bike', 'b-use', 'b-talk', 'b-phone', 'b-torch', 'b-map', 'b-bag', 'b-run', 'b-crouch', 'b-push', 'b-fire', 'b-camera', 'b-visor', 'b-skip', 'b-put', 'b-help', 'b-pad', 'b-pause']
   const missingTouch = touchIds.filter(id => !new RegExp(`id="${id}"`).test(html))
   check('all touch buttons present in HTML', missingTouch.length === 0, missingTouch.join(',') || `${touchIds.length} controls`)
+  // The context column used to sit on the left edge and overlapped the minimap
+  // and objective panel. Guard that it stays in the bottom-centre 2x2 grid.
+  const css = fs.readFileSync(new URL('../src/ui/ww.css', import.meta.url), 'utf8')
+  check('context buttons use the centre grid (clear of minimap)', /#b-camera\{left:calc\(30vw/.test(css))
+  check('context buttons no longer stack on the left edge', !/#b-camera\{bottom:calc\(6vh \+ 138/.test(css))
+  // Physics must keep real-time speed when frames drop on weak presets.
+  const game = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8')
+  check('physics stepHz set per preset', /PHYSICS\.stepHz = key === 'low' \? 40 : key === 'med' \? 50 : 60/.test(game))
+  check('world.step uses preset stepHz', /world\.step\(1 \/ PHYSICS\.stepHz/.test(game))
 }
 
 const failed = results.filter(r => !r.ok)

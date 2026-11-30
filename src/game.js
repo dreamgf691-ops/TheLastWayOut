@@ -37,7 +37,7 @@ import { physics } from './core/physics.js'
 // One physics configuration for EVERY graphics preset: quality settings must never
 // change gameplay feel (scooter, push, collisions). 60 Hz is what the default
 // Medium preset has always run (runtime sanity check recorded in the milestone report).
-const PHYSICS = { hz: 60, maxSub: 6, iterations: 14 }
+const PHYSICS = { hz: 60, stepHz: 60, maxSub: 6, iterations: 14 }
 const LEVELS = import.meta.glob('./levels/*.js')
 // reusable scratch objects for the per-frame hot path (no per-frame allocation)
 const _va = new THREE.Vector3(), _vb = new THREE.Vector3(), _vc = new THREE.Vector3()
@@ -250,9 +250,13 @@ G.setGfx = function (q = 'med', overrides = {}) {
   // Camera far is live; shorter on touch keeps distant vertices out of the pipe.
   if (G.camera) { G.camera.far = Math.max(touch ? 380 : 460, Math.min(touch ? 480 : 1200, o.viewDistance || 600)); G.camera.updateProjectionMatrix() }
   // Physics cost follows the preset — a phone should not pay a 14-iteration
-  // solver for a bike that looks identical at 8 iterations.
+  // solver for a bike that looks identical at 8 iterations. Keep the SUBSTEP
+  // COUNT small, but lengthen the step on weak presets so a dropped frame
+  // doesn't silently slow the simulation down (maxSub * 1/stepHz must cover a
+  // typical frame: low 2/40 = 50 ms, med 3/50 = 60 ms, high 6/60 = 100 ms).
   if (G.world && G.world.solver) {
     G.world.solver.iterations = key === 'low' ? 7 : key === 'med' ? 9 : 14
+    PHYSICS.stepHz = key === 'low' ? 40 : key === 'med' ? 50 : 60
     PHYSICS.maxSub = key === 'low' ? 2 : key === 'med' ? 3 : 6
   }
   const sh = !!o.shadows
@@ -1094,10 +1098,9 @@ G.step = function (dt) {
   // class/text writes are cheap individually but add up on a phone at 60 fps.
   G._touchUiT = (G._touchUiT || 0) - dt
   if (G._touchUiT <= 0) { G._touchUiT = 0.1; if (input.updateTouchContext) input.updateTouchContext(G) }
-  // physics
-  // 120 Hz substeps are only needed for fast contact on the stronger presets;
-  // 60 Hz halves the solver cost on integrated graphics without changing feel.
-  G.world.step(1 / PHYSICS.hz, dt, PHYSICS.maxSub)
+  // physics — stepHz is preset-scaled so low-end devices keep real-time speed
+  // even when the frame rate drops (fewer, slightly longer substeps).
+  G.world.step(1 / PHYSICS.stepHz, dt, PHYSICS.maxSub)
   physics.update() // sync rigid-body props after the solver
   if (G.scooter) { const sc = G.scooter; if (p.mode === 'ride') {
     const ax = input.axis()
@@ -1194,7 +1197,7 @@ G.step = function (dt) {
       `fps ${G._fps.toFixed(0)}  raw ${(rw * 1000).toFixed(1)}ms  calls ${r.calls}  tris ${(r.triangles / 1000).toFixed(0)}k  ${lod.stats()}\n` +
       perf.frameSummary(G._frameTimes || []) + '\n' +
       `quality ${G.cfg.preset}${G.cfg.auto ? ' auto step ' + (G.cfg.adaptiveStep || 0) : ' manual'}  renderScale ${G.cfg.renderScale.toFixed(2)}  DPR ${G.renderer.getPixelRatio().toFixed(2)}  rebuild [${(G.cfg.pendingRebuild || []).join(',') || '-'}]\n` +
-      `phys ${G.world.bodies.length} bodies / ${G.world.contacts.length} contacts / ${PHYSICS.hz}Hz  far ${G.camera.far}\n` +
+      `phys ${G.world.bodies.length} bodies / ${G.world.contacts.length} contacts / ${PHYSICS.stepHz}Hz  far ${G.camera.far}\n` +
       `lights ${lights} (shadow ${shadowLights})  budget ${G.cfg.lightBudget}  geo ${mem.geometries}  tex ${mem.textures}  prog ${G.renderer.info.programs ? G.renderer.info.programs.length : 0}\n` +
       `level ${L.name}  t ${G.time.toFixed(2)}\npos ${p.pos.x.toFixed(1)}, ${p.pos.z.toFixed(1)}  yaw ${p.yaw.toFixed(2)}\ngoal ${G.goal ? G.goal.label : '-'}`
   }

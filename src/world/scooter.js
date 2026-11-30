@@ -84,7 +84,7 @@ export class Scooter {
     const w = G.world, g = G.groups || { GROUND: 1, STATIC: 2, VEHICLE: 4, PROP: 8 }
     this.chassis = new CANNON.Body({ mass: 160, material: G.mat.vehicle, allowSleep: false, linearDamping: 0.06, angularDamping: 0.55, collisionFilterGroup: g.VEHICLE, collisionFilterMask: g.GROUND | g.STATIC | g.PROP })
     this.chassis.addShape(new CANNON.Box(new CANNON.Vec3(0.2, 0.15, 0.85)), new CANNON.Vec3(0, -0.12, 0)); this.chassis.angularFactor.set(0.12, 1, 0.12)
-    this.chassis.position.set(0, 0.7, 0)
+    this.chassis.position.set(0, 0.40, 0) // settled ride height; see place()
     this.vehicle = new CANNON.RaycastVehicle({ chassisBody: this.chassis, indexRightAxis: 0, indexUpAxis: 1, indexForwardAxis: 2 })
     // Better suspension: softer spring (28 vs 38) + longer travel absorbs bumpy
     // forest tracks without pogo. Higher damping values (5.5/7.0) kill oscillation.
@@ -154,9 +154,10 @@ export class Scooter {
   flashHeadlight() { this._flashT = 0.42 }
   place(x, z, yaw = 0) {
     // The physics ground is a flat plane at y=0; sync() adds the level's visual
-    // groundY when drawing the bike. Keep the body at the physics-space height
-    // only — adding groundY here would double-count and lift the model off it.
-    const c = this.chassis; c.position.set(x, 0.62, z); c.velocity.set(0, 0, 0); c.angularVelocity.set(0, 0, 0); c.quaternion.setFromEuler(0, yaw, 0); this.steer = 0; this.lean = 0
+    // groundY when drawing the bike. Place the body at its SUSPENSION-SETTLED
+    // height (0.40) — the old 0.62 made it visibly drop ~0.2 m on placement.
+    // Adding groundY here would double-count and lift the model off the terrain.
+    const c = this.chassis; c.position.set(x, 0.40, z); c.velocity.set(0, 0, 0); c.angularVelocity.set(0, 0, 0); c.quaternion.setFromEuler(0, yaw, 0); this.steer = 0; this.lean = 0
     // Reset the swept-collision ray origin too — otherwise the next drive()
     // sees a huge jump from the old position and snaps the bike back there.
     if (this._lastPos) this._lastPos.copy(c.position); else this._lastPos = c.position.clone()
@@ -301,13 +302,27 @@ export class Scooter {
   }
   sync(dt) {
     const c = this.chassis, v = this.vehicle
+    // Prefer Cannon's interpolated transform so the bike moves smoothly on a
+    // display faster than the physics rate instead of stepping at 60 Hz.
+    const ip = c.interpolatedPosition || c.position, iq = c.interpolatedQuaternion || c.quaternion
     if (this._lastPos) this._lastPos.copy(c.position); else this._lastPos = c.position.clone()
     v.wheelInfos.forEach((w, i) => v.updateWheelTransform(i))
     // Physics stays on the flat cannon plane; lift only the visible model so
     // the bike sits on the rolling ground without a heightfield rebuild.
-    const gy = this.G.level && this.G.level.groundY ? this.G.level.groundY(c.position.x, c.position.z) : 0
-    this.root.position.set(c.position.x, c.position.y + gy, c.position.z); this.root.quaternion.set(c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w)
-    if (this.shadow) this.shadow.position.set(c.position.x, 0.03 + gy, c.position.z)
+    const gy = this.G.level && this.G.level.groundY ? this.G.level.groundY(ip.x, ip.z) : 0
+    this.root.position.set(ip.x, ip.y + gy, ip.z)
+    if (this.G.level && this.G.level.groundY) {
+      // Roll terrain into the visible model: sample the level height around the
+      // bike and tilt the root to match the slope (physics plane stays flat).
+      const h = this.G.level.groundY, x = ip.x, z = ip.z, d = 1.2
+      const hx = h(x + d, z) - h(x - d, z), hz = h(x, z + d) - h(x, z - d)
+      const pitch = Math.atan2(hz, 2 * d), roll = -Math.atan2(hx, 2 * d)
+      _q.set(iq.x, iq.y, iq.z, iq.w)
+      _e.setFromQuaternion(_q, 'YXZ')
+      _e.x += pitch; _e.z += roll
+      this.root.quaternion.setFromEuler(_e)
+    } else this.root.quaternion.set(iq.x, iq.y, iq.z, iq.w)
+    if (this.shadow) this.shadow.position.set(ip.x, 0.03 + gy, ip.z)
     // chassis origin sits ~ at wheel hub height region: lower so wheels touch ground visually
     this.lean_g.position.y = -0.34 - 0.0; this.lean_g.rotation.z = this.lean
     if (this.stand) { this.standT = damp(this.standT, this.standTarget || 0, 7, dt); this.stand.rotation.z = -0.15 + this.standT * 1.05 }

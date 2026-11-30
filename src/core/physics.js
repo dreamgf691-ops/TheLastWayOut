@@ -61,8 +61,12 @@ export const physics = {
   update() {
     for (const p of this.props) {
       if (!p.mesh.parent) continue
-      p.mesh.position.set(p.body.position.x, p.body.position.y, p.body.position.z)
-      p.mesh.quaternion.set(p.body.quaternion.x, p.body.quaternion.y, p.body.quaternion.z, p.body.quaternion.w)
+      // Prefer Cannon's interpolated transform for smooth motion on displays
+      // running faster than the fixed physics rate.
+      const pos = p.body.interpolatedPosition || p.body.position
+      const q = p.body.interpolatedQuaternion || p.body.quaternion
+      p.mesh.position.set(pos.x, pos.y, pos.z)
+      p.mesh.quaternion.set(q.x, q.y, q.z, q.w)
     }
   }
 }

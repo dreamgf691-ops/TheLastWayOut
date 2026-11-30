@@ -237,13 +237,14 @@ body.ww #b-help{right:calc(2vw + max(208px,208*var(--u)) + env(safe-area-inset-r
 body.ww #b-pad{right:calc(2vw + max(260px,260*var(--u)) + env(safe-area-inset-right,0px))}
 body.ww #touch #b-pause .bi,body.ww #touch #b-map .bi,body.ww #touch #b-bag .bi,body.ww #touch #b-phone .bi,body.ww #touch #b-help .bi,body.ww #touch #b-pad .bi{width:calc(17*var(--u));height:calc(17*var(--u))}
 /* Context utilities had no ww position and stacked on top of each other.
-   Give them a small, evenly spaced column on the LEFT edge, clear of the stick. */
-body.ww #b-camera,body.ww #b-visor,body.ww #b-skip,body.ww #b-put{--s:42;left:calc(2vw + env(safe-area-inset-left,0px));top:auto;right:auto;
-  bottom:calc(6vh + 138*var(--u) + env(safe-area-inset-bottom,0px))}
-body.ww #b-camera{bottom:calc(6vh + 138*var(--u) + env(safe-area-inset-bottom,0px))}
-body.ww #b-visor {bottom:calc(6vh + max(196px,196*var(--u)) + env(safe-area-inset-bottom,0px))}
-body.ww #b-skip  {bottom:calc(6vh + max(254px,254*var(--u)) + env(safe-area-inset-bottom,0px))}
-body.ww #b-put   {bottom:calc(6vh + max(312px,312*var(--u)) + env(safe-area-inset-bottom,0px))}
+   Put them in a 2x2 grid in the bottom CENTRE — clear of the minimap/objective
+   (top-left), the stick (bottom-left) and the action arc (bottom-right). */
+body.ww #b-camera,body.ww #b-visor,body.ww #b-skip,body.ww #b-put{--s:44;left:auto;right:auto;top:auto;
+  bottom:calc(6vh + env(safe-area-inset-bottom,0px))}
+body.ww #b-camera{left:calc(30vw + env(safe-area-inset-left,0px));bottom:calc(6vh + 52px + env(safe-area-inset-bottom,0px))}
+body.ww #b-visor {left:calc(30vw + 52px + env(safe-area-inset-left,0px));bottom:calc(6vh + 52px + env(safe-area-inset-bottom,0px))}
+body.ww #b-skip  {left:calc(30vw + env(safe-area-inset-left,0px));bottom:calc(6vh + env(safe-area-inset-bottom,0px))}
+body.ww #b-put   {left:calc(30vw + 52px + env(safe-area-inset-left,0px));bottom:calc(6vh + env(safe-area-inset-bottom,0px))}
 /* movement: stick + cross share one centre */
 body.ww #joy{left:calc(5vw + env(safe-area-inset-left,0px));bottom:calc(8vh + env(safe-area-inset-bottom,0px));width:calc(124*var(--u));height:calc(124*var(--u));
   border:1px solid var(--line-hot);background:radial-gradient(circle,rgba(255,255,255,.05),rgba(0,0,0,.3));box-shadow:0 0 0 5px rgba(0,0,0,.35),0 0 0 6px var(--line),inset 0 0 18px rgba(0,0,0,.5)}

@@ -30,7 +30,9 @@ Single run per configuration. Tune final Low/Medium thresholds on a real windowe
 - Scooter disposal leak after streamed handoff; hard `loadLevel` now disposes retired levels.
 - `foliage:false` was ignored on levels built after `setGfx`.
 - Adaptive quality dropped manual overrides; now `core/adaptive.js` layers on top of them.
-- Physics (Hz, substeps, solver iterations) no longer depends on the preset (60 Hz / 5 / 12).
+- Physics cost scales with the preset, but wall-clock speed does not: low uses 40 Hz / 2 substeps,
+  medium 50 Hz / 3, high 60 Hz / 6. Each preset's `substeps × step` covers a slow frame (50/60/100 ms),
+  so the simulation keeps real-time speed even when the frame rate drops. Solver iterations are 7/9/14.
 - Foot planting never worked: it sampled a mesh merged out of the rig. Now samples the ankle
   joint (drift 0.111 m vs 0.201 m disabled).
 - `fabricNormal()` memoized per repeat key.
