@@ -350,6 +350,12 @@ async function startGame(chIdx = 0) {
   G.hasPhone = chIdx !== 0 || skipHome; G.hasKey = G.hasPhone; G.hasHelmet = G.hasPhone
   G._itemStaged = chIdx !== 0 || skipHome
   G.itemTaken = { key: G.hasKey, phone: G.hasPhone, helmet: G.hasHelmet }
+  // Chapter-select starts after Chapter 1, so carry its setup state too —
+  // otherwise later chapters see zero money and no spare plug/tank.
+  if (chIdx !== 0 || skipHome) {
+    G.sparePlug = true; G.tankFull = true; G.money = 500; G.hasTiffin = true
+    G.petrol = true; G.brand = true; G.batteryOverride = 100
+  }
   G.helmetOnBike = false
   G.torchOn = false
   hideScreens(); inGame = true; pausedNow = false; G.paused = false

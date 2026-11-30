@@ -10,8 +10,11 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
 app.commandLine.appendSwitch('ignore-gpu-blocklist')
 app.commandLine.appendSwitch('enable-gpu-rasterization')
 // The local agent bridge speaks plain ws:// from the privileged app:// origin;
-// Chromium treats that as mixed content unless explicitly allowed.
-app.commandLine.appendSwitch('allow-running-insecure-content')
+// Chromium treats that as mixed content unless explicitly allowed. Only relax
+// this in dev (or with an explicit opt-in) — packaged builds stay strict.
+if (!app.isPackaged || process.env.TLWO_ALLOW_INSECURE === '1') {
+  app.commandLine.appendSwitch('allow-running-insecure-content')
+}
 // Sandbox policy: explicit TLWO_NO_SANDBOX wins. Otherwise keep the sandbox ON,
 // but auto-detect the common Ubuntu/Debian case where Electron's chrome-sandbox
 // helper is present yet not owned by root + setuid (Chromium aborts otherwise).

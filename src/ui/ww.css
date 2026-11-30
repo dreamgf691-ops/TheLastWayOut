@@ -228,11 +228,11 @@ body.ww #b-fire{--s:48;right:calc(var(--pr) + 52*var(--u));bottom:calc(var(--pb)
 /* system row, top-right */
 body.ww #b-pause,body.ww #b-map,body.ww #b-bag,body.ww #b-phone,body.ww #b-help,body.ww #b-pad{--s:38;top:calc(2vh + env(safe-area-inset-top,0px))}
 body.ww #b-pause{right:calc(2vw + env(safe-area-inset-right,0px))}
-body.ww #b-map{right:calc(2vw + 46*var(--u) + env(safe-area-inset-right,0px))}
-body.ww #b-bag{right:calc(2vw + 92*var(--u) + env(safe-area-inset-right,0px))}
-body.ww #b-phone{right:calc(2vw + 138*var(--u) + env(safe-area-inset-right,0px))}
-body.ww #b-help{right:calc(2vw + 194*var(--u) + env(safe-area-inset-right,0px))}
-body.ww #b-pad{right:calc(2vw + 244*var(--u) + env(safe-area-inset-right,0px))}
+body.ww #b-map{right:calc(2vw + 52*var(--u) + env(safe-area-inset-right,0px))}
+body.ww #b-bag{right:calc(2vw + 104*var(--u) + env(safe-area-inset-right,0px))}
+body.ww #b-phone{right:calc(2vw + 156*var(--u) + env(safe-area-inset-right,0px))}
+body.ww #b-help{right:calc(2vw + 208*var(--u) + env(safe-area-inset-right,0px))}
+body.ww #b-pad{right:calc(2vw + 260*var(--u) + env(safe-area-inset-right,0px))}
 body.ww #touch #b-pause .bi,body.ww #touch #b-map .bi,body.ww #touch #b-bag .bi,body.ww #touch #b-phone .bi,body.ww #touch #b-help .bi,body.ww #touch #b-pad .bi{width:calc(17*var(--u));height:calc(17*var(--u))}
 /* Context utilities had no ww position and stacked on top of each other.
    Give them a small, evenly spaced column on the LEFT edge, clear of the stick. */
