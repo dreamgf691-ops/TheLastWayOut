@@ -11,6 +11,11 @@ import { horror } from '../core/horror.js'
 export { G, ui, audio, THREE }
 // Horror beat hooks for story scripts (the director also runs itself by level).
 export const dread = (v = 0.3) => horror.kick(v)
+export const rampDread = (v = 0.06) => horror.ramp(v)
+export const corruptZone = (zone, level = 1) => horror.corruptZone(zone, level)
+export const telegraph = (kind, pos, lead) => horror.telegraph(kind, pos, lead)
+export const enterForbidden = (zone) => horror.enterForbidden(zone)
+export const isolate = (sec) => horror.isolate(sec)
 export const apparition = (kind = 'shadow', opts = {}) => horror.apparition(kind, opts)
 export const wait = (s) => G.wait(s)
 export const N = (hi, en, o) => ui.say('Nishan', hi, en, o)

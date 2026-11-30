@@ -525,6 +525,8 @@ body[data-scene="exit"]     #vignette{background:radial-gradient(ellipse at cent
 body[data-scene="tea"]      #vignette{background:radial-gradient(ellipse at center,transparent 48%,rgba(28,19,8,.70) 100%)}
 body[data-scene="hospital"] #vignette{background:radial-gradient(ellipse at center,transparent 40%,rgba(4,15,15,.82) 100%)}
 body[data-scene="mirage"]   #vignette{background:radial-gradient(ellipse at center,transparent 40%,rgba(18,17,19,.82) 100%)}
+/* Once a place has been touched, its light turns wrong and never fully heals. */
+body.corrupt #vignette{background:radial-gradient(ellipse at center,transparent 32%,rgba(48,4,6,.88) 100%)!important}
 /* the campsite loops time — a quiet reminder in the corner */
 body[data-scene="camp"] #clock.show::after{content:'↻';margin-left:8px;color:var(--accent);opacity:.5}
 
@@ -532,9 +534,23 @@ body[data-scene="camp"] #clock.show::after{content:'↻';margin-left:8px;color:v
 body #objective.show{opacity:calc(1 - var(--dread)*.5)}
 #compass{opacity:calc(1 - var(--dread)*.5);filter:blur(calc(var(--dread)*.5px))}
 #minimap-w{opacity:calc(1 - var(--dread)*.68)}
-#crosshair{transform:scale(calc(1 + var(--dread)*1.4))}
+#crosshair{transform:scale(calc(1 + var(--dread)*1.4)) rotate(calc(var(--tremor,0)*2deg))}
 #toast:not(.reason){background:radial-gradient(ellipse at center,rgba(0,0,0,.5),transparent 75%)}
 #subs.show{text-shadow:0 0 calc(6px + var(--dread)*9px) rgba(120,10,10,.55),0 1px 3px #000}
+/* The mind lies: the compass and map drift when fear is high, but the real
+   goal coordinates never change — the world stays fair, the HUD does not. */
+body[data-scene="night"] #compass,
+body[data-scene="escort"] #compass,
+body[data-scene="shamshan"] #compass,
+body[data-scene="bamboo"] #compass{transform:rotate(calc(var(--dread)*9deg))}
+body[data-scene="night"] #minimap-w,
+body[data-scene="escort"] #minimap-w{filter:blur(calc(var(--dread)*1.6px)) hue-rotate(calc(var(--dread)*35deg))}
+/* Bodily terror: a slow pulse that tightens the view as the nervous system
+   gives way. Reduced-motion players keep a static vignette instead. */
+#fear{animation:none}
+body[data-fear="high"] #fear{animation:tremor 2.4s ease-in-out infinite}
+@keyframes tremor{0%,100%{opacity:calc(var(--dread)*.18)}50%{opacity:calc(var(--dread)*.42)}}
+@media (prefers-reduced-motion:reduce){body[data-fear="high"] #fear{animation:none}#compass{transform:none}}
 
 /* ---- every voice has its own colour ------------------------------------- */
 #subs[data-who="Nishan"]  #subs-who{color:#8fd0c4}

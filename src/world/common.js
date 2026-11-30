@@ -40,6 +40,8 @@ export function projDist(pts, x, z) {
 // A forest level made of trails. o: {name, trails:[{pts,hw,tex,rep,y}], bounds, density, seed, ground:'grass', tint, avoid, groundSize}
 export function forestLevel(G, o) {
   const L = new Level(G, o.name)
+  // Named zone: story/horror hooks trigger by this stable name, not coordinates.
+  L.zone = o.name; L.zoneLabel = o.label || null
   if (o.rolling !== false) rolling(L, o.seed || 3, o.relief ?? 1.5)
   const gs = o.groundSize || [500, 700, 0, 0]
   L.ground(gs[0], gs[1], o.ground || 'grass', 7, gs[2], gs[3], o.groundColor || 0xffffff)

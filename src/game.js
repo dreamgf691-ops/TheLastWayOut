@@ -128,6 +128,7 @@ G.init = function (canvas) {
   physics.init(G) // loose-prop rigid bodies (gravity, resting contact)
   G.env = new Env(G)
   horror.init(G)
+  G.horror = horror
   companionAI.attach(G)
   // Horror beats feed the companion's split perception: the seer reacts to
   // shapes, the hearer to sounds. He never speaks for the player.

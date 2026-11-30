@@ -12,6 +12,24 @@ const BASE = {
   village: 0.46, escort: 0.58, shamshan: 0.72, exit: 0.5, tea: 0.04,
   hospital: 0.1, mirage: 0.34
 }
+// Named zones and the wrongness that lives in each. Horror events are picked
+// from this table by zone name so a replay is never exactly the same, and a
+// familiar place slowly turns hostile as dread rises.
+const ZONES = {
+  home:     { label: 'Ghar · Home',          forbidden: [], events: [['creak',.3], ['knock',.2], ['whisper',.15]] },
+  road:     { label: 'Mukhya sadak · Main Road', forbidden: [], events: [['horn',.2], ['cough',.18], ['call',.15]] },
+  camp:     { label: 'Camp site · Campsite', forbidden: [], events: [['rustle',.25], ['lateFootstep',.22], ['cloth',.15], ['whisper',.2]] },
+  night:    { label: 'Andhera jungle · Dark Forest', forbidden: ['sealedTrack'], events: [['echoCall',.3], ['figureMoan',.22], ['branchSnap',.25]] },
+  bamboo:   { label: 'Baans ka jhund · Bamboo Grove', forbidden: ['lanternGlow'], events: [['hum',.28], ['payal',.22], ['ashPrint',.15]] },
+  village:  { label: 'Gaon · Village', forbidden: ['emptyDoor'], events: [['eyeShimmer',.3], ['knock',.22], ['call',.25]] },
+  escort:   { label: 'Raat ka raasta · Night Escort', forbidden: [], events: [['cloth',.3], ['footstepPair',.25], ['dog',.2]] },
+  shamshan: { label: 'Shamshan · Cremation Ground', forbidden: ['pyre'], events: [['drone',.3], ['nameWhisper',.3], ['laughEcho',.22]] },
+  exit:     { label: 'Antim raasta · Last Road', forbidden: [], events: [['whisper',.25], ['sting',.18]] },
+  tea:      { label: 'Chai ki dukaan · Tea Stall', forbidden: [], events: [['cough',.2], ['whisper',.15]] },
+  hospital: { label: 'Aspatal · Hospital', forbidden: [], events: [['drip',.25], ['creak',.2]] },
+  mirage:   { label: 'Jhutha gaon · Phantom Village', forbidden: [], events: [['call',.3], ['eyeShimmer',.25]] }
+}
+export const zoneLabel = (name) => (ZONES[name] || {}).label || name
 const _dir = new THREE.Vector3(), _fwd = new THREE.Vector3()
 
 class Horror {
@@ -21,6 +39,9 @@ class Horror {
     this.level = null
     this.t = 0
     this.kickV = 0
+    this.rampV = 0
+    this.corrupt = {}
+    this.forbiddenActive = false
     this.beatT = 8
     this.scareT = 26
     this.walkBeatT = R.range(7, 13)
@@ -79,6 +100,37 @@ class Horror {
   }
 
   kick(v = 0.3) { this.kickV = clamp(this.kickV + v, 0, 1) }
+  // A lasting rise in dread across a chapter (unlike kick, which decays).
+  ramp(v = 0.06) { this.rampV = clamp(this.rampV + v, 0, 1) }
+  // A familiar place has been touched by whatever follows the player.
+  corruptZone(zone, level = 1) { this.corrupt[zone] = Math.max(this.corrupt[zone] || 0, level); this.ramp(0.08 * level) }
+  // Buildup before a jump scare: hush, then release. The silence is the threat.
+  telegraph(kind, pos, lead = 1.3) {
+    this.ramp(0.1)
+    audio.silence && audio.silence(true)
+    audio.drone && audio.drone(lead, 0.12)
+    clearTimeout(this._telegraphT)
+    this._telegraphT = setTimeout(() => { audio.silence && audio.silence(false); this.scare(kind, 0.9) }, lead * 1000)
+  }
+  // Entering a forbidden place raises pressure without any combat.
+  enterForbidden(zone) {
+    if (this.forbiddenActive) return
+    this.forbiddenActive = true
+    this.ramp(0.2)
+    audio.drone && audio.drone(3, 0.2)
+    this.apparition('tall', { dist: 12, life: 4 })
+    clearTimeout(this._forbiddenT)
+    this._forbiddenT = setTimeout(() => { this.forbiddenActive = false }, 12000)
+  }
+  // The companion quietly disappears — comfort is taken away without a cue.
+  isolate(seconds = 4) {
+    const G = this.G, comp = G && G.comp
+    if (!comp) return
+    comp.setVisible(false)
+    if (this.G.comp && this.G.comp.P) this.G.comp.P.setVisible && this.G.comp.P.setVisible(false)
+    clearTimeout(this._isolateT)
+    this._isolateT = setTimeout(() => { try { comp.setVisible(true) } catch (e) {} }, seconds * 1000)
+  }
 
   onLevel(name) {
     this.events = []
@@ -316,6 +368,34 @@ class Horror {
     }
   }
 
+  // Pick a zone-appropriate wrongness. Returns true when an event fired.
+  zoneEvent(G, zone, voicesQuiet) {
+    const def = ZONES[zone] || ZONES.road
+    const list = def.events || []
+    const corrupt = this.corrupt[zone] || 0
+    for (const [kind, p] of list) {
+      if (Math.random() > p * (1 + corrupt * 0.5)) continue
+      const L = G.level, ref = L && L.refs
+      let pos = null
+      if (kind === 'lateFootstep' && ref && ref.bikePos) pos = { x: ref.bikePos.x, z: ref.bikePos.z }
+      if (kind === 'branchSnap' && ref && ref.firePit) pos = { x: ref.firePit.x, z: ref.firePit.z }
+      // A high-dread familiar place twists a comfort sound into a threat.
+      if (corrupt && (kind === 'rustle' || kind === 'creak' || kind === 'drip')) {
+        audio.whisper(pos, 4); this.kick(0.14); return true
+      }
+      const fn = audio[kind]
+      if (typeof fn === 'function') { fn(pos, 1); this.kick(0.1); return true }
+      if (kind === 'figureMoan' || kind === 'eyeShimmer' || kind === 'ashPrint') {
+        this.apparition(kind === 'eyeShimmer' ? 'eyes' : 'tall', { dist: R.range(9, 16), life: 3 })
+        this.kick(0.14); return true
+      }
+      if (kind === 'lateFootstep' || kind === 'footstepPair' || kind === 'branchSnap') {
+        audio.footstep('dirt', 1, pos); this.kick(0.12); return true
+      }
+    }
+    return false
+  }
+
   update(dt, G) {
     if (!G || !G.level) return
     this.t += dt
@@ -327,7 +407,8 @@ class Horror {
     }
 
     const base = BASE[name] ?? 0.1
-    this.target = clamp(base + (G.fear || 0) * 0.5 + (G.fearT || 0) * 0.22 + this.kickV, 0, 1)
+    const corruptBoost = (this.corrupt[name] || 0) * 0.12
+    this.target = clamp(base + (G.fear || 0) * 0.5 + (G.fearT || 0) * 0.22 + this.kickV + this.rampV * 0.4 + corruptBoost, 0, 1)
     this.kickV = Math.max(0, this.kickV - dt * 0.32)
     this.value += (this.target - this.value) * (1 - Math.exp(-dt * 1.3))
 
@@ -337,6 +418,13 @@ class Horror {
     if (typeof document !== 'undefined') {
       const dv = this.value.toFixed(2)
       if (dv !== this._cssDread) { this._cssDread = dv; document.documentElement.style.setProperty('--dread', dv) }
+      const tv = (this.value * (this.rampV > 0.4 ? 1.4 : 1)).toFixed(2)
+      if (tv !== this._cssTremor) { this._cssTremor = tv; document.documentElement.style.setProperty('--tremor', tv) }
+      const high = this.value > 0.62 ? 'high' : ''
+      if (high !== this._fearFlag) { this._fearFlag = high; document.body.dataset.fear = high }
+      // A corrupted safe place wears its dread openly.
+      const zc = Object.keys(this.corrupt).length ? 'corrupt' : ''
+      if (zc !== this._corruptFlag) { this._corruptFlag = zc; document.body.classList.toggle('corrupt', !!zc) }
     }
     if (audio.setTension) audio.setTension(this.value)
     audio.st.breathRate = 0.25 + this.value * 1.05
@@ -347,7 +435,13 @@ class Horror {
     const voicesQuiet = this.quietLevel || G.speaking || G.paused || (G.eventBusy && G.eventBusy())
 
     this.beatT -= dt
-    if (this.beatT <= 0) { this.beatT = R.range(10, 22) * (1 - this.value * 0.5); if (this.value > 0.16 && !voicesQuiet) this.ambientBeat(G) }
+    if (this.beatT <= 0) {
+      this.beatT = R.range(10, 22) * (1 - this.value * 0.5)
+      if (this.value > 0.16 && !voicesQuiet) {
+        // Prefer a zone-specific wrongness; sometimes nothing happens at all.
+        if (!this.zoneEvent(G, name, voicesQuiet)) this.ambientBeat(G)
+      }
+    }
 
     // Panorama: a continuous ring of distant activity, quickening with fear and movement.
     this.panoT = (this.panoT === undefined ? R.range(3, 6) : this.panoT) - dt * (moving ? 1.5 : 1)
@@ -384,7 +478,9 @@ class Horror {
   }
 
   reset() {
-    this.value = 0; this.kickV = 0; this.level = null; this.events = []
+    this.value = 0; this.kickV = 0; this.rampV = 0; this.level = null; this.events = []
+    this.corrupt = {}; this.forbiddenActive = false
+    clearTimeout(this._telegraphT); clearTimeout(this._forbiddenT); clearTimeout(this._isolateT)
     this.beatT = R.range(6, 11); this.scareT = R.range(24, 40)
     this.walkBeatT = R.range(7, 13); this.closeT = R.range(26, 46)
     this.figures.forEach(f => { f.life = 0; f.group.visible = false })

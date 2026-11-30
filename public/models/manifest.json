@@ -813,6 +813,69 @@
         0.1
       ],
       "note": "Cigarette prop for camp NPCs (sutta)"
+    },
+    "helmet_custom_a": {
+      "file": "helmets/helmet_custom_a.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "helmets/helmet_custom_a.glb"
+        },
+        "med": {
+          "file": "helmets/helmet_custom_a.glb"
+        },
+        "high": {
+          "file": "helmets/helmet_custom_a.glb"
+        }
+      },
+      "size": [
+        0.3,
+        0.28,
+        0.23
+      ],
+      "note": "Custom helmet model A (project root)"
+    },
+    "helmet_custom_b": {
+      "file": "helmets/helmet_custom_b.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "helmets/helmet_custom_b.glb"
+        },
+        "med": {
+          "file": "helmets/helmet_custom_b.glb"
+        },
+        "high": {
+          "file": "helmets/helmet_custom_b.glb"
+        }
+      },
+      "size": [
+        0.3,
+        0.29,
+        0.25
+      ],
+      "note": "Custom helmet model B (project root)"
+    },
+    "guitar_real": {
+      "file": "props/guitar_real.glb",
+      "enabled": true,
+      "variants": {
+        "low": {
+          "file": "props/guitar_real.glb"
+        },
+        "med": {
+          "file": "props/guitar_real.glb"
+        },
+        "high": {
+          "file": "props/guitar_real.glb"
+        }
+      },
+      "size": [
+        0.37,
+        0.99,
+        0.12
+      ],
+      "note": "Real nylon-string guitar for Karan"
     }
   }
 }

@@ -24,7 +24,7 @@ export const sph = (p, r, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = n
 
 export class Level {
   constructor(G, name) {
-    this.G = G; this.name = name; this.group = new THREE.Group(); this.walk = new Walk(); this.updaters = []; this.bodies = []; this.flick = []; this.puddles = []
+    this.G = G; this.name = name; this.zone = name; this.group = new THREE.Group(); this.walk = new Walk(); this.updaters = []; this.bodies = []; this.flick = []; this.puddles = []
     this.ripples = []; this.spawn = { x: 0, z: 0, yaw: 0 }; this.lights = []; this.swayers = []; this.pods = []; this.t = 0; this.doors = []; this.cams = []; this.disposers = []; this.refs = {}; this.doorHouses = []
     // Resources this level created and owns (cloned textures/materials). Shared
     // cached resources are never registered here.
@@ -657,6 +657,27 @@ function ridingHelmetProcedural(color = '#c02020') {
 // interface as the procedural one, so every caller (rack, bike, head, hands)
 // works unchanged. The `glass` parts from the GLB are grouped under a pivot.
 export function ridingHelmet(color = '#c02020') {
+  // Custom high-detail helmet from the project root. It ships as a single
+  // static shell, so add a hinged tinted shield of our own — every caller then
+  // still gets the familiar `userData.visor` pivot to raise/lower.
+  const custom = assets.make('helmet_custom_a') || assets.make('helmet_custom_b')
+  if (custom) {
+    const g = new THREE.Group()
+    const shell = custom
+    const bb = new THREE.Box3().setFromObject(shell)
+    const k = 0.30 / (bb.getSize(new THREE.Vector3()).y || 1)
+    shell.scale.setScalar(k)
+    shell.position.set(-bb.getCenter(new THREE.Vector3()).x * k, -bb.min.y * k, -bb.getCenter(new THREE.Vector3()).z * k)
+    g.add(shell)
+    const visor = new THREE.Group(); visor.position.set(0, 0.16, 0.085); g.add(visor)
+    const shield = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.135, 0.135, 0.105, 24, 1, true, -Math.PI * 0.46, Math.PI * 0.92),
+      new THREE.MeshStandardMaterial({ color: '#101821', roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.66, side: THREE.DoubleSide, depthWrite: false })
+    )
+    shield.position.set(0, -0.05, 0); visor.add(shield)
+    g.userData.visor = visor; g.userData.shield = shield
+    return g
+  }
   // Rigged Arai helmet: a real Visor bone replaces the hand-built pivot group.
   if (assets.hasAnimated('helmetRigged')) {
     const a = assets.makeAnimated('helmetRigged')

@@ -1,5 +1,5 @@
 // Story state machine: chapters run in order; chapter 11 decides branch A or B.
-import { G, ui } from './helpers.js'
+import { G, ui, audio } from './helpers.js'
 import { ch1, ch1b } from './act1.js'
 import { ch2 as campCh, } from './camp.js'
 import { ch5 as lostCh, ch6 as fireCh } from './lost.js'
@@ -44,6 +44,12 @@ export async function play(idx, { onEnd }) {
       if (my !== token) return
       s.idx = i; G.chapter = i // horror/companion gates need the CURRENT chapter
       await c.run(s)
+      // Chapter boundary: a brief false calm, then the dread creeps back in.
+      // The player is never allowed to feel safe for long.
+      if (G.horror && G.chapter >= 2) {
+        G.horror.ramp(0.08)
+        if (audio.closeBreath) audio.closeBreath()
+      }
       // Arm the NEXT chapter only after this one finishes. Arming before the
       // chapter ran meant its own load() cleared the flag, so ch1 -> ch2 fell
       // back to a hard load and teleported the player to the camp spawn.

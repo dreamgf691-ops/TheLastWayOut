@@ -207,28 +207,6 @@ export function makeTorch() {
   return g
 }
 
-// A small acoustic guitar for the campfire scenes. Low-poly but with a real
-// silhouette: waist, sound hole, neck, headstock and six strings.
-export function makeGuitar() {
-  const g = new THREE.Group()
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), M('#8a5230', { roughness: 0.65 }))
-  body.scale.set(0.82, 1, 0.28); body.position.y = -0.12; g.add(body)
-  const upper = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), M('#8a5230', { roughness: 0.65 }))
-  upper.scale.set(0.85, 1, 0.28); upper.position.y = 0.08; g.add(upper)
-  const hole = new THREE.Mesh(new THREE.CircleGeometry(0.055, 14), M('#160d08', { roughness: 1, side: THREE.DoubleSide }))
-  hole.position.set(0, -0.05, 0.07); g.add(hole)
-  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.5, 0.045), M('#4a2e1a'))
-  neck.position.y = 0.38; g.add(neck)
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.11, 0.035), M('#3a2414'))
-  head.position.y = 0.68; g.add(head)
-  for (let i = 0; i < 6; i++) {
-    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.86, 4), M('#d8d2bc', { metalness: 0.6 }))
-    s.position.set(-0.027 + i * 0.011, 0.22, 0.052); g.add(s)
-  }
-  g.rotation.z = -0.5 // resting across the knees when held at the elbow
-  return g
-}
-
 // A shoulder-slung drone case with a folded quadcopter visible when opened.
 export function makeDroneCase() {
   const g = new THREE.Group()
@@ -269,6 +247,32 @@ export function makeCigarette() {
   tip.rotation.x = Math.PI / 2; tip.position.z = -0.036; g.add(tip)
   const ember = new THREE.Mesh(new THREE.SphereGeometry(0.004, 6, 5), new THREE.MeshBasicMaterial({ color: '#ff7a2a' }))
   ember.position.z = 0.044; g.add(ember)
+  return g
+}
+
+// Real nylon-string guitar for the camp crew; procedural fallback stays offline.
+export function makeGuitar() {
+  const glb = assets.make('guitar_real')
+  if (glb) {
+    glb.scale.setScalar(0.55)
+    glb.rotation.z = -0.5
+    return glb
+  }
+  const g = new THREE.Group()
+  const wood = M('#8a5a30', { roughness: 0.6 }), face = M('#d8b070', { roughness: 0.7 })
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), wood)
+  body.scale.set(0.8, 1.0, 0.28); g.add(body)
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.3, 0.03), wood)
+  neck.position.y = 0.23; g.add(neck)
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.025), M('#4a2e18'))
+  head.position.y = 0.41; g.add(head)
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(0.045, 16), M('#1a1008'))
+  hole.position.z = 0.046; g.add(hole)
+  for (let i = 0; i < 6; i++) {
+    const s = new THREE.Mesh(new THREE.BoxGeometry(0.0015, 0.5, 0.0015), M('#e8e2d2'))
+    s.position.set((i - 2.5) * 0.008, 0.18, 0.02); g.add(s)
+  }
+  g.rotation.z = -0.5
   return g
 }
 
