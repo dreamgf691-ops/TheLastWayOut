@@ -1114,8 +1114,11 @@ G.step = function (dt) {
       G.rideThrottle = damp(G.rideThrottle || 0, want, want > (G.rideThrottle || 0) ? 1.6 : 3.4, dt)
       sc.drive(dt, G.rideThrottle, ax.x, braking || !!G.keyBusy, Math.min(G.rideMax || 42, G.surfaceCap(sc.chassis.position)))
     }
-    sc.uprightCheck(dt); rideBound(sc)
-  } else if (p.push) { G.legRiding = false; pushScooter(dt) } else { G.legRiding = false; sc.park() }; sc.sync(dt); audio.st.rpm = clamp(Math.abs(sc.speed) / 42, 0, 1); setClass('speedo', 'hidden', !(p.mode === 'ride')); if (p.mode === 'ride') setText('speedo-v', Math.round(Math.abs(sc.speed) * 3.6)) }
+    rideBound(sc)
+  } else if (p.push) { G.legRiding = false; pushScooter(dt) } else { G.legRiding = false; sc.park() }
+  // Bike flip recovery runs in every mode (riding, pushing, parked) so the bike
+  // never stays upside-down after a collision, whatever the player was doing.
+  sc.uprightCheck(dt); sc.sync(dt); audio.st.rpm = clamp(Math.abs(sc.speed) / 42, 0, 1); setClass('speedo', 'hidden', !(p.mode === 'ride')); if (p.mode === 'ride') setText('speedo-v', Math.round(Math.abs(sc.speed) * 3.6)) }
   // Proximity streaming: build the next area on approach for one continuous map.
   G.ensureAdjacent(dt)
   // Retired (already streamed-through) levels stay visible until the player is

@@ -11,6 +11,10 @@ export const physics = {
   // Drop a mesh onto a small static platform at `floorY` and sync it each frame.
   addProp(mesh, { size = [0.06, 0.012, 0.09], mass = 0.2, floorY = 0, restitution = 0.12 } = {}) {
     if (!this.G || !mesh) return null
+    // Rolling levels raise the visual ground but the physics plane stays at 0;
+    // for ground-level props use the level height so they don't float or sink.
+    const L = this.G.level
+    if (floorY === 0 && L && L.groundY) floorY = L.groundY(mesh.position.x, mesh.position.z)
     const w = this.G.world, groups = this.G.groups || { GROUND: 1, STATIC: 2, VEHICLE: 4, PROP: 8 }
     const body = new CANNON.Body({
       mass, material: this.G.mat.prop, allowSleep: true,

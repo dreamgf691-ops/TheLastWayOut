@@ -153,7 +153,11 @@ export class Scooter {
   // A short flicker when the ignition/light comes on, like a real bulb warming.
   flashHeadlight() { this._flashT = 0.42 }
   place(x, z, yaw = 0) {
-    const c = this.chassis; c.position.set(x, 0.62, z); c.velocity.set(0, 0, 0); c.angularVelocity.set(0, 0, 0); c.quaternion.setFromEuler(0, yaw, 0); this.steer = 0; this.lean = 0
+    // Rolling levels raise/lower the visual ground while the physics plane stays
+    // at y=0, so use the level's height at this spot instead of a flat constant.
+    const L = this.G && this.G.level
+    const gy = L && L.groundY ? L.groundY(x, z) : 0
+    const c = this.chassis; c.position.set(x, gy + 0.62, z); c.velocity.set(0, 0, 0); c.angularVelocity.set(0, 0, 0); c.quaternion.setFromEuler(0, yaw, 0); this.steer = 0; this.lean = 0
     // Reset the swept-collision ray origin too — otherwise the next drive()
     // sees a huge jump from the old position and snaps the bike back there.
     if (this._lastPos) this._lastPos.copy(c.position); else this._lastPos = c.position.clone()
@@ -175,7 +179,19 @@ export class Scooter {
     this.stabilize(dt)
     const q = this.chassis.quaternion
     const up = _v1.set(0, 1, 0).applyQuaternion(_q.set(q.x, q.y, q.z, q.w))
-    if (up.y < 0.6) { this._tip = (this._tip || 0) + dt; if (this._tip > 0.5) { const p = this.chassis.position; this.place(p.x, p.z, this.yaw); this._tip = 0 } } else this._tip = 0
+    if (up.y < 0.6) {
+      this._tip = (this._tip || 0) + dt
+      // Give the player a moment to see the fall, then set the bike back on its
+      // wheels with audible/visual feedback so the recovery isn't a silent snap.
+      if (this._tip > 0.9) {
+        const p = this.chassis.position
+        this.place(p.x, p.z, this.yaw)
+        this._tip = 0
+        const G = this.G
+        if (G && G.audio && G.audio.thud) G.audio.thud(p, 0.5)
+        if (G && G.camShake) G.camShake(0.35)
+      }
+    } else this._tip = 0
   }
   _impact(v, pos) {
     if (v < 3 || performance.now() - (this._hitT || 0) < 300) return
