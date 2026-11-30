@@ -103,3 +103,14 @@ renumbering would also mean re-recording voiced lines, so it is left as-is.
   (plus helmet) in parallel with the level compile, behind the loading screen. No timing/gameplay change.
 - Models are now tiered (low/med/high GLB per slot) and swapped in place on `G.setGfx()`, so Low really
   draws fewer triangles. See `docs/MODELS.md` for the measured budgets and source inventory.
+
+## Size, physics, save and type tooling (latest pass)
+- Download size: public/models 343 -> 90 MB (helmet 19.9 -> 1.5 MB, cigarette 7.0 -> 0.2 MB, cast animation
+  clips thinned at 0.25 deg), public/tex 26.9 -> 14.0 MB (q95 normals, q88 others). Voice (61 MB) is unchanged:
+  re-encoding needs a listening test first. Built dist is about 168 MB.
+- Bike vs thin walls: `Walk.sweep` tests the path each frame. In-game at 26 m/s into a 0.3 m wall, the old
+  resolve-only code crossed 3/10 at 20 fps and 2/10 at 30 fps; sweep crossed 0/10.
+- Save: `src/core/savegame.js` writes at chapter boundaries only (key `tlwo_save_v1`); no per-frame cost.
+- Types: `bun run test` runs `tsc --noEmit` on the @ts-check files and a ratchet
+  (`tools/typecheck-ratchet.js`, baseline `tools/typecheck-baseline.json`): no file may get worse.
+- `bun run test:layout` renders the touch HUD in Electron at five sizes (needs a display; not in `test`).

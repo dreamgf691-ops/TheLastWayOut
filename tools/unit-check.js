@@ -272,6 +272,31 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   const game = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8')
   check('sweep: rideBound uses it, and only for sub-4 m moves (teleports are not swept)', /walk\.sweep\(sc\._walkPrev/.test(game) && /Math\.hypot\(q\.x - prev\.x, q\.z - prev\.z\) < 4/.test(game) && /performance\.now\(\) - prev\.t < 100/.test(game) && /wp\.t = performance\.now\(\)/.test(game))
 }
+
+// Story: setTime(hours) calls annotated "H:MM AM/PM" must agree with the annotation
+{
+  const fs = await import('node:fs'); const path = await import('node:path')
+  const dir = new URL('../src/story/', import.meta.url).pathname
+  let bad = [], n = 0
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) {
+    for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/setTime\(([\d.]+)[^\n]*?\/\/\s*(\d+):(\d\d)\s*(AM|PM)/g)) {
+      n++; let h = +m[2] % 12 + (m[4] === 'PM' ? 12 : 0); const want = h + +m[3] / 60
+      if (Math.abs(want - +m[1]) > 0.01) bad.push(f + ' ' + m[1] + ' vs ' + m[2] + ':' + m[3])
+    }
+  }
+  check('story clock comments match setTime values', n >= 3 && bad.length === 0, n + ' annotated, bad: ' + bad.join(', '))
+}
+
+// Reality log: every card id has at least one reveal()/unlock() call site (static check only)
+{
+  const fs = await import('node:fs'); const path = await import('node:path')
+  const { REALITY } = await import('../src/reality.js')
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') && e.name !== 'reality.js' ? [path.join(d, e.name)] : [])
+  const calls = new Set()
+  for (const f of walk(new URL('../src/', import.meta.url).pathname)) for (const m of fs.readFileSync(f, 'utf8').matchAll(/(?:reveal|unlock)\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'(\w+)'/g)) calls.add(q[1])
+  const missing = REALITY.filter((r) => !calls.has(r.id)).map((r) => r.id)
+  check('every Reality card has an unlock call site', REALITY.length >= 21 && missing.length === 0, 'missing: ' + missing.join(', '))
+}
 const failed = results.filter(r => !r.ok)
 console.log(JSON.stringify({ total: results.length, failed: failed.length }))
 process.exit(failed.length ? 1 : 0)

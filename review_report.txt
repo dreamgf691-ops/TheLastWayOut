@@ -1,0 +1,150 @@
+THE LAST WAY OUT - REVIEW REPORT (filled from review.txt)
+Date: 2026-11-30. Base: HEAD 4517cd2 plus another session's uncommitted edits.
+Method: light, evidence-based pass on a weak machine. Read code, ran `bun run test`, `bun audit`,
+size and grep counts. I did NOT render the game, play it, or test on a phone in this pass.
+Scores for areas not exercised this pass come from earlier verified sessions and are marked (carried).
+
+======================================================================
+A. SCORE TABLE
+======================================================================
+ #  Aspect                    Score  Basis
+ 1  Code quality               6.5   game.js 1649 lines, 55 empty catch blocks, 6260 untyped-JS type errors (ratchet)
+ 2  Refactor opportunities     6     big files and two parallel collision systems (see D)
+ 3  Security                   7.5   CSP now strict, audit clean, Electron isolated; dev features reachable in prod (see C)
+ 4  Performance                7     adaptive quality + presets exist; no new frame measurements this pass (carried)
+ 5  Physics realism            7     gravity/ride height right; braking about 1.5 g; tunnelling fixed (carried)
+ 6  Story and timeline         6.5   structure documented; clock/cards not test-enforced
+ 7  Transitions                7.5   next-level pre-arm fixed; save at boundary (carried)
+ 8  Layout and map             6.5   terrain relief only +-0.45 m; map accuracy not re-checked this pass
+ 9  Navigation / AI            6     route graph and walk solids still separate (carried)
+ 10 Audio and voice            6.5   61 MB voice, never re-encoded; balance not auditioned
+ 11 Art, models, textures      7.5   size cut 343 -> 90 MB models, textures 27 -> 14 MB (carried)
+ 12 UI                         7     CSP-safe classes, 11 px min text (carried)
+ 13 UX / game feel             6.5   no mid-chapter save, difficulty untested
+ 14 Mobile and touch           6.5   layout check passes at 5 sizes on desktop pointer; no real device
+ 15 Laptop / desktop           7.5   keys and M hotkey are context-correct
+ 16 Accessibility              6.5   ARIA dialogs and live regions added; no focus trap, no reduced-motion check
+ 17 Build, size, load          6.5   dist 168 MB, of which voice 61 MB and models 90 MB
+ 18 Android / Electron         6.5   Electron good; APK not rebuilt since old build
+ 19 Save / persistence         7.5   chapter-boundary save with 11 tests
+ 20 Tests, types, tooling      6     131 PASS lines but `bun run test` currently FAILS (see B1)
+ 21 Docs                       6.5   STORY.md reconstructed; PERFORMANCE.md not updated
+ OVERALL                       6.8
+
+======================================================================
+B. ISSUES (sorted by severity)
+======================================================================
+B1  HIGH   Test suite fails right now.
+    Where: tools/agent-bridge.js (uncommitted edit by the other session).
+    What: type ratchet reports 47 errors, allowed 45. `bun run test` exits 1.
+    Fix: the other session should fix two typing errors in that file (or lower them via JSDoc);
+         do not raise the baseline. Effort: small.
+
+B2  HIGH   Uncommitted work is large and mixed.
+    git status shows ~20 modified files (electron/main.js, game.js, main.js, assets.js, glbHuman.js,
+    humanRig.js, pbr.js, quality.js, textures.js, charpreview.js, resources.js, index.html ...)
+    plus staged deletion of electron/preload.js and deleted root .glb files.
+    Risk: lost work, impossible to review or bisect, and tests fail (B1).
+    Fix: the owner of that session commits in small topic commits. Effort: small.
+
+B3  MEDIUM Dev tooling is reachable in production builds.
+    src/main.js:466-470: ?dev=1, ?devtoken= or a stored opt-in enables the agent bridge and dev chat;
+    window.__G is exposed in dev mode. Mitigated by the token and CSP connect-src list.
+    Fix: strip the dev harness from packaged builds (build flag) or require the token always.
+    Effort: small to medium.
+
+B4  MEDIUM 27 innerHTML assignments; some interpolate data (src/main.js:253 item text,
+    src/core/agentchat.js:43). Today the data comes from game code, so risk is low.
+    Not verified: whether agent chat text can contain remote or user-typed text.
+    Fix: use textContent for any dynamic text; keep innerHTML for static templates only. Effort: small.
+
+B5  MEDIUM 55 empty catch blocks hide failures (save, audio, streaming).
+    Fix: at least log in dev; rank the ones in save/stream code first. Effort: small.
+
+B6  MEDIUM Two collision systems (cannon bodies vs Walk solids) plus the route graph.
+    The tunnelling gap is closed (Walk.sweep). Any new obstacle must be added to both, or it
+    blocks one thing and not the other. Fix: one obstacle registry feeding both. Effort: large.
+
+B7  MEDIUM Voice is 61 MB (36% of dist). Not touched because I cannot judge Hindi audio quality.
+    Fix: opus about 40 kbps would save about 45% if the owner listens and approves. Effort: small.
+
+B8  LOW    Electron: `allow-running-insecure-content` is set when not packaged. Fine for dev;
+    packaged builds are strict. Keep as is, but note the other session has uncommitted edits to main.js.
+
+B9  LOW    Braking about 1.5 g is stronger than real life (arcade). Decide, then document.
+
+B10 LOW    No mid-chapter save. Fix only if chapters are long. Effort: large.
+
+B11 LOW    (PARTLY FIXED) Story clock times and Reality-log reachability are not covered by tests.
+    Fix: unit test comparing title-card times with setTime values; walk the 21 cards. Effort: small to medium.
+
+B12 LOW    APK not rebuilt since the older build; `bun run dist:apk` needed before shipping.
+
+B13 FIXED  docs/PERFORMANCE.md now has physics sweep, size changes, save and ratchet notes.
+
+======================================================================
+C. SECURITY DETAIL
+======================================================================
+ Good:  CSP in index.html: script-src 'self' 'wasm-unsafe-eval'; style-src 'self' (no unsafe-inline).
+        bun audit: no vulnerabilities in 355 packages.
+        Electron: contextIsolation true, nodeIntegration false, window-open denied, navigation limited
+        to app://game/, sandbox on unless chrome-sandbox is not setuid.
+        Android: allowBackup=false; no cleartext flag found in the manifest or capacitor config.
+ Watch: B3, B4, B8. Save game parsing is validated and wrapped in try/catch (carried, tested).
+ Not checked: Android exported components and permissions in full; agent bridge origin checks line by line.
+
+======================================================================
+D. REFACTOR AND OPTIMIZATION
+======================================================================
+ Biggest files: game.js 1649, world/build.js 943, story/act4.js 692, humanRig.js 597, main.js 552,
+ glbHuman.js 528, audio.js 525, road.js 509, horror.js 495, splendor.js 486.
+ Refactor: split game.js (loop, riding, streaming) and build.js; one obstacle registry (B6).
+ Optimizations that can be applied:
+  1. Voice to opus: about 25 MB less download (B7). Measure: dist size.
+  2. Lazy-load voice per chapter instead of shipping all up front (check build config). Measure: first-load bytes.
+  3. Remaining models 90 MB: audit which tiers are unused. Measure: grep references vs files.
+ Not measured this pass: frame time, draw calls, GC.
+
+======================================================================
+E. STORY, TRANSITIONS, LAYOUT (from docs/STORY.md and code)
+======================================================================
+ 14 chapters, branches A/B/C, levels mapped by LEVEL_OF; next-chapter arming uses the same branch rule
+ as the loop. Clock: ch6 9:15 PM -> 3:20 AM, ch7 3:20, ch9 3:30 to 3:50, ch10 3:51 to 3:58, ch11 4:00,
+ endings A 4:10/6:24, B 4:00/5:20/6:00, C 8:00. Plausible; unverified by tests (B11).
+ Open design question: original story document is not in the repo, so intent cannot be compared.
+
+======================================================================
+F. MOBILE / LAPTOP / UIUX
+======================================================================
+ Layout check passed at 640x360, 844x390, 915x412, 960x400, 1180x731 (desktop pointer only).
+ Touch targets 44 px minimum and 11 px text were set in earlier work. Real phone: untested.
+ Accessibility gaps: no focus trap in dialogs, reduced-motion and shake/flash options not verified.
+
+======================================================================
+G. FIX ORDER
+======================================================================
+ 1. B1: fix the two type errors in tools/agent-bridge.js so `bun run test` passes.
+ 2. B2: commit the other session's work in small commits.
+ 3. B5, B4: log empty catches in save/stream code; move dynamic text to textContent.
+ 4. B3: strip or gate the dev harness in packaged builds.
+ 5. B11: add the clock and Reality-card tests.
+ 6. B7 after you listen to a sample; then rebuild the APK (B12); update PERFORMANCE.md (B13).
+ 7. B6 only if obstacle bugs keep appearing.
+
+======================================================================
+H. NOT CHECKED / COULD NOT VERIFY
+======================================================================
+ - No rendered play-through, no frame-time measurement, no real phone, no audio listening.
+ - Agent bridge origin checks, Android permissions, agentchat text source.
+ - Scores marked (carried) rest on earlier verified sessions, not on this pass.
+
+H2. VERIFIED FIXED (earlier findings, evidence from commits and tests)
+ - Style CSP unsafe-inline removed (6afd178; unit test).
+ - Chapter-boundary save and Continue (7fad397; 11 tests).
+ - Bike tunnelling (a0785c9; 0/10 crossings in game).
+ - Model/texture size cuts (a6b0c0d, a141acc, db267d8).
+ - Type ratchet in place (99c1ecf); currently tripped by other session's file (B1).
+
+UPDATE: added 2 unit checks (87 total): 3 annotated clock times match setTime; all 21 Reality cards have a
+reveal()/unlock() call (static only, branch reachability not walked). PERFORMANCE.md updated.
+B1/B2 belong to the other session's uncommitted files and were left alone.

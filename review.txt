@@ -1,0 +1,269 @@
+THE LAST WAY OUT - FULL REVIEW SHEET
+====================================
+Use: give this file to a reviewer (human or agent). Fill in every section.
+Rules for the reviewer:
+  - Verify each claim against the current HEAD (git log, git status) before reporting it.
+  - Run the code or the tests where possible. Never report a test as passed if it was not run.
+  - Cite file:line for every issue. Give a severity: BLOCKER / HIGH / MEDIUM / LOW.
+  - Give each aspect a score 0-10 with one sentence of evidence.
+  - Say what was NOT checked (for example real phone, real audio listening).
+  - Do not change code during the review. List fixes only.
+
+Target machine: weak laptop. Platforms: desktop browser, Electron, Android (Capacitor), phone landscape.
+
+------------------------------------------------------------------
+0. HOW TO RUN
+------------------------------------------------------------------
+  bun run test          unit checks, tsc, typecheck ratchet
+  bun run test:layout   rendered touch layout at 5 sizes (needs display)
+  vite build            production build, check console and CSP errors
+  git status / git log  confirm what is committed vs uncommitted from other sessions
+
+------------------------------------------------------------------
+1. SCORE TABLE (fill in)
+------------------------------------------------------------------
+  Aspect                              Score /10   Top issue
+  1  Code quality (CodeRabbit mode)   ___         ___
+  2  Refactor opportunities           ___         ___
+  3  Security                         ___         ___
+  4  Performance / optimization       ___         ___
+  5  Physics / real-life realism      ___         ___
+  6  Story, timeline, chapter flow    ___         ___
+  7  Transitions, chapter-to-chapter  ___         ___
+  8  Level layout and map             ___         ___
+  9  Navigation, AI, route graph      ___         ___
+  10 Audio and voice                  ___         ___
+  11 Art, models, textures, LOD       ___         ___
+  12 UI                               ___         ___
+  13 UX / game feel / difficulty      ___         ___
+  14 Mobile and touch                 ___         ___
+  15 Laptop / desktop / keyboard      ___         ___
+  16 Accessibility                    ___         ___
+  17 Build, size, load time           ___         ___
+  18 Android / Electron packaging     ___         ___
+  19 Save / persistence               ___         ___
+  20 Tests, types, tooling            ___         ___
+  21 Docs                             ___         ___
+  OVERALL                             ___
+
+------------------------------------------------------------------
+2. CODE QUALITY (CodeRabbit style)
+------------------------------------------------------------------
+  [ ] Undefined or shadowed variables (JS is mostly untyped; check by reading and by tsc)
+  [ ] Dead code, unused exports, unreachable branches
+  [ ] Error handling: empty catch blocks, unhandled promise rejections
+  [ ] Race conditions: async chapter loading, streaming, skip/pause during transitions
+  [ ] Memory leaks: listeners, timers, Three.js geometries/materials/textures not disposed
+  [ ] Per-frame allocations (new Vector3, arrays, closures in update loops)
+  [ ] Magic numbers that should be named constants
+  [ ] Naming, comments that lie, duplicated logic
+  [ ] Functions or files that are too large (list the 10 biggest)
+  [ ] Consistency with existing conventions
+
+------------------------------------------------------------------
+3. REFACTOR MODE
+------------------------------------------------------------------
+  [ ] Biggest modules to split (game.js, story.js, main.js, level builders)
+  [ ] Two systems doing the same job (physics bodies vs walk solids vs route graph)
+  [ ] Global state (window.__G, G object) that should be passed or encapsulated
+  [ ] Copy-pasted level or chapter code that can share a helper
+  [ ] Risk and effort for each proposal (small / medium / large)
+
+------------------------------------------------------------------
+4. SECURITY
+------------------------------------------------------------------
+  [ ] CSP in vite.config.js and index.html: script-src, style-src, connect-src, worker-src
+  [ ] No unsafe-inline, no unsafe-eval (wasm-unsafe-eval only if needed)
+  [ ] Any style="" or inline script left in markup or innerHTML templates
+  [ ] innerHTML / insertAdjacentHTML with untrusted or user text (XSS)
+  [ ] localStorage data parsing (save game, settings): validated, try/catch
+  [ ] Dev features exposed in production: ?dev=1, window.__G, agent bridge, dev chat
+  [ ] Agent bridge: token, origin check, ws:// use, who can connect
+  [ ] Electron: contextIsolation, nodeIntegration, sandbox, preload surface, protocol handler,
+      allow-running-insecure-content, navigation and new-window handlers
+  [ ] Capacitor / Android: cleartext traffic, exported components, permissions, backup flag
+  [ ] Dependencies: bun audit / known CVEs, unpinned versions
+  [ ] Secrets in repo or in logs; .gitignore coverage
+
+------------------------------------------------------------------
+5. PERFORMANCE AND OPTIMIZATION
+------------------------------------------------------------------
+  [ ] Frame time at low / med / high presets; draw calls, triangles, texture memory
+  [ ] Shadow cost, post-processing, pixel ratio caps, adaptive quality behavior
+  [ ] Skinned mesh and animation cost (cast count, clip count, update rate)
+  [ ] Instancing and batching of repeated props
+  [ ] Level streaming: load hitches at chapter boundaries
+  [ ] Garbage collection spikes
+  [ ] Startup time and time to first interaction
+  [ ] Battery and heat on phones
+  [ ] Measure before and after for every proposal
+
+------------------------------------------------------------------
+6. PHYSICS AND REAL-LIFE REALISM
+------------------------------------------------------------------
+  [ ] Gravity, falling, landing; fixed timestep vs variable fps
+  [ ] Bike: acceleration, top speed, braking, turning, lean, slopes, flip and recovery
+  [ ] Collision: walls, thin walls at speed (tunnelling), props, NPCs, doors
+  [ ] Ground: flat physics plane vs rolling visual terrain, ride height
+  [ ] Player: walk speed, crouch, stairs, jumping, getting stuck
+  [ ] Prop physics: settle, sleep, stack, push
+  [ ] Camera collision and clipping through walls
+  [ ] Anything that behaves differently at 20 fps vs 60 fps
+
+------------------------------------------------------------------
+7. STORY AND TIMELINE
+------------------------------------------------------------------
+  [ ] Chapter list vs docs/STORY.md vs original story document (if available)
+  [ ] In-game clock: title-card times vs setTime values in every chapter
+  [ ] Continuity: items, injuries, fuel, phone battery, helmet, who knows what
+  [ ] Branches: A, B, C reachable, each ends cleanly, no dead ends
+  [ ] Reality log cards: every card unlockable in a normal playthrough
+  [ ] Hindi / English mix: spelling, subtitles match voice, tone consistency
+  [ ] Pacing: long stretches with no objective or no tension
+  [ ] Plot holes and unexplained jumps
+
+------------------------------------------------------------------
+8. TRANSITIONS AND CHAPTER-TO-CHAPTER MOVES
+------------------------------------------------------------------
+  [ ] Each chapter boundary: fade, title card, level swap, spawn position, camera, music
+  [ ] Pre-armed streaming level matches the next chapter that actually runs
+  [ ] State carried over: inventory, bike position, time, weather, lights
+  [ ] Start from chapter select vs start from chapter 1: same state?
+  [ ] Skip, pause, die, quit and resume during a transition
+  [ ] Continue button restores the right chapter; save cleared at story end
+
+------------------------------------------------------------------
+9. LAYOUT AND MAP
+------------------------------------------------------------------
+  [ ] Each level: scale, landmarks, sight lines, dead ends, out-of-bounds, invisible walls
+  [ ] Minimap vs real geometry; map screen accuracy and legibility
+  [ ] Route graph / waypoints vs real walkable space
+  [ ] Objective markers and compass point to the right places
+  [ ] Spawn points safe (not inside geometry)
+  [ ] Lighting readable at night; places where the player can get lost
+
+------------------------------------------------------------------
+10. NAVIGATION AND AI
+------------------------------------------------------------------
+  [ ] NPC and escort pathing, stuck detection, following speed
+  [ ] Enemy / shadow behavior, fairness, escape routes
+  [ ] Town life and ambient actors cost and behavior
+
+------------------------------------------------------------------
+11. AUDIO AND VOICE
+------------------------------------------------------------------
+  [ ] Voice line coverage vs subtitles, missing or wrong lines
+  [ ] Volume balance: voice, music, ambience, SFX; ducking
+  [ ] Loops, clicks, abrupt cuts at transitions
+  [ ] File sizes and formats (voice is about 61 MB)
+  [ ] Audio start rules on mobile (user gesture)
+
+------------------------------------------------------------------
+12. ART, MODELS, TEXTURES
+------------------------------------------------------------------
+  [ ] Model sizes and triangle counts; LOD tiers actually used
+  [ ] Texture sizes and compression; normal map quality
+  [ ] Procedural fallbacks work when a model fails to load
+  [ ] Character animation: idle, walk, talk, transitions, foot sliding
+  [ ] Visual consistency across levels
+
+------------------------------------------------------------------
+13. UI AND UIUX
+------------------------------------------------------------------
+  [ ] Main menu, chapter select, settings, pause, map, inventory, models screen
+  [ ] Loading screen and error screen
+  [ ] HUD: objective, compass, clock, subtitles, toast, prompts
+  [ ] Text contrast and size (minimum 11 px), icon clarity
+  [ ] Feedback for every action; confusing or hidden controls
+  [ ] Tutorial / first-minute clarity
+  [ ] Difficulty and fail states, restart cost
+  [ ] Settings that do nothing or reset unexpectedly
+
+------------------------------------------------------------------
+14. MOBILE AND TOUCH
+------------------------------------------------------------------
+  [ ] Sizes to test: 640x360, 844x390, 915x412, 960x400, 1180x731 (bun run test:layout)
+  [ ] Touch targets at least 44 px; no button overlaps another or the HUD
+  [ ] Joystick, look area, action buttons: reachability with thumbs
+  [ ] Safe-area insets / notches; orientation lock; browser chrome
+  [ ] Gestures conflicting with browser (pull to refresh, zoom, back)
+  [ ] Performance on a mid-range phone
+  [ ] State clearly what was tested on a real device vs only a desktop window
+
+------------------------------------------------------------------
+15. LAPTOP / DESKTOP / KEYBOARD
+------------------------------------------------------------------
+  [ ] Key bindings: conflicts (M map vs menu), rebinding, on-screen hints
+  [ ] Mouse look, pointer lock, Esc behavior
+  [ ] Window resize, fullscreen, high-DPI, ultrawide
+  [ ] Gamepad if supported
+
+------------------------------------------------------------------
+16. ACCESSIBILITY
+------------------------------------------------------------------
+  [ ] ARIA roles, labels, live regions; focus handling in dialogs
+  [ ] Keyboard-only menu use; visible focus
+  [ ] Subtitles on by default, size options, speaker names
+  [ ] Colour-blind safe cues; reduced-motion option; screen shake / flash options
+
+------------------------------------------------------------------
+17. BUILD, SIZE, LOAD TIME
+------------------------------------------------------------------
+  [ ] dist size by folder (models, tex, voice, js)
+  [ ] Largest 10 files; anything not referenced by code
+  [ ] Chunk splitting, caching, lazy loading
+  [ ] Build warnings and console errors in the built game
+
+------------------------------------------------------------------
+18. ANDROID AND ELECTRON PACKAGING
+------------------------------------------------------------------
+  [ ] bun run dist:apk works; APK size; installs and launches
+  [ ] Electron build, icons, app:// protocol, offline use
+  [ ] Version numbers, app id, permissions, signing
+
+------------------------------------------------------------------
+19. SAVE AND PERSISTENCE
+------------------------------------------------------------------
+  [ ] Save written at chapter boundary, key tlwo_save_v1, format stable
+  [ ] Corrupt or old save handled without crash
+  [ ] No mid-chapter save: is that acceptable for chapter length?
+  [ ] Settings persistence
+
+------------------------------------------------------------------
+20. TESTS, TYPES, TOOLING
+------------------------------------------------------------------
+  [ ] bun run test result, number of checks, what they do not cover
+  [ ] tsc --noEmit on the @ts-check files; typecheck ratchet (baseline in tools/typecheck-baseline.json)
+  [ ] Gaps: gameplay flow, chapters, audio, touch, save/continue end-to-end
+  [ ] Flaky tests or tools (Electron startup)
+
+------------------------------------------------------------------
+21. DOCS
+------------------------------------------------------------------
+  [ ] docs/STORY.md, AUDIO.md, MODELS.md, PERFORMANCE.md, PROCEDURAL_MODELS.md up to date
+  [ ] README / how to build and run
+  [ ] Original story document missing from the repo
+
+------------------------------------------------------------------
+22. OUTPUT FORMAT (what the reviewer must return)
+------------------------------------------------------------------
+  A. Score table (section 1) filled in, with overall score.
+  B. Issues list, sorted by severity: ID, severity, file:line, what is wrong, how to fix, effort.
+  C. Challenges: the 5 hardest remaining problems and why.
+  D. Optimizations that can be applied now, each with expected gain and how to measure it.
+  E. Improvements that need a design decision from the owner.
+  F. Fix order: what to do first, second, third.
+  G. Not checked / could not verify.
+  H. Verified-fixed list: earlier findings that are now resolved, with the evidence.
+
+KNOWN OPEN ITEMS (carry forward, verify each)
+  - Voice files are 61 MB, not re-encoded (needs listening test before changing).
+  - Braking is stronger than real life (about 1.5 g), kept as arcade.
+  - Physics bodies, walk solids and the route graph are still separate systems.
+  - No mid-chapter save.
+  - About 6,260 type errors remain in unchecked JS (ratchet stops growth only).
+  - src/core/quality.js is not @ts-check yet.
+  - Phone and touch tested only in a desktop Electron window, not on a real device.
+  - APK not rebuilt since the older build.
+  - Reality log reachability and story clock times not checked by tests.
+  - Original story document not in the repo; docs/STORY.md is reconstructed from code.
