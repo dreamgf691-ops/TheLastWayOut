@@ -7,6 +7,8 @@ import * as perf from '../src/core/perf.js'
 import { markShared, disposeResource, disposeTree, isDisposed } from '../src/core/resources.js'
 import { Walk } from '../src/world/walk.js'
 import * as saves from '../src/core/savegame.js'
+import { parseManifest, missingPacks, sha256Hex, digestMatches, verifyPack, ensurePacks } from '../src/core/assetpacks.js'
+import { companionBrain } from '../src/core/companion-brain.js'
 
 const results = []
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`) }
@@ -297,6 +299,76 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   const missing = REALITY.filter((r) => !calls.has(r.id)).map((r) => r.id)
   check('every Reality card has an unlock call site', REALITY.length >= 21 && missing.length === 0, 'missing: ' + missing.join(', '))
 }
+// ---- asset packs (downloadable packaging) --------------------------------
+{
+  const sha = 'a'.repeat(64)
+  const mf = parseManifest({ version: 2, packs: [{ name: 'voice-en', url: 'voice-en.zip', sha256: sha, bytes: 100 }, { name: 'bad', url: 'x', sha256: 'nope' }] })
+  check('assetpacks: manifest parses and keeps valid entries', !!mf && mf.packs.length === 1 && mf.packs[0].name === 'voice-en', mf ? String(mf.packs.length) : 'null')
+  check('assetpacks: manifest drops invalid sha256', !!mf && !mf.packs.some(p => p.name === 'bad'))
+  check('assetpacks: empty / malformed manifest is inert (null)', parseManifest(null) === null && parseManifest({ packs: [] }) === null && parseManifest('x') === null)
+  check('assetpacks: missingPacks subtracts installed', mf && missingPacks(mf, ['voice-en']).length === 0 && missingPacks(mf, []).length === 1)
+  const d1 = await sha256Hex(new TextEncoder().encode('hello'))
+  check('assetpacks: sha256Hex matches known vector', d1 === '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824', d1)
+  check('assetpacks: digestMatches is case-insensitive', digestMatches('A'.repeat(64), 'a'.repeat(64)) && !digestMatches('a'.repeat(64), 'b'.repeat(64)))
+  const good = { name: 'p', url: 'u', sha256: d1, bytes: 5 }
+  check('assetpacks: verifyPack accepts a matching hash', (await verifyPack(good, new TextEncoder().encode('hello'))) === true)
+  check('assetpacks: verifyPack rejects a wrong hash', (await verifyPack(good, new TextEncoder().encode('tampered'))) === false)
+
+  // Orchestration: inert with no manifest; installs a verified pack; rejects a
+  // corrupt download; skips already-installed packs.
+  const inert = await ensurePacks({ fetchManifest: async () => null, installed: async () => new Set(), download: async () => new ArrayBuffer(0), store: async () => {} })
+  check('assetpacks: ensurePacks is inert with no manifest', inert.active === false && inert.installed.length === 0)
+  const bytes = new TextEncoder().encode('pack-bytes')
+  const packSha = await sha256Hex(bytes)
+  const man = { packs: [{ name: 'voice-en', url: 'voice-en.bin', sha256: packSha, bytes: bytes.length }] }
+  /** @type {string[]} */
+  const stored = []
+  const okRun = await ensurePacks({ fetchManifest: async () => man, installed: async () => new Set(), download: async () => bytes.buffer.slice(0), store: async (n, b) => { stored.push(n) } })
+  check('assetpacks: ensurePacks installs a verified pack', okRun.active && okRun.installed.includes('voice-en') && stored.includes('voice-en') && okRun.failed.length === 0)
+  const skipRun = await ensurePacks({ fetchManifest: async () => man, installed: async () => new Set(['voice-en']), download: async () => bytes.buffer.slice(0), store: async () => {} })
+  check('assetpacks: ensurePacks skips already-installed packs', skipRun.active && skipRun.installed.length === 0)
+  const badRun = await ensurePacks({ fetchManifest: async () => man, installed: async () => new Set(), download: async () => new TextEncoder().encode('corrupt').buffer.slice(0), store: async () => {} })
+  check('assetpacks: ensurePacks rejects a corrupt download', badRun.failed.includes('voice-en') && badRun.installed.length === 0)
+}
+
+// ---- companion brain (autonomous) ----------------------------------------
+{
+  /** @param {number} x @param {number} z */
+  const mkPos = (x, z) => ({ x, y: 0, z, clone() { return mkPos(this.x, this.z) } })
+  /** @type {any} */
+  const c = { pos: mkPos(0, 0), yaw: 0, role: 'seer', speed: 0, path: [], _resting: false,
+    /** @param {any} q */ pose(q) { c._pose = q }, P: { pose: 'stand', setPose: /** @param {any} q */ (q) => { c.P.pose = q } } }
+  companionBrain.attach({ level: null }, c)
+  check('brain: attach initializes needs + no resting', !!companionBrain.needs && companionBrain.goal === 'follow' && c._resting === false)
+
+  // Seat finding only considers seat-like refs and respects range.
+  companionBrain.G = /** @type {any} */ ({ level: { refs: { bench: { x: 3, y: 0.5, z: 0 }, tree: { x: -40, y: 0, z: 0 }, rock: { x: 100, z: 100 } } } })
+  const seat = companionBrain._findSeat(c)
+  check('brain: _findSeat picks a near seat, ignores far non-seats', !!seat && seat.x === 3 && seat.y === 0.5, seat ? `${seat.x},${seat.z}` : 'null')
+  companionBrain.G = /** @type {any} */ ({ level: { refs: { rock: { x: 100, z: 100 } } } })
+  check('brain: _findSeat returns null when nothing in range', companionBrain._findSeat(c) === null)
+
+  // Utility monotonicity: tired + still makes rest attractive; crowding forces space.
+  companionBrain.needs = { energy: .3, curiosity: .5, sociability: .6, alertness: .2 }
+  const restU = companionBrain._util('rest', c, /** @type {any} */ ({ pos: mkPos(3, 0), vel: 0 }), 3, false, .1)
+  const restUTired = companionBrain._util('rest', c, /** @type {any} */ ({ pos: mkPos(20, 0), vel: 0 }), 20, false, .1)
+  check('brain: rest is attractive when tired+idle, gated when far', restU > 0 && restUTired < restU, `${restU.toFixed(2)} vs ${restUTired.toFixed(2)}`)
+  const spaceU = companionBrain._util('give_space', c, /** @type {any} */ ({ pos: mkPos(.5, 0) }), .5, true, .2)
+  check('brain: give_space is strong when crowded', spaceU > .8, spaceU.toFixed(2))
+
+  // _followPoint stands BESIDE/behind the player, never on top of them.
+  const pt = companionBrain._followPoint(c, /** @type {any} */ ({ pos: mkPos(10, 0), yaw: 0 }), 4, 1.4)
+  check('brain: follow point is offset off the player', Math.hypot(pt.x - 10, pt.z) > 3 && Math.abs(pt.z) >= 1, `${pt.x.toFixed(1)},${pt.z.toFixed(1)}`)
+
+  // Gate isolation: a scripted (non-follow) companion is never driven, and a
+  // resting pose is dropped when the story takes over.
+  c._resting = true
+  /** @type {any} */ const beforeGoal = companionBrain.goal
+  companionBrain.update(1 / 60, /** @type {any} */ ({ comp: c, player: { pos: mkPos(0, 0), yaw: 0, vel: 0 }, auto: false, speaking: false }), { value: 0 })
+  const dropped = c._resting === false
+  check('brain: update no-ops when c.mode !== follow', companionBrain.goal === beforeGoal && dropped)
+}
+
 const failed = results.filter(r => !r.ok)
 console.log(JSON.stringify({ total: results.length, failed: failed.length }))
 process.exit(failed.length ? 1 : 0)

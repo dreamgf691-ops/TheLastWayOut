@@ -64,7 +64,8 @@ function createWindow() {
     if (input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault() }
     // Live-fix loop: Ctrl/Cmd+R reloads the freshly rebuilt dist without closing
     // the window, so screen → chat → fix → refresh stays fast during playtests.
-    if (input.key.toLowerCase() === 'r' && (input.control || input.meta)) { win.reload(); e.preventDefault() }
+    // Dev-only: a packaged build must not let the player reload past game state.
+    if (!app.isPackaged && input.key.toLowerCase() === 'r' && (input.control || input.meta)) { win.reload(); e.preventDefault() }
     if (!app.isPackaged && input.key === 'F12' && input.control) win.webContents.toggleDevTools()
   })
 }
@@ -76,7 +77,10 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler((wc, permission) => ALLOWED.has(permission))
   protocol.handle('app', (req) => {
     const u = new URL(req.url)
-    let p = decodeURIComponent(u.pathname)
+    // decodeURIComponent throws on malformed percent-encoding; an unhandled
+    // throw inside a protocol handler is a hard load failure, so reject cleanly.
+    let p
+    try { p = decodeURIComponent(u.pathname) } catch (e) { return new Response('bad request', { status: 400 }) }
     if (p === '/' || p === '') p = '/index.html'
     // Resolve + relative containment (startsWith on a joined path is bypassable by
     // sibling directories whose name begins with the dist directory name).

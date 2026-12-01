@@ -14,11 +14,13 @@ import { tips } from './core/tips.js'
 import { REALITY, getUnlocked } from './reality.js'
 import { CHAPTERS, play, stopStory } from './story/story.js'
 import * as saves from './core/savegame.js'
+import { ensurePacks } from './core/assetpacks.js'
 import { nav } from './core/nav.js'
 import { phone } from './core/phone.js'
 import { fire } from './core/fire.js'
 import { fmtClock, isTyping } from './core/util.js'
-import { GFX_KEYS, GFX_LABELS, detectCapabilities, recommendPreset, validateSettings, SETTING_CLASS } from './core/quality.js'
+import { GFX_KEYS, GFX_LABELS, detectCapabilities, recommendPreset, validateSettings, SETTING_CLASS, hasHdTexPack, setHdTexPack } from './core/quality.js'
+import { resetPBRCache } from './world/pbr.js'
 import { charPreview } from './core/charpreview.js'
 import { icons, iconTag as icon } from './core/icons.js'
 import { keyaid } from './core/keyaid.js'
@@ -62,16 +64,21 @@ let inGame = false, screenStack = [], pausedNow = false
 const SCREENS = ['charscreen', 'menu', 'chapters', 'settings', 'controls', 'pause', 'report', 'endcard', 'map', 'inventory', 'models']
 function showScreen(id) {
   if (id !== 'models' && modelViewer) modelViewer.hide()
+  // The character preview owns a second WebGL context + two rigs. Sleep it
+  // (free the rigs) whenever the char-select screen is not visible, and wake it
+  // when it is — so the menu/game never carry that RAM/VRAM cost.
+  if (charPreview && charPreview.sleep && id !== 'charscreen') charPreview.sleep()
+  else if (charPreview && charPreview.wake && id === 'charscreen') charPreview.wake()
   // The phone is a full-screen DOM overlay: leaving it open made its handset
   // sit over the models gallery (and every other menu) in the bottom-right.
   if (phone && phone.open) phone.close()
-  SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id))
+  SCREENS.forEach(s => { const node = $(s); if (node) node.classList.toggle('hidden', s !== id) })
   if (id === 'menu') refreshContinue()
   ui.show('hud', false) // keep the compass/HUD from bleeding through translucent screens
   screenStack.push(id)
   G._pausedDirty = true // render the frozen scene once, then idle until unpaused
 }
-function hideScreens() { SCREENS.forEach(s => $(s).classList.add('hidden')); ui.show('hud', true); screenStack = []; G._pausedDirty = true }
+function hideScreens() { SCREENS.forEach(s => { const n = $(s); if (n) n.classList.add('hidden') }); ui.show('hud', true); screenStack = []; G._pausedDirty = true; if (charPreview && charPreview.sleep) charPreview.sleep() }
 let backTo = 'menu', charFromMenu = false
 
 // ---------- settings ----------
@@ -84,7 +91,7 @@ function updateGfxStatus() {
 function applySettings() {
   S = validateSettings(S, defaults)
   audio.vol.master = +S.master; audio.vol.voice = +S.voice; audio.vol.amb = +S.amb; audio.vol.sfx = +S.sfx; audio.applyVolumes()
-  input.sens = +S.sens; input.mouseMode = S.mouselook || 'auto'; if (input.mouseMode !== 'auto') input.unlock(); document.body.classList.toggle('right-look', input.mouseMode === 'right'); document.body.classList.toggle('show-actionbar', input.mouseMode !== 'auto'); ui.subMode = S.subs; ui.caps = !!S.caps
+  input.sens = +S.sens; input.mouseMode = S.mouselook || 'auto'; if (input.mouseMode === 'auto') { if (input.enabled && !G.paused) input.lock() } else input.unlock(); document.body.classList.toggle('right-look', input.mouseMode === 'right'); document.body.classList.toggle('show-actionbar', input.mouseMode !== 'auto'); ui.subMode = S.subs; ui.caps = !!S.caps
   // Voice pack is the single source of truth. Default: the original Hindi (Hinglish)
   // clips. 'original-en' plays the English clips; 'heygen' is an optional Hindi pack.
   const qVoice = new URLSearchParams(location.search).get('voice')
@@ -126,6 +133,11 @@ function bindSettings() {
   }
   const gf = $('s-gfx')
   if (gf) gf.addEventListener('input', () => { S.gfx = GFX_KEYS[+gf.value] || 'med'; applySettings() })
+  const hdTex = $('s-hd-tex')
+  if (hdTex) {
+    hdTex.checked = hasHdTexPack()
+    hdTex.addEventListener('input', () => { setHdTexPack(hdTex.checked); resetPBRCache() })
+  }
   const reco = detectGfx()
   const hint = $('gfx-hint'); if (hint) hint.textContent = reco.note
   if ($('gfx-reco')) $('gfx-reco').onclick = () => {
@@ -412,15 +424,22 @@ function wire() {
   $('m-log').onclick = () => { renderReport(null); backTo = 'menu'; showScreen('report') }
   $('m-settings').onclick = () => { backTo = 'menu'; showScreen('settings') }
   $('m-controls').onclick = () => { backTo = 'menu'; showScreen('controls') }
-  $('m-models').onclick = () => {
+  const mmBtn = $('m-models')
+  if (mmBtn) mmBtn.onclick = () => {
     backTo = 'menu'; showScreen('models')
-    modelViewer.init($('models-canvas'), $('model-list'), $('model-info'), $('model-quality'), $('model-tier-label'), $('model-tris'))
+    const cv = $('models-canvas'); if (!cv) return // gallery stripped from this build
+    modelViewer.init(cv, $('model-list'), $('model-info'), $('model-quality'), $('model-tier-label'), $('model-tris'))
     window.__mv = modelViewer
     modelViewer.show()
   }
-  $('model-prev').onclick = () => modelViewer.prev()
-  $('model-next').onclick = () => modelViewer.next()
-  $('model-back').onclick = () => { modelViewer.hide(); backTo = 'menu'; showScreen('menu') }
+  // The model gallery is a developer tool; hide its entry in production builds.
+  // import.meta.env.DEV is replaced at build time (and the markup is stripped).
+  if (!import.meta.env.DEV && mmBtn) mmBtn.classList.add('hidden')
+  // The gallery controls only exist when the (dev-only) #models screen is present.
+  const mp = $('model-prev'), mn = $('model-next'), mb = $('model-back')
+  if (mp) mp.onclick = () => modelViewer.prev()
+  if (mn) mn.onclick = () => modelViewer.next()
+  if (mb) mb.onclick = () => { modelViewer.hide(); backTo = 'menu'; showScreen('menu') }
   $('m-quit').onclick = () => window.electronAPI && window.electronAPI.quit()
   document.querySelectorAll('.back').forEach(b => b.onclick = () => showScreen(backTo))
   $('p-resume').onclick = resumeGame
@@ -459,6 +478,17 @@ try {
   else { const a = $('agent-toggle'); if (a) a.classList.add('hidden') }
   charPreview.init($('char-preview'))
   window.__charPreview = charPreview
+  // Downloadable-pack bootstrap. Inert unless public/packs.json exists (it does
+  // not ship today), so this is a no-op in the current build. When packs are
+  // introduced, missing ones are fetched + SHA-256 verified into app-private
+  // storage before the level that needs them loads. Never blocks startup: it
+  // runs after init and failures are only logged.
+  ensurePacks({
+    fetchManifest: async () => { try { const r = await fetch('./packs.json'); return r.ok ? await r.json() : null } catch (e) { return null } },
+    installed: async () => new Set(),
+    download: async (url) => { const r = await fetch('./' + url); if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer() },
+    store: async (name, buf) => { const w = /** @type {any} */ (window); w.__packStore = w.__packStore || new Map(); w.__packStore.set(name, buf) }
+  }).catch(() => {})
   // Live-test hook: lets the in-game chat verify that typing never feeds input.
   window.__inputState = () => ({ keys: { ...input.keys }, pressed: [...input.pressed], typing: isTyping() })
   // Inspect every live actor's hand/head height — proves whether retargeting

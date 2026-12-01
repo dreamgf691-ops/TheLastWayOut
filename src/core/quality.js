@@ -29,6 +29,26 @@ export function modelTier(preset) {
   return preset === 'low' ? 'low' : preset === 'med' ? 'med' : 'high'
 }
 
+// HD texture pack flag (persisted in localStorage). Defaults to true when
+// bundled textures are present; set to '0' on thin mobile APKs until downloaded.
+const HD_TEX_KEY = 'tlwo_hd_tex_v1'
+export function hasHdTexPack() {
+  try {
+    if (typeof localStorage !== 'undefined') return localStorage.getItem(HD_TEX_KEY) !== '0'
+  } catch (e) {}
+  return true
+}
+export function setHdTexPack(installed) {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(HD_TEX_KEY, installed ? '1' : '0')
+  } catch (e) {}
+}
+// Normal & roughness maps are only loaded when the HD pack is installed AND
+// the active preset is High or Ultra.
+export function wantHdPbrMaps(preset) {
+  return (preset === 'high' || preset === 'ultra') && hasHdTexPack()
+}
+
 export const GFX_LABELS = ['Auto', 'Low', 'Medium', 'High', 'Ultra']
 
 // Initial policy values. Calibrate against real Intel HD 620 measurements later.
@@ -75,9 +95,15 @@ export function detectCapabilities(renderer) {
 export function recommendPreset(caps) {
   if (!caps.webgl2 || caps.software || caps.maxTextureSize < 4096) return 'low'
   const name = caps.rendererName || ''
+  // Mobile / tile-based GPUs: never hand these a "high" preset. They report
+  // plenty of "cores" but share a tiny power/thermal budget.
+  const mobile = /Adreno|Mali|PowerVR|Apple GPU|IMG|Tegra/i.test(name)
   const integrated = /HD Graphics|UHD Graphics|Iris|Radeon Graphics|Vega i?GPU|Apple M/i.test(name)
   const threads = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 4
+  // deviceMemory is absent on Safari/Firefox; treat unknown as a conservative 4 GB.
   const mem = (typeof navigator !== 'undefined' && navigator.deviceMemory) || 4
+  const coarse = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+  if (mobile || coarse) return (threads <= 4 || mem <= 4) ? 'low' : 'med'
   if (integrated || threads <= 4 || mem <= 4) return 'med'
   return 'high'
 }

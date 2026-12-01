@@ -1,27 +1,24 @@
 import { defineConfig } from 'vite'
 
-// Strict CSP, injected for production builds only so the dev server (HMR over
-// websocket / inline preamble) keeps working. The game ships one module script,
-// no inline scripts, and loads everything from its own origin.
-const CSP = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self'", // no inline style="" attributes anywhere: styling is classes or CSSOM calls
-  "img-src 'self' data: blob:",
-  "media-src 'self' blob: data:",
-  "font-src 'self' data:",
-  // Loopback WS to the local agent bridge (bun tools/agent-bridge.js), so the
-  // in-game chat can reach it from the privileged app:// origin.
-  "connect-src 'self' blob: data: ws://127.0.0.1:49375 ws://localhost:49375",
-  "object-src 'none'", "base-uri 'none'", "form-action 'none'"
-].join('; ')
-const cspPlugin = () => ({
-  name: 'tlwo-csp', apply: 'build',
-  transformIndexHtml: (html) => html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n<meta http-equiv="Content-Security-Policy" content="${CSP}" />`)
+// The Content-Security-Policy lives in index.html, which is the single source of
+// truth (and what the unit tests validate). There is exactly one CSP, in every
+// build mode.
+
+// Strip <!--DEVONLY-->…<!--/DEVONLY--> blocks from the production HTML. These
+// are developer-only elements (agent chat bubble, model gallery screen) that
+// must not ship in an APK/installer build. Dev keeps them so the tools work.
+// Also drops the loopback agent-bridge websocket from the production CSP, since
+// the bridge is a dev-only tool and the game never connects to it in a release.
+const devOnlyStrip = () => ({
+  name: 'tlwo-devonly-strip', apply: 'build',
+  transformIndexHtml: (html) =>
+    html
+      .replace(/<!--DEVONLY-->[\s\S]*?<!--\/DEVONLY-->/g, '')
+      .replace(/\s*ws:\/\/127\.0\.0\.1:49375\s*ws:\/\/localhost:49375/g, '')
 })
 
 export default defineConfig({
-  plugins: [cspPlugin()],
+  plugins: [devOnlyStrip()],
   base: './',
   build: {
     outDir: 'dist',

@@ -64,7 +64,7 @@ const faceMaterial = (o, skin) => {
     if (typeof document !== 'undefined') {
       try { t = tex.face({ skin, male: !o.female, stache: o.moustache, beard: o.beard, bindi: o.bindi, brow: o.browColor || '#1c120c', age: o.age === 'elder' ? 2 : 0, flat: o.flat }) } catch (e) { t = null }
     }
-    keep(_face, key, material(t ? '#ffffff' : skin, t ? { map: t } : {}))
+    keep(_face, key, material(t ? '#ffffff' : skin, t ? { map: markShared(t) } : {}))
   }
   return _face.get(key)
 }

@@ -7,6 +7,7 @@ import { disposeTree } from './resources.js'
 
 export const charPreview = {
   renderer: null, rigs: {}, current: 'Nishan', t: 0,
+  /** @type {any} */ _raf: null, scene: null, camera: null, _asleep: false,
 
   init(canvas) {
     if (!canvas || this.renderer) return
@@ -77,9 +78,15 @@ export const charPreview = {
   },
 
   _loop() {
-    this._raf = requestAnimationFrame(() => this._loop())
     const c = this.renderer && this.renderer.domElement
-    if (!c || c.closest('.hidden')) return
+    // When the preview panel is hidden, stop the 60 Hz render loop and poll
+    // slowly instead — otherwise this second WebGL context burns a frame slot
+    // and battery for the whole session while nobody is looking at it.
+    if (!c || c.closest('.hidden')) {
+      this._raf = setTimeout(() => this._loop(), 500)
+      return
+    }
+    this._raf = requestAnimationFrame(() => this._loop())
     const rig = this.rigs[this.current]
     if (rig) {
       this.t += 0.016
@@ -97,12 +104,35 @@ export const charPreview = {
   // session), but ownership is explicit for teardown / HMR / embedded hosts.
   dispose() {
     if (!this.renderer) return
-    if (this._raf) cancelAnimationFrame(this._raf)
+    if (this._raf) { cancelAnimationFrame(this._raf); clearTimeout(this._raf) }
     this._raf = null
     window.removeEventListener('resize', this._onResize)
     disposeTree(this.scene)
     this.rigs = {}
     this.renderer.dispose()
     this.renderer = null
+  },
+
+  // Free the two character rigs (GLB skeletons + skinned meshes — the bulk of
+  // this preview's RAM/VRAM) while keeping the tiny WebGL context alive for a
+  // fast re-entry. Called when the player leaves the character-select screen;
+  // _buildRigs() recreates the rigs from the cached (shared) models on return.
+  sleep() {
+    if (!this.scene) return
+    const scene = /** @type {any} */ (this.scene), rigs = /** @type {any} */ (this.rigs)
+    for (const k in rigs) { if (rigs[k] && rigs[k].root) scene.remove(rigs[k].root) }
+    this.rigs = {}
+    // Stop the render/sleep loop while inactive; init's _loop is single-shot.
+    if (this._raf) { cancelAnimationFrame(this._raf); clearTimeout(this._raf) }
+    this._raf = null
+    this._asleep = true
+  },
+  // Resume after sleep(): rebuild the rigs and restart the loop.
+  wake() {
+    if (!this.renderer || !this._asleep) return
+    this._asleep = false
+    this._buildRigs()
+    this._resize()
+    this._loop()
   }
 }

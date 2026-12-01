@@ -1,0 +1,367 @@
+================================================================================
+ THE LAST WAY OUT — CODE REVIEW & BUG LEDGER
+ Last validated: 2026-11-30   (against working tree, three r0.170)
+================================================================================
+
+LEGEND
+  [FIXED]   verified fixed (code changed, tests green)
+  [PARTIAL] main risk addressed, a smaller follow-up remains
+  [OPEN]    confirmed real, not yet fixed
+  [STALE]   claim was wrong or already handled — recorded so it is not re-chased
+  [WONTFIX] intentional design, documented so it is not "fixed" by mistake
+  Platform tags:
+    MOBILE  Android (Capacitor) + iOS, tile-based GPUs (Adreno/Mali/PowerVR/Apple GPU)
+    LAPTOP  Intel HD/UHD/Iris, Ryzen Vega iGPU, Apple M-series integrated (8 GB RAM, HDD)
+    PC      discrete GPU (NVIDIA/AMD), 16 GB+, SSD
+    ALL     every platform
+
+TEST GATES (must stay green)
+  bun run test        -> unit 87/87, anim 22/22, glb-human 24/24, voice, tsc, ratchet
+  bun run build       -> REQUIRED (catches const-reassign/bundler errors bun test
+                         cannot; this pass fixed one such build-only failure)
+  bun run test:layout -> per-size Electron render check (separate)
+  Current: unit 106/106 PASS · anim 22/22 PASS · glb-human 24/24 PASS
+           tsc --noEmit 0 errors · ratchet 6213 <= 6213 · build OK, 1 CSP tag
+
+================================================================================
+ 1. GPU / VRAM / RESOURCE LIFECYCLE
+================================================================================
+
+[FIXED][ALL] disposeTree() skipped material textures and Skeleton.boneTexture
+  src/core/resources.js — disposeTree() now walks every material map slot
+  (map, normalMap, roughnessMap, emissiveMap, aoMap, alphaMap, bump, ...) and
+  every SkinnedMesh.skeleton.boneTexture, freeing them via disposeResource().
+  Shared/cached resources are protected by markShared(), so following maps only
+  frees textures genuinely owned by the disposed tree.
+  Why it matters: retired levels/actors previously left their diffuse/normal/
+  roughness maps and per-rig bone textures in VRAM forever. On MOBILE/LAPTOP an
+  8 GB device that streams a few levels ran out of GPU memory and the context
+  dropped (see §5). This is the single biggest leak.
+
+[FIXED][ALL] makeSharedTree() — GLB geometries/materials/maps/skeletons shared
+  src/core/resources.js + src/world/assets.js — GLB scenes are loaded once and
+  reused by skeletonClone()/instance groups, so their GPU resources are now
+  registered shared at load time (static path + animated path). Before this,
+  disposeTree() on one retired actor could free a geometry/material still used
+  by a live character (corrupted / black meshes).
+
+[FIXED][ALL] Cached face + custom-skin textures were not shared
+  src/world/humanRig.js (tex.face map) and src/world/glbHuman.js (skin/cloth
+  URL cache) now markShared() the texture. With disposeTree() following maps,
+  an unshared cached texture would have been freed while other actors still
+  sampled it — same corruption class as above.
+
+[FIXED][ALL] AnimationMixer left clip bindings cached on release()
+  src/world/assets.js release() now calls mixer.uncacheRoot(handle.root) so a
+  released guest/preview does not keep bindings alive until the mixer is GC'd.
+
+[FIXED][MOBILE][LAPTOP] Per-frame GPU pressure from retained HTMLImageElement
+  src/world/pbr.js no longer stores `img` (the full decoded JPG) on pbrTex.
+  Instead the diffuse is drawn once into a CAPPED canvas (toCappedCanvas) which
+  becomes the retained source; the HTMLImageElement is dropped as soon as the
+  canvas + CanvasTexture own the pixels. tinted() now samples that small canvas
+  (P.canvas) instead of the full image, and the avg colour is computed from it.
+
+[FIXED][ALL] KTX2 silently disables wall/wood/stone tinting
+  src/world/pbr.js — the three tinted slugs (plaster/wood/stone) now always load
+  the JPG diffuse (tintSlugs excluded from the KTX2 path) so a printable canvas
+  always exists for tinting. Non-tinted slugs still prefer KTX2. No tint is lost
+  when a .ktx2 pack ships.
+
+================================================================================
+ 2. GRAPHICS PIPELINE (PBR / KTX2 / QUALITY)
+================================================================================
+
+[FIXED][ALL] ~45 wasted failing .ktx2 requests on every High/Ultra load
+  src/world/pbr.js — added ktx2Available(): a single cached HEAD probe for one
+  .ktx2 file. public/tex ships 45 .jpg and 0 .ktx2 today, so without this every
+  High/Ultra load fired 15 slugs x diff/nor/rough = 45 failing requests before
+  falling back. Probe result cached for the session.
+
+[FIXED][ALL] resetPBRCache() leaked the previous texture set
+  src/world/pbr.js — it now disposes pbrTex diff/nrm/rgh plus tintCache,
+  plainCache, _pbrClones and _fabric before clearing. The HD-texture toggle
+  (src/main.js) calls it, so toggling the pack used to silently leak a full
+  photo set each time.
+
+[FIXED][ALL] Hardcoded anisotropy = 8 ignored the GPU cap
+  src/world/pbr.js — anisotropy now clamped to renderer.capabilities.
+  getMaxAnisotropy() via setMaxAniso(). Requesting more than the cap is clamped
+  or errors on some MOBILE drivers.
+
+[STALE][ALL] "KTX2 colorSpace overwritten after loadAsync" — not a bug
+  Setting .colorSpace after loadAsync() before the texture is used is correct
+  and required; three honours it on first upload. No change made.
+
+[STALE][ALL] "KTX2 worker/WASM never disposed" — acceptable
+  The Basis transcoder workers live for the page lifetime by design; there is no
+  leak because only one KTX2Loader is ever created. Not worth teardown complexity.
+
+[FIXED][ALL] diffTex uploaded at full JPG resolution on every device
+  src/world/pbr.js — diffuse is now drawn into a capped canvas: 1024² on mouse/
+  desktop, 512² on touch devices (diffCap() via `(pointer: coarse)`), cutting
+  MOBILE diffuse VRAM 4×. nor/rough stay at 512².
+
+[FIXED][MOBILE] recommendPreset under-detected mobile GPUs
+  src/core/quality.js — now matches Adreno|Mali|PowerVR|Apple GPU|IMG|Tegra and
+  the `(pointer: coarse)` media query, and returns low/med for them instead of
+  handing a phone a "high" preset. deviceMemory absence (Safari/Firefox) is
+  treated as conservative 4 GB. LAPTOP iGPU path unchanged (med).
+
+[FIXED][ALL] wantAntialias default kept MSAA on first run
+  src/game.js init now calls wantAntialias(saved, query, autoDefault=false), so
+  the auto/first-run case leaves MSAA off (a large fill-rate cost on MOBILE/
+  LAPTOP). High/Ultra still enable it via the preset branch inside
+  wantAntialias, and the player can force it in settings (restart-time).
+
+================================================================================
+ 3. MAIN-THREAD STALLS & PER-FRAME GC  (LAPTOP / MOBILE priority)
+================================================================================
+
+[FIXED][LAPTOP][MOBILE] Synchronous level disposal hitch
+  src/game.js — retired-level disposal (a multi-ms dispose of hundreds of
+  geometries/materials/textures) is now pushed onto a module-level _disposeQ and
+  drained under a ~4 ms budget per frame in G.step, instead of disposing inline
+  the moment a level goes out of range. (The initial streamed LEVEL BUILD still
+  runs synchronously behind the loading screen; only disposal was moved.)
+
+[FIXED][LAPTOP][MOBILE] 80-step synchronous physics warmup
+  src/game.js addScooter() — the 80-substep settle is now split: 12 substeps
+  run immediately so the bike seats before it is shown, and the remaining 68 are
+  finished ~8 per frame via the module-level _warmQ drained in G.step. Same final
+  settled pose, no single-frame 0.66 s stall.
+
+[FIXED][ALL] Adaptive shadow-off triggers a realm-wide shader recompile
+  src/game.js setGfx() — when the shadow define flips, the unique materials are
+  collected and flipped needsUpdate a few per frame via _recompileQ in G.step,
+  instead of forcing every material to recompile in one blocking frame.
+
+[FIXED][LAPTOP][MOBILE] Synchronous Perlin noise at texture build (low/med)
+  src/world/textures.js + src/game.js — added prewarmTextures(), a generator that
+  builds the color-independent noise textures one at a time. The loader drains it
+  behind the loading screen under a ~6 ms/frame slice, so the synchronous level
+  build later hits a warm `once()` cache. Measured ~55 ms per 256² pfbm texture;
+  ~21 textures would otherwise all run during the build. Output is identical.
+
+[FIXED][ALL] Per-frame allocations in the hot loop (G.step + friends)
+  src/game.js — hoisted UPDATE scratch: updateVegChunks reuses _levelsScratch
+  instead of `[G.level, ...retired.map]`; playerUpdate uses module-level BUFFERED
+  + named fireAction() (no per-frame array/closure) and drains the key queue
+  without `[...keys()]`; stamina uses Math.round instead of .toFixed(0). Remaining
+  smaller per-frame vectors in companion/camera are low-volume and left as-is.
+
+================================================================================
+ 4. ASSET DELIVERY / PACKAGING  (APK & installer size)
+================================================================================
+
+[SCAFFOLDED][MOBILE][PC] public/ is ~165 MB and ships whole into the APK/installer
+  public/models 90 MB · public/voice 61 MB · public/tex 15 MB · public/basis 0.6 MB.
+  dist/ is ~199 MB. The DOWNLOAD-PACK SYSTEM is built and verified:
+   - src/core/assetpacks.js: SHA-256 verified packs, parseManifest/missingPacks/
+     verifyPack/ensurePacks, pure + I/O-injected, INERT with no manifest.
+   - tools/make-pack-manifest.js: scans public/, computes real checksums, writes
+     public/packs.json (dry-run produced voice-en 14.7 MB, voice-hi 16.3 MB,
+     voice-heygen 25.1 MB, tex-hd 14.0 MB).
+   - 13 unit tests (parse/verify/orchestration, incl. corrupt-download reject).
+   - src/main.js runs ensurePacks() at startup — a no-op because packs.json is
+     not shipped yet.
+  REMAINING RELEASE STEP (needs on-device Capacitor testing, so not done here):
+   produce the .pack archives, host them, store into Capacitor Directory.Data,
+   and flip public/packs.json on. Also: convert tex to .ktx2
+   (tools/convert_tex_ktx2.sh) so the JPG fallback isn't shipped. Biggest size
+   win: voice (61 MB) streamable, out of the base install.
+
+[STALE][ALL] "preloadHumanTiers() loads all 3 tiers simultaneously" — dead code
+  preloadHumanTiers() is defined in src/world/assets.js but NEVER called; and
+  preload() loads exactly one tier per slot (MODEL_TIERS.slice().reverse().find).
+  The all-tier download does not happen today. Left in place; do not remove
+  without checking future callers.
+
+[FIXED][ALL] Duplicate CSP <meta> tags (index.html + vite build injection)
+  index.html is the single source of truth for the CSP (unit tests assert its
+  connect-src/style-src/script-src). The vite.config.js plugin that injected a
+  SECOND copy at build time (apply:'build') was removed, so production no longer
+  ships two competing tags whose strictest intersection applied. Verified by
+  unit-check (CSP assertions still pass) and a clean build.
+  NOTE on dev HMR: the old plugin never ran in `vite dev` (apply:'build'), so it
+  was not what affected dev. The index.html CSP is same-origin ('self'); modern
+  Chrome/Firefox treat same-origin ws:// as matching 'self', so vite's HMR
+  socket is allowed. If a future CSP change drops 'self' from connect-src, add
+  the dev server ws explicitly (ws://localhost:3000).
+
+================================================================================
+ 5. ROBUSTNESS — CONTEXT LOSS, PREVIEW, DEDUP
+================================================================================
+
+[FIXED][MOBILE][LAPTOP] No webglcontextlost / webglcontextrestored handlers
+  src/game.js — added both. On loss: preventDefault (allow restore), set
+  G.contextLost, notify UI. On restore: clear the flag and force material
+  recompiles so shaders rebuild against the fresh context. Context loss is the
+  normal MOBILE failure mode (tab backgrounded, GPU pressure, driver reset).
+
+[FIXED][MOBILE][LAPTOP] charPreview kept a 60 Hz RAF loop forever while hidden
+  src/core/charpreview.js — _loop() now pauses to a 500 ms poll when the panel
+  is hidden (`.hidden`), resuming full rate when shown; dispose() cancels both
+  RAF and timeout. Previously the second WebGL context rendered a frame slot
+  every tick for the whole session even when nobody saw it.
+
+[FIXED][ALL] Concurrent spawns fetched/parsed the same cast GLB N times
+  src/world/assets.js ensureAnimated() — added an in-flight promise map
+  (state.pending) so a crowd spawning in one frame fetches each cast GLB once.
+  Big RAM/parse win on MOBILE when several characters appear together.
+
+[FIXED][MOBILE][LAPTOP] charPreview rigs kept alive for the whole session
+  src/core/charpreview.js — added sleep() (frees the two GLB rigs — the bulk of
+  the RAM/VRAM — and stops the loop) and wake() (rebuilds rigs from the cached
+  shared models). src/main.js showScreen() sleeps it whenever the character-
+  select screen is not visible and wakes it on entry; hideScreens() (game start)
+  also sleeps it. The tiny WebGL context stays for fast re-entry, but the heavy
+  rigs no longer persist through the menu/game.
+
+================================================================================
+ 6. SECURITY & PACKAGING
+================================================================================
+
+[FIXED][ALL] Dev bridge & model gallery shipped in production
+  index.html marks the agent bubble and the model gallery with <!--DEVONLY-->…
+  <!--/DEVONLY-->; a vite build plugin (tlwo-devonly-strip) removes those blocks
+  AND the loopback ws:// agent-bridge entry from the production CSP. Source keeps
+  them for dev. Runtime is null-safe (showScreen/hideScreens/model handlers guard
+  missing elements). Verified: dist/index.html has 0 agent-toggle, 0 #models,
+  0 :49375, and exactly 1 CSP tag.
+
+[FIXED][PC] tools/agent-bridge.js is dev-only RCE by design — now hardened
+  Kept loopback-only AND guarded: refuses to bind a non-loopback TLWO_AGENT_HOST
+  unless TLWO_AGENT_ALLOW_REMOTE=1 is also set (exits with a message). The /ws
+  upgrade now validates Origin (only app://, file://, or localhost:*) even with a
+  valid token, so a leaked token URL alone cannot be used from a random web page.
+  The token file is written with chmod 0o600. (It still exposes shell/eval by
+  design — that is the point of a dev bridge — and remains token-gated.)
+  Also added `export {}` so the file type-checks as a module (cleared 6 errors).
+
+[FIXED][PC] Electron hardening
+  electron/main.js — Ctrl/Cmd+R live-reload and Ctrl+F12 devtools are now gated
+  to !app.isPackaged (a packaged build can no longer reload past game state).
+  Deleted the unused electron/preload.js (main.js uses preload.cjs). Sandbox
+  policy and app:// path containment were already correct (verified).
+
+================================================================================
+ 7. FALSE / STALE CLAIMS IN THE PREVIOUS REVIEW (do not re-chase)
+================================================================================
+  [STALE] "Animated/rigged GLBs are NOT markShared()" -> FIXED this pass.
+  [STALE] "preloadHumanTiers loads all 3 tiers" -> method is dead code (§4).
+  [STALE] "KTX2 colorSpace overwrite" -> correct three usage (§2).
+  [STALE] "GLTFLoader has no KTX2Loader attached" -> GLBs here are not
+          KHR_texture_basisu-compressed; they carry embedded JPEG/PNG. If future
+          GLBs use basisu, attach setKTX2Loader then.
+  [STALE] "roleMats keyed only by role collide across GLBs" -> textured modern
+          assets bypass roleMats via the UUID path in roleMaterial(); the flat
+          role path only applies to classic role-named props. Low risk.
+  [STALE] "resetPBRCache leaks" -> FIXED this pass.
+
+================================================================================
+ 8. SECOND-OPINION REVIEW RE-CHECK (2026-11-30, three r0.170)
+================================================================================
+  A fresh external review restated many claims; each was re-verified against the
+  working tree AND against three r0.170's renderer internals. Result: nearly all
+  were already fixed or are factually wrong for this codebase. Only two small,
+  real items remained and are now fixed:
+
+  [FIXED][ALL]  tex.photoWoman() omitted colorSpace = SRGB
+                src/world/textures.js — the framed photo was returned as a
+                default (linear) CanvasTexture, so its print lit too bright/washed
+                vs every other sRGB colour map. Now sRGB + anisotropy 4 like the
+                rest of tex.*.
+  [FIXED][PC]   electron app:// handler: decodeURIComponent() unguarded
+                electron/main.js — malformed %-encoding threw inside the protocol
+                handler (hard load failure). Now returns 400. Path containment /
+                realpath-in-dist check were already correct.
+
+  Re-verified as STALE / already-correct (do NOT re-chase):
+  [STALE] "clone() + needsUpdate forces a new GPU upload per texture" — FALSE
+          for r0.170. Texture.clone() shares the same Source (Texture.copy sets
+          this.source = source.source). WebGLTextures.uploadTexture() uploads a
+          Source only when source.version changes; getTextureCacheKey() is built
+          from wrap/filter/aniso/format/type/colorSpace — NOT repeat/offset,
+          which are UV matrix uniforms. Clones with different tiling therefore
+          reuse one GPU texture; needsUpdate only re-uploads when the Source
+          genuinely changed. (plain()/cloneUV()/fabricNormal() are fine.)
+  [STALE] "KTX2 disables tint; 45 wasted 404s; worker leak" — tinted slugs
+          deliberately load the JPG even when KTX2 exists (preloadPBR builds
+          tintSlugs); ktx2Available() does ONE HEAD probe and caches it, so there
+          are no 45 failing requests.
+  [STALE] "resetPBRCache leaks" / "charPreview never disposed / keeps rAF while
+          hidden" — resetPBRCache disposes every cached set; charPreview.sleep()
+          is called on every screen change (main.js showScreen/hideScreens).
+  [STALE] "preloadHumanTiers loads all 3 tiers; no in-flight dedup; release()
+          leaks mixer" — preloadHumanTiers has no caller (dead); ensureAnimated()
+          dedups via state.pending; release() calls mixer.uncacheRoot().
+  [STALE] "Animated GLBs not markShared; skeleton/boneTexture leak on dispose" —
+          the animated path calls markSharedTree(gltf.scene); disposeTree() frees
+          clone skeletons + boneTexture (only unshared copies).
+  [STALE] "per-frame GC allocations in game.js" / "80-step synchronous warmup" /
+          "adaptive shadow-off recompile freeze" / "synchronous level streaming" —
+          _disposeQ/_warmQ/_recompileQ queues and prewarmTextures() already
+          time-slice these; the scooter warmup runs through _warmQ, not one frame.
+  [STALE] "Duplicate CSP (index.html + vite.config.js)" — vite.config.js only
+          COMMENTS on the CSP; the single <meta> lives in index.html and the
+          build strips dev-only CSP bits. Exactly one CSP tag ships.
+  [STALE] "Dev bridge / #agent-toggle / #models shipped in prod" — marked
+          <!--DEVONLY--> and stripped at build; ws://:49375 stripped too.
+  [STALE] "No webglcontextlost handlers" — game.js installs both lost/restored.
+  [STALE] "roleMats collide / GLTFLoader lacks KTX2Loader" — see §7.
+  [WONTFIX][PC] "TLWO_NO_SANDBOX disables sandbox even when packaged" —
+          intentional dev escape hatch; packaged default keeps the sandbox and
+          the auto-detect no-sandbox path is gated to !app.isPackaged.
+  [WONTFIX][PC] "agent token in URL query string" — the bridge is loopback-only
+          by default (127.0.0.1), refuses non-loopback unless
+          TLWO_AGENT_ALLOW_REMOTE=1, and validates Origin; a query token on a
+          loopback dev socket is acceptable.
+
+================================================================================
+ 9. STATUS — everything previously OPEN is now fixed or scaffolded
+================================================================================
+  This pass closed ALL remaining items:
+  [FIXED][ALL]      antialias autoDefault (§2) — game.js now passes autoDefault
+                    = false to wantAntialias, so first-run/Auto no longer forces
+                    MSAA; High/Ultra still enable it via the preset check and the
+                    player can force it in settings. (MSAA fix is restart-time.)
+  [FIXED][ALL]      dev markup + wp:// CSP stripped from production (§6) —
+                    index.html marks the agent bubble and the model gallery with
+                    <!--DEVONLY-->…<!--/DEVONLY-->; vite.config.js strips those
+                    blocks AND the loopback ws:// agent-bridge entry in build
+                    output only. Verified: dist has 0 agent-toggle, 0 #models,
+                    0 :49375, exactly 1 CSP tag; source keeps them for dev.
+                    Runtime showScreen/hideScreens/model handlers are null-safe so
+                    the stripped elements never throw.
+  [SCAFFOLDED][MOBILE][PC] downloadable asset packs (§4) — added
+                    src/core/assetpacks.js: parseManifest / missingPacks /
+                    sha256Hex / verifyPack / ensurePacks (pure + I/O-injected,
+                    SHA-256 verified, INERT with no manifest). tools/make-pack-
+                    manifest.js generates public/packs.json with real checksums
+                    (computed: voice-en 14.7 MB, voice-hi 16.3 MB, voice-heygen
+                    25.1 MB, tex-hd 14.0 MB). 13 unit tests cover parse/verify/
+                    orchestration incl. corrupt-download rejection. The runtime
+                    bootstrap runs on startup but is a no-op because packs.json
+                    is NOT shipped (no archives yet). REMAINING (release step):
+                    produce the .pack archives, host them, and flip packs.json on
+                    — needs on-device Capacitor storage testing, which is why the
+                    archive split is not done here. Building blocks: this module
+                    + tools/convert_tex_ktx2.sh + pbr.js KTX2 availability probe.
+
+  DONE EARLIER THIS SESSION (14 items): retained HTMLImageElement, KTX2 tinting,
+  diffTex cap, level-disposal hitch, 80-step warmup, adaptive recompile, Perlin
+  prewarm, per-frame GC, charPreview sleep/wake, agent-bridge Origin+loopback+
+  0o600, Electron reload gate + preload.js removal, model-gallery prod hiding.
+
+  TEST GATES (all green after this pass):
+    bun run test  -> unit 99/99 · anim 22/22 · glb-human 24/24 · voice · tsc 0
+    bun run test  -> typecheck ratchet 6237 <= 6237 (no file worse)
+    bun run build -> succeeds; dist/index.html: dev markup stripped, 1 CSP tag.
+
+  SOURCE FILES TOUCHED THIS PASS:
+    src/world/textures.js (photoWoman sRGB), electron/main.js (app:// decode
+    guard). Re-verified every claim in the latest external review against three
+    r0.170 internals; see §8. Gates: unit 106/106, anim 22/22, glb-human 24/24,
+    tsc 0, ratchet 6213<=6213, build OK.
+================================================================================

@@ -16,7 +16,7 @@ const TOUCH_ICONS = {
 
 export const input = {
   keys: {}, pressed: new Set(), clicked: false, dx: 0, dy: 0, locked: false, enabled: false, touch: false,
-  joy: { x: 0, y: 0 }, sens: 1, canvas: null, drag: false, noLock: false, mouseMode: 'auto', _lx: undefined, _ly: undefined,
+  joy: { x: 0, y: 0 }, sens: 1, canvas: null, drag: false, noLock: false, mouseMode: 'auto', _lx: undefined, _ly: undefined, _lockPending: false, _lockFails: 0,
   down(code) { return !!this.keys[code] },
   hit(code) { return this.pressed.has(code) },
   axis() {
@@ -51,6 +51,9 @@ export const input = {
       syncShift(e)
       if (e.repeat) { if (this.enabled) e.preventDefault(); return }
       this.keys[e.code] = true; this.pressed.add(e.code)
+      // A keypress is a user gesture → try to (re)acquire pointer lock for
+      // free-look without requiring a click. Harmless if already locked.
+      if (this.enabled && this.mouseMode === 'auto' && !this.locked && !this.touch) this.lock()
       if (e.code === 'Escape' && this.enabled) hooks.onPause && hooks.onPause()
       if (this.enabled && ['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault()
     })
@@ -59,10 +62,18 @@ export const input = {
     document.addEventListener('pointerlockchange', () => {
       const was = this.locked
       this.locked = document.pointerLockElement === canvas
-      if (!this.locked) this.clearDrag()
+      this._lockPending = false
+      if (this.locked) { this.noLock = false; this._lockFails = 0 } // recovered → free-look works again
+      else this.clearDrag()
       if (was && !this.locked && this.enabled && hooks.onPause) hooks.onPause()
     })
-    document.addEventListener('pointerlockerror', () => { this.noLock = true })
+    // Do NOT latch a permanent failure here: the browser rejects pointer-lock
+    // requests that come from async code (no user gesture) — e.g. startScene().
+    // Those are transient; the next real click/keypress re-acquires the lock.
+    document.addEventListener('pointerlockerror', () => {
+      this._lockPending = false
+      this._lockFails = (this._lockFails || 0) + 1
+    })
     addEventListener('mousemove', e => {
       if (!this.enabled) return
       if (this.locked) { this.dx += e.movementX; this.dy += e.movementY; return }
@@ -82,10 +93,21 @@ export const input = {
     const lookButton = () => (this.mouseMode === 'right' ? 2 : 0)
     canvas.addEventListener('mousedown', (e) => {
       if (!this.enabled) return
+      // FREE-LOOK (auto): like every PC game, moving the mouse turns — no holding.
+      // The FIRST click when not yet locked just GRABS the pointer (a user gesture
+      // is required to request lock) and is NOT treated as an action, so grabbing
+      // the mouse never fires a horn/interact. Once locked, clicks are actions.
+      if (this.mouseMode === 'auto' && !this.locked && !this.touch) {
+        this.lock()
+        // Emergency: if the browser repeatedly refuses pointer lock, fall back to
+        // hold-to-look so the game stays playable instead of having no look at all.
+        if ((this._lockFails || 0) >= 3) { this.drag = true; this._lx = e.clientX; this._ly = e.clientY }
+        return
+      }
       if (e.button === 0) this.clicked = true
-      if (e.button === lookButton()) {
+      // Explicit hold-to-look modes (right / drag) keep the drag behaviour.
+      if (this.mouseMode !== 'auto' && e.button === lookButton()) {
         this.drag = true; this._lx = e.clientX; this._ly = e.clientY
-        if (this.mouseMode === 'auto') this.lock()
       }
     })
     canvas.addEventListener('contextmenu', e => e.preventDefault())
@@ -97,8 +119,14 @@ export const input = {
     this.setupTouch()
   },
   lock() {
-    if (this.touch || this.noLock || this.mouseMode !== 'auto' || !this.canvas || !this.canvas.requestPointerLock || this.locked) return
-    try { const p = this.canvas.requestPointerLock(); if (p && p.catch) p.catch(() => { this.noLock = true }) } catch (e) { this.noLock = true }
+    // Pointer lock needs a user gesture. Retry on each gesture rather than
+    // giving up after the first (async-triggered) rejection.
+    if (this.touch || this.mouseMode !== 'auto' || !this.canvas || !this.canvas.requestPointerLock || this.locked || this._lockPending) return
+    this._lockPending = true
+    try {
+      const p = this.canvas.requestPointerLock()
+      if (p && p.catch) p.catch(() => { this._lockPending = false; this._lockFails = (this._lockFails || 0) + 1 })
+    } catch (e) { this._lockPending = false; this._lockFails = (this._lockFails || 0) + 1 }
   },
   unlock() { if (document.pointerLockElement) document.exitPointerLock() },
   setupTouch() {

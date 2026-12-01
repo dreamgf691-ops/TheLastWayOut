@@ -266,6 +266,7 @@ function loadSkinTex(url, mat) {
   _texLoader.load(url, (t) => {
     t.colorSpace = THREE.SRGBColorSpace
     t.flipY = false // GLTF UV convention
+    markShared(t) // cached + reused by many actors; never free on one actor's dispose
     _skinTexCache.set(url, t)
     mat.map = t
     mat.needsUpdate = true

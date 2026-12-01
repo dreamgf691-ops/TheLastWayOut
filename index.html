@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' blob: data: ws://127.0.0.1:49375 ws://localhost:49375; worker-src 'self' blob:" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data: ws://127.0.0.1:49375 ws://localhost:49375; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="theme-color" content="#0a0b0d" />
 <meta name="mobile-web-app-capable" content="yes" />
 <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -63,7 +63,7 @@
 <div id="wakeblink" class="layer"></div>
 <div id="loading" class="hidden"><div class="ld-t">THE LAST WAY OUT</div><div class="ld-bar"><i></i></div><div class="ld-s">loading…</div><div class="ld-tip rot-tip" id="loading-tip"></div></div>
 <div id="dbg" class="hidden"></div>
-<button id="agent-toggle" title="Agent chat (backtick)">AGENT ⌁</button>
+<!--DEVONLY--><button id="agent-toggle" title="Agent chat (backtick)">AGENT ⌁</button><!--/DEVONLY-->
 
 <!-- touch controls (landscape only) — Wuthering-Waves-inspired layout -->
 <div id="touch" class="hidden">
@@ -159,7 +159,7 @@
   </div>
 </div>
 
-<!-- DEV: model gallery — remove this screen on request -->
+<!--DEVONLY--><!-- DEV: model gallery — stripped from production builds -->
 <div id="models" class="screen hidden" role="dialog" aria-modal="true" aria-label="Model gallery (dev)"><div class="panel model-panel">
   <h2>MODELS USED IN GAME <small>dev preview</small></h2>
   <div class="model-body">
@@ -183,7 +183,7 @@
     <span class="model-tier">Quality <input id="model-quality" type="range" min="1" max="3" value="3" step="1"/><b id="model-tier-label">High</b> <small id="model-tris"></small></span>
     <span class="model-nav"><button id="model-prev">◀ Prev</button><button id="model-next">Next ▶</button><button id="model-back">Back</button></span>
   </div>
-</div></div>
+</div></div><!--/DEVONLY-->
 
 <div id="chapters" class="screen hidden" role="dialog" aria-modal="true" aria-label="Chapters"><div class="panel">
   <h3>Chapters</h3><div id="chapter-list"></div><button class="back"><span>← Back</span><kbd>B</kbd></button>
@@ -197,7 +197,7 @@
   <label>Effects <input type="range" id="s-sfx" min="0" max="1" step="0.05" value="1"></label>
   <label>Mouse sensitivity <input type="range" id="s-sens" min="0.3" max="2.5" step="0.1" value="1"></label>
   <label>Mouse look
-    <select id="s-mouselook"><option value="auto">Free look (move mouse, no button)</option><option value="right">Right-click + hold (cursor visible)</option><option value="drag">Left-click + hold to look</option></select></label>
+    <select id="s-mouselook"><option value="auto">Free look — move mouse to look (clicks = actions)</option><option value="right">Right-click + hold (cursor visible)</option><option value="drag">Left-click + hold to look</option></select></label>
   <label>Voice pack
     <select id="s-vpack">
       <option value="original">Hindi voices — original (Hinglish)</option>
@@ -224,7 +224,8 @@
       <label>View distance (live) <input type="range" id="s-view-distance" min="460" max="1200" step="20" value="600"></label>
       <label>Antialiasing (restart) <select id="s-antialias"><option value="auto">Auto</option><option value="on">On</option><option value="off">Off</option></select></label>
       <label>Light budget (live setting) <input type="range" id="s-light-budget" min="1" max="16" step="1" value="8"></label>
-      <p class="gfx-hint">Antialiasing and power preference require a restart. Density and foliage apply on the next level load.</p>
+      <label>HD texture pack (normal/roughness at High+, rebuild) <input type="checkbox" id="s-hd-tex"></label>
+      <p class="gfx-hint">Antialiasing and power preference require a restart. Density, foliage, and HD textures apply on the next level load.</p>
     </details>
   </div>
   <label>Field of view <input type="range" id="s-fov" min="60" max="95" step="1" value="70"></label>

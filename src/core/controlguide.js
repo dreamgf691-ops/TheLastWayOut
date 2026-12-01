@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id)
 // action key → [icon, label, laptop key(s), mobile button(s), note]
 const ACTIONS = [
   ['move',    icons.use,    'Walk',            ['W','A','S','D'],            ['STICK','◀▲▼▶'],  'On the bike: up throttle · down brake · left/right steer'],
-  ['look',    icons.camera, 'Look around',     ['MOUSE'],                   ['DRAG'],          'Free look on the right half of the screen'],
+  ['look',    icons.camera, 'Look around',     ['MOUSE'],                   ['DRAG'],          'Just move the mouse to look — no button. Clicks are for actions'],
   ['run',     icons.run,    'Run / sprint',    ['⇧','W'],                   ['RUN'],           'Uses stamina; exhausted → recover 30% before sprinting again'],
   ['interact',icons.use,    'Interact / pick', ['E'],                       ['USE'],           'Tables: leave / pick up phone & key · twigs · fire pit'],
   ['talk',    icons.talk,   'Talk',            ['E','T'],                   ['TALK'],          'Face a person, then talk'],

@@ -20,6 +20,7 @@
 // workspace, so the agent has full tool access (edit files, shell, rebuild).
 // MCP-style tools are exposed over the same WS for the in-game UI: screenshot,
 // build, shell, readFile, listFiles, status, session/new.
+export {} // mark as an ES module so top-level await type-checks cleanly
 const PORT = Number(process.env.TLWO_AGENT_PORT || 49375)
 const ROOT = process.cwd()
 const SESSION_ENV = process.env.OPENCODE_SESSION_ID || ''
@@ -29,7 +30,7 @@ const sessionCache = '/tmp/opencode/tlwo-agent-session.txt'
 // Set TLWO_AGENT_TOKEN yourself, or let the bridge generate one and print it.
 const TOKEN = process.env.TLWO_AGENT_TOKEN || crypto.randomUUID().replace(/-/g, '')
 const tokenCache = '/tmp/opencode/tlwo-agent-token.txt'
-try { await Bun.write(tokenCache, TOKEN) } catch {}
+try { await Bun.write(tokenCache, TOKEN); await import('node:fs').then(fs => fs.chmodSync(tokenCache, 0o600)) } catch {}
 console.log('[agent-bridge] token: ' + TOKEN + '  (open the game with ?devtoken=' + TOKEN + ')')
 
 function api(method, path, body) {
@@ -201,6 +202,29 @@ async function startEventStream() {
 startEventStream()
 
 const HOST = process.env.TLWO_AGENT_HOST || '127.0.0.1'
+// This bridge exposes shell/readFile/eval. Loopback-only by default. Binding it
+// to a non-loopback address (0.0.0.0, a LAN IP…) exposes RCE to the network, so
+// that now requires an explicit opt-in flag as well as the host env var.
+const LOOPBACK = HOST === '127.0.0.1' || HOST === 'localhost' || HOST === '::1'
+if (!LOOPBACK && process.env.TLWO_AGENT_ALLOW_REMOTE !== '1') {
+  console.warn(`[agent-bridge] refusing non-loopback host "${HOST}" — it exposes shell/eval to the network.`)
+  console.warn('[agent-bridge] Set TLWO_AGENT_HOST=127.0.0.1 (default) or, only on a trusted network, TLWO_AGENT_ALLOW_REMOTE=1.')
+  process.exit(1)
+}
+// Origins allowed to open the privileged WS. The game runs from the app://
+// scheme (Electron), the file:// preview, or localhost (vite dev, :3000). Any
+// other Origin is a random web page trying to reach loopback → reject, even with
+// the token, so a leaked token URL is not enough on its own.
+/** @param {string|null} origin @returns {boolean} */
+function originAllowed(origin) {
+  if (!origin) return true // same-origin / non-browser clients send no Origin
+  try {
+    const o = new URL(String(origin))
+    if (o.protocol === 'app:' || o.protocol === 'file:') return true
+    if ((o.hostname === '127.0.0.1' || o.hostname === 'localhost') && LOOPBACK) return true
+    return false
+  } catch (e) { return false }
+}
 const server = Bun.serve({
   port: PORT,
   hostname: HOST,
@@ -210,6 +234,7 @@ const server = Bun.serve({
     if (u.pathname === '/health') return Response.json({ ok: true, session: sessionID, clients: clients.size, authed })
     if (u.pathname === '/ws') {
       if (!authed) return new Response('unauthorized', { status: 401 })
+      if (!originAllowed(req.headers.get('origin'))) return new Response('forbidden origin', { status: 403 })
       return srv.upgrade(req, { data: {} }) ? undefined : new Response('upgrade failed', { status: 400 })
     }
     return new Response('TLWO agent bridge · /ws?token=… · /health', { status: 200 })

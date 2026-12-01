@@ -11,12 +11,12 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { markShared } from '../core/resources.js'
+import { markShared, markSharedTree } from '../core/resources.js'
 import { MODEL_TIERS, modelTier } from '../core/quality.js'
 import { sanitizeClips } from './clipSanitize.js'
 import { retargetClips } from './retarget.js'
 
-const state = { loaded: new Map(), animated: new Map(), animatedTiers: new Map(), clipCache: new Map(), mixers: [], manifest: null, promise: null, off: false, errors: [], tier: 'med' }
+const state = { loaded: new Map(), animated: new Map(), animatedTiers: new Map(), clipCache: new Map(), pending: new Map(), mixers: [], manifest: null, promise: null, off: false, errors: [], tier: 'med' }
 
 // Cast GLB clips were copied from a Mixamo source skeleton whose rest bones
 // differ from the Chxx skeletons — applying them raw twists the limbs into a
@@ -160,15 +160,21 @@ export const assets = {
             })
             if (skinned || rigged || (gltf.animations && gltf.animations.length)) {
               const clips = normalizeClips(gltf.animations || [])
+              // This scene is reused by every skeletonClone(); its geometries,
+              // materials, maps and skeleton are shared, so protect them from
+              // any one clone's disposeTree().
+              markSharedTree(gltf.scene)
               state.animated.set(slot, { scene: gltf.scene, animations: clips, size: v.size || def.size || null })
               return
             }
             const root = gltf.scene.children[0] || gltf.scene
             const parts = []
+            // Static GLBs are instanced via groupFrom(); their geometries and
+            // source materials (with maps) are shared across every instance.
+            markSharedTree(root)
             root.traverse(o => {
               if (!o.isMesh) return
               const role = (Array.isArray(o.material) ? o.material[0] : o.material).name || 'dark'
-              markShared(o.geometry)
               parts.push({ geometry: o.geometry, role, src: Array.isArray(o.material) ? o.material[0] : o.material })
             })
             if (parts.length) tiers[tier] = { parts, size: v.size || def.size || null }
@@ -194,16 +200,24 @@ export const assets = {
     if (state.off || state.animated.has(slot)) return state.animated.has(slot)
     const def = state.manifest?.slots?.[slot]
     if (!def || def.enabled === false) return false
-    try {
-      const loader = new GLTFLoader()
-      const tiers = state.animatedTiers.get(slot) || {}
-      const active = tiers[state.tier] || await loadHumanTier(loader, slot, def, state.tier)
-      if (!active) return false
-      tiers[state.tier] = active
-      state.animatedTiers.set(slot, tiers)
-      state.animated.set(slot, active)
-      return true
-    } catch (e) { state.errors.push(`${slot}: ${e.message}`); return false }
+    // Dedupe concurrent spawns: a crowd spawning in one frame must fetch/parse
+    // each cast GLB once, not once per actor (big RAM/parse cost on mobile).
+    if (state.pending.has(slot)) return state.pending.get(slot)
+    const p = (async () => {
+      try {
+        const loader = new GLTFLoader()
+        const tiers = state.animatedTiers.get(slot) || {}
+        const active = tiers[state.tier] || await loadHumanTier(loader, slot, def, state.tier)
+        if (!active) return false
+        tiers[state.tier] = active
+        state.animatedTiers.set(slot, tiers)
+        state.animated.set(slot, active)
+        return true
+      } catch (e) { state.errors.push(`${slot}: ${e.message}`); return false }
+      finally { state.pending.delete(slot) }
+    })()
+    state.pending.set(slot, p)
+    return p
   },
   // Switch every human — including already-spawned rigs — to a new graphics
   // tier. Reuses cached variants; live rigs rebind in place via the hook set by
@@ -251,6 +265,9 @@ export const assets = {
     const i = state.mixers.indexOf(handle)
     if (i >= 0) state.mixers.splice(i, 1)
     try { handle.mixer.stopAllAction() } catch (e) {}
+    // Detach the mixer from the cloned root so cached clip actions/bindings for
+    // this instance are collectable; otherwise they linger until the mixer is GC'd.
+    try { handle.root && handle.mixer.uncacheRoot(handle.root) } catch (e) {}
     handle._released = true
   },
   update(dt) {

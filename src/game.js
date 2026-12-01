@@ -14,7 +14,7 @@ import { Scooter } from './world/scooter.js'
 import { motorbike, mergeStaticMeshes, ridingHelmet } from './world/build.js'
 import { humanFromOutfit } from './world/humanRig.js'
 import { setCustomSkin, clearCustomSkin, getCustomSkin, listCustomSkins } from './world/glbHuman.js'
-import { tex } from './world/textures.js'
+import { tex, prewarmTextures } from './world/textures.js'
 import { nav } from './core/nav.js'
 import { phone } from './core/phone.js'
 import { vm } from './world/viewmodel.js'
@@ -43,6 +43,28 @@ const LEVELS = import.meta.glob('./levels/*.js')
 const _va = new THREE.Vector3(), _vb = new THREE.Vector3(), _vc = new THREE.Vector3()
 const _vq = new THREE.Quaternion(), _ve = new THREE.Euler(), _up = new THREE.Vector3(0, 1, 0)
 let _lipFor = null, _lipWho = null // cached lip-sync target (see G.step)
+// Per-frame work queues, drained under a small time budget in G.step so heavy
+// one-off work (level disposal, shader recompiles, scooter warmup) never stalls
+// a single frame.
+/** @type {any[]} */ const _disposeQ = []
+/** @type {Array<() => boolean>} */ const _warmQ = []
+/** @type {any[]} */ const _recompileQ = []
+/** @type {any[]} */ const _levelsScratch = []  // reused by updateVegChunks
+// Buffered action keys (hoisted out of the per-frame playerUpdate hot path).
+// Only the harmless view/toggle keys are buffered; B (mount/dismount) must never
+// fire late after the bike has moved on.
+const BUFFERED = ['KeyF', 'KeyV', 'KeyX', 'KeyG']
+/** @param {string} code @param {boolean} shift */
+function fireAction(code, shift) {
+  if (code === 'KeyF') G.toggleLight()
+  else if (code === 'KeyH') nav.help()
+  else if (code === 'KeyP') phone.toggle()
+  else if (code === 'KeyV') G.toggleVisor()
+  else if (code === 'KeyX') G.toggleCam()
+  else if (code === 'KeyG') G.pushToggle()
+  else if (code === 'KeyR') fire.build(G) // T is talk; fire building moved to R
+  else if (code === 'KeyB') { if (shift) G.toggleBikeHelmet(); else G.bikeAction() }
+}
 
 export const G = {
   cfg: {
@@ -65,10 +87,29 @@ G.init = function (canvas) {
   G.canvas = canvas
   // MSAA cannot change after the context exists, so decide it now from the saved setting.
   let aa = true
-  try { aa = wantAntialias(JSON.parse(localStorage.getItem('tlwo_settings_v1') || '{}'), new URLSearchParams(location.search).get('aa')) } catch (e) {}
+  // MSAA is fixed at context creation. Default it OFF for the auto/first-run
+  // case (big fill-rate cost on MOBILE/LAPTOP); High/Ultra still turn it on
+  // through wantAntialias's preset check, and the user can force it in settings.
+  try { aa = wantAntialias(JSON.parse(localStorage.getItem('tlwo_settings_v1') || '{}'), new URLSearchParams(location.search).get('aa'), false) } catch (e) {}
   G.cfg.antialias = aa
   const r = (G.renderer = new THREE.WebGLRenderer({ canvas, antialias: aa, powerPreference: 'high-performance' }))
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.outputColorSpace = THREE.SRGBColorSpace
+  // Context loss is common on mobile (backgrounding the tab, GPU pressure on
+  // low-RAM devices, driver resets). Without handlers the canvas goes black and
+  // never recovers. Stop the loop on loss and rebuild render state on restore.
+  const GG = /** @type {any} */ (G)
+  canvas.addEventListener('webglcontextlost', (/** @type {Event} */ e) => {
+    e.preventDefault()           // allow the context to be restored
+    GG.contextLost = true
+    const u = /** @type {any} */ (ui); if (u && u.reason) { try { u.reason('Graphics context lost — restoring…') } catch (_) {} }
+  }, false)
+  canvas.addEventListener('webglcontextrestored', () => {
+    GG.contextLost = false
+    // Three re-uploads geometries/textures lazily on next render. Force material
+    // recompiles so shader programs are rebuilt against the fresh context.
+    try { GG.scene && GG.scene.traverse((/** @type {any} */ o) => { const ms = o.material; if (ms) (Array.isArray(ms) ? ms : [ms]).forEach((/** @type {any} */ m) => { if (m) m.needsUpdate = true }) }) } catch (_) {}
+    const u = /** @type {any} */ (ui); if (u && u.toast) { try { u.toast('Graphics restored', 2) } catch (_) {} }
+  }, false)
   G.scene = new THREE.Scene()
   G.scene.environment = tex.envMap()
   G.scene.environmentIntensity = 0.55
@@ -168,7 +209,11 @@ function collectVegChunks(L) {
 function updateVegChunks(cam) {
   // Retired levels are still rendered during a handoff; their chunks must be
   // culled too, or all of their vegetation stays visible and doubles draw calls.
-  const levels = G.level ? [G.level, ...((G.retired || []).map(r => r.level))] : []
+  // Reuse one scratch array instead of allocating [level, ...map] every frame.
+  _levelsScratch.length = 0
+  if (G.level) _levelsScratch.push(G.level)
+  if (G.retired) for (const r of G.retired) _levelsScratch.push(r.level)
+  const levels = _levelsScratch
   const maxD = Math.min(280, Math.max(120, (G.cfg.viewDistance || 380) * 0.55))
   const hideD = maxD + 30
   // Camera horizontal forward vector for behind-camera chunk culling.
@@ -269,14 +314,22 @@ G.setGfx = function (q = 'med', overrides = {}) {
     if (G.env.sun.shadow.mapSize.x !== m) { G.env.sun.shadow.mapSize.set(m, m); if (G.env.sun.shadow.map) { G.env.sun.shadow.map.dispose(); G.env.sun.shadow.map = null } }
   }
   applyFoliage(G.scene)
-  if (G.scene) G.scene.traverse(obj => {
-    if (obj.isMesh && obj.material) {
-      const a = Array.isArray(obj.material) ? obj.material : [obj.material]
-      // Recompiling every material stalls on software GL — only when the
-      // shadow define actually changed.
-      if (shChanged) a.forEach(x => { x.needsUpdate = true })
-    }
-  })
+  if (G.scene && shChanged) {
+    // Forcing needsUpdate on every material makes the NEXT render compile every
+    // shadow-variant shader at once — a multi-hundred-ms freeze precisely when
+    // adaptive quality is already struggling. Collect the unique materials and
+    // flip them a few per frame so the compiles are spread out.
+    /** @type {Set<any>} */
+    const mats = new Set()
+    G.scene.traverse((/** @type {any} */ obj) => {
+      if (obj.isMesh && obj.material) {
+        const a = Array.isArray(obj.material) ? obj.material : [obj.material]
+        for (const x of a) if (x) mats.add(x)
+      }
+    })
+    _recompileQ.length = 0
+    for (const m of mats) _recompileQ.push(m)
+  }
   G.cfg.pendingRebuild = ['density'].filter(k => overrides && overrides[k] !== undefined)
   G.cfg.adaptiveStatus = auto ? 'auto' : 'manual'
   try { window.dispatchEvent(new CustomEvent('tlwo-gfx-changed', { detail: { preset: key, gfx: q, auto } })) } catch (e) {}
@@ -366,12 +419,30 @@ G.loadLevel = async function (name, opts = {}) {
     ld.classList.remove('hidden'); G.loadingVisible = true
     G.setLoadProgress(0.04, 'raasta tayyar ho raha hai · preparing the road')
     await nextFrame()
-    await preloadPBR(); await assets.preload()
+    await preloadPBR(G.renderer); await assets.preload()
     if (G.refreshLoadingModel) G.refreshLoadingModel()
     // Hand/key and third-person helmet were built before preload; refresh them now.
     vm.rebuildModels(); body.rebuildHelmet()
     G.setLoadProgress(0.32, 'textures · loading surfaces')
     await nextFrame()
+    // Generate the (color-independent) procedural noise textures behind the
+    // loading screen, time-sliced so each frame stays responsive. The level build
+    // below calls tex.* synchronously; without this prewarm those ~55 ms noise
+    // loops run during the build and hitch the first frames on laptop/mobile.
+    try {
+      const pw = prewarmTextures()
+      let n = 0; const total = 21
+      for (;;) {
+        const t0 = performance.now()
+        let next = pw.next()
+        // Keep going within a ~6 ms slice per frame.
+        while (!next.done && performance.now() - t0 < 6) next = pw.next()
+        n++
+        if (next.done) break
+        G.setLoadProgress(0.32 + 0.1 * (n / total), 'textures · loading surfaces')
+        await nextFrame()
+      }
+    } catch (e) {}
     // Keep the old level reference until the new one is ready; the loop skips
     // work while _loading is set, so there is no "level null" frame.
     if (G.level) G.level.dispose()
@@ -434,7 +505,7 @@ G.streamLevel = async function (name, opts = {}) {
   if (typeof loader !== 'function') return null
   const mod = G.levels[name] || await loader()
   G.levels[name] = mod
-  await preloadPBR(); await assets.preload()
+  await preloadPBR(G.renderer); await assets.preload()
   vm.rebuildModels(); body.rebuildHelmet()
   const old = G.level
   const oldActors = G.actors.slice()
@@ -701,7 +772,17 @@ G.addScooter = function (L, x, z, yaw = 0, color = '#1c1e22') {
   const sc = new Scooter(G, color); sc.place(x, z, yaw); L.group.add(sc.root)
   sc._dispose = () => sc.dispose(); L.disposers.push(sc._dispose)
   G.scooter = sc; L.scooter = sc
-  for (let i = 0; i < 80; i++) { G.world.step(1 / 120); sc.sync(0.008) }
+  // Settle the suspension/wheels onto the ground before the bike is visible.
+  // The old code ran all 80 substeps in one frame (~0.66 s of sim → a hitch).
+  // Do a short burst now so it seats immediately, then finish the rest across
+  // the next few frames via _warmQ so the spawn frame stays cheap.
+  for (let i = 0; i < 12; i++) { G.world.step(1 / 120); sc.sync(0.008) }
+  let warm = 68
+  _warmQ.push(() => {
+    const n = Math.min(8, warm); warm -= n
+    for (let i = 0; i < n; i++) { G.world.step(1 / 120); sc.sync(0.008) }
+    return warm > 0
+  })
   sc.park(); return sc
 }
 // E — the ONLY place the ignition key animation plays: on start and on stop.
@@ -1135,7 +1216,37 @@ G.step = function (dt) {
       // within sight (and for a few minutes after arrival), so walking back down
       // the dirt track stays continuous. Retired levels do not run updaters and
       // their decorative lights were disabled at handoff, so the cost is bounded.
-      if (r.t > 240 || d > 260) { try { r.level.dispose() } catch (e) {}; G.retired.splice(i, 1) }
+      if (r.t > 240 || d > 260) {
+        // Disposing a level disposes hundreds of geometries/materials/textures —
+        // a multi-ms stall if done inline. Queue it and drain under a time budget
+        // in G.step so the frame never blows out.
+        _disposeQ.push(r.level)
+        G.retired.splice(i, 1)
+      }
+    }
+  }
+  // Drain the disposal queue a little each frame. A full level dispose can take
+  // several ms; spreading it keeps the visible hitch below one frame's budget.
+  if (_disposeQ && _disposeQ.length) {
+    const t0 = performance.now()
+    while (_disposeQ.length && performance.now() - t0 < 4) {
+      try { _disposeQ.shift().dispose() } catch (e) {}
+    }
+  }
+  // Finish any scooter warmup that was split across frames (see addScooter).
+  if (_warmQ && _warmQ.length) {
+    for (let i = _warmQ.length - 1; i >= 0; i--) {
+      let more = false
+      try { more = _warmQ[i]() } catch (e) {}
+      if (!more) _warmQ.splice(i, 1)
+    }
+  }
+  // Recompile shadow-variant shaders a few materials per frame after a shadow
+  // toggle, instead of compiling the whole realm in one blocking frame.
+  if (_recompileQ && _recompileQ.length) {
+    const t0 = performance.now()
+    while (_recompileQ.length && performance.now() - t0 < 4) {
+      const m = _recompileQ.shift(); if (m) m.needsUpdate = true
     }
   }
   L.update(dt)
@@ -1277,27 +1388,15 @@ function playerUpdate(dt) {
   // for a short window instead of being dropped by input.endFrame(). Without
   // this, tapping X/V mid-ride (while a subtitle is up) did nothing and the
   // player had to press again — "the keys don't work immediately".
-  const ACTION_CODES = ['KeyF', 'KeyH', 'KeyP', 'KeyV', 'KeyX', 'KeyG', 'KeyR', 'KeyB']
-  // Only the harmless view/toggle keys are buffered; B (mount/dismount) must
-  // never fire late after the bike has moved on.
-  const BUFFERED = ['KeyF', 'KeyV', 'KeyX', 'KeyG']
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
   if (!G._keyQueue) G._keyQueue = new Map()
   for (const code of BUFFERED) if (input.hit(code)) G._keyQueue.set(code, now + 600)
-  const fireAction = (code, shift) => {
-    if (code === 'KeyF') G.toggleLight()
-    else if (code === 'KeyH') nav.help()
-    else if (code === 'KeyP') phone.toggle()
-    else if (code === 'KeyV') G.toggleVisor()
-    else if (code === 'KeyX') G.toggleCam()
-    else if (code === 'KeyG') G.pushToggle()
-    else if (code === 'KeyR') fire.build(G) // T is talk; fire building moved to R
-    else if (code === 'KeyB') { if (shift) G.toggleBikeHelmet(); else G.bikeAction() }
-  }
   if (!busy) {
-    const pending = [...G._keyQueue.keys()]
+    // Drain without allocating a key array: iterate a copy only because
+    // fireAction may re-enter set/delete; in practice it does not, so a stable
+    // snapshot is not needed — just fire each buffered action in turn.
+    for (const code of G._keyQueue.keys()) fireAction(code, input.down('Shift'))
     G._keyQueue.clear()
-    for (const code of pending) fireAction(code, input.down('Shift'))
   } else {
     for (const [code, until] of G._keyQueue) if (now > until) G._keyQueue.delete(code)
   }
@@ -1321,7 +1420,7 @@ function playerUpdate(dt) {
   }
   const canRun = run && !p.winded && !p.push && ax.y > 0.3 && !G.noRun
   if (canRun) { sp = 3.5 * tiredF; p.stamina = Math.max(0, p.stamina - dt * (0.07 + p.tired * 0.05)) } else p.stamina = Math.min(1, p.stamina + dt * (0.22 - p.tired * 0.08) * (ax.x || ax.y ? 0.6 : 1.5))
-  { const sb = el('stam'); if (sb) { setOpacity('stam', (p.stamina < 0.98 || canRun) ? 0.85 : 0); setChildWidth('stam', (p.stamina * 100).toFixed(0)); setClass('stam', 'winded', !!p.winded) } }
+  { const sb = el('stam'); if (sb) { setOpacity('stam', (p.stamina < 0.98 || canRun) ? 0.85 : 0); setChildWidth('stam', Math.round(p.stamina * 100)); setClass('stam', 'winded', !!p.winded) } }
   // Shift+W while pushing the scooter: the friend joins in and helps push (faster)
   { const assist = p.push && run && ax.y > 0.3 && !!G.comp && !G.comp.attach; if (assist && !(G.assistT > 0)) ui.toast('Shift+W — Nishant peeche se dhakka laga raha hai, bike tez ho gayi', 2.5); G.assistT = assist ? 0.5 : Math.max(0, (G.assistT || 0) - dt) }
   if (p.push) {

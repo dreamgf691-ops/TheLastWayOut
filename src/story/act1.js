@@ -15,12 +15,23 @@ export async function ch1(s) {
   const L = await load('road', { home: true }, { dx: 1.4, dz: 1.2 })
   const H = L.house, c = G.comp
   items.stageHome(G, L.refs.bedPos.x, L.refs.bedPos.z) // phone starts face-up on the bed
-  // Seat Nishant on the sofa against the back wall (2.4, -6.45), facing the TV.
-  // He used to sit at the old sofa spot (2.4, -2.2) and hover in mid-air after
-  // the furniture was moved to the walls.
-  c.place(...H.local(2.4, 0, -6.45).toArray().filter((v, i) => i !== 1), 0.23)
-  c.pose('sit'); c.mode = 'hold'; c.holdPos = null
-  if (c.P) { c.P.crouch = 0; c.root.position.y = 0 }
+  // Seat Nishant ON the sofa (against the back wall at z≈-7), facing the TV.
+  // The sofa is centred at local (2.4, -6.45) and is ~0.8 m deep, so its seat
+  // front (toward the room) is around z≈-6.2 — placing him at the CENTRE put his
+  // back/head through the back wall. Seat him on the cushion, sitting at the
+  // sofa's seat height, looking toward the TV at (3.8, -0.42).
+  {
+    const seat = H.local(2.4, 0, -6.2)               // seat front, clear of the wall
+    const tv = H.local(3.8, 0, -0.42)
+    const yaw = Math.atan2(tv.x - seat.x, tv.z - seat.z)
+    c.place(seat.x, seat.z, yaw)
+    if (c.root) c.root.position.y = 0                 // feet on the floor; hips drop via seatY
+    c.pose('sit')
+    if (c.P && c.P.setPose) c.P.setPose('sit', { seatY: 0.44 }) // cushion height
+    c.mode = 'hold'; c.holdPos = null
+    c.look({ x: tv.x, y: 1.1, z: tv.z })
+  }
+  if (c.P) { c.P.crouch = 0; if (c.root) c.root.position.y = 0 }
   const mom = G.addActor('mother'); const mp = H.local(2.4, 0, 4.6); mom.place(mp.x, mp.z, -0.4); mom.sfx = false
   mom.collide = true // keep her inside walls / doorways when she walks to the kitchen
   mom.P.setPose('stand')

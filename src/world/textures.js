@@ -23,6 +23,30 @@ const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[
 export const hex = (s) => { const n = parseInt(s.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255] }
 function once(key, f) { return cache[key] || (cache[key] = markShared(f())) }
 
+// Color-independent noise textures the levels/world request with no arguments.
+// Building these is ~55 ms each (pfbm/pnoise over 64k–131k pixels), and the
+// level build calls them synchronously — so on a laptop/phone the first level
+// load stalls for hundreds of ms. prewarmTextures() lets the loader generate
+// them ONE AT A TIME behind the loading screen (chunked across frames) so the
+// synchronous build later hits a warm `once()` cache and never stalls.
+const PREWARM = [
+  'grass', 'mud', 'leaf', 'bark', 'barkLight', 'bamboo', 'road', 'mudwall',
+  'brick', 'tile', 'tin', 'thatch', 'cement', 'tileFloor', 'earthFloor', 'ash',
+  'foliage', 'fern', 'grassBlades', 'bambooLeaf', 'glow'
+]
+// Generator: yields { name, ms } after building each texture. Callers chunk it
+// to a time budget per frame. Unknown names are skipped; failures never throw.
+export function* prewarmTextures() {
+  for (const name of PREWARM) {
+    const fn = /** @type {any} */ (tex)[name]
+    if (typeof fn !== 'function') continue
+    const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now())
+    try { fn() } catch (e) { continue }
+    const ms = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0
+    yield { name, ms }
+  }
+}
+
 export const tex = {
   // A cheap sky/ground environment so metals and glass have something to
   // reflect. Three auto-PMREMs this when assigned to scene.environment.
@@ -296,7 +320,10 @@ export const tex = {
     g.fillStyle = '#1a0f0a'; g.beginPath(); g.arc(54, 68, 2.4, 0, 7); g.arc(74, 68, 2.4, 0, 7); g.fill()
     g.fillStyle = '#b01020'; g.beginPath(); g.arc(64, 52, 2.4, 0, 7); g.fill()
     g.fillStyle = '#e8a010'; for (let i = 0; i < 18; i++) { g.beginPath(); g.arc(20 + i * 5.5, 124 + Math.sin(i) * 6, 5, 0, 7); g.fill() }
-    return new THREE.CanvasTexture(c)
+    // Colour map → sRGB, like every other tex.* builder. Omitting it left the
+    // framed photo lit as if linear, washing the print out.
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
+    return t
   })
 }
 
