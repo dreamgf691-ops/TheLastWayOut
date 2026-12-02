@@ -1,15 +1,70 @@
+# ---- Dependencies / build output / packaged releases ----
 node_modules/
 dist/
 release/
 .wrangler/
 *.log
+
+# ---- OS / editor / IDE ----
 .DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# ---- Test / coverage / caches ----
+coverage/
+.nyc_output/
+*.tsbuildinfo
+.cache/
+
+# ---- Python (voice tools under sarvam/) ----
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ---- Secrets / local env ----
+.env
+.env.local
+sarvam/.env
+
+# ---- Local / scratch (not part of the app) ----
 shots/
 tools/models/
-.env
 sarvam/.venv/
 sarvam/gen/
 sarvam/*.wav
 public/voice/atmos/*.mp3
 # Locally cloned UI/UX Pro Max skill pack (reference only, not part of the app)
 .ui-ux-pro-max/
+
+# ---- Android (Capacitor) ----
+# The android/ SOURCE tree is tracked on purpose (Gradle config, manifest,
+# res, MainActivity). Its generated output is ignored by android/.gitignore
+# and android/app/.gitignore; these extra entries cover the paths those files
+# do not, plus local machine state that must never be committed.
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+android/.idea/
+android/captures/
+
+# ---- Models: KEPT IN GIT ON PURPOSE ----
+# public/models/ ships with the game and is fetched at runtime
+# (src/world/assets.js does fetch('./models/…')), so it MUST stay tracked.
+# The root models/ tree is Blender source material for regenerating
+# public/models (see tools/models/, which is gitignored). Both are
+# intentionally NOT ignored — do not add "models/" here.
+# Only the regenerable intermediates / OS junk inside them are skipped:
+models/**/.DS_Store
+public/models/**/.DS_Store

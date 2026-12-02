@@ -106,8 +106,12 @@ export class Scooter {
     // Aim the headlight straight down the road (+Z). The old target dropped to
     // y=0.5 by z=6, so the cone lit the tank and handlebars in first-person.
     this.headLight = new THREE.SpotLight('#fff1cf', 0, 55, 0.42, 0.6, 1.4); this.headLight.position.set(0, 0.98, 0.72); this.headTarget = new THREE.Object3D(); this.headTarget.position.set(0, 0.98, 8); this.lean_g.add(this.headLight, this.headTarget); this.headLight.target = this.headTarget
-    this.sit = new THREE.Object3D(); this.sit.position.set(0, 0.66, -0.2); this.lean_g.add(this.sit)    // rider hip
-    this.pillion = new THREE.Object3D(); this.pillion.position.set(0, 0.66, -0.52); this.lean_g.add(this.pillion)
+    // Rider hip + pillion anchors sit ON the saddle surface. Measured against
+    // the model by raycasting the seat top at each z (z=-0.30 → local y 0.80,
+    // z=-0.58 → 0.87; the saddle lofts upward toward the tail). lean_g carries a
+    // -0.34 m offset, so these land the anchors on the leather, not in the body.
+    this.sit = new THREE.Object3D(); this.sit.position.set(0, 0.80, -0.30); this.lean_g.add(this.sit)    // rider hip
+    this.pillion = new THREE.Object3D(); this.pillion.position.set(0, 0.87, -0.58); this.lean_g.add(this.pillion)
     // Rider eye line: at face height over the bars — low enough to feel on the
     // bike, high enough that the seat does not fill the bottom of the screen.
     this.eye = new THREE.Object3D(); this.eye.position.set(0, 1.43, -0.06); this.lean_g.add(this.eye)

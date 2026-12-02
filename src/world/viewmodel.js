@@ -122,7 +122,13 @@ export const vm = {
   update(dt) {
     const G = this.G, root = this.root; if (!root) return
     const hidden = G.tpp || G.camOverride
-    let want = phone.open ? 'phone' : (G.torchActive() ? 'torch' : 'pocket')
+    // The raised-hand "torch" pose is the PHONE flashlight — key it off the
+    // phone's own torch state (G.torchOn), NOT torchActive(). On the bike,
+    // torchActive() mirrors the HEADLIGHT, so gating on it lifted the phone into
+    // the torch pose every time the rider switched the headlight on. The bike
+    // forces torchOn off while riding, so the hand stays pocketed; only the phone
+    // panel (P/HUD) reacts to the bike light.
+    let want = phone.open ? 'phone' : (G.torchOn ? 'torch' : 'pocket')
     if (this.hat) {
       const h = this.hat; h.t += dt
       const k = Math.min(1, h.t / h.dur), e = smooth(k)

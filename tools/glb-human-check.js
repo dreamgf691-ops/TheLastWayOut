@@ -129,6 +129,27 @@ console.warn = realWarn; console.error = realError
     `kid ${feetKid.toFixed(3)} / adult ${feetAdult.toFixed(3)}`)
 }
 
+// 6b. Seated poses must drop the body onto the seat by a bounded, STABLE
+// amount. The old code did `hips.position.y -= drop` on the armature-local
+// Hips bone every frame, which sank a rider ~0.3 m/s until he was flung off the
+// bike. The invariant: the seated hips settle exactly `seatY` below their
+// standing height, and keep that offset when the SAME pose is held for seconds.
+{
+  const p = /** @type {any} */ (glbHumanFromOutfit('nishan'))
+  const hipsY = () => { p.root.updateMatrixWorld(true); return p.hips.getWorldPosition(new THREE.Vector3()).y }
+  p.setPose('stand', { seatY: 0.3 }); for (let i = 0; i < 60; i++) p.update(1 / 60, 0)
+  const standHips = hipsY()
+  const seatY = p.hipH                       // full drop => hips land on the anchor
+  p.setPose('pillion', { seatY })
+  for (let i = 0; i < 90; i++) p.update(1 / 60, 0)
+  const seatedHips = hipsY()
+  const drop = standHips - seatedHips
+  for (let i = 0; i < 300; i++) p.update(1 / 60, 0) // 5 s more of the same pose
+  const drift = Math.abs(hipsY() - seatedHips)
+  check('seated body drops by seatY, no drift', Math.abs(drop - seatY) < 0.06 && drift < 0.01,
+    `drop ${drop.toFixed(3)} vs seatY ${seatY.toFixed(3)}, drift after 5 s ${drift.toFixed(4)}`)
+}
+
 // 7. Speaking mouth level decays (no permanently nodding head).
 {
   const p = glbHumanFromOutfit('manish')

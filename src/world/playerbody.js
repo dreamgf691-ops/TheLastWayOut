@@ -53,7 +53,12 @@ export const body = {
       const sc = G.scooter
       sc.sit.getWorldPosition(this.root.position); sc.sit.getWorldQuaternion(_q)
       this.root.rotation.y = _e.setFromQuaternion(_q, 'YXZ').y
-      this.P.setPose(G.legRiding ? 'legpush' : 'sit'); this.P.crouch = 0
+      // The anchor marks the saddle surface; drop the seated body by its own
+      // hip height so the hips rest exactly on it (seatY = hipH). Without this
+      // the default 0.3 leaves the player hovering above the bike.
+      const grip = /** @type {any} */ (this.P)
+      const legRide = G.legRiding
+      grip.setPose(legRide ? 'legpush' : 'sit', { seatY: grip.hipH || 0.95 }); grip.crouch = 0
       this.P.lookY = -(G.player.lookOff || 0); this.P.lookX = -(G.player.ridePitch || 0)
       this.P.update(dt, G.legRiding ? Math.abs(sc.speed) : 0)
     } else {

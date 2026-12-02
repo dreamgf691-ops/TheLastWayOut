@@ -61,24 +61,66 @@ export function makeTraffic(L, G, pts, o = {}) {
       w.mesh.rotation[w.axis || 'y'] = a % (Math.PI * 2) // keep long runs numerically tidy
     }
   }
+  /** @param {import('three').Object3D} mesh @param {string} kind @param {number} seed */
   const addRider = (mesh, kind, seed) => {
     const ages = ['teen', 'adult', 'adult', 'elder']
     const p = human({ age: ages[Math.abs(Math.floor(Math.sin(seed * 7) * 10000)) % ages.length], female: false })
+    if (!p) return null
     lod.register(p) // full rig up close, 3-mesh proxy far away
-    const SCALE = { car: 0.66, truck: 0.8, bike: 0.88, auto: 0.85, van: 0.7, tractor: 0.9, cycle: 0.86, cart: 0.9 }
-    const SEAT = {
-      bike: [0, 0.5, -0.25], car: [0.36, 0.05, 0.3], truck: [0, 0.12, 3.3],
-      auto: [0, 0.35, 0.1], van: [0.4, 0.05, 1.5], tractor: [0, 0.95, -0.25],
-      cycle: [0, 0.9, -0.3], cart: [0, 0.9, -0.6]
-    }
+    // Per-kind rider scale and the vehicle-local (x, z) the rider sits over.
+    // Everything vertical is solved in WORLD space (see below) so a scaled car
+    // body and an unscaled bike are seated the same way.
+    const SCALE = /** @type {Record<string, number>} */ ({ car: 0.66, truck: 0.8, bike: 0.88, auto: 0.85, van: 0.7, tractor: 0.9, cycle: 0.86, cart: 0.9 })
+    const SEAT = /** @type {Record<string, [number, number]>} */ ({
+      bike: [0, -0.25], car: [0.36, 0.3], truck: [0, 3.3],
+      auto: [0, 0.1], van: [0.4, 1.5], tractor: [0, -0.25],
+      cycle: [0, -0.3], cart: [0, -0.6]
+    })
+    // Resting hip height off the vehicle floor for enclosed bodies (their seat is
+    // solid bodywork, so no interior raycast exists). Vehicle-local metres.
+    const SEAT_Y = /** @type {Record<string, number>} */ ({ car: 0.62, truck: 1.15, van: 1.15, auto: 0.9 })
+    const OPEN = /** @type {Record<string, number>} */ ({ bike: 1, cycle: 1, tractor: 1, cart: 1 })
     p.root.scale.setScalar(SCALE[kind] || 0.85)
-    const seat = SEAT[kind] || [0, 0.5, 0]
-    p.root.position.set(seat[0], seat[1], seat[2])
+    const [sx, sz] = SEAT[kind] || [0, 0]
+    const pose = OPEN[kind] ? 'steer' : 'sit'
     p.root.rotation.y = 0 // the rig faces +z, same as every vehicle model
-    // Drop the body so the hips land near the actual seat height instead of
-    // using one fixed offset for every vehicle.
-    p.setPose(['bike', 'cycle', 'auto', 'tractor', 'cart'].includes(kind) ? 'steer' : 'sit', { seatY: Math.max(0.18, Math.min(0.9, p.legL - seat[1] / (SCALE[kind] || 0.85))) })
-    mesh.add(p.root)
+    // Attach under the vehicle, then solve seating in WORLD space.
+    p.root.position.set(sx, 0, sz)
+    p.setPose(pose, { seatY: 0 })
+    mesh.add(p.root); mesh.updateMatrixWorld(true)
+    for (let i = 0; i < 2; i++) p.update(1 / 60, 0)
+    mesh.updateMatrixWorld(true)
+    const _hipW = new THREE.Vector3(), _rootW = new THREE.Vector3()
+    p.hips.getWorldPosition(_hipW); p.root.getWorldPosition(_rootW)
+    // Undropped hip height in WORLD metres for this scaled rig.
+    const hipH = Math.max(0.3, Math.min(1.2, _hipW.y - _rootW.y))
+    // Seat-surface height in WORLD space.
+    let surfaceY
+    if (OPEN[kind]) {
+      const rc = new THREE.Raycaster(new THREE.Vector3(_rootW.x, _rootW.y + 3, _rootW.z), new THREE.Vector3(0, -1, 0))
+      const hits = rc.intersectObject(mesh, true).filter(h => {
+        if (!(/** @type {any} */ (h.object).isMesh)) return false
+        for (let q = /** @type {any} */ (h.object); q; q = q.parent) if (q === p.root) return false
+        return true
+      })
+      // Prefer the saddle; clamp so the tank/bars don't lift the rider.
+      const guess = mesh.localToWorld(new THREE.Vector3(sx, (SEAT_Y[kind] ?? 0.6), sz)).y
+      surfaceY = hits.length ? Math.min(hits[0].point.y, guess + 0.35) : guess
+    } else {
+      surfaceY = mesh.localToWorld(new THREE.Vector3(sx, SEAT_Y[kind] || 0.6, sz)).y
+    }
+    // Drop the rider onto the saddle. The hip height below is measured in world
+    // metres at seatY=0; the internal seat drop is multiplied by the PARENT
+    // vehicle body's Y scale on the way out (the SUV body is scaled 1.22x, the
+    // procedural bodies are 1x), so divide by that scale to land the hips
+    // exactly on the surface regardless of how the body is scaled.
+    const _ms = new THREE.Vector3(); mesh.getWorldScale(_ms)
+    const parentSY = _ms.y || 1
+    p.setPose(pose, { seatY: hipH / parentSY })
+    // Place the root so its world Y equals the seat surface (rider-local scale
+    // is constant, so a straight divide by the same scale is exact).
+    p.root.position.y += (surfaceY - _rootW.y) / parentSY
+    mesh.updateMatrixWorld(true)
     return p
   }
   // A believable Indian road: cars and bikes dominate, autos are common,

@@ -380,6 +380,27 @@ function makeGlbHuman(o = {}) {
   const post = new THREE.Box3().setFromObject(root)
   if (Number.isFinite(post.min.y)) root.position.y -= post.min.y
 
+  // Seated poses need the whole body lowered so the hips rest on the seat. The
+  // Hips bone lives inside the source `Armature` (scale ~0.01, rotated 90° about
+  // X), so writing hips.position in its local units both uses the wrong axis and
+  // ACCUMULATES — the old `hips.position.y -= drop` every frame sank a seated
+  // rider by ~0.3 m/s until he was flung metres off the seat. Move the Armature
+  // node in ROOT space instead: root only yaws, so its local -Y is world-down,
+  // and the drop is applied absolutely each frame (no drift). `hipH` is the
+  // world height of the hips above the root in the seated clips (they keep the
+  // hips at rest height), so `seatY = hipH` lands the hips exactly on the
+  // anchor while the default partial drop seats him on a bench.
+  const armature = hips !== root && hips.parent ? hips.parent : null
+  const armBaseY = armature ? armature.position.y : 0
+  let hipH = 0.95
+  {
+    root.updateMatrixWorld(true)
+    const _w = new THREE.Vector3(), _r = new THREE.Vector3()
+    hips.getWorldPosition(_w); root.getWorldPosition(_r)
+    const dy = _w.y - _r.y
+    if (Number.isFinite(dy) && dy > 0.2) hipH = dy
+  }
+
   const mixer = new THREE.AnimationMixer(root)
   const clips = {}
   for (const c of def.animations) clips[c.name] = c
@@ -394,7 +415,7 @@ function makeGlbHuman(o = {}) {
     root, body: root, hips, spine, chest: spine,
     neck, head, arms: { 0: leftHand, 1: rightHand }, legs: {}, fingers: {}, mouthM, mouth: 0,
     lookX: 0, lookY: 0, crouch: 0, tremble: 0, held: null,
-    pose: 'stand', seatY: 0.3, o: { h }, legL: 0.88, fat: o.build === 'heavy' ? 1.15 : 1,
+    pose: 'stand', seatY: 0.3, hipH, _armBaseY: armBaseY, _seatDrop: 0, o: { h }, legL: 0.88, fat: o.build === 'heavy' ? 1.15 : 1,
     t: 0, speed: 0, _baseHeadX: head.rotation.x, _baseHeadY: head.rotation.y, _baseSpineY: spine.rotation.y,
     lod: { level: 2, core: meshes, hi: [], proxy: [], min: 0, max: 2, forced: 0 },
     glb: true, female: false,
@@ -513,13 +534,17 @@ function makeGlbHuman(o = {}) {
         neck.rotation.y += this.lookY * 0.2
         if (this.tremble > 0) hips.rotation.z += Math.sin(this.t * 17) * this.tremble * 0.02
         if (this.crouch > 0) hips.position.y -= this.crouch * 0.22
-        // Seated poses must drop the hips onto the seat. The procedural rig
-        // does this via seatY; without it the GLB rider sits ~0.4 m too high
-        // and looks enormous above the bike.
-        if (/^(sit|sit_eat|sit_drink|sit_laugh|pillion|legpush|steer)$/.test(this.pose)) {
-          const drop = clamp(this.seatY ?? 0.3, 0, 0.9)
-          hips.position.y -= drop
-        }
+        // Seated poses: lower the whole body onto the seat by moving the
+        // armature in root space (see hitNote in makeGlbHuman). Applied as an
+        // ABSOLUTE offset each frame — never `-=` on the bone — so it cannot
+        // drift. A full-height drop makes the seated hips exactly overlap the
+        // seat anchor; stand/fallen/action poses lerp back to 0 and stand.
+        const seated = /^(sit|sit_eat|sit_drink|sit_laugh|pillion|legpush|steer)$/.test(this.pose)
+        // Clamp to the realistic hip-to-root height (≈1.0 m); 0.95 was cutting
+        // ~5 cm off a full seat drop, leaving riders hovering above the saddle.
+        const seatWant = seated ? clamp(this.seatY ?? 0.3, 0, 1.15) : 0
+        this._seatDrop = damp(this._seatDrop || 0, seatWant, 9, dt)
+        if (armature) armature.position.y = armBaseY - this._seatDrop / (root.scale.y || 1)
       }
     }
   }

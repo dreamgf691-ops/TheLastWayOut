@@ -27,6 +27,9 @@ function makeInstances(group, geo, material, mats, colors, shadow = false) {
   // Static transforms: a real bounding sphere lets the renderer skip whole
   // forests that are behind the camera instead of submitting every instance.
   m.frustumCulled = true; if (m.computeBoundingSphere) m.computeBoundingSphere()
+  // Mark every forest instance so the seam-clear pass (game.js) can hide the
+  // ones that land on a neighbouring level's trail after a chapter handoff.
+  m.userData.forestInstance = true
   group.add(m); return m
 }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3()
@@ -164,7 +167,7 @@ export function scatterForest(G, opts) {
   const vegChunks = []
   for (const b of chunks.values()) {
     const cg = new THREE.Group()
-    if (b.tr.length) makeInstances(cg, g.trunk, trunkMat, b.tr, null, true)
+    if (b.tr.length) { const im = makeInstances(cg, g.trunk, trunkMat, b.tr, null, true); im.userData.trunk = true }
     if (b.cn.length) makeInstances(cg, g.blob, leafMat, b.cn, b.cc, true)
     card2(cg, b.fm, fernMat); card2(cg, b.gm, grassMat); card2(cg, b.lf, foliageMat)
     if (b.bushM.length) makeInstances(cg, g.blob, leafMat, b.bushM)

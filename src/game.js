@@ -76,7 +76,10 @@ export const G = {
   input, ui, audio, THREE, CANNON, running: false, paused: false, stopped: false, runId: 0, levelId: 0,
   timers: [], untils: [], interacts: [], lastDt: 0.016, time: 19.7, clockFrozen: false, clockShow: false, shake: 0,
   level: null, levels: {}, actors: [], flags: {}, camOverride: null, forceLook: null,
-  helmetOnBike: false, visorDown: false, friendHelmetOn: false, engineOn: true, _hornT: 0
+  helmetOnBike: false, visorDown: false, friendHelmetOn: false, engineOn: true, _hornT: 0,
+  // Stream handoff lock (see G.streamLevel): one area builds at a time, and a
+  // duplicate request for the same area awaits the in-flight build.
+  _streamP: /** @type {Promise<any> | null} */ (null), _streamName: /** @type {string | null} */ (null)
 }
 audio.setVec3(THREE.Vector3)
 ui.G = G
@@ -205,6 +208,52 @@ G.resize = function () { const w = innerWidth, h = innerHeight; G.renderer.setSi
 function collectVegChunks(L) {
   L.vegChunks = []
   L.group.traverse(o => { if (o.userData && o.userData.vegChunks) L.vegChunks.push(...o.userData.vegChunks) })
+}
+// Both a level and its neighbour scatter their own forest independently, and
+// neither knows the other's trails. At a chapter handoff the retired level's
+// trees then grow straight through the NEW level's track (measured: hundreds of
+// road-level foliage/undergrowth instances sitting on the camp entry trail) —
+// the "trees in the middle of the road" the player sees. After a handoff, hide
+// every forest instance (trunks, crowns, ferns, bushes) in both levels whose
+// world position falls on the joined walkable trails. Cheap: runs once per
+// handoff, one pass over the instances, a per-trail segment distance test.
+/**
+ * @param {any} L @param {any[]} keepWorldTrails @param {number} [radius]
+ */
+function clearSeamVegetation(L, keepWorldTrails, radius = 3.2) {
+  if (!L || !L.group || !keepWorldTrails || !keepWorldTrails.length) return
+  /** @param {number} x @param {number} z */
+  const onTrail = (x, z) => {
+    for (const trail of keepWorldTrails) {
+      if (!trail || trail.length < 2) continue
+      // trail points are already in world space (placed), so a plain segment test
+      for (let i = 1; i < trail.length; i++) {
+        const a = trail[i - 1], b = trail[i]
+        const ax = a.x ?? a[0], az = a.z ?? a[1], bx = b.x ?? b[0], bz = b.z ?? b[1]
+        const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1e-6
+        let t = ((x - ax) * dx + (z - az) * dz) / l2
+        t = t < 0 ? 0 : t > 1 ? 1 : t
+        const px = ax + dx * t, pz = az + dz * t
+        if ((x - px) * (x - px) + (z - pz) * (z - pz) < radius * radius) return true
+      }
+    }
+    return false
+  }
+  L.group.traverse((/** @type {any} */ o) => {
+    if (!o.isInstancedMesh || !o.userData || !o.userData.forestInstance) return
+    const m = o.instanceMatrix; let changed = false
+    for (let i = 0; i < o.count; i++) {
+      const base = i * 16
+      // instance matrix column 3 is the translation
+      const x = m.array[base + 12], z = m.array[base + 14]
+      // Zero scale skips the instance entirely (also skips leaves/ferns/rocks
+      // that share this spot, so no floating crown is left behind).
+      if (!onTrail(x, z)) continue
+      m.array[base + 0] = m.array[base + 5] = m.array[base + 10] = 0
+      changed = true
+    }
+    if (changed) { m.needsUpdate = true; if (m.computeBoundingSphere) m.computeBoundingSphere() }
+  })
 }
 function updateVegChunks(cam) {
   // Retired levels are still rendered during a handoff; their chunks must be
@@ -498,8 +547,35 @@ G.loadLevel = async function (name, opts = {}) {
 // Build the next chapter at the player's current world position so the walk
 // continues without a loading screen or a teleport. The old level stays visible
 // briefly, then is disposed; the companion and camera heading are preserved.
+/**
+ * @param {string} name @param {Record<string, any>} [opts]
+ * @returns {Promise<any>}
+ */
 G.streamLevel = async function (name, opts = {}) {
   if (!G.level) return null // nothing to hand off from — caller falls back to a hard load
+  // ONE handoff at a time. The proximity streamer (ensureAdjacent) and the story
+  // load() can both request the same area in the same frame — the rider crosses
+  // the camp turnoff just as the chapter arms. Two concurrent builds each ran
+  // Level.place() + the actor toWorld pass, so the camp's NPCs were transformed
+  // TWICE (flung ~1190 m off-map, i.e. "no people"), the double build doubled
+  // the actor count and fought over G.level. Serialise: a second call for the
+  // same area awaits the in-flight one and reuses its result; a different area
+  // waits for the current handoff to finish, then runs.
+  const inFlight = G._streamP
+  if (inFlight) {
+    if (G._streamName === name) { try { return await inFlight } catch (e) { /* fall through to retry */ } }
+    else { try { await inFlight } catch (e) {} }
+    if (G.level && G.level.name === name) return G.level
+  }
+  const p = G._doStreamLevel(name, opts)
+  G._streamP = p; G._streamName = name
+  try { return await p } finally { if (G._streamP === p) { G._streamP = null; G._streamName = null } }
+}
+/**
+ * @param {string} name @param {Record<string, any>} [opts]
+ * @returns {Promise<any>}
+ */
+G._doStreamLevel = async function (name, opts = {}) {
   G.levelId++
   const loader = LEVELS['./levels/' + name + '.js']
   if (typeof loader !== 'function') return null
@@ -607,6 +683,29 @@ G.streamLevel = async function (name, opts = {}) {
   lod.clear()
   for (const a of G.actors) if (a.P) lod.register(a.P)
   G.level = L
+  // Clear trees that grew into the neighbour's track at the seam. The new level
+  // and the retired one scatter their own forest; passing each one's world-space
+  // trails makes both hide instances that sit on the joined path, so no trunk /
+  // crown pokes through the road where the two chapters meet (the "trees in the
+  // middle of the road" after a handoff). Runs once per handoff, cheaply.
+  {
+    /** @param {any} lvl */
+    const worldTrails = (lvl) => {
+      if (!lvl) return []
+      const out = []
+      for (const t of (lvl.trails || [])) if (t && t.pts) out.push(t.pts)
+      for (const c of (lvl.core || [])) if (Array.isArray(c)) out.push(c)
+      if (lvl.entryPts) out.push(lvl.entryPts)
+      if (lvl.pts) out.push(lvl.pts)
+      return out
+    }
+    const newTrails = worldTrails(L)
+    clearSeamVegetation(L, newTrails)
+    if (old) clearSeamVegetation(old, newTrails)
+    // Also clear the new level where the retreating trail runs, so the player
+    // can still walk back without trees sprouting on the old road either.
+    if (old) clearSeamVegetation(L, worldTrails(old))
+  }
   G.pit = null; G.showBody = false; G.bodyPose = null
   // Apply the incoming area's mood at the exact handoff, otherwise the old
   // area's rain/fog lingers for seconds while the mood lerps.
@@ -630,7 +729,7 @@ const AREA_NEXT = {
 }
 G.ensureAdjacent = function (dt) {
   const L = G.level, p = G.player
-  if (!L || !L.name || !AREA_NEXT[L.name] || G._loading || G._areaBuilding) return
+  if (!L || !L.name || !AREA_NEXT[L.name] || G._loading || G._areaBuilding || G._streamP) return
   if (!p.canMove || G.camOverride || G._eventBusy || G.inCut || G.fastSim) return
   if (G._areaReady && G._areaReady.has(L.name + '->' + AREA_NEXT[L.name])) return
   // Only a wandering player with room to explore triggers the handoff; gates
@@ -817,7 +916,7 @@ G.mount = function (sc) {
   G.keyBusy = false
   // The engine is optional: W/S moves the bike on leg power, E starts it.
   ui.toast('Bike par baith gaye — W/S: pair se chalo · E: engine chalu · B: utro', 3)
-  if (G.comp) { G.comp.attach = sc.pillion; G.comp.pose('pillion'); G.comp.path = [] }
+  if (G.comp) { const c = G.comp; c.attach = sc.pillion; const P = c.P; if (P && P.setPose) P.setPose('pillion', { seatY: P.hipH || 0.95 }); else c.pose('pillion'); c.path = [] }
   ui.show('speedo', true)
 }
 G.dismount = function (x, z) {
