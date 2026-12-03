@@ -41,15 +41,27 @@ if (noSandbox) app.commandLine.appendSwitch('no-sandbox')
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
 
 function createWindow() {
+  // Window / taskbar icon: packaged builds carry icon.png inside resources;
+  // dev uses the repo copy. BrowsersWindow's `icon` sets the window/taskbar
+  // icon on Linux, app.dock covers the macOS dock. Without this the AppImage
+  // showed a generic Electron icon.
+  const iconCandidates = [
+    path.join(import.meta.dirname, '..', 'build-assets', 'icon.png'),
+    path.join(process.resourcesPath || '', 'icon.png')
+  ]
+  const iconPath = iconCandidates.find(p => { try { return fs.existsSync(p) } catch (e) { return false } })
   const win = new BrowserWindow({
     width: 1280, height: 720, minWidth: 800, minHeight: 500, backgroundColor: '#000000',
     title: 'The Last Way Out', autoHideMenuBar: true, fullscreenable: true,
+    ...(iconPath ? { icon: iconPath } : {}),
     // Electron loads preload scripts through CommonJS even when the main
     // process is ESM (package.json type:module). A `.js` preload with `import`
     // throws "Cannot use import statement outside a module" and leaves the
     // game without its screenshot/quit bridge — keep it as .cjs.
     webPreferences: { preload: path.join(import.meta.dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
   })
+  // macOS dock icon (no-op elsewhere).
+  if (process.platform === 'darwin' && app.dock && iconPath) { try { app.dock.setIcon(iconPath) } catch (e) {} }
   Menu.setApplicationMenu(null)
   // CSP is declared in index.html (allows loopback ws to the opt-in agent
   // bridge); do not strip response headers here — that left the game with no

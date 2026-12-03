@@ -1,6 +1,7 @@
 // Chapter 3-4 of the final script: the campsite (warm, funny, ordinary) and then THE LOOP (the bike is in plain sight and unreachable).
 import { G, ui, audio, THREE, N, T, say, wait, load, startScene, setTime, reveal, fear, gate, snapTo, go, use, caption, spawn, choose, compHold, apparition, dread , lw, lv, xz } from './helpers.js'
 import { fire } from '../core/fire.js'
+import { playSpotKey } from '../core/cine.js'
 import { makeBiscuit, makeChai, makeMatchbox, makeGuitar, makeDroneCase, makeEarphones, makeFlask, makeCigarette } from '../world/props.js'
 
 const P = () => G.player
@@ -148,6 +149,9 @@ export async function ch2(s) {
     caption('[a single leaf drifts down and lands at his feet]', 3)
   })
   act('stream', L.refs.stream, 'Nadi ke paas jao', async () => {
+    // A scenic pass down the water before the uncanny beat: you see the stream
+    // (and your own reflection) instead of the camera simply cutting.
+    await playSpotKey(G, L, 'stream')
     caption('[cold, glass-clear water. Your reflection... and for half a second, a second one standing behind it]', 5)
     await wait(1.4); G.camShake(0.15)
     await N('...', '(you turn. Nishant is far off, photographing a rock)', { voice: false, dur: 2.4 })
@@ -166,6 +170,14 @@ export async function ch2(s) {
     caption('[laughter echoes off the trees; two birds startle up, then settle]', 3.4)
     setTime(Math.min(16.9, G.time + 0.6), 0, false, true); G.clockRate = 30
   })
+  act('sal', L.refs.salTree, 'Sal ke ped ke paas jao · ghoomne ke liye', async () => {
+    // A quiet look-around pass under the big sal tree where everyone's bikes
+    // are parked. Nothing happens: that is the point of a non-canon beat.
+    await playSpotKey(G, L, 'sal')
+    caption('[all the bikes under one tree. It looks like the village peepal, except for the helmets]', 4.4)
+    await wait(1.2)
+    caption('[the trunks creak; somewhere behind the bikes, a handlebar catches the light]', 3.6)
+  }, 5)
   act('biscuit', L.refs.bench, 'Bench par aakhri biscuit: Rock-Paper-Scissors', async () => {
     const bic = makeBiscuit(); bic.position.set(L.refs.bench.x + 0.08, L.refs.bench.y + 0.01, L.refs.bench.z); L.group.add(bic)
     await T('Ek hi biscuit bacha hai. Rock-paper-scissors!', 'One biscuit left. Rock-paper-scissors!', { dur: 3 })

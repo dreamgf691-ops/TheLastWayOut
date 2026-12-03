@@ -162,6 +162,10 @@ export const companionBrain = {
     return 0
   },
 
+  // The companion's on-screen name is whichever friend the player did NOT pick,
+  // so his own recorded clips are keyed to that name (lineId(who, hi)).
+  _speaker(G) { return this.c && this.c.key === 'nishan' ? 'Nishan' : 'Nishant' },
+
   update(dt, G, horror) {
     const c = this.c || G.comp
     // If the story/horror layer has taken control, drop any resting pose so he
@@ -303,15 +307,38 @@ export const companionBrain = {
     if (c.P.pose === 'talk' && this.goal !== 'gesture') c.pose('stand')
 
     // A rare, context-aware mutter in daylight — he has an opinion, not a script.
-    if (this.voiceT <= 0 && tense < .25 && dp < 7 && !G.eventBusy?.() && this.goal === 'watch' && G.ui) {
-      this.voiceT = R.range(50, 90)
-      const lines = [
-        ['ये रास्ता पहले से आया है ... शायद मैं भूल गया।', 'This road looks familiar ... maybe I forgot.'],
-        ['थोड़ा ठहरते हैं, हवा बदली लग रही है।', 'Let us pause a moment, the air has changed.'],
-        ['तुम आगे देखो, मैं पीछे संभाल लेता हूँ।', 'You watch ahead, I will keep the back.']
-      ]
+    // He speaks it in his OWN voice: the speaker name is mapped to the
+    // companion's character (Nishant / Nishan), and the line is looked up in the
+    // recorded pack. The lines are also in the devanagari form the voice pack
+    // was generated from, so a clip plays instead of falling back to subtitles.
+    if (this.voiceT <= 0 && tense < .25 && dp < 7 && !G.eventBusy?.() && G.ui) {
+      this.voiceT = R.range(45, 80)
+      // Branch by mood so he says something that fits what he is doing.
+      const byGoal = {
+        watch: [
+          ['ये रास्ता पहले से आया है ... शायद मैं भूल गया।', 'This road looks familiar ... maybe I forgot.'],
+          ['थोड़ा ठहरते हैं, हवा बदली लग रही है।', 'Let us pause a moment, the air has changed.'],
+          ['तुम आगे देखो, मैं पीछे संभाल लेता हूँ।', 'You watch ahead, I will keep the back.'],
+          ['कुछ सालों से यही जंगल है, बस आज शांत लग रहा है।', 'It has been this same forest for years — just quiet today.'],
+          ['(दूर देखकर) यहाँ कुछ भी देर तक वैसा नहीं रहता।', '(looking off) Nothing here stays the same for long.']
+        ],
+        lead: [
+          ['इस तरफ से आओ, मुझे रास्ता याद है।', 'Come this way, I remember the path.'],
+          ['मैं आगे चलता हूँ, तुम पीछे रहो।', 'I will walk ahead, you stay behind.']
+        ],
+        rest: [
+          ['पाँव दुख रहे हैं, दो मिनट रुकते हैं।', 'My feet hurt, let us stop two minutes.'],
+          ['यहाँ बैठना ठीक है, चलो थोड़ा सुस्ता लें।', 'Sitting here is fine — let us rest a bit.']
+        ],
+        gesture: [
+          ['देखो, वहाँ कुछ है।', 'Look, there is something over there.'],
+          ['सुन रहे हो? आवाज़ आई थी।', 'Do you hear that? There was a sound.']
+        ]
+      }
+      const lines = byGoal[this.goal] || byGoal.watch
       const l = lines[Math.floor(R.next() * lines.length)]
-      G.ui.say('Nishant', l[0], l[1], { pos: { x: c.pos.x, y: 1.5, z: c.pos.z }, voice: false, dur: 3.2 })
+      // Speak with the companion's real voice pack id (his own recorded clips).
+      G.ui.say(this._speaker(G), l[0], l[1], { pos: { x: c.pos.x, y: 1.5, z: c.pos.z }, dur: 3.6, mutter: true })
     }
   }
 }

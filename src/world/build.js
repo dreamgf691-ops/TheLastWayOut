@@ -67,7 +67,13 @@ export class Level {
       const nx = -dz, nz = dx, wob = wobble ? 0.75 + 0.25 * Math.sin(i * 1.7) : 1, ww = typeof w === 'function' ? w(i, acc) : w
       const hA = this.heightAt ? this.heightAt(P[i].x + nx * ww * wob, P[i].z + nz * ww * wob) : 0
       const hB = this.heightAt ? this.heightAt(P[i].x - nx * ww * wob, P[i].z - nz * ww * wob) : 0
-      pos.push(P[i].x + nx * ww * wob, hA + y, P[i].z + nz * ww * wob, P[i].x - nx * ww * wob, hB + y, P[i].z - nz * ww * wob); uv.push(0, acc / rep, 1, acc / rep)
+      // UVs are in METRES / rep on BOTH axes so the texture keeps a square
+      // texel size. The old 0..1 across the width stretched one tile over the
+      // whole carriageway (a 28 m four-lane road), smearing the asphalt's pale
+      // markings into big pale slabs that read as colour bleeding out of the
+      // shopfronts. `rep` is metres per texture tile along the ribbon.
+      const uu = (ww * wob) / rep
+      pos.push(P[i].x + nx * ww * wob, hA + y, P[i].z + nz * ww * wob, P[i].x - nx * ww * wob, hB + y, P[i].z - nz * ww * wob); uv.push(-uu, acc / rep, uu, acc / rep)
       if (i < P.length - 1) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals()
@@ -255,7 +261,12 @@ export function mergeStaticMeshes(root, refs = []) {
       const parts = []
       for (const m of list) {
         m.updateMatrix()
-        const g = m.geometry.clone(); g.applyMatrix4(m.matrix); parts.push(g)
+        const g = m.geometry.clone(); g.applyMatrix4(m.matrix)
+        // ExtrudeGeometry (rounded vehicle bodies) is non-indexed while Box/
+        // Cylinder are indexed; mergeGeometries needs them all the same. Keep
+        // only the common attributes so material groups with mixed sources
+        // still consolidate instead of logging a buffer-attribute error.
+        parts.push(g.index ? g.toNonIndexed() : g)
       }
       const geo = mergeGeometries(parts, false)
       parts.forEach(g => g.dispose())

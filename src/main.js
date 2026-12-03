@@ -172,10 +172,12 @@ function renderReport(head, onlyUnlocked = false) {
 }
 
 // ---------- pause ----------
+let _lastPauseAt = 0 // when the pause screen last opened (debounce the same Esc press)
+let _escConsumed = false // keydown handled this physical Escape; ignore its keyup
 function pauseGame() {
   if (!inGame || pausedNow || mapOpen) return
   pausedNow = true; G.paused = true; input.enabled = false; input.unlock(); if (audio.ctx) audio.ctx.suspend()
-  backTo = 'pause'; renderPauseInfo(); showScreen('pause')
+  backTo = 'pause'; renderPauseInfo(); showScreen('pause'); _lastPauseAt = performance.now()
 }
 function resumeGame() {
   if (!pausedNow) return
@@ -183,8 +185,8 @@ function resumeGame() {
 }
 // Leaving the tab / app must never leave the game running in the background:
 // audio keeps playing and physics/story keep advancing while the player is away.
-document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame() })
-addEventListener('blur', () => pauseGame())
+document.addEventListener('visibilitychange', () => { if (document.hidden) { _escConsumed = false; pauseGame() } })
+addEventListener('blur', () => { _escConsumed = false; pauseGame() })
 // Escape on the pause screen is handled together with the other menu letters
 // below, so it can check which screen is actually visible (and yield to the
 // map / inventory handlers) instead of firing on every paused state.
@@ -287,7 +289,7 @@ function renderPauseInfo() {
 function handleBack() {
   const vis = (id2) => { const el = $(id2); return !!el && !el.classList.contains('hidden') }
   if (invOpen) { closeInventory(); return true }
-  if (mapOpen) { window.__closeMap && window.__closeMap(); backTo = 'pause'; showScreen('pause'); return true }
+  if (mapOpen) { closeMap(); return true }
   if (vis('pause')) { resumeGame(); return true }
   if (vis('models')) { modelViewer.hide(); backTo = 'menu'; showScreen('menu'); return true }
   if (vis('charscreen')) { if (charFromMenu) { hitBack('cs-back'); return true } return true }
@@ -313,6 +315,11 @@ try {
 addEventListener('keydown', e => {
   // Never turn typing into game/menu shortcuts.
   if (isTyping()) return
+  // classic Escape quirk: while pointer-locked, the browser consumes the Escape
+  // keydown to release the lock, so JS often never sees it. The
+  // pointerlockchange handler (input.js) pauses on that release. For RESUME the
+  // player is no longer locked, so we also honour Escape on keyup below — that
+  // event IS delivered — which makes "Esc — resume" actually work.
   // Ctrl/Cmd+V — screenshot (V on its own is the helmet visor)
   if ((e.ctrlKey || e.metaKey) && e.code === 'KeyV') {
     e.preventDefault(); e.stopImmediatePropagation()
@@ -333,7 +340,11 @@ addEventListener('keydown', e => {
   const hit = (id) => { const el = $(id); if (el && !el.classList.contains('hidden')) { e.preventDefault(); e.stopImmediatePropagation(); el.click(); return true } return false }
   // Escape resumes from the pause screen — but only when no modal sits over it.
   // The map owns Escape while open, and the inventory owns it while open.
-  if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); handleBack(); return }
+  if (k === 'Escape' || k === 'Backspace') {
+    e.preventDefault(); e.stopImmediatePropagation()
+    if (k === 'Escape') _escConsumed = true // this physical press is handled; its keyup must not act again
+    handleBack(); return
+  }
   if (k === 'I' && inGame) {
     e.preventDefault(); e.stopImmediatePropagation()
     if (invOpen) closeInventory(); else if (vis('pause')) openInventory(true); else if (!pausedNow) openInventory(false)
@@ -352,6 +363,31 @@ addEventListener('keydown', e => {
   if (vis('endcard')) { const m = { R: 'e-report', M: 'e-menu' }; if (m[k]) hit(m[k]); return }
   if (invOpen && (k === 'Escape' || k === 'B')) { e.preventDefault(); e.stopImmediatePropagation(); closeInventory(); return }
   if (['settings', 'controls', 'chapters', 'report'].some(vis) && (k === 'Escape' || k === 'B' || k === 'Backspace')) { const b = document.querySelector('.screen:not(.hidden) .back, #r-close:not(.hidden)'); if (b) { e.preventDefault(); e.stopImmediatePropagation(); b.click() } }
+}, true)
+// Escape on keyup: the reliable path to RESUME. While pointer-locked the browser
+// swallows the Escape keydown (it releases the lock instead), so a paused player
+// pressing Esc again could not resume. keyup is always delivered once unlocked,
+// so route it through handleBack() too. A _escConsumed flag (set by the
+// keydown handler) prevents double-firing when the keydown WAS delivered.
+addEventListener('keyup', (/** @type {KeyboardEvent} */ e) => {
+  if (isTyping()) return
+  if (e.code !== 'Escape') return
+  // A keydown for this physical press already ran handleBack(); acting again
+  // here would skip a screen (e.g. Settings -> pause -> straight into gameplay).
+  // The keydown is also swallowed while pointer-locked, so this flag is the
+  // reliable signal: only handle the keyup when keydown was NOT delivered.
+  if (_escConsumed) { _escConsumed = false; return }
+  // The SAME physical press that opened the pause screen (via pointer-lock
+  // release on keydown) must not instantly resume on its keyup. Ignore Escape
+  // within 350 ms of the pause opening; only a later, deliberate press resumes.
+  if (performance.now() - _lastPauseAt < 350) return
+  /** @param {string} id */
+  const vis = (id) => { const el = $(id); return !!el && !el.classList.contains('hidden') }
+  // Only act when a modal/pause screen is actually up — during gameplay the
+  // paused state comes from pointer-lock release, not from this key.
+  if (vis('pause') || vis('settings') || vis('controls') || vis('chapters') || vis('report') || vis('models') || vis('charscreen') || vis('endcard')) {
+    e.preventDefault(); e.stopImmediatePropagation(); handleBack()
+  }
 }, true)
 window.__openInventory = openInventory
 

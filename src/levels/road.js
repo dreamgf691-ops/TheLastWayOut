@@ -42,9 +42,12 @@ export function build(G, opts = {}) {
     // Flat painted lines, not raised boxes — a 3D box reads as a speed breaker.
     const n = Math.max(1, Math.floor((d1 - d0) / step)), geo = new THREE.PlaneGeometry(wdt, segLen)
     geo.rotateX(-Math.PI / 2)
-    const im = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, depthWrite: false }), n)
+    const im = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), n)
     const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), p4 = new THREE.Vector3(), s4 = new THREE.Vector3(1, 1, 1); let c = 0
-    for (let d = d0; d < d1 && c < n; d += step) { const a2 = ptAt(pts, d), off = offFn(d); e4.set(0, a2.yaw, 0); q4.setFromEuler(e4); p4.set(a2.x - Math.cos(a2.yaw) * off, 0.014, a2.z + Math.sin(a2.yaw) * off); im.setMatrixAt(c++, m4.compose(p4, q4, s4)) }
+    // 0.014 sat only 2 mm over the tarmac (0.012) — at a distance the depth
+    // buffer could not separate them and the paint z-fought to magenta dashes.
+    // Lift the paint a clear 2.5 cm and give it a polygon offset as well.
+    for (let d = d0; d < d1 && c < n; d += step) { const a2 = ptAt(pts, d), off = offFn(d); e4.set(0, a2.yaw, 0); q4.setFromEuler(e4); p4.set(a2.x - Math.cos(a2.yaw) * off, 0.037, a2.z + Math.sin(a2.yaw) * off); im.setMatrixAt(c++, m4.compose(p4, q4, s4)) }
     im.count = c; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); L.add(im)
   }
   mark(() => 0, 545, len - 3, 8, 2.6, '#e8e2c8')                                                      // dashed centre, forest
@@ -73,6 +76,17 @@ export function build(G, opts = {}) {
   // set a group beside the road, its front (+z) facing the carriageway
   const put = (obj, d, off) => { const s = side(d, off); obj.position.set(s.x, 0, s.z); obj.rotation.y = s.yaw + (off > 0 ? Math.PI / 2 : -Math.PI / 2); L.add(obj); return s }
   const world = (obj, lx, ly, lz) => { obj.updateMatrixWorld(true); return obj.localToWorld(new THREE.Vector3(lx, ly, lz)) }
+  // Register a "spot" cinematic for an optional roadside stop (see core/cine.js).
+  // Takes world-space Vector3s so callers keep using their own `world(g, …)`.
+  /** @param {any} L2 @param {string} key @param {string} tag @param {Array<any>} list */
+  const spots = (L2, key, tag, list) => {
+    /** @param {any} v */
+    const a = (v) => [v.x, v.y, v.z]
+    /** @param {any} s */
+    const toShot = (s) => ({ from: a(s.from), to: a(s.to), look: a(s.look), look2: s.look2 ? a(s.look2) : undefined, dur: s.dur, fov: s.fov, fov1: s.fov1, arc: s.arc ? a(s.arc) : undefined, handheld: s.handheld, ease: s.ease })
+    L2.refs.spots = L2.refs.spots || {}
+    L2.refs.spots[key] = { tag, settle: 0.3, shots: list.map(toShot) }
+  }
 
   // A second kaccha road branches off on the right just past the house lane and
   // curves away into the trees. It is part of this same level — no new map — so
@@ -100,6 +114,14 @@ export function build(G, opts = {}) {
   // house and the township. The old r=110 bubble erased the entire horizon.
   const boardSpot = side(Math.max(0, len - 75), hwAt(Math.max(0, len - 75)) + 2)
   const NO_TREES = [{ x: 0, z: 4, r: 26 }, { x: 60, z: 15, r: 34 }, { x: boardSpot.x, z: boardSpot.z, r: 24 }]
+  // The roadside plots are cleared before the forest scatters, or a sal tree
+  // grows through the petrol-pump apron / the temple wall. Radius covers the
+  // whole set-back plot, not just its footprint.
+  {
+    const pumpAt = side(270, hwAt(270) + 1.5 + 15 + 2), templeAt = side(480, hwAt(480) + 1.5 + 3.3 + 4)
+    const tyreAt = side(380, -(hwAt(380) + 3))
+    NO_TREES.push({ x: pumpAt.x, z: pumpAt.z, r: 21 }, { x: templeAt.x, z: templeAt.z, r: 12 }, { x: tyreAt.x, z: tyreAt.z, r: 9 })
+  }
   // Reserve the plots beside the right-hand branch before any forest is scattered.
   const branchHomes = []
   for (let i = 0; i < 3; i++) {
@@ -168,9 +190,18 @@ export function build(G, opts = {}) {
     }
     let k = 0
     for (let d = 165; d < 1040; d += 62) {
-      const sgn = k % 2 ? 1 : -1, p = side(d, sgn * R.range(26, 46)), col = cropCols[k % cropCols.length]
+      const sgn = k % 2 ? 1 : -1, col = cropCols[k % cropCols.length]
       const fw = R.range(24, 40), fd = R.range(30, 52)
-      terrainPatch(L, p.x, p.z, fw, fd, { color: col, crop: col, rows: 4, ry: p.yaw })
+      // Keep the field CLEAR of the carriageway. The old offset (26-46 m from the
+      // centreline) let a 40 m-wide plane overhang the four-lane road; being at
+      // y=0.016 (above the tarmac at 0.012) it painted its pale soil colour
+      // straight across the road — the "shop-floor colours bleed onto the road".
+      // Offset by at least half the patch plus the road's half-width plus a
+      // shoulder margin, and put the patch BELOW the tarmac so any remaining
+      // contact loses the depth test instead of painting over it.
+      const edge = hwAt(d) + fw * 0.5 + 2.5
+      const p = side(d, sgn * (edge + R.range(0, 12)))
+      terrainPatch(L, p.x, p.z, fw, fd, { color: col, crop: col, rows: 4, ry: p.yaw, y: 0.008 })
       const kinds = ['neem', 'banyan', 'palm', 'conifer', 'bush']
       for (let t = 0; t < 5; t++) {
         const q = side(d + R.range(-18, 18), sgn * R.range(38, 68))
@@ -296,41 +327,52 @@ export function build(G, opts = {}) {
     const vc = new THREE.Group(); bx(vc, 1.7, 0.1, 0.9, M('#6a4a2a'), 0, 0.7, 0); for (const sg of [-1, 1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.04, 6, 14), M('#1a1a1a')); w.position.set(0, 0.36, sg * 0.5); w.rotation.y = Math.PI / 2; vc.add(w) } for (let i = 0; i < 7; i++) sph(vc, 0.16, M(['#c83', '#6a4', '#b33'][i % 3]), -0.6 + i * 0.2, 0.9, 0); put(vc, 195, hwAt(195) + 1.2); L.walk.circle(vc.position.x, vc.position.z, 1.1) }
 
   // ---- POI: petrol pump (d = 270, right side) ----
-  // A bigger forecourt: wide canopy on six columns, four dispensers, a shop,
-  // a concrete apron and separate entry/exit drives.
+  // A big forecourt: wide canopy on six columns, four dispensers, a shop, a
+  // concrete apron and separate entry/exit drives. It sits WELL BACK off the
+  // carriageway on its own plot — the old `hwAt+8` put an 19 m canopy over the
+  // road. The forecourt centre is now the apron centre + the canopy depth, so
+  // the wheels of a parked truck stay on land, off the bitumen.
   {
     const g = new THREE.Group(), red = M('#b3261e'), white = M('#e8e6dc')
     const cols = [[-8, -4], [0, -4], [8, -4], [-8, 4], [0, 4], [8, 4]]
-    bx(g, 19, 0.35, 10, white, 0, 5.2, 0)
-    bx(g, 19, 0.14, 10, red, 0, 4.92, 0)
-    for (const [x, z] of cols) cyl(g, 0.16, 0.16, 5.0, M('#9a9890'), x, 0, z, 10)
-    bx(g, 16, 0.2, 5.5, M('#8a877e'), 0, 0, 0)
-    for (const x of [-5.4, -1.8, 1.8, 5.4]) bx(g, 0.09, 0.02, 3.2, M('#e6e2d2'), x, 0.2, 0)
+    // Bigger canopy (24 x 13) with a red fascia band.
+    bx(g, 24, 0.4, 13, white, 0, 6.4, 0)
+    bx(g, 24.4, 0.16, 13.4, red, 0, 6.1, 0)
+    bx(g, 24, 0.5, 0.3, red, 0, 5.9, 6.5)
+    for (const [x, z] of cols) cyl(g, 0.18, 0.18, 6.2, M('#9a9890'), x, 0, z, 12)
+    // concrete apron (30 x 20) — the "land, not road" the forecourt stands on
+    bx(g, 30, 0.22, 20, M('#8a877e'), 0, 0, 0)
+    for (const x of [-5.4, -1.8, 1.8, 5.4]) bx(g, 0.11, 0.02, 3.4, M('#e6e2d2'), x, 0.22, 0)
     for (const x of [-5.4, -1.8, 1.8, 5.4]) {
-      bx(g, 0.9, 1.8, 0.7, red, x, 0.19, 0); bx(g, 0.7, 0.6, 0.06, M('#111c26'), x, 1.2, 0.38)
-      cyl(g, 0.035, 0.035, 1.0, M('#222'), x + 0.52, 0.48, 0.24, 6)
-      const hose = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.03, 6, 14, Math.PI * 1.25), M('#1c1c1c', { roughness: 0.85 }))
-      hose.position.set(x + 0.36, 1.05, 0.52); hose.rotation.set(0, Math.PI / 2, -0.35); g.add(hose)
+      bx(g, 1.05, 2.0, 0.8, red, x, 0.2, 0); bx(g, 0.8, 0.66, 0.06, M('#111c26'), x, 1.32, 0.42)
+      cyl(g, 0.04, 0.04, 1.1, M('#222'), x + 0.6, 0.5, 0.26, 6)
+      const hose = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 6, 14, Math.PI * 1.25), M('#1c1c1c', { roughness: 0.85 }))
+      hose.position.set(x + 0.42, 1.18, 0.58); hose.rotation.set(0, Math.PI / 2, -0.35); g.add(hose)
     }
     // shop / air & water bay behind the canopy
-    bx(g, 7, 3, 4, white, 0, 1.5, -7)
-    bx(g, 7.4, 0.18, 4.4, red, 0, 3.05, -7)
-    bx(g, 3.6, 1.7, 0.08, M('#8093a4', { metalness: 0.2, roughness: 0.25 }), 0, 1.7, -4.94)
-    bx(g, 0.9, 2.1, 0.1, M('#3a5a8a'), 2.6, 1.05, -4.9)
+    bx(g, 9, 3.6, 5, white, 0, 1.8, -8.5)
+    bx(g, 9.4, 0.2, 5.4, red, 0, 3.7, -8.5)
+    bx(g, 4.4, 2.0, 0.08, M('#8093a4', { metalness: 0.2, roughness: 0.25 }), 0, 2.0, -6.0)
+    bx(g, 1.1, 2.4, 0.1, M('#3a5a8a'), 3.2, 1.2, -5.95)
     // real tyres stacked at the service bay
-    for (let i = 0; i < 3; i++) { const t = tyreModel(); t.rotation.x = Math.PI / 2; t.position.set(-4.8, 0.11 + i * 0.22, -5.6); g.add(t) }
-    const board = signboard('PETROL PUMP\nOPEN 24 HOURS', '#b3261e', '#f4f0e0', 5.2, 1.7); board.position.set(0, 0, 6.2); g.add(board)
-    put(g, 270, hwAt(270) + 8)
+    for (let i = 0; i < 4; i++) { const t = tyreModel(); t.rotation.x = Math.PI / 2; t.position.set(-5.8, 0.24 + i * 0.23, -6.4); g.add(t) }
+    // price holster + big roadside board planted on the forecourt
+    const board = signboard('PETROL PUMP\nOPEN 24 HOURS', '#b3261e', '#f4f0e0', 6.2, 2.0); board.position.set(0, 0, 7.2); g.add(board)
+    const price = signboard('PETROL 96.7\nDIESEL 89.4', '#14161a', '#e8c766', 4.4, 1.8); price.position.set(8.6, 0, 4.2); price.rotation.y = -0.5; g.add(price)
+    // Set back so the apron edge (15 m) clears the verge (hw + 1.5 m shoulder).
+    const pumpOff = hwAt(270) + 1.5 + 15 + 2
+    put(g, 270, pumpOff)
     L.refs.pump = world(g, 0, 0.9, 2.4)
-    for (const [x, z] of cols) { const w = world(g, x, 0, z); L.walk.circle(w.x, w.z, 0.2) }
-    for (const x of [-5.4, -1.8, 1.8, 5.4]) { const w = world(g, x, 0, 0); L.walk.circle(w.x, w.z, 0.32) }
-    // entry and exit drives — one in, one out, both joining the carriageway
-    const driveIn = [side(254, hwAt(254) + 0.5), side(260, hwAt(260) + 6), side(268, hwAt(268) + 8)]
-    const driveOut = [side(274, hwAt(274) + 8), side(282, hwAt(282) + 6), side(288, hwAt(288) + 0.5)]
+    for (const [x, z] of cols) { const w = world(g, x, 0, z); L.walk.circle(w.x, w.z, 0.22) }
+    for (const x of [-5.4, -1.8, 1.8, 5.4]) { const w = world(g, x, 0, 0); L.walk.circle(w.x, w.z, 0.36) }
+    // entry and exit drives — one in, one out, both joining the carriageway,
+    // long enough to reach the set-back apron
+    const driveIn = [side(252, hwAt(252) + 0.5), side(258, hwAt(258) + pumpOff * 0.5), side(266, hwAt(266) + pumpOff - 9)]
+    const driveOut = [side(274, hwAt(274) + pumpOff - 9), side(282, hwAt(282) + pumpOff * 0.5), side(288, hwAt(288) + 0.5)]
     for (const drive of [driveIn, driveOut]) {
       const pts = drive.map(p => ({ x: p.x, z: p.z }))
-      L.ribbon(pts, () => 2.2, 'cement', 2, 0.012, 0xffffff, false)
-      L.walk.corridor(pts, 2.2, 'cement')
+      L.ribbon(pts, () => 3.0, 'cement', 2, 0.012, 0xffffff, false)
+      L.walk.corridor(pts, 3.0, 'cement')
     }
     // Bitumen strips from the street kit, laid flat over the approach to the forecourt.
     for (const d of [252, 288]) {
@@ -339,6 +381,12 @@ export function build(G, opts = {}) {
       L.add(strip)
     }
     const at = G.addActor('chaiwala'); const w = world(g, 7.6, 0, 2.0); at.place(w.x, w.z, g.rotation.y + Math.PI); at.sfx = false; L.refs.pumpMan = at
+    // A spot pass over the forecourt: established wide, then the dispenser and
+    // the attendant. The player can watch the place instead of just reading a prompt.
+    spots(L, 'pump', 'FORECOURT', [
+      { from: world(g, -11, 9.5, 24), to: world(g, -6, 5.5, 16), look: world(g, 0, 4.2, 0), dur: 3.0, fov: 56, fov1: 62, ease: 'out', handheld: 0.08 },
+      { from: world(g, 6.5, 2.1, 7.5), to: world(g, 5.2, 1.7, 4.0), look: world(g, 3.6, 1.2, 0.4), look2: world(g, 5.4, 1.3, 0.2), dur: 2.4, fov: 48, fov1: 40, arc: world(g, 0, 0.5, 0), handheld: 0.06 }
+    ])
   }
 
   // ---- POI: puncture / tyre shop (d = 380, left side) ----
@@ -352,25 +400,47 @@ export function build(G, opts = {}) {
     const board = signboard('PUNCTURE · TYRE REPAIR\nAIR FREE', '#d8b020', '#1a1a1a', 3, 1.0); board.position.set(0, 0, 2.5); g.add(board)
     put(g, 380, -(hwAt(380) + 3)); L.refs.tyre = world(g, 0, 0.8, 1.3)
     const seat = stool(); seat.position.set(0.6, 0, -0.6); g.add(seat)
-    const o = G.addActor('farmer'); const w = world(g, 0.6, 0, -0.6); o.place(w.x, w.z, g.rotation.y); o.sfx = false; o.pose('sit'); L.refs.tyreMan = o }
+    const o = G.addActor('farmer'); const w = world(g, 0.6, 0, -0.6); o.place(w.x, w.z, g.rotation.y); o.sfx = false; o.pose('sit'); L.refs.tyreMan = o
+    // Wide of the stack of tyres, then in on the boy working the compressor.
+    spots(L, 'tyre', 'PUNCTURE', [
+      { from: world(g, -7, 3.4, 10), to: world(g, -3.6, 2.2, 6.4), look: world(g, 0, 1.4, 0), dur: 2.6, fov: 54, fov1: 46, ease: 'out', handheld: 0.1 },
+      { from: world(g, 3.4, 1.7, 4.6), to: world(g, 2.0, 1.4, 3.2), look: world(g, 0.7, 1.0, -0.4), dur: 2.2, fov: 46, fov1: 38, arc: world(g, 0.3, 0.3, 0), handheld: 0.06 }
+    ]) }
 
   // ---- POI: roadside temple with a bell (d = 480, right side) ----
+  // Set BACK from the road on its own raised plinth and surrounded by a low
+  // wall, so it stands behind the verge instead of crowding the carriageway.
   { const g = new THREE.Group()
-    bx(g, 4, 0.4, 4, M('#b8b2a2'), 0, 0, 0); bx(g, 1.8, 1.9, 1.5, M('#e8dcc0'), 0, 0.4, -0.6)
-    const dome = new THREE.Mesh(new THREE.ConeGeometry(1.2, 1.3, 8), M('#d98a2a')); dome.position.set(0, 3.2, -0.6); g.add(dome)
-    const flag = cyl(g, 0.03, 0.03, 2.2, M('#4a3a2a'), 0.9, 2.3, -0.6, 6); const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.4), M('#c8321e', { side: THREE.DoubleSide })); fl.position.set(1.25, 4.3, -0.6); g.add(fl)
-    // bell tied in red cloth
+    // raised stone plinth, 6 x 6, with a step up at the front
+    bx(g, 6, 0.45, 6, M('#a8a294'), 0, 0, -0.6)
+    bx(g, 3, 0.22, 0.8, M('#b8b2a2'), 0, 0, 2.4)
+    // low boundary wall round the plot (open at the front steps)
+    for (const [w, d, x, z] of [[6.6, 0.25, 0, -3.6], [0.25, 6.6, -3.3, -0.6], [0.25, 6.6, 3.3, -0.6]]) bx(g, w, 0.8, d, M('#b0aa9a'), x, 0, z)
+    // sanctum
+    bx(g, 2.0, 2.1, 1.7, M('#e8dcc0'), 0, 0.45, -1.0)
+    bx(g, 2.4, 0.18, 2.1, M('#d8cbb0'), 0, 2.55, -1.0)
+    const dome = new THREE.Mesh(new THREE.ConeGeometry(1.35, 1.5, 8), M('#d98a2a')); dome.position.set(0, 3.5, -1.0); g.add(dome)
+    const spike = cyl(g, 0.05, 0.02, 0.5, M('#b8942a', { metalness: 0.6 }), 0, 4.55, -1.0, 6)
+    const flag = cyl(g, 0.03, 0.03, 2.4, M('#4a3a2a'), 1.0, 2.6, -1.0, 6); const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.45), M('#c8321e', { side: THREE.DoubleSide })); fl.position.set(1.4, 4.7, -1.0); g.add(fl)
+    // bell tied in red cloth, hung under a small bracket at the entrance
     const bell = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.34, 10), M('#b8942a', { metalness: 0.7, roughness: 0.4 })); bell.position.set(0, 2.0, 0.6); g.add(bell); bx(g, 0.5, 0.06, 0.06, M('#4a3a2a'), 0, 2.32, 0.6)
     const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.5), M('#c8321e', { side: THREE.DoubleSide })); cloth.position.set(0, 1.7, 0.6); g.add(cloth)
-    for (let i = 0; i < 3; i++) sph(g, 0.12, M('#e6a020'), -0.5 + i * 0.5, 0.78, 0.2, 1, 0.6, 1)   // marigolds
-    put(g, 480, hwAt(480) + 3)
+    for (let i = 0; i < 5; i++) sph(g, 0.12, M(i % 2 ? '#e6a020' : '#d84a2a'), -1.0 + i * 0.5, 0.83, 0.4, 1, 0.6, 1)   // marigolds on the step
+    // Placed on its OWN plot: 6 m of land, plus the plinth half-depth, clear of the verge.
+    put(g, 480, hwAt(480) + 1.5 + 3.3 + 4)
     L.refs.temple = world(g, 0, 2.0, 0.6) // the bell, not empty air in front of it
     const bellPivot = new THREE.Group(); bellPivot.position.set(0, 2.32, 0.6)
     bell.position.set(0, -0.32, 0); bellPivot.add(bell); cloth.position.set(0, -0.62, 0); bellPivot.add(cloth); g.add(bellPivot)
     let ring = 0
     L.refs.ringTempleBell = () => { ring = 1 }
     L.updaters.push((dt) => { ring = Math.max(0, ring - dt * 0.7); bellPivot.rotation.z = Math.sin(performance.now() * 0.013) * ring * 0.28 })
-    L.walk.circle(world(g, 0, 0, -0.6).x, world(g, 0, 0, -0.6).z, 1.4) }
+    L.walk.circle(world(g, 0, 0, -0.6).x, world(g, 0, 0, -0.6).z, 1.4)
+    // The mandir pass: from the road edge, past the low wall, up to the sanctum
+    // and the red-cloth bell. Slow and reverent — the opposite of the traffic.
+    spots(L, 'temple', 'MANDIR', [
+      { from: world(g, -6.5, 3.6, 12), to: world(g, -2.4, 2.3, 7.4), look: world(g, 0, 2.2, -0.6), dur: 3.2, fov: 52, fov1: 44, ease: 'out', handheld: 0.08 },
+      { from: world(g, 1.9, 2.3, 3.4), to: world(g, 1.0, 2.1, 2.2), look: world(g, 0, 1.8, 0.6), look2: world(g, 0, 2.3, 0.6), dur: 2.6, fov: 44, fov1: 36, arc: world(g, 0.25, 0.25, 0), handheld: 0.05 }
+    ]) }
 
   // ---- POI: the dhaba (d = 580, left side): blue tarpaulin, a fan on a pole, tables, charpais, a transistor radio ----
   { const g = new THREE.Group()
@@ -395,7 +465,13 @@ export function build(G, opts = {}) {
     const lassi2 = makeLassi(); lassi2.position.set(2.4, 0.78, 0.5); g.add(lassi2)
     const board = signboard('DHABA\nParatha · Lassi · Chai', '#a33a1a', '#f6edd0', 3.4, 1.2); board.position.set(0, 0, 4.2); g.add(board)
     put(g, 580, -(hwAt(580) + 5.5)); L.refs.dhabaTable = world(g, 0.2, 0.8, 0.9); L.refs.dhaba = world(g, 0, 0, 2.6); L.refs.dhabaPark = world(g, 0, 0, 6.5)
-    const o = G.addActor('chaiwala'); const w = world(g, 0, 0, -2.0); o.place(w.x, w.z, g.rotation.y); o.sfx = false; L.refs.dhabaMan = o }
+    const o = G.addActor('chaiwala'); const w = world(g, 0, 0, -2.0); o.place(w.x, w.z, g.rotation.y); o.sfx = false; L.refs.dhabaMan = o
+    // The dhaba pass: from across the road, under the blue tarp, then down onto
+    // a table with hot parathas and cold lassi waiting.
+    spots(L, 'dhaba', 'DHABA', [
+      { from: world(g, 0.5, 4.4, 14), to: world(g, 0.2, 2.6, 8.6), look: world(g, 0, 2.0, -0.6), dur: 3.0, fov: 56, fov1: 50, ease: 'out', handheld: 0.08 },
+      { from: world(g, -3.2, 1.9, 4.6), to: world(g, -2.2, 1.5, 2.6), look: world(g, -1.0, 0.95, 0.5), look2: world(g, -0.4, 0.9, 0.7), dur: 2.6, fov: 46, fov1: 40, arc: world(g, -0.2, 0.3, 0), handheld: 0.06 }
+    ]) }
 
   // ---- roadside stops, shops and scenery for the longer run to the forest ----
   addRoadStops(G, L, { side, put, world, hwAt, NO_TREES })

@@ -60,10 +60,20 @@
     "files": [
       "dist/**",
       "electron/**",
-      "package.json"
+      "build-assets/icon.png",
+      "package.json",
+      "!node_modules/**/android/build/**",
+      "!node_modules/**/android/.gradle/**",
+      "!**/build/intermediates/**",
+      "!**/build/tmp/**",
+      "!**/build/.transforms/**",
+      "!**/build/outputs/**"
     ],
     "directories": {
       "output": "release"
+    },
+    "win": {
+      "icon": "build-assets/icon.ico"
     },
     "linux": {
       "target": [

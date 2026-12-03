@@ -4,7 +4,7 @@ import { withPBR } from './pbr.js'
 import { Level } from './build.js'
 import { scatterForest } from './nature.js'
 import { rolling } from './terrain.js'
-import { nearestOnPoly } from '../core/util.js'
+import { nearestOnPoly, noise2 } from '../core/util.js'
 import { tex } from './textures.js'
 
 // Catmull-Rom smoothing of a polyline -> dense points
@@ -64,10 +64,50 @@ export function sideAt(pts, d, off = 0) {
   return { x: p.x + nx * -off, z: p.z + nz * -off, yaw: p.yaw }
 }
 
-// round clearing: textured disc + walkable disc
+// Round clearing: textured disc + walkable disc.
+// The disc used to be a flat CircleGeometry with a perfectly hard edge, so a
+// campsite read as a bald brown circle stamped onto the grass. It is now a
+// "ragged" disc: the rim radius is modulated by noise, and the edge fades out
+// through vertex alpha into the ground, so the packed earth melts into the
+// undergrowth instead of ending in a drawn circle.
 export function clearing(L, x, z, r, name = '', texKey = 'mud', rep = 4) {
-  const t = tex[texKey]().clone(); t.needsUpdate = true; t.repeat.set(r * 2 / rep, r * 2 / rep); L.own(t)
-  const m = new THREE.Mesh(new THREE.CircleGeometry(r * 0.95, 28), withPBR(new THREE.MeshStandardMaterial({ map: t, roughness: 1 })))
+  const t = /** @type {any} */ (tex)[texKey]().clone(); t.needsUpdate = true; t.repeat.set(r * 2 / rep, r * 2 / rep); L.own(t)
+  // Radial alpha ramp, drawn once per clearing diameter and cached per level.
+  // An alphaMap is far more reliable than per-vertex alpha here (a vertex-alpha
+  // fade sampled only at the rim vertices produced a visible hard band).
+  const av = document.createElement('canvas'); av.width = av.height = 128
+  const ag = /** @type {CanvasRenderingContext2D} */ (av.getContext('2d'))
+  const grad = ag.createRadialGradient(64, 64, 0, 64, 64, 64)
+  // opaque to ~62% of the radius, then a long soft falloff — a real trodden
+  // clearing blends over metres, not in a hard line.
+  grad.addColorStop(0, 'rgba(255,255,255,1)')
+  grad.addColorStop(0.58, 'rgba(255,255,255,1)')
+  grad.addColorStop(0.78, 'rgba(255,255,255,0.72)')
+  grad.addColorStop(1, 'rgba(255,255,255,0)')
+  ag.fillStyle = grad; ag.fillRect(0, 0, 128, 128)
+  const alphaTex = new THREE.CanvasTexture(av); alphaTex.needsUpdate = true; L.own(alphaTex)
+  const geo = new THREE.CircleGeometry(r, 52, 0, Math.PI * 2)
+  const p = geo.attributes.position
+  // Ragged rim: modulate the radius by multi-octave noise so the outline is an
+  // irregular torn edge, not a circle. This is the "nature is not a perfect
+  // round spot" fix — every clearing ends in lobes and notches.
+  for (let i = 0; i < p.count; i++) {
+    const px = p.getX(i), py = p.getY(i), d = Math.hypot(px, py)
+    if (d < 1e-4) continue
+    const a = Math.atan2(py, px), k = d / r
+    const n1 = noise2(px * 0.09 + x, py * 0.09 + z) - 0.5
+    const n2 = noise2(px * 0.31 + x, py * 0.31 + z) - 0.5
+    // stronger wobble toward the rim, gentle near the centre
+    const wob = 1 + (k * k) * (n1 * 0.42 + n2 * 0.18)
+    p.setX(i, px * wob); p.setY(i, py * wob)
+    // slight height ripple so it lies on rolling ground like loose earth
+    p.setZ(i, (noise2(px * 0.12 + x, py * 0.12 + z) - 0.5) * 0.05)
+  }
+  geo.computeVertexNormals()
+  const m = new THREE.Mesh(geo, withPBR(new THREE.MeshStandardMaterial({
+    map: t, alphaMap: alphaTex, roughness: 1, transparent: true, depthWrite: true,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
+  })))
   m.rotation.x = -Math.PI / 2; m.position.set(x, (L.groundY ? L.groundY(x, z) : 0) + 0.013, z); m.receiveShadow = true; L.add(m)
   L.walk.disc(x, z, r, name); return m
 }

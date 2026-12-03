@@ -22,33 +22,55 @@ export function build(G, opts = {}) {
   L.walk.free = true; L.core = [lane]; L.roam = { stray: 44, pits: 6, seed: 61 }   // free roam round the village too
   const mk = (x, z, rot, w, d, col, roof, wall, pale = false, lit = false) => {
     const wd = [{ side: 's', x: -1.2, y: 1.2, w: 0.7, h: 0.7, lit: false, pale, color: pale ? '#06080a' : undefined }, { side: 's', x: 1.6, y: 1.2, w: 0.7, h: 0.7, lit, pale: pale && R.next() < 0.5, color: lit ? '#c8903f' : '#06080a' }]
-    return buildHouse(L, { x, z, w, d, h: 2.7, rot, col, roof, wall, floor: 'earth', interior: false, windows: wd, doorX: 0.3, doorW: 0.95 })
+    const hs = buildHouse(L, { x, z, w, d, h: 2.7, rot, col, roof, wall, floor: 'earth', interior: false, windows: wd, doorX: 0.3, doorW: 0.95 })
+    hs.lit = lit // so the answering house can be found by identity, not index
+    return hs
   }
-  // A whole village, not a row of six facades: pairs of mud / brick houses
-  // down both sides of the lane. Every door faces the lane and the well.
+  // A whole village, not a row of six facades — but an ORGANIC one. Real
+  // villages are not two perfectly mirrored walls: houses sit at uneven
+  // setbacks from the lane, some cluster in pairs, some have a big gap (a
+  // courtyard / vegetable patch / threshing floor), and a couple face the
+  // lane at a slight angle. Setbacks vary from 6 to 14 m so the lane is not a
+  // rigid canyon. Every door still faces the lane and the well.
+  // [x, z, rot, w, d, col, roof, wall, pale, lit]
   const houses = [
-    [-8.5, 6, Math.PI / 2, 6, 4.5, '#d6c6a0', 'tile', 'plaster', true, false],
-    [8.5, 10, -Math.PI / 2, 5.5, 4.5, '#b9a78a', 'thatch', 'mud', false, true], // the one lit window — this is the house that answers
-    [-9, 22, Math.PI / 2, 6.5, 5, '#cbbd9c', 'tile', 'brick', true, false],
-    [9, 27, -Math.PI / 2, 6, 4.5, '#d0c2a2', 'tile', 'plaster', true, false],
-    [-8.5, 40, Math.PI / 2, 5.5, 4.5, '#b5a384', 'thatch', 'mud', false, false],
-    [8.8, 44, -Math.PI / 2, 6, 5, '#d6c9aa', 'tile', 'brick', true, false],
-    [-9.5, 14, Math.PI / 2, 5, 4, '#c2b193', 'thatch', 'mud', false, false],
-    [9.2, 18, -Math.PI / 2, 5.5, 4.5, '#d8c9a8', 'tile', 'plaster', false, false],
-    [-8.8, 32, Math.PI / 2, 6, 4.5, '#cbbd9c', 'tile', 'brick', true, false],
-    [9, 36, -Math.PI / 2, 5, 4, '#b9a78a', 'thatch', 'mud', false, false],
-    [-9.2, 50, Math.PI / 2, 5.5, 4.5, '#d0c2a2', 'tile', 'plaster', true, false],
-    [8.7, 54, -Math.PI / 2, 6, 4.5, '#c2b193', 'thatch', 'brick', false, false]
+    // left side — irregular setbacks, one pair sharing a wall
+    [-7.5, 5, Math.PI / 2 + 0.06, 6, 4.5, '#d6c6a0', 'tile', 'plaster', true, false],
+    [-11.2, 12, Math.PI / 2 - 0.1, 5, 4, '#c2b193', 'thatch', 'mud', false, false],
+    [-6.8, 19.5, Math.PI / 2 + 0.12, 5.5, 4.5, '#cbbd9c', 'tile', 'brick', true, false],
+    // a pair here with almost no gap between them
+    [-8.6, 30, Math.PI / 2, 6.5, 5, '#b5a384', 'thatch', 'mud', false, false],
+    [-14.5, 31.5, Math.PI / 2 + 0.3, 5, 4, '#d0c2a2', 'tile', 'plaster', true, false],
+    // a long open stretch (courtyard) then the last house before the uncle's
+    [-7.2, 49, Math.PI / 2 - 0.08, 5.5, 4.5, '#cbbd9c', 'tile', 'brick', true, false],
+    // right side — the lit, answering house sits closest to the well, set back
+    [9.8, 9.5, -Math.PI / 2 + 0.05, 5.5, 4.5, '#b9a78a', 'thatch', 'mud', false, true],
+    [7.2, 22, -Math.PI / 2 - 0.09, 6, 4.5, '#d8c9a8', 'tile', 'plaster', false, false],
+    [12.4, 27.5, -Math.PI / 2 + 0.14, 5, 4, '#d6c9aa', 'tile', 'brick', true, false],
+    [6.6, 38.5, -Math.PI / 2, 6, 4.5, '#b9a78a', 'thatch', 'mud', false, false],
+    // a cluster of two near the uncle's end, close together
+    [8.2, 47, -Math.PI / 2 + 0.22, 5.5, 4.5, '#c2b193', 'thatch', 'brick', false, false],
+    [13.8, 49.5, -Math.PI / 2 - 0.18, 5, 4, '#d0c2a2', 'tile', 'plaster', true, false]
   ]
   for (const h of houses) mk(...h)
   // Trees must never grow through a house, the well, the banyan or the lane.
+  // The old well-avoid radius (22 m) swallowed the whole central lane and
+  // pushed every tree out to ~50 m, so the lane looked bare. A tighter ring
+  // keeps the well/clearing clear while letting trees stand behind and
+  // between the houses, closer to the lane.
   const noTrees = [
-    { x: 0, z: 40, r: 22 }, { x: 0, z: 64, r: 9 }, { x: 4.6, z: 35, r: 3 }, { x: -4.8, z: 39, r: 3 },
-    ...houses.map(([x, z, , w, d]) => ({ x, z, r: Math.max(w, d) * 0.75 + 2 }))
+    { x: 0, z: 40, r: 14 }, { x: 0, z: 64, r: 9 }, { x: 4.6, z: 35, r: 3 }, { x: -4.8, z: 39, r: 3 },
+    ...houses.map((/** @type {any[]} */ h) => ({ x: h[0], z: h[1], r: Math.max(h[3], h[4]) * 0.75 + 2 }))
   ]
-  L.add(scatterForest(G, { bounds: [-90, -40, 90, 120], trails: [{ pts: lane, hw: 3.0 }], avoid: noTrees, density: 0.02, seed: 61, walk: L.walk, allTrees: true, mode: 'natural', level: L }))
+  // Bounds hug the hamlet (was [-90,-40,90,120]) so the treeline sits just
+  // beyond the houses instead of a 50 m ring of open field around it — a small
+  // forest village should feel hemmed in by trees, not adrift in a meadow.
+  L.add(scatterForest(G, { bounds: [-44, -34, 44, 112], trails: [{ pts: lane, hw: 2.8 }], avoid: noTrees, density: 0.034, seed: 61, walk: L.walk, allTrees: true, mode: 'natural', minGap: 4.6, level: L }))
   // Only this one house ever answers a knock; the lit window is a true clue.
-  L.answerHouse = L.doorHouses[1]
+  // doorHouses order follows the `houses` array above, so index 6 is the lit
+  // right-side house ([9.8, 9.5] with the burning window). Resolve by identity
+  // so future reordering of the array cannot silently point at the wrong door.
+  L.answerHouse = L.doorHouses.find((hs) => hs.lit) || L.doorHouses[6] || L.doorHouses[0]
   L.refs.answerDoor = L.answerHouse.doorWorld.clone()
   // a lantern by every door (no poles, no wires) — only a few carry real lights,
   // the rest are emissive props, so the village does not need a dozen point lights
@@ -96,18 +118,30 @@ export function build(G, opts = {}) {
   const bxz = -4.8, bzz = 39
   const banyan = makeBanyan(0.9); banyan.position.set(bxz, gy(bxz, bzz), bzz); L.add(banyan)
   L.walk.circle(bxz, bzz, 1.4); L.refs.banyan = new THREE.Vector3(bxz, gy(bxz, bzz), bzz)
-  // short, crooked picket fences along the lane edges (no poles or wires)
+  // short, crooked picket fences along the lane edges (no poles or wires).
+  // Real village fences are broken and uneven: some stretches have a fence,
+  // others are open (a gap to a courtyard or a door path), pickets lean, and
+  // spacing is irregular — not a picket every 1.35 m the whole way.
   // One instanced mesh for all pickets instead of ~80 separate draw calls.
   const fence = new THREE.MeshStandardMaterial({ color: '#7c6444', roughness: 1 })
   const picks = []
-  for (const side of [-1, 1]) for (let z = 4; z <= 58; z += 1.35) {
-    if (Math.abs(z - 35) < 6) continue // leave the well / banyan clearing open
-    const x = side * 3.4 + (R.next() - 0.5) * 0.3, h = 0.85 - (z % 3) * 0.12
-    picks.push(new THREE.Matrix4().compose(
-      new THREE.Vector3(x, gy(x, z) + h / 2, z),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, (R.next() - 0.5) * 0.5)),
-      new THREE.Vector3(0.1, h, 0.09)
-    ))
+  for (const side of [-1, 1]) {
+    let z = 4 + R.range(0, 2)
+    while (z <= 58) {
+      // about 55% of the lane edge is fenced; the rest is open ground
+      const run = R.next() < 0.55 ? R.range(2, 7) : 0
+      const zEnd = z + run
+      for (; z < zEnd && z <= 58; z += R.range(0.9, 1.7)) {
+        if (Math.abs(z - 35) < 6) continue // leave the well / banyan clearing open
+        const x = side * 3.4 + (R.next() - 0.5) * 0.4, h = R.range(0.7, 0.95)
+        picks.push(new THREE.Matrix4().compose(
+          new THREE.Vector3(x, gy(x, z) + h / 2, z),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler((R.next() - 0.5) * 0.12, (R.next() - 0.5) * 0.4, (R.next() - 0.5) * 0.6)),
+          new THREE.Vector3(0.1, h, 0.09)
+        ))
+      }
+      z += R.range(4, 9) // a long gap before the next fenced stretch
+    }
   }
   if (picks.length) {
     const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), fence, picks.length)

@@ -7,6 +7,7 @@ import { nearestOnPoly, RNG, damp, clamp } from './util.js'
 import { audio } from './audio.js'
 import { ui } from './ui.js'
 import { ptAt, projDist } from '../world/common.js'
+import { cineBars } from './cine.js'
 
 export function placePits(L, G) {
   const core = L.core; if (!core || !core.length || !L.roam) return
@@ -74,6 +75,9 @@ function startPit(G, pit, kind = 'pit') {
   }
   audio.fall(p.pos); audio.thud(p.pos, 0.8); G.camShake(1); ui.flash(0.7)
   if (kind && kind.indexOf('crash') === 0) { audio.horn && audio.horn(p.pos, 'truck'); ui.caption('[tyres screech. A crash: metal, glass, shouting]', 3.4) } else ui.caption('[a hard fall into the dark]', 3)
+  // Letterbox the crash: it is a genuine scene in its own right, not a HUD
+  // hiccup. Only the ROAD crash gets bars — falling in a pit stays first-person.
+  cineBars(kind === 'crash-road', kind === 'crash-road' ? 'ACCIDENT' : '')
   G.bodyPose = 'fallen'; G.showBody = true; G._wantBoost = 0.7; G.pitCD = 25
   setCrashCam(G, p)
 }
@@ -187,6 +191,7 @@ function finishPit(G) {
     }
   }
   G.camOverride = null; G.showBody = false; G.bodyPose = null; p.push = !!P.wasPush; p.vel = 0; p.canMove = true; G.assistT = 0
+  cineBars(false) // always lift the crash letterbox on the way out
   p.pos.set(T.x, 0, T.z)
   const yaw = ptAt(T.pts, projDist(T.pts, T.x, T.z)).yaw; p.yaw = yaw
   if (sc) { sc.place(T.x + Math.sin(yaw) * 1.3, T.z + Math.cos(yaw) * 1.3, yaw); if (!P.wasPush) sc.park(); sc.sync(0.016) }

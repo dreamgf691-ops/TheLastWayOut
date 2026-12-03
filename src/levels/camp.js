@@ -30,12 +30,15 @@ export function build(G, opts = {}) {
       { pts: entry, hw: 3.4, tex: 'mud', color: 0xffffff, name: 'entry', noRibbon: true },
       // The visible shoulder is 6.8 m wide, but the walk corridor is only 3.4.
       // Keep trees off the whole shoulder + extra margin so the approach stays clear.
-      { pts: entry, hw: 9.5, name: 'entryClear', noRibbon: true, noWalk: true },
+      { pts: entry, hw: 9.5, name: 'entryClear', noRibbon: true, noWalk: true, treesOnly: true },
       { pts: parkSpur, hw: 2.4, tex: 'mud', color: 0xf2e6d0, name: 'park' },
       { pts: toBamboo, hw: 1.8, name: 'toBamboo' }
     ],
     bounds: [-140, -200, 140, 200], density: 0.028, seed: 71, groundSize: [380, 420, 0, 0],
-    avoid: [{ x: 0, z: 62, r: 24 }, { x: 18, z: 12, r: 15 }, { x: 36, z: 92, r: 12 }, { x: -30, z: 100, r: 18 }],
+    // The clearing is 16 m across; a 30 m no-tree bubble gives it real breathing
+    // room, so tents and the fire are not squeezed between trunks. The other
+    // bubbles cover the parking bay, the sal tree and the bamboo grove.
+    avoid: [{ x: 0, z: 62, r: 30 }, { x: 18, z: 12, r: 16 }, { x: 36, z: 92, r: 13 }, { x: -30, z: 100, r: 20 }],
     freeRoam: { stray: 120, pits: 8 }
   })
   L.entryPts = L.trails[0].pts
@@ -123,22 +126,55 @@ export function build(G, opts = {}) {
   }
   // The named camp crew — rider gang + chai-sutta regulars, each with their own
   // starting pose/task. townlife rotates them into other activities later.
+  // They ring the clearing rather than bunching: riders by the chai stall on the
+  // east side, the older regulars on the log seats west of the fire.
   const crew = [
-    ['manish', 6.4, 67.8, -1.1, 'phone'], ['nikhil', 12.8, 67.4, -1.6, 'watch'],
-    ['suraj', 8.0, 68.6, 0.4, 'drink'], ['abhishek', 14.6, 63.8, -2.1, 'walk'],
-    ['adarsh', -8.4, 61, 0.9, 'sit'], ['aditya', -10.2, 58.5, 1.6, 'watch'],
-    ['karan', 12.4, 60.5, 2.6, 'phone'], ['daksh', -6.2, 64.2, 0.2, 'laugh'],
-    ['harsh', -9.8, 66.5, -0.6, 'laugh'], ['kid', -4.5, 61.8, 1.2, 'laugh'],
-    ['uncle', 4.2, 62.0, 2.1, 'sit'], ['aunty', 6.0, 62.4, -2.4, 'sit'],
-    ['police', 16.0, 64.0, -1.8, 'watch'], ['shopkeeper', 10.8, 61.0, 2.8, 'sit']
+    ['manish', 7.0, 67.6, -1.1, 'phone'], ['nikhil', 12.6, 67.2, -1.6, 'watch'],
+    ['suraj', 8.2, 69.4, 0.4, 'drink'], ['abhishek', 14.8, 63.6, -2.1, 'walk'],
+    ['adarsh', -8.2, 60.5, 0.9, 'sit'], ['aditya', -10.4, 58.8, 1.6, 'watch'],
+    ['karan', 12.2, 60.2, 2.6, 'phone'], ['daksh', -5.8, 64.6, 0.2, 'laugh'],
+    ['harsh', -9.6, 66.8, -0.6, 'laugh'], ['kid', -4.2, 62.2, 1.2, 'laugh'],
+    ['uncle', 4.2, 62.4, 2.1, 'sit'], ['aunty', 6.2, 62.8, -2.4, 'sit'],
+    ['police', 16.2, 63.6, -1.8, 'watch'], ['shopkeeper', 10.6, 61.2, 2.8, 'sit']
   ]
-  for (const [key, x, z, yaw] of crew) {
+  // Activity id -> the pose key glbHuman understands (POSE_CLIP resolves these).
+  const START_POSE = { phone: 'idle2', watch: 'idle', drink: 'idle4', walk: 'idle', sit: 'sit', laugh: 'idle3', argue: 'argue', stretch: 'idle5' }
+  for (const [key, x, z, yaw, startAct] of crew) {
     const a = G.addActor(key); a.place(x, z, yaw); a.sfx = false
+    // The crew roam the clearing later, so they need walk collision like the
+    // vendor — otherwise they push through tents, the fire ring and each other.
+    a.collide = true
+    // Give them their starting activity right away instead of waiting for
+    // townlife's first tick: a camp full of people standing to attention around
+    // the fire reads wrong. Set the pose through the pose map, and seed the
+    // activity bookkeeping so townlife keeps it rather than overwriting frame 1.
+    if (startAct) {
+      const pose = /** @type {Record<string,string>} */ (START_POSE)[startAct] || 'idle'
+      a.P.setPose(pose)
+      if (startAct === 'sit') a.P.crouch = 0.5
+      a._activity = { id: startAct, pose, sit: startAct === 'sit' }
+    }
   }
   // richer camp dressing + solid props (fire ring, rack, lanterns, crates)
   enrichCamp(L, G, { fireX: 0, fireZ: 60 })
   // a hand-placed banyan near the stream with a real trunk collider
   heroTree(L, G, -18, 76, 1.15, 'banyan')
+  // Scenic spot passes for the two places people stop to look at: the stream
+  // and the sal tree with the bikes under it. Plain level-local coordinates —
+  // camp is never streamed into another world, so local == world here.
+  {
+    /** @param {number[]} a */
+    const v = (a) => [a[0], a[1], a[2]]
+    const r = /** @type {any} */ (L.refs)
+    r.spots = {
+      stream: { tag: 'STREAM', settle: 0.3, shots: [
+        { from: v([-14, 2.3, 64]), to: v([-19, 1.3, 70]), look: v([-24, 0.25, 78]), dur: 3.4, fov: 54, fov1: 46, ease: 'out', handheld: 0.1 }
+      ] },
+      sal: { tag: 'SAL TREE', settle: 0.3, shots: [
+        { from: v([28, 3.4, 84]), to: v([33, 1.9, 89]), look: v([38, 2.2, 94]), look2: v([35, 1.0, 91.5]), dur: 3.2, fov: 52, fov1: 42, ease: 'out', handheld: 0.09 }
+      ] }
+    }
+  }
 
   // the stream, flowing away from the camp downhill to the bamboo
   const st = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 78), new THREE.MeshStandardMaterial({ color: '#5d8394', roughness: 0.08, metalness: 0.6, transparent: true, opacity: 0.82 })); st.rotation.x = -Math.PI / 2; st.rotation.z = 0.58; st.position.set(-26, 0.03, 80); L.add(st); L.refs.stream = new THREE.Vector3(-22, 0.1, 70)

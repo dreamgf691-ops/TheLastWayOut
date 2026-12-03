@@ -6,8 +6,26 @@ import { signboard, buildHouse, stool, bx, cyl, sph, fan, pole, motorbike } from
 import { building } from '../world/variety.js'
 import { makeChai, makeThali, makeLassi, makeBiscuit } from '../world/props.js'
 import { R } from '../core/util.js'
+import { spotOnce } from '../core/cine.js'
 
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, ...o })
+
+// Register a "spot" pass for an optional stop (see core/cine.js). World-space
+// triples, because each stall builds props in its own local frame.
+/** @param {any} L @param {string} key @param {string} tag @param {Array<any>} list */
+function spots(L, key, tag, list) {
+  /** @param {any} v @returns {number[]} */
+  const a = (v) => [v.x, v.y, v.z]
+  /** @param {any} s */
+  const toShot = (s) => ({ from: a(s.from), to: a(s.to), look: a(s.look), look2: s.look2 ? a(s.look2) : undefined, dur: s.dur, fov: s.fov, fov1: s.fov1, arc: s.arc ? a(s.arc) : undefined, handheld: s.handheld, ease: s.ease })
+  L.refs.spots = L.refs.spots || {}
+  L.refs.spots[key] = { tag, settle: 0.25, shots: list.map(toShot) }
+}
+
+// A one-off spot pass wrapped around an immediate interaction (a stall line).
+// The second time you press E the line just plays — see core/cine.js spotOnce.
+/** @param {any} G @param {any} L @param {string} key @param {() => void} then @returns {Promise<void>} */
+async function spotOrder(G, L, key, then) { await spotOnce(G, L, key, then) }
 
 // A roadside food stall: counter, tin roof, stools and plenty of food props.
 function foodStall(G, L, h, d, off, label, kind = 'chai') {
@@ -27,17 +45,21 @@ function foodStall(G, L, h, d, off, label, kind = 'chai') {
   if (kind === 'sweets') fan(L, g, 0, 2.35, 0)
   const s = h.put(g, d, off)
   L.walk.circle(s.x, s.z, 1.4)
+  // A quick pass along the counter — the cups, thalis and the vendor's hands.
+  spots(L, `stall${d}`, kind === 'sweets' ? 'MITHAI' : 'CHAI STALL', [
+    { from: h.world(g, -4.2, 2.4, 5.4), to: h.world(g, -2.0, 1.9, 3.4), look: h.world(g, 0, 1.2, 0), dur: 2.4, fov: 54, fov1: 46, ease: 'out', handheld: 0.08 }
+  ])
   const vendor = G.addActor(kind === 'sweets' ? 'chaiwala' : 'chaiwala')
   const vp = h.world(g, 0, 0, -2.0)
   vendor.place(vp.x, vp.z, g.rotation.y); vendor.sfx = false; vendor.pose('stand')
   G.addInteract({ pos: new THREE.Vector3(vp.x, 1, vp.z), label: `${label} · E`, r: 3, cone: -1, once: false,
-    onUse: () => {
+    onUse: () => { void spotOrder(G, L, `stall${d}`, () => {
       const lines = kind === 'sweets'
         ? ['Mithai lo bhaiya, garam gulab jamun!', 'Have some sweets, brother — hot gulab jamun!']
         : ['Aao bhaiya, garam chai aur paratha!', 'Come, brother — hot tea and parathas!']
       G.ui.say('Chaiwala', lines[0], lines[1], { pos: new THREE.Vector3(vp.x, 1.2, vp.z) })
       G.audio.teaGlass && G.audio.teaGlass()
-    } })
+    }) } })
   return s
 }
 
@@ -57,10 +79,13 @@ function fuelStop(G, L, h, d, off, label) {
   const board = signboard(label, '#b3261e', '#f4f0e0', 3.2, 1.1); board.position.set(0, 0, 3.4); g.add(board)
   const s = h.put(g, d, off)
   L.walk.circle(s.x, s.z, 1.2)
+  spots(L, `fuel${d}`, 'FUEL STOP', [
+    { from: h.world(g, -5.2, 2.8, 7.2), to: h.world(g, -2.6, 2.0, 4.4), look: h.world(g, 0, 1.4, 0), dur: 2.4, fov: 54, fov1: 46, ease: 'out', handheld: 0.08 }
+  ])
   const at = G.addActor('chaiwala'); const wp = h.world(g, 0, 0, 1.5)
   at.place(wp.x, wp.z, g.rotation.y); at.sfx = false
   G.addInteract({ pos: new THREE.Vector3(wp.x, 1, wp.z), label: 'Tank full karwao · E', r: 3, cone: -1, once: false,
-    onUse: () => { G.tankFull = true; G.ui.say('Attendant', 'Full kar diya bhaiya, safar achha ho!', 'Filled it up, brother — safe travels!', { pos: new THREE.Vector3(wp.x, 1.2, wp.z) }); G.ui.toast('Tank full [ic:petrol] · Tank full', 2.4); G.audio.pour && G.audio.pour(wp, 1.2) } })
+    onUse: () => { void spotOrder(G, L, `fuel${d}`, () => { G.tankFull = true; G.ui.say('Attendant', 'Full kar diya bhaiya, safar achha ho!', 'Filled it up, brother — safe travels!', { pos: new THREE.Vector3(wp.x, 1.2, wp.z) }); G.ui.toast('Tank full [ic:petrol] · Tank full', 2.4); G.audio.pour && G.audio.pour(wp, 1.2) }) } })
   return s
 }
 
@@ -75,8 +100,16 @@ export function addRoadStops(G, L, h) {
     col: '#d8c2a0', roof: 'tile', interior: false, name: "Cousin's Home" })
   L.refs.friendHouse = new THREE.Vector3(fh.x, 1.2, fh.z)
   h.NO_TREES.push({ x: fh.x, z: fh.z, r: 16 })
+  // The house pass: from the lane, up the front step, in past the door.
+  {
+    const g = new THREE.Group(); g.position.set(fh.x, 0, fh.z); g.rotation.y = fh.yaw
+    spots(L, 'cousin', "COUSIN'S GHAR", [
+      { from: h.world(g, -5.4, 3.2, 9.5), to: h.world(g, -2.4, 2.1, 6.4), look: h.world(g, 0, 1.8, 0), dur: 2.6, fov: 54, fov1: 46, ease: 'out', handheld: 0.08 }
+    ])
+    L.group.add(g)
+  }
   G.addInteract({ pos: new THREE.Vector3(fh.x, 1, fh.z), label: "Cousin's ghar · E", r: 3.4, cone: -1, once: false,
-    onUse: () => G.ui.say('Biker', 'Mera cousin yahin rehta hai — jharna wala spot isi ne bataya tha.', 'My cousin lives here — he is the one who told us about the waterfall spot.', { pos: new THREE.Vector3(fh.x, 1.2, fh.z) }) })
+    onUse: () => { void spotOrder(G, L, 'cousin', () => G.ui.say('Biker', 'Mera cousin yahin rehta hai — jharna wala spot isi ne bataya tha.', 'My cousin lives here — he is the one who told us about the waterfall spot.', { pos: new THREE.Vector3(fh.x, 1.2, fh.z) })) } })
 
   // ---- extra food stops ---------------------------------------------------
   foodStall(G, L, h, 96, -OFF(96, 2.5), 'CHAI · PARATHA')

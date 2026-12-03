@@ -6,7 +6,23 @@ import { setOpacity, setText, setClass, setChildWidth } from './dom.js'
 import { isTyping } from './util.js'
 const $ = (id) => document.getElementById(id)
 const sleep = (ms) => new Promise(r => setTimeout(r, ms))
+// Base pitch per speaker for the procedural murmur (the recorded packs have no
+// clips for the ambient cast lines, so this is what "their own voice" is).
+// Different people get clearly different pitches, not one generic drone.
+/** @type {Record<string, number>} */
 const F0 = { Nishan: 118, Nishant: 132, Uncle: 98, Beti: 250, Mummy: 215, Chacha: 105, Papa: 100, Stranger: 112, Aadmi: 108, Chaiwala: 115, Awaaz: 135 }
+// Named cast from cast.js, each with its own pitch. Women sit higher, elders
+// lower and slower, the kids highest.
+/** @type {Record<string, number>} */
+const WHO_F0 = {
+  Mummy: 214, 'Meena Aunty': 208, Aunty: 205, Priya: 252, Kid: 248, Bachcha: 248,
+  Nishan: 118, Nishant: 132, Papa: 100, Chacha: 106, Uncle: 98, Ramesh: 96, Suresh: 102,
+  Dukandar: 112, Chaiwala: 116, Havaldar: 107, Arunab: 101, Karan: 124, Aman: 120,
+  Rohan: 150, Manish: 126, Nikhil: 122, Suraj: 130, Abhishek: 128, Adarsh: 113,
+  Aditya: 111, Daksh: 152, Harsh: 136, Aakash: 121, Sagar: 118, Rahul: 152
+}
+/** @param {string} who @returns {number} */
+const pitchOf = (who) => WHO_F0[who] || F0[who] || 112
 
 class UI {
   constructor() { this.subMode = 'both'; this.caps = true; this._capT = null; this._toastT = null; this.reduceFlash = false; this.voiceLang = 'hi'; this.lines = null; this.objText = null; this.playerChar = 'Nishan' }
@@ -71,8 +87,15 @@ class UI {
     let clip = null
     if (opts.voice !== false) {
       clip = await this.clipFor(who, hi, opts.id)
-      if (clip) { audio.stopVoice(); this._cur = audio.playClip(clip, opts.pos || null, opts.vol ?? 1); dur = Math.max(clip.duration + 0.25, 0.9); line.h = this._cur; this.G.speaking = line }
-      else if (opts.voice !== false && this.voiceLang !== 'off' && audio.ctx && this.lines && !this.lines[opts.id || lineId(who, hi)]) dur = dur
+      if (clip) {
+        audio.stopVoice(); this._cur = audio.playClip(clip, opts.pos || null, opts.vol ?? 1); dur = Math.max(clip.duration + 0.25, 0.9); line.h = this._cur; this.G.speaking = line
+      } else if (/** @type {any} */ (opts).mutter && this.voiceLang !== 'off' && audio.ctx) {
+        // No recorded clip for this ambient/cast line (opts.mutter is set by
+        // chat.js / townlife.js). Rather than stand mute, murmur a short
+        // speech-shaped sound in the speaker's own pitch. Scripted story beats
+        // leave opts.mutter unset and fall back to plain subtitles.
+        try { audio.voiceTick(opts.pos || null, pitchOf(who), hi, opts.vol ?? 1) } catch (e) {}
+      }
     }
     try { await this.G.waitSkippable(dur) } finally {
       if (!opts.keep) $('subs').classList.remove('show')

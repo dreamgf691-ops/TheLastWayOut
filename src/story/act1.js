@@ -1,6 +1,7 @@
 // Chapter 1: A normal day. Home -> ride.
 import { items } from '../core/items.js'
 import { makeThali, makeLassi, makeCamera } from '../world/props.js'
+import { spotOnce, playSpotKey } from '../core/cine.js'
 
 import { baseGoal, G, caption, choose, ui, audio, THREE, N, T, say, wait, load, startScene, setTime, use, gate, snapTo, go, trailLen } from './helpers.js'
 
@@ -185,10 +186,8 @@ export async function ch1(s) {
     await T('Adventure bol ke dekh. Sab sahi lagta hai.', 'Say "adventure". Everything sounds better.', { dur: 2.6 }); setTime(Math.max(G.time, 11.1), 0, false, true); G.clockRate = 22
   })
   act('pump', L.refs.pump, 'Petrol pump: tank full karwao?', async () => {
-    // cinematic: the pump and the fuel going in
-    try {
-      await G.shot({ from: V3(L.refs.pump.x + 1.7, 2.2, L.refs.pump.z - 2.3), to: V3(L.refs.pump.x + 0.3, 1.3, L.refs.pump.z - 0.5), lookFrom: V3(L.refs.pump.x, 1.1, L.refs.pump.z), lookTo: V3(L.refs.pump.x, 0.85, L.refs.pump.z), dur: 2.0, fov: 50, fov1: 63 })
-    } finally { G.endShot() }
+    // cinematic: the forecourt, then the fuel going in
+    await playSpotKey(G, L, 'pump', { audio: (i) => { if (i === 1) audio.pour && audio.pour(null, 1.0) } })
     // the attendant works the pump while the fuel goes in
     const man = L.refs.pumpMan
     if (man && man.P) {
@@ -209,15 +208,13 @@ export async function ch1(s) {
     setTime(Math.max(G.time, 11.4), 0, false, true); G.clockRate = 22
   })
   act('tyre', L.refs.tyre, 'Puncture shop: hawa check karwao', async () => {
+    await playSpotKey(G, L, 'tyre')
     await say('Dukaandar', 'Hawa free hai bhaiya. Aage jungle ka raasta kachha hai, tyre check kara lo.', 'Air is free. The forest road ahead is rough, get the tyres checked.', { pos: L.refs.tyreMan.pos, dur: 4 })
     await N('Theek hai chacha, ek baar dekh lo.', 'Okay uncle, have a look.', { dur: 2 }); audio.click(); ui.toast('Tyre ki hawa theek [ic:tyre]', 2.4)
   })
   act('temple', L.refs.temple, 'Mandir: ghanti bajao', async () => {
-    // cinematic: tilt up to the bell under its red cloth, then let it ring
-    try {
-      await G.shot({ from: V3(L.refs.temple.x - 1.5, 1.7, L.refs.temple.z + 2.0), to: V3(L.refs.temple.x + 0.2, 1.5, L.refs.temple.z + 0.7), lookFrom: V3(L.refs.temple.x, 1.2, L.refs.temple.z), lookTo: V3(L.refs.temple.x, 2.1, L.refs.temple.z), dur: 2.2, fov: 48, fov1: 56 })
-    } finally { G.endShot() }
-    L.refs.ringTempleBell && L.refs.ringTempleBell()
+    // cinematic: the mandir on its plinth, the step, then up to the bell
+    await playSpotKey(G, L, 'temple', { audio: (i) => { if (i === 1) { L.refs.ringTempleBell && L.refs.ringTempleBell(); audio.clang && audio.clang(L.refs.temple, 1.4); audio.diyaChime && audio.diyaChime(L.refs.temple) } } })
     audio.clang && audio.clang(L.refs.temple, 1.4); audio.diyaChime && audio.diyaChime(L.refs.temple); caption('[the bell, tied in red cloth, rings out over the fields]', 3)
     await N('(haath jodkar) Bhagwan, sab theek rakhna.', '(folding his hands) Keep us safe.', { dur: 2.6 })
     await T('Arre itna serious kyun? Hum bas ghoomne ja rahe hain.', 'Why so serious? We are only going for a ride.', { dur: 3 })
@@ -225,10 +222,8 @@ export async function ch1(s) {
   // the dhaba is the real lunch stop (1:00 PM). Nishant's cousin's tip about the campsite lives here.
   act('dhaba', L.refs.dhabaTable, 'Dhaba: khana khao (paratha, lassi)', async () => {
     setTime(13.0, 0, false, true); G.clockRate = 14
-    // cinematic: the table, hot parathas and cold lassis arriving
-    try {
-      await G.shot({ from: V3(L.refs.dhabaTable.x - 1.6, 1.8, L.refs.dhabaTable.z - 1.7), to: V3(L.refs.dhabaTable.x + 0.25, 1.15, L.refs.dhabaTable.z + 0.5), lookFrom: V3(L.refs.dhabaTable.x, 0.95, L.refs.dhabaTable.z), lookTo: V3(L.refs.dhabaTable.x, 0.85, L.refs.dhabaTable.z), dur: 2.2, fov: 46, fov1: 62 })
-    } finally { G.endShot() }
+    // cinematic: across the road, under the tarp, then a table with hot parathas
+    await playSpotKey(G, L, 'dhaba', { audio: (i) => { if (i === 1) { audio.teaGlass && audio.teaGlass(); audio.pour && audio.pour(null, 1.0) } } })
     audio.teaGlass && audio.teaGlass(); audio.pour && audio.pour(null, 1.0)
     const dm = L.refs.dhabaMan
     await say('Dhabewala', 'Aao aao, baitho! Garam paratha, thandi lassi!', 'Come in, sit! Hot parathas, cold lassi!', { pos: dm.pos, dur: 3 })

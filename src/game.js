@@ -23,6 +23,7 @@ import { items } from './core/items.js'
 import { fire } from './core/fire.js'
 import { roamUpdate, placePits } from './core/roam.js'
 import { horror } from './core/horror.js'
+import { resetSpots } from './core/cine.js'
 import { companionAI } from './core/companion-ai.js'
 import { townlife } from './core/townlife.js'
 import { keyaid } from './core/keyaid.js'
@@ -391,6 +392,7 @@ G.waitSkippable = (s) => new Promise((res, rej) => { if (G.stopped) return rej('
 G.abort = function () {
   G.stopped = true; G.runId++
   G._walkthroughT = 0; G._ambientCam = null
+  resetSpots() // a chapter restart must never keep the letterbox on screen
   if (G.retired) { for (const r of G.retired) { try { r.level.dispose() } catch (e) {} } G.retired = [] }
   const rej = [...G.timers, ...G.untils]; G.timers = []; G.untils = []
   rej.forEach(x => x.rej('abort')); if (G._choiceRej) G._choiceRej('abort')
@@ -461,6 +463,7 @@ G.loadLevel = async function (name, opts = {}) {
   G._loading = true
   G.levelId++
   G._walkthroughT = 0; G._ambientCam = null
+  resetSpots() // leaving a level drops any letterbox held by its spot pass
   vm.reset()
   const ld = document.getElementById('loading')
   const closeLoading = () => { ld.classList.add('hidden'); G.loadingVisible = false }
@@ -1744,7 +1747,16 @@ function updateAudioState(dt) {
 }
 
 // Debug handle for tests / the opt-in dev harness. Not exposed in normal play.
-if (new URLSearchParams(location.search).has('dev')) window.__G = G
+if (new URLSearchParams(location.search).has('dev')) {
+  window.__G = G
+  // Play any level's "spot" cinematic without walking up to the prop. Also the
+  // way the headless screenshot harness frames a stop for visual review.
+  const dev = /** @type {any} */ (G)
+  /** @param {string} key */
+  dev.playSpot = (key) => import('./core/cine.js').then(m => m.playSpotKey(G, G.level, key))
+  /** @param {boolean} on @param {string} [tag] */
+  dev.spotBars = (on, tag) => import('./core/cine.js').then(m => m.cineBars(on, tag))
+}
 // Live human skin / outfit editor API (also usable from browser console)
 G.editSkin = (charKey = 'nishan', patch = {}) => setCustomSkin(charKey, patch)
 G.resetSkin = (charKey = null) => clearCustomSkin(charKey)

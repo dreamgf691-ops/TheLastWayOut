@@ -76,22 +76,46 @@ export function scatterForest(G, opts) {
     const pad = t.hw + 6
     return { x0: x0 - pad, z0: z0 - pad, x1: x1 + pad, z1: z1 + pad, t }
   })
-  const farFromTrails = (x, z, m) => {
+  // `m` = extra clearance from a trail. `useAvoid` = respect the tree-exclusion
+  // bubbles (buildings, camp clearing). Undergrowth passes useAvoid against only
+  // the BUILDING footprints: the big 30 m camp bubble is there to keep TREES out
+  // of the clearing, but reusing it for grass/fem left a bald brown coin with no
+  // ground cover at all. Grass belongs everywhere a tree does not.
+  const houseBubbles = houseAvoid
+  const farFromTrails = (x, z, m, bubbles = noGo) => {
     // Wider, noise-modulated clearance keeps real breathing space beside paths
     // instead of two tidy walls of trees closing in on the rider.
     const wob = natural ? (noise2(x * 0.03, z * 0.03) + 1) * 3.2 : 0
     for (const b of trailBoxes) if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && nearestOnPoly(b.t.pts, x, z).d < b.t.hw + m + wob) return false
-    for (const a of noGo) if (Math.hypot(x - a.x, z - a.z) < a.r) return false
+    for (const a of bubbles) if (Math.hypot(x - a.x, z - a.z) < a.r) return false
     return true
   }
-  const samplePoints = (count, gap) => {
+  // `minKeep` raises the floor of the glade mask. Undergrowth needs a higher
+  // floor than trees: trees want open glades, but the GROUND should still have
+  // grass and ferns in them — bare dirt with no cover at all is what read as a
+  // stamped circle. `noiseScale` changes the patchiness so undergrowth clumps
+  // differently from the canopy (ground cover is finer-grained than groves).
+  /** @param {number} count @param {number} gap @param {{minKeep?: number, noiseScale?: number}} [opts2] */
+  const samplePoints = (count, gap, opts2 = {}) => {
+    const minKeep = opts2.minKeep === undefined ? 0 : opts2.minKeep
+    const ns = opts2.noiseScale || 1
     if (!natural) { const a = []; for (let i = 0; i < count; i++) a.push([r.range(x0, x1), r.range(z0, z1)]); return a }
     const spacing = Math.max(gap, Math.sqrt(area / Math.max(1, count)) * 0.85)
     const cols = Math.ceil((x1 - x0) / spacing), rows = Math.ceil((z1 - z0) / spacing), out = []
+    // Large-scale glades: broad, low-frequency noise carves open meadows and
+    // clearings through the forest so it reads as a real wood with breathing
+    // room, not a uniform tree wall. Combined with the finer clump noise below,
+    // this gives dense groves AND open ground — the "not too clustered, not too
+    // symmetric" look of a real forest edge.
     for (let cz = 0; cz < rows; cz++) for (let cx = 0; cx < cols; cx++) {
       const x = x0 + (cx + 0.15 + r.next() * 0.7) * spacing, z = z0 + (cz + 0.15 + r.next() * 0.7) * spacing
       if (x > x1 || z > z1) continue
-      if (r.next() > 0.45 + noise2(x * 0.02, z * 0.02) * 0.6) continue
+      // broad glade mask: 0..1, below ~0.35 is open ground
+      const glade = noise2(x * 0.008 * ns + 31, z * 0.008 * ns - 17)
+      // fine clump mask: small groups of trees, gaps between them
+      const clump = noise2(x * 0.02 * ns, z * 0.02 * ns)
+      const keep = Math.max(minKeep, (glade * 0.75 + clump * 0.35) - 0.18)
+      if (r.next() > keep) continue
       out.push([x, z])
     }
     return out
@@ -100,17 +124,48 @@ export function scatterForest(G, opts) {
   const ground = (x, z) => (opts.level && opts.level.groundY ? opts.level.groundY(x, z) : 0)
   const place = (x, z, dz = 0) => {
     const b = bucket(x, z + dz)
-    const s = r.range(0.8, 1.5), h = r.range(7, 13) * s, tw = r.range(0.22, 0.4) * s, gy = ground(x, z + dz)
-    b.tr.push(mtx(x, gy, z + dz, tw, h * 0.72, tw, r.range(0, 6.28), r.range(-0.04, 0.04), r.range(-0.04, 0.04)))
-    const cr = r.range(2.2, 3.8) * s
-    for (let k = 0; k < 3; k++) { b.cn.push(mtx(x + r.range(-1.2, 1.2), gy + h * (0.72 + k * 0.1), z + dz + r.range(-1.2, 1.2), cr * r.range(0.8, 1.1), cr * r.range(0.8, 1.1), cr * r.range(0.8, 1.1), r.range(0, 6))); col.setHSL(0.26 + r.range(-0.03, 0.04), 0.4, r.range(0.14, 0.26)); b.cc.push(col.clone()) }
-    // Leafy silhouette instead of three bare balls: a few crossed foliage cards
-    // around each crown break up the "lollipop" outline.
-    for (let k = 0; k < 6; k++) {
-      const a = r.range(0, 6.28), rad = cr * r.range(0.45, 1.1)
+    const s = r.range(0.8, 1.5)
+    // Height variety is what stops a wood reading as a lawn ornament: a few
+    // emergent trees, a majority of mid-size, and saplings between them.
+    const species = r.next()
+    const emergent = species > 0.82
+    const sapling = species < 0.16
+    const h = (emergent ? r.range(12, 17) : sapling ? r.range(4.5, 7) : r.range(8, 12)) * s
+    const tw = r.range(0.2, 0.36) * s * (sapling ? 0.6 : 1)
+    const gy = ground(x, z + dz)
+    const trunkH = h * (emergent ? 0.5 : 0.58)
+    b.tr.push(mtx(x, gy, z + dz, tw, trunkH, tw, r.range(0, 6.28), r.range(-0.04, 0.04), r.range(-0.04, 0.04)))
+    // Two or three limbs breaking out of the upper trunk. Real trees fork; a
+    // bare cylinder topped with balls is the classic "lollipop" that reads
+    // wrong from every angle.
+    const nb = sapling ? 1 : 2 + (r.next() < 0.4 ? 1 : 0)
+    for (let k = 0; k < nb; k++) {
+      const a = r.range(0, 6.28), len = trunkH * r.range(0.34, 0.55)
+      b.tr.push(mtx(x, gy + trunkH * r.range(0.55, 0.8), z + dz, tw * 0.5, len, tw * 0.5, a, Math.sin(a) * 0.75, -Math.cos(a) * 0.75))
+    }
+    // Crown: blobs clustered AROUND a centre at varied heights and radii, not
+    // three balls stacked straight up. This is what makes the canopy read as
+    // a mass of leaves rather than a painted topiary. Kept to 3-4 blobs (the
+    // same triangle budget as the old 3, but distributed in 3D instead of
+    // stacked) so the weak-laptop frame cost does not rise.
+    const cr = (emergent ? r.range(2.2, 3.2) : sapling ? r.range(1.1, 1.7) : r.range(1.7, 2.8)) * s
+    const cy = gy + h * r.range(0.72, 0.8)
+    const nBlob = sapling ? 2 : 3 + (r.next() < 0.35 ? 1 : 0)
+    for (let k = 0; k < nBlob; k++) {
+      const a = r.range(0, 6.28), rad = cr * r.range(0, 0.55)
+      const dy = r.range(-0.3, 0.4) * cr
+      const bs = cr * r.range(0.62, 0.95)
+      b.cn.push(mtx(x + Math.cos(a) * rad, cy + dy, z + dz + Math.sin(a) * rad, bs, bs * r.range(0.72, 0.9), bs, r.range(0, 6)))
+      col.setHSL(0.25 + r.range(-0.04, 0.05), r.range(0.34, 0.48), r.range(0.16, 0.3)); b.cc.push(col.clone())
+    }
+    // Leafy silhouette: crossed foliage cards around the crown break up the
+    // remaining ball outline, and a few hang low under the canopy edge.
+    const nCard = sapling ? 3 : 5
+    for (let k = 0; k < nCard; k++) {
+      const a = r.range(0, 6.28), rad = cr * r.range(0.35, 1.05)
       // lower cards flare outward so the crown reads as a canopy, not a ball
-      const low = k >= 4 ? 0.14 : 0
-      b.lf.push(mtx(x + Math.cos(a) * rad * (1 + low), gy + h * (r.range(0.78, 1.0) - low), z + dz + Math.sin(a) * rad * (1 + low), cr * r.range(0.8, 1.25), cr * r.range(0.8, 1.2), 1, a, r.range(-0.5, 0.2)))
+      const low = k >= nCard - 2 ? 0.16 : 0
+      b.lf.push(mtx(x + Math.cos(a) * rad * (1 + low), cy + cr * r.range(-0.55, 0.45) - low * cr, z + dz + Math.sin(a) * rad * (1 + low), cr * r.range(0.7, 1.05), cr * r.range(0.7, 1.0), 1, a, r.range(-0.5, 0.2)))
     }
     if (opts.walk && (opts.allTrees || nearestOnPoly(opts.trails[0].pts, x, z).d < (opts.trails[0].hw + 14))) {
       opts.walk.circle(x, z + dz, tw * 1.05 + 0.1)
@@ -122,23 +177,70 @@ export function scatterForest(G, opts) {
     }
   }
   const wrap = opts.wrapZ
+  // Minimum-distance spacing so two mature trunks never stand on top of each
+  // other (the old sampler could put trees 1 m apart, which reads as a packed
+  // painted wall). A coarse hashed grid holds accepted tree centres; a new tree
+  // must keep MIN_GAP from every accepted one in its neighbourhood.
+  const MIN_GAP = opts.minGap || 5.0
+  /** @type {Map<string, [number, number][]>} */
+  const gapCells = new Map()
+  /** @param {number} gx @param {number} gz */
+  const gk = (gx, gz) => gx + ',' + gz
+  /** @param {number} x @param {number} z */
+  const tooClose = (x, z) => {
+    const gx = Math.round(x / MIN_GAP), gz = Math.round(z / MIN_GAP)
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      const list = gapCells.get(gk(gx + dx, gz + dz)); if (!list) continue
+      for (const [px, pz] of list) if ((x - px) * (x - px) + (z - pz) * (z - pz) < MIN_GAP * MIN_GAP) return true
+    }
+    return false
+  }
+  /** @param {number} x @param {number} z */
+  const mark = (x, z) => {
+    const gx = Math.round(x / MIN_GAP), gz = Math.round(z / MIN_GAP), k = gk(gx, gz)
+    let list = gapCells.get(k); if (!list) gapCells.set(k, list = []); list.push([x, z])
+  }
   for (const [x, z] of samplePoints(N, 4.2)) {
     if (!farFromTrails(x, z, 1.4)) continue
-    place(x, z)
+    if (tooClose(x, z)) continue
+    place(x, z); mark(x, z)
     if (wrap && !natural) { const per = wrap.z1 - wrap.z0; place(x, z, per); place(x, z, -per) }
   }
-  // undergrowth (ferns, grass cards, bushes)
-  const U = Math.floor(area * 0.035 * G.cfg.density)
-  for (const [x, z] of samplePoints(U, 1.4)) {
-    if (!farFromTrails(x, z, 0.5)) continue
+  // undergrowth (ferns, grass cards, bushes) — the ground layer between trees.
+  // Ground cover has its OWN density. It used to be area*0.018*TREE density, so
+  // a sparse-tree level (the camp, density 0.028) got ~56 tufts across 100 000
+  // m² and the ground read as bare dirt. Cover is cheap (flat alpha cards) and
+  // must not scale down with how few trees there are.
+  const U = Math.floor(area * 0.05 * (G.cfg.density || 1))
+  // Trails flagged `treesOnly` exist purely to keep TREES off a wide shoulder
+  // (the camp entry). Grass and ferns must still grow there, otherwise the
+  // clearing centre is stripped bare by a clearance band that was never meant
+  // to hide the ground.
+  const coverBoxes = trailBoxes.filter(b => !b.t.treesOnly)
+  /** @param {number} x @param {number} z @param {number} m @returns {boolean} */
+  const farFromCover = (x, z, m) => {
+    const wob = natural ? (noise2(x * 0.03, z * 0.03) + 1) * 3.2 : 0
+    for (const b of coverBoxes) if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && nearestOnPoly(b.t.pts, x, z).d < b.t.hw * 0.55 + m + wob) return false
+    for (const a of houseBubbles) if (Math.hypot(x - a.x, z - a.z) < a.r) return false
+    return true
+  }
+  for (const [x, z] of samplePoints(U, 1.4, { minKeep: 0.34, noiseScale: 2.2 })) {
+    // Undergrowth only avoids BUILDINGS and the walking surface itself, not the
+    // wide TREE clearance or the big camp bubble — so the clearing keeps grass
+    // and ferns at its edge and scattered tufts inside, instead of a bald disc.
+    if (!farFromCover(x, z, 0.5)) continue
     const dzs = wrap ? [0, wrap.z1 - wrap.z0, wrap.z0 - wrap.z1] : [0]
     const kind = r.next(), s = r.range(0.7, 1.7), ry = r.range(0, 6.28)
     for (const dz of dzs) {
       const b = bucket(x, z + dz), gy = ground(x, z + dz)
-      if (kind < 0.4) b.fm.push(mtx(x, gy, z + dz, s * 1.3, s * 1.0, s * 1.3, ry))
-      else if (kind < 0.85) b.gm.push(mtx(x, gy, z + dz, s * 1.1, s * 0.9, s * 1.1, ry))
+      // Ground cover sits just ABOVE any clearing/ash disc drawn over the
+      // terrain (those discs are at ~0.013). Without this, ferns and grass were
+      // rendered under the disc and a campsite looked like bare stamped dirt.
+      const cy = gy + (opts.coverY === undefined ? 0.022 : opts.coverY)
+      if (kind < 0.4) b.fm.push(mtx(x, cy, z + dz, s * 1.3, s * 1.0, s * 1.3, ry))
+      else if (kind < 0.85) b.gm.push(mtx(x, cy, z + dz, s * 1.1, s * 0.9, s * 1.1, ry))
       // Flatten the shrub instances: upright icosahedra read as green balls.
-      else b.bushM.push(mtx(x, gy + 0.16 * s, z + dz, 1.5 * s, 0.3 * s, 1.2 * s, ry))
+      else b.bushM.push(mtx(x, cy + 0.16 * s, z + dz, 1.5 * s, 0.3 * s, 1.2 * s, ry))
     }
   }
   const trunkMat = mat({ map: tex.bark(), color: opts.tint || 0xffffff }), leafMat = mat({ map: tex.leaf(), color: 0xffffff })

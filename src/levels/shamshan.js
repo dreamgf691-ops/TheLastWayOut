@@ -16,7 +16,16 @@ export function build(G, opts = {}) {
   // gateway (sign faces the arriving visitors)
   const gw = gateway('मुक्तिधाम'); gw.position.set(0, 0, 20); gw.rotation.y = Math.PI; L.add(gw); L.walk.circle(-2.2, 20, 0.5); L.walk.circle(2.2, 20, 0.5)
   const shed = cremationShed(); shed.position.set(-10, 0, 46); shed.rotation.y = 0.15; L.add(shed); L.walk.box(-12.1, 44.7, -7.9, 47.3); L.refs.shed = new THREE.Vector3(-10, 1, 46)
-  const sm = [[10, 34, 0, 0.3], [14, 40, 1, -0.1], [8, 44, 2, 0.2], [18, 48, 0, 0.5], [4, 54, 1, -0.2], [-4, 58, 0, 0.1], [22, 36, 2, 0.0], [-16, 34, 1, 0.4]]
+  // Samadhi markers: a real cremation-ground edge is never a tidy grid. They
+  // sit at uneven distances and angles, some in pairs where a family was
+  // buried together, most singles, eroded and leaning. Positions are irregular
+  // (not evenly spaced), clustered around the far half of the clearing.
+  const sm = [
+    [10.4, 33.2, 0, 0.28], [11.9, 34.0, 1, 0.34], // a pair
+    [14.2, 40.1, 1, -0.12], [7.6, 43.8, 2, 0.22], [17.9, 48.2, 0, 0.5],
+    [3.8, 54.6, 1, -0.2], [-4.2, 57.3, 0, 0.1], [21.6, 36.4, 2, 0.05],
+    [-15.4, 33.6, 1, 0.42], [9.1, 51.0, 0, -0.33], [23.4, 55.2, 1, 0.17]
+  ]
   sm.forEach(([x, z, k, r]) => { const m = samadhi(k, R.next() < 0.3); m.position.set(x, 0, z); m.rotation.y = r; L.add(m); L.walk.box(x - 0.95, z - 0.6, x + 0.95, z + 0.6) })
   // the samadhi that is being struck later (same style, further away, to the east)
   const tm = samadhi(0, false); tm.position.set(30, 0, 62); tm.rotation.y = -0.4; L.add(tm); L.refs.target = new THREE.Vector3(30, 0.6, 62); L.walk.box(29, 61.4, 31, 62.6)

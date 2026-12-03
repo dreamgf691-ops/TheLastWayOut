@@ -100,10 +100,12 @@ export function enrichCamp(L, G, o = {}) {
   bx(rack, 3.4, 0.07, 0.07, M('#9a9890'), 0, 1.05, 0)
   L.solid(15.8, 13.2, 19.2, 13.8, 1.2)
 
-  // lantern posts around the clearing
-  for (const [px, pz] of [[-6, 58], [6, 58], [-6, 68], [6, 68]]) {
-    cyl(L.group, 0.05, 0.07, 2.4, wood, px, 0, pz, 8)
-    const lantern = sph(L.group, 0.11, new THREE.MeshStandardMaterial({ color: '#ffd08a', emissive: '#ff9a3c', emissiveIntensity: 1.4 }), px, 2.35, pz, 1, 1.3, 1)
+  // lantern posts around the clearing — staggered, not a tidy rectangle. Real
+  // campsite lights get stuck wherever someone had a spare stake: uneven
+  // setbacks and heights, all around the fire at different angles.
+  for (const [px, pz, hh] of [[-6.2, 57.2, 2.5], [7.6, 60.4, 2.2], [-5.4, 68.6, 2.6], [4.2, 68.2, 2.3], [-9.5, 63.2, 2.1]]) {
+    cyl(L.group, 0.05, 0.07, hh, wood, px, 0, pz, 8)
+    const lantern = sph(L.group, 0.11, new THREE.MeshStandardMaterial({ color: '#ffd08a', emissive: '#ff9a3c', emissiveIntensity: 1.4 }), px, hh - 0.05, pz, 1, 1.3, 1)
     lantern.castShadow = false
     L.walk.circle(px, pz, 0.22)
   }

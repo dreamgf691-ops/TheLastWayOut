@@ -199,6 +199,20 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   check('slope tilt is heading-projected', /const along = hx \* Math\.sin\(yaw\) \+ hz \* Math\.cos\(yaw\)/.test(scooter))
   check('slope pitch sign corrected', /const pitch = -Math\.atan2\(along/.test(scooter))
   check('place() resets interpolated transform', /interpolatedPosition\.copy\(c\.position\)/.test(scooter))
+  // Procedural vehicles: rounded car shell (not a box stack), a cargo truck
+  // built from the shared wheel helper, and real per-variant shape differences.
+  const variety = fs.readFileSync(new URL('../src/world/variety.js', import.meta.url), 'utf8')
+  check('rounded procedural car replaces box shell', /function proceduralCar/.test(variety) && /roundedBox\(g, W, 0\.62, L, 0\.22, body/.test(variety) && /const roundedBox =/.test(variety) && !/carModel\(col\)/.test(variety))
+  check('cargo truck uses shared wheel helper', /function cargoTruck/.test(variety) && /wheel\(g, s \* 1\.1, 0\.52, z/.test(variety))
+  check('wheel helper has rounded tyre shoulders', /TorusGeometry\(r \* 0\.88, w \* 0\.12/.test(variety))
+  check('vehicle variants have distinct bodies', /variant === 'yellow'/.test(variety) && /variant === 'tempo'/.test(variety) && /variant === 'painted'/.test(variety) && /variant === 'road'/.test(variety) && /variant !== 'green'/.test(variety))
+  // Escape handling: a single physical press must not navigate twice, and the
+  // Android back button from the map must call the real closeMap().
+  const mainJs = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8')
+  check('no dead __closeMap call in handleBack', !mainJs.includes('__closeMap'))
+  check('map back-close uses closeMap()', /if \(mapOpen\) \{ closeMap\(\); return true \}/.test(mainJs))
+  check('Escape keydown marks its keyup consumed', /if \(k === 'Escape'\) _escConsumed = true/.test(mainJs))
+  check('Escape keyup honours _escConsumed guard', /if \(_escConsumed\) \{ _escConsumed = false; return \}/.test(mainJs))
   // Physics must keep real-time speed when frames drop on weak presets.
   const game = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8')
   check('physics stepHz set per preset', /PHYSICS\.stepHz = key === 'low' \? 40 : key === 'med' \? 50 : 60/.test(game))

@@ -4,6 +4,7 @@
 import { ui } from './ui.js'
 import { townlife } from './townlife.js'
 import { castTopics, castName } from './cast.js'
+import { lineId } from './hash.js'
 
 const NAMES = {
   chacha: 'Chacha', mother: 'Mummy', farmer: 'Aadmi', chaiwala: 'Chaiwala',
@@ -109,8 +110,9 @@ const TOPICS = {
 
 export const chat = {
   _t: 1,
+  _last: new Map(), // per-actor index into the cast pool so a talk cycles lines
 
-  reset() { this._t = 0.5 },
+  reset() { this._t = 0.5; this._last.clear() },
 
   tick(G, dt) {
     if (!G.level || G.paused || G.speaking || document.getElementById('subs')?.classList.contains('show')) return
@@ -130,12 +132,16 @@ export const chat = {
       const name = castName(key) || NAMES[key] || (a.key ? a.key[0].toUpperCase() + a.key.slice(1) : 'Aadmi')
       const pool = castTopics(key) || TOPICS[key] || TOPICS.default
       a._ambientChat = true
-      let n = Math.floor(Math.random() * pool.length)
       G.addInteract({
         pos: a.pos, label: `${name} se baat karo · T`, r: 2.8, cone: -1, once: false, ambient: true, talk: true, key: 'T',
         onUse: () => {
-          const line = pool[n % pool.length]; n++ // repeated talk cycles to a different line
-          ui.say(name, line[0], line[1], { pos: a.pos })
+          // Each talk advances the pool. The clip id in opts makes the recorded
+          // Hindi line play in the speaker's own voice; if no clip exists the
+          // subtitles still show and the mouth animates (see ui.say).
+          let n = (this._last.get(a) || Math.floor(Math.random() * pool.length))
+          const line = pool[n % pool.length]
+          this._last.set(a, n + 1)
+          ui.say(name, line[0], line[1], { pos: a.pos, id: lineId(name, line[0]), mutter: true })
           townlife.react(a) // they stop, face you, then go do something else
         }
       })
