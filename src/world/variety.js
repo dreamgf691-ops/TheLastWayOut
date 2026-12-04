@@ -722,15 +722,57 @@ export function tree(o = {}) {
 // `o.y` defaults BELOW the tarmac ribbon (0.012) so a field can never paint
 // over the road if its edge reaches the carriageway — the old 0.016 default sat
 // above the asphalt and bled pale crop colour onto the road surface.
+/** @param {any} L @param {number} x @param {number} z @param {number} w @param {number} d @param {any} [o] */
 export function terrainPatch(L, x, z, w, d, o = {}) {
   const y = o.y ?? 0.008
-  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(o.color || '#7d9a3a', { roughness: 1 }))
-  p.rotation.x = -Math.PI / 2; p.position.set(x, y, z); if (o.ry) p.rotation.z = o.ry; L.add(p)
+  // Build the field in a rotated group. The old version rotated each crop row
+  // around its own origin while the base plane rotated around the patch centre,
+  // so rows drifted off the field and read as loose yellow blocks beside it.
+  const g = new THREE.Group()
+  g.position.set(x, y, z)
+  if (o.ry) g.rotation.y = o.ry
+  const baseMat = mat(o.color || '#7d9a3a', { roughness: 1 })
+  // A flat colour plane at 20-40 m is exactly what read as "a large yellow
+  // patch of land": one unbroken slab of mustard. Give the soil a real mud
+  // texture (tiled to the plot size) so it reads as tilled ground, not paint.
+  if (o.soil !== false && tex && tex.mud) {
+    const t = tex.mud().clone(); t.needsUpdate = true
+    t.repeat.set(Math.max(1, w / 6), Math.max(1, d / 6)); L.own && L.own(t)
+    baseMat.map = t; baseMat.color.set(o.color || '#7d9a3a'); baseMat.needsUpdate = true
+  }
+  let base
+  if (o.organic) {
+    // Cut-corner plot: a plain rectangle at 30+ m reads as a painted slab.
+    const hw = w / 2, hd = d / 2, c = Math.min(hw, hd) * 0.24
+    const s = new THREE.Shape()
+    s.moveTo(-hw + c, -hd); s.lineTo(hw - c, -hd); s.lineTo(hw, -hd + c); s.lineTo(hw, hd - c)
+    s.lineTo(hw - c, hd); s.lineTo(-hw + c, hd); s.lineTo(-hw, hd - c); s.lineTo(-hw, -hd + c); s.closePath()
+    base = new THREE.Mesh(new THREE.ShapeGeometry(s), baseMat)
+  } else {
+    base = new THREE.Mesh(new THREE.PlaneGeometry(w, d), baseMat)
+  }
+  base.rotation.x = -Math.PI / 2
+  g.add(base)
   if (o.rows) {
-    for (let i = -o.rows; i <= o.rows; i++) {
-      const row = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.3, d * 0.9), mat(o.crop || '#b6a24c'))
-      row.position.set(x + i * (w / (o.rows * 2 + 1)), y + 0.15, z); row.rotation.y = o.ry || 0; L.add(row)
+    const n = Math.max(1, Math.round(o.rows))
+    // Crop rows are short furrow strips, not full-length bars: a plot of tall
+    // continuous slabs reads as a barcode painted on the field. Break each row
+    // into a few segments with small gaps, and vary the green/gold plant tone a
+    // little so the field has texture instead of one flat crop colour.
+    const rw = o.rowW ?? 0.5, rh = o.rowH ?? 0.22, len = d * (o.rowLen ?? 0.9)
+    const spacing = (w * 0.9) / n
+    const base = new THREE.Color(o.crop || '#b6a24c')
+    for (let i = 0; i < n; i++) {
+      const segs = 3 + Math.floor(Math.abs(Math.sin(i * 12.9898)) * 3)
+      const segLen = len / segs
+      for (let j = 0; j < segs; j++) {
+        const c = base.clone().offsetHSL(0.012 * Math.sin(i * 3.1 + j * 1.7), 0.03 * Math.cos(j * 2.3), 0.05 * Math.sin(i * 7.7 + j))
+        const row = new THREE.Mesh(new THREE.BoxGeometry(rw, rh, segLen * 0.8), mat(c, { roughness: 0.95 }))
+        row.position.set(-w * 0.45 + spacing * (i + 0.5), rh * 0.5 + 0.01, -len / 2 + segLen * (j + 0.5))
+        g.add(row)
+      }
     }
   }
-  return p
+  L.add(g)
+  return g
 }

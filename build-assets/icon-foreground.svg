@@ -1,32 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ff7a44"/>
-      <stop offset="45%" stop-color="#ff2a12"/>
-      <stop offset="100%" stop-color="#6a0a04"/>
+      <stop offset="0%" stop-color="#fff4c8"/>
+      <stop offset="40%" stop-color="#ff8a3c"/>
+      <stop offset="100%" stop-color="#ff2a12" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="cloak" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1c1e24"/>
-      <stop offset="55%" stop-color="#0b0c10"/>
+      <stop offset="0%" stop-color="#22242c"/>
+      <stop offset="55%" stop-color="#0c0d12"/>
       <stop offset="100%" stop-color="#050608"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffb066"/>
+      <stop offset="60%" stop-color="#a8401c"/>
+      <stop offset="100%" stop-color="#3a120c" stop-opacity="0"/>
     </linearGradient>
   </defs>
   <!--
     Android adaptive-icon FOREGROUND: transparent background, figure kept inside
-    the centre safe zone (66% diameter). The launcher supplies the background
-    colour and masks the outer 33% on each edge, so the figure is scaled down and
-    centred here.
+    the centre safe zone (72% diameter). The launcher supplies the coloured
+    background and masks the outer edges, so the figure is scaled and centred.
+    Rim stroke keeps the hood legible against the dark launcher background.
   -->
   <g transform="translate(256 256) scale(0.72) translate(-256 -256)">
-    <path d="M256 64c-76 0-128 60-128 146 0 46 16 88 44 120l-28 100 56-32 36 24 20-14 20 14 36-24 56 32-28-100c28-32 44-74 44-120 0-86-52-146-128-146z"
-          fill="url(#cloak)" stroke="#241f18" stroke-width="7"/>
-    <path d="M256 96c-54 0-92 42-92 106 0 34 10 62 28 82l64-38 64 38c18-20 28-48 28-82 0-64-38-106-92-106z"
-          fill="#040508"/>
-    <ellipse cx="214" cy="214" rx="23" ry="15" fill="url(#glow)"/>
-    <ellipse cx="298" cy="214" rx="23" ry="15" fill="url(#glow)"/>
-    <ellipse cx="214" cy="214" rx="8" ry="11" fill="#ffe6b0"/>
-    <ellipse cx="298" cy="214" rx="8" ry="11" fill="#ffe6b0"/>
-    <path d="M226 286q30 26 60 0-12 34-30 34t-30-34z" fill="#120303" stroke="#7a1008" stroke-width="3"/>
-    <path d="M234 296l8 16 8-13 8 13 8-16" fill="none" stroke="#e8d8b0" stroke-width="3"/>
+    <path d="M256 60c-80 0-134 62-134 150 0 48 17 92 46 126l-30 106 60-34 38 25 20-15 20 15 38-25 60 34-30-106c29-34 46-78 46-126 0-88-54-150-134-150z"
+          fill="url(#cloak)" stroke="url(#rim)" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M256 96c-56 0-94 44-94 110 0 36 11 65 30 86l64-40 64 40c19-21 30-50 30-86 0-66-38-110-94-110z"
+          fill="#050406"/>
+    <circle cx="212" cy="214" r="40" fill="url(#glow)" opacity="0.6"/>
+    <circle cx="300" cy="214" r="40" fill="url(#glow)" opacity="0.6"/>
+    <ellipse cx="212" cy="214" rx="26" ry="17" fill="#ff3a18"/>
+    <ellipse cx="300" cy="214" rx="26" ry="17" fill="#ff3a18"/>
+    <ellipse cx="212" cy="214" rx="11" ry="13" fill="#fff2c4"/>
+    <ellipse cx="300" cy="214" rx="11" ry="13" fill="#fff2c4"/>
+    <path d="M226 288q30 26 60 0-12 36-30 36t-30-36z" fill="#0a0202" stroke="#a4160a" stroke-width="4"/>
+    <path d="M234 298l8 17 8-14 8 14 8-17" fill="none" stroke="#e8d8b0" stroke-width="3"/>
   </g>
 </svg>

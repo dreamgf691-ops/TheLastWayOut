@@ -34,6 +34,9 @@ const SKEY = 'tlwo_settings_v1'
 // Touch devices start on a safe preset — a phone running full MSAA + 1.0 DPR
 // + shadows + 900 rain drops cooks the battery and throttles to a crawl.
 const TOUCH = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches
+// One class drives every mobile-specific piece of copy/layout. It is set before
+// the first frame so a phone never flashes "WASD / press any key" hints.
+if (typeof document !== 'undefined') document.documentElement.classList.toggle('touch', TOUCH)
 const defaults = {
   master: 0.8, voice: 1, amb: 0.8, sfx: 1, sens: 1, mouselook: 'auto', subs: 'both', caps: true,
   gfx: TOUCH ? 'med' : 'high', antialias: TOUCH ? 'off' : 'auto', presetInAuto: TOUCH ? 'med' : 'high',
@@ -305,9 +308,43 @@ function handleBack() {
 function hitBack(id) { const el = $(id); if (el && !el.classList.contains('hidden')) el.click() }
 // Capacitor fires a backButton event on Android. Registering this listener
 // disables the default OS exit behaviour.
+//
+// Two layers, because a single async import can fail silently in a packaged
+// APK (bundler turns the plugin into a chunk that may not load, or the promise
+// rejects) — and then Android's hardware back falls through to Capacitor's
+// default and CLOSES THE WHOLE GAME, which is the reported bug.
+//
+//  1. Plugin path: consume the event with a real listener and never let it exit.
+//  2. WebView fallback: a dummy history entry per in-game state means the
+//     hardware back arrives as a `popstate` we can intercept. When it needs to
+//     go "back" a screen we push the entry again so the app never empties the
+//     history and exits.
+let _backGuardPushed = false
+function pushBackGuard() {
+  if (_backGuardPushed) return
+  try { history.pushState({ tlwo: 1 }, ''); _backGuardPushed = true } catch (e) {}
+}
+addEventListener('popstate', () => {
+  // A hardware/toolbar back arrived. Handle it in-app, then re-arm the guard so
+  // the NEXT back press is intercepted too instead of closing the app.
+  _backGuardPushed = false
+  try { handleBack() } catch (e) {}
+  pushBackGuard()
+})
 try {
+  // Keep one spare history entry for the lifetime of the game.
+  pushBackGuard()
   import('@capacitor/app').then(({ App }) => {
-    if (App && App.addListener) App.addListener('backButton', () => handleBack())
+    if (App && App.addListener) {
+      App.addListener('backButton', () => {
+        // Always handled in-app. If nothing consumed it, the guard above keeps
+        // the app from exiting; re-arm it and swallow the press.
+        handleBack(); pushBackGuard()
+      })
+      // When the app is backgrounded and the WebView is torn down, Android can
+      // reset history; re-arm on resume.
+      if (App.addListener) App.addListener('resume', () => { _backGuardPushed = false; pushBackGuard() })
+    }
   }).catch(() => {})
 } catch (e) {}
 

@@ -14,6 +14,19 @@ html,body{margin:0;height:100%;background:#000;color:var(--fg);font-family:'Inte
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
 body.right-look #c{cursor:crosshair}
 .hidden{display:none!important}
+/* Touch devices: keyboard-only help is not just useless, it is misleading.
+   Hide every keycap and desktop-only line; show the touch copy instead. */
+.touch-only{display:none!important}
+html.touch .desk-only{display:none!important}
+html.touch .touch-only{display:inline!important}
+html.touch kbd{display:none!important}
+/* On touch the HUD prompt's chip shows the on-screen button (USE/RIDE/…), not a
+   laptop key — keep exactly that one visible. */
+html.touch #prompt kbd{display:inline-block!important}
+html.touch #keyaid,html.touch #keycard{display:none!important}
+html.touch #minimap-hint{display:none!important}
+/* The laptop control sheet is dead weight on a phone. */
+html.touch .ctl-tab[data-layout="laptop"]{display:none!important}
 .layer{position:fixed;inset:0;pointer-events:none}
 #wakeblink{background:#000;opacity:0;z-index:8;pointer-events:none}
 #vignette{background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.72) 100%);z-index:2}
@@ -121,6 +134,7 @@ button.primary{border-color:var(--accent)!important;color:#fff!important}
 .rot-tip{transition:opacity .28s ease;line-height:1.5}
 .rot-tip::before{content:'TIP · ';color:var(--accent);font-size:.85em;letter-spacing:.18em}
 .rot-tip kbd{font-size:.92em;padding:0 4px;margin:0 1px}
+.rot-tip .tip-btn{font-size:.9em;padding:1px 6px;margin:0 1px;vertical-align:baseline}
 .menu-tip{margin-top:clamp(6px,1.4vh,16px);max-width:620px;font-size:clamp(11px,1.5vh,13px);color:#c9b27a}
 .cs-tip{margin-top:8px;max-width:620px;font-size:11px;color:#c9b27a}
 .ld-tip{max-width:36em;text-align:center;font-size:12px;color:#c9b27a;letter-spacing:.02em}
@@ -294,27 +308,26 @@ body:has(#agent-chat:not(.hidden)) #agent-toggle{display:none}
 #b-talk {left:97%;top:60%}
 #b-phone{left:62%;top:52%}
 #b-torch{left:26%;top:66%}
-/* Utility strip — one column, 44px buttons with 14px vertical gaps. */
-#touch-utils{position:absolute;right:calc(2vw + env(safe-area-inset-right,0));top:17vh;
-  display:flex;flex-direction:column;gap:14px;pointer-events:none}
+/* Utility strip — two compact columns on the far-right edge. One tall column
+   of 12 buttons overflowed a 360px-tall landscape phone, pushing the PAD toggle
+   (last button) off-screen. Two columns with a capped height always fit. */
+#touch-utils{position:absolute;right:calc(2vw + env(safe-area-inset-right,0));top:13vh;
+  display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,44px);grid-template-rows:repeat(6,44px);
+  gap:8px;pointer-events:none;max-height:calc(74vh - env(safe-area-inset-top,0))}
 #touch-utils button{width:44px;height:44px;opacity:.88}
 #touch-utils button .bi{width:17px;height:17px}
 #touch-utils button span{font-size:7px}
 #b-run.down{background:radial-gradient(circle at 50% 35%,rgba(255,190,80,.9),rgba(160,90,20,.85));border-color:rgba(217,164,65,.8)}
 #b-pause{position:fixed;right:calc(2vw + env(safe-area-inset-right,0));top:calc(1.5vh + env(safe-area-inset-top,0));
   width:44px;height:44px;border-radius:50%}
-@media (max-height:430px){
-  #touch-primary button{width:58px;height:58px;margin:-29px 0 0 -29px}
-  #touch-utils{gap:9px;top:14vh}
-  #touch-utils button{width:38px;height:38px}
-  #joy{width:96px;height:96px}#joy i{left:26px;top:26px;width:42px;height:42px}
-}
 #rotate-tip{display:none;position:fixed;inset:0;z-index:30;background:#080a0d;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 #rotate-tip div{font-size:64px}#rotate-tip b{font-size:18px;letter-spacing:.12em}#rotate-tip small{color:#aaa}
 @media (orientation:portrait) and (pointer:coarse){#rotate-tip{display:flex}}
+/* Short landscape phones: shrink the primary arc, pad and utilities, and make
+   sure the two-column utility grid still ends on screen. */
 @media (max-height:430px){
   #touch-primary button{width:58px;height:58px;margin:-29px 0 0 -29px}
-  #touch-utils{gap:9px;top:12vh}
+  #touch-utils{gap:6px;top:11vh;grid-template-columns:repeat(2,38px);grid-template-rows:repeat(6,38px);max-height:calc(84vh - env(safe-area-inset-top,0))}
   #touch-utils button{width:38px;height:38px}
   #joy{width:96px;height:96px}#joy i{left:26px;top:26px;width:42px;height:42px}
   #dpad{width:148px;height:148px}

@@ -189,9 +189,12 @@ export function build(G, opts = {}) {
       g.position.set(x, 0, z); L.add(g)
     }
     let k = 0
-    for (let d = 165; d < 1040; d += 62) {
+    // Start past the town stretch: the shops, forecourt and tyre repair already
+    // fill d 196-440, and a crop plane under them was the "green floor" bleeding
+    // into the bike-repair plot. Open farmland resumes after the city.
+    for (let d = 470; d < 1040; d += 62) {
       const sgn = k % 2 ? 1 : -1, col = cropCols[k % cropCols.length]
-      const fw = R.range(24, 40), fd = R.range(30, 52)
+      const fw = R.range(17, 29), fd = R.range(23, 38)
       // Keep the field CLEAR of the carriageway. The old offset (26-46 m from the
       // centreline) let a 40 m-wide plane overhang the four-lane road; being at
       // y=0.016 (above the tarmac at 0.012) it painted its pale soil colour
@@ -201,7 +204,10 @@ export function build(G, opts = {}) {
       // contact loses the depth test instead of painting over it.
       const edge = hwAt(d) + fw * 0.5 + 2.5
       const p = side(d, sgn * (edge + R.range(0, 12)))
-      terrainPatch(L, p.x, p.z, fw, fd, { color: col, crop: col, rows: 4, ry: p.yaw, y: 0.008 })
+      // Soil base, not a crop-coloured slab: the old `color: col` painted a flat
+      // yellow rectangle, which is the large yellow patch the player saw. Rows
+      // sit in the rotated group so they follow the plot's heading.
+      terrainPatch(L, p.x, p.z, fw, fd, { color: '#6b5b3a', crop: col, rows: 7 + (k % 3), ry: p.yaw, y: 0.008, organic: true })
       const kinds = ['neem', 'banyan', 'palm', 'conifer', 'bush']
       for (let t = 0; t < 5; t++) {
         const q = side(d + R.range(-18, 18), sgn * R.range(38, 68))
@@ -391,14 +397,19 @@ export function build(G, opts = {}) {
 
   // ---- POI: puncture / tyre shop (d = 380, left side) ----
   { const g = new THREE.Group()
+    // Concrete work pad on its own plot, below the tarmac and set back behind
+    // the footpath. The old group sat only 3 m off the centre, so the sign and
+    // the compressor crowded the carriageway and the field behind it showed as
+    // a green floor under the "Bike Repair" sign.
     bx(g, 5.2, 2.6, 0.2, M('#8a7a62'), 0, 0, -1.6); bx(g, 0.2, 2.6, 3.2, M('#8a7a62'), -2.6, 0, 0); bx(g, 0.2, 2.6, 3.2, M('#8a7a62'), 2.6, 0, 0)
+    { const pad = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 5.8), M('#8b887c', { roughness: 1 })); pad.rotation.x = -Math.PI / 2; pad.position.set(0, 0.007, -0.2); g.add(pad) }
     const roof = bx(g, 5.8, 0.1, 3.8, new THREE.MeshStandardMaterial({ map: tex.tin(), roughness: 0.8, metalness: 0.4 }), 0, 2.6, 0); roof.rotation.x = 0.08
     // Real tyres from /models: a flat stack and a few leaning against the wall.
     for (let i = 0; i < 6; i++) { const t = tyreModel(); t.rotation.x = Math.PI / 2; t.position.set(-1.8, 0.12 + i * 0.23, -0.8); g.add(t) }
     for (let i = 0; i < 3; i++) { const t = tyreModel(); t.position.set(1.0 + i * 0.52, 0, 0.5 + i * 0.2); t.rotation.set(0, i * 0.6, 0.12 + i * 0.05); g.add(t) }
     bx(g, 0.9, 0.7, 0.6, M('#3a5a8a'), 1.8, 0, -1.0)    // air compressor
     const board = signboard('PUNCTURE · TYRE REPAIR\nAIR FREE', '#d8b020', '#1a1a1a', 3, 1.0); board.position.set(0, 0, 2.5); g.add(board)
-    put(g, 380, -(hwAt(380) + 3)); L.refs.tyre = world(g, 0, 0.8, 1.3)
+    put(g, 380, -(hwAt(380) + 4.9)); L.refs.tyre = world(g, 0, 0.8, 1.3)
     const seat = stool(); seat.position.set(0.6, 0, -0.6); g.add(seat)
     const o = G.addActor('farmer'); const w = world(g, 0.6, 0, -0.6); o.place(w.x, w.z, g.rotation.y); o.sfx = false; o.pose('sit'); L.refs.tyreMan = o
     // Wide of the stack of tyres, then in on the boy working the compressor.

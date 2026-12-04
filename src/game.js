@@ -1462,6 +1462,8 @@ G.eventBusy = function () {
   return !!(G.speaking || G._eventBusy || G.camOverride || G._ambientCam ||
     (typeof document !== 'undefined' && document.getElementById('subs')?.classList.contains('show')))
 }
+// Anti-stuck watchdog state: tracks whether deliberate movement is making progress.
+const panels_stuck = { active: false, x: 0, z: 0, t: 0 }
 function playerUpdate(dt) {
   const p = G.player, L = G.level
   const busy = G.eventBusy()
@@ -1499,6 +1501,12 @@ function playerUpdate(dt) {
     // snapshot is not needed — just fire each buffered action in turn.
     for (const code of G._keyQueue.keys()) fireAction(code, input.down('Shift'))
     G._keyQueue.clear()
+    // B = mount / dismount. It must NOT go through the buffered list or the
+    // proximity gate in updateInteract(): while riding there is no nearby
+    // interaction, so B was silently dropped and the player was trapped on the
+    // bike. bikeAction() still yields when a story prompt sits on the scooter;
+    // updateInteract() consumes that same press later in the frame.
+    if (input.hit('KeyB')) /** @type {any} */ (G).bikeAction()
   } else {
     for (const [code, until] of G._keyQueue) if (now > until) G._keyQueue.delete(code)
   }
@@ -1506,6 +1514,39 @@ function playerUpdate(dt) {
   const wantCrouch = input.down('KeyC') && !G.noCrouch
   if (p.mode === 'ride' || !p.canMove) { if (p.mode !== 'ride') { p.vel = damp(p.vel, 0, 8, dt); p.crouch = damp(p.crouch, wantCrouch ? 1 : 0, 8, dt) } return }
   const ax = input.axis(), run = input.down('Shift') || (input.touch && input.down('ShiftLeft'))
+  // ---- anti-stuck watchdog -------------------------------------------------
+  // Even with colliders kept out of the walk tube, a player can wedge against a
+  // solid (a wall corner, a log, a bad geometry seam) and hold "forward" while
+  // going nowhere. If deliberate movement input produces < 0.4 m of travel in a
+  // 1.2 s window, nudge them gently along their intended facing — never through
+  // a wall (the walk resolver still runs), just enough to break the wedge.
+  {
+    const GG3 = /** @type {any} */ (G)
+    const LL = /** @type {any} */ (L)
+    const moving = Math.hypot(ax.x, ax.y) > 0.25 && !p.crouch
+    const st = panels_stuck
+    if (moving) {
+      if (!st.active) { st.active = true; st.x = p.pos.x; st.z = p.pos.z; st.t = 0 }
+      st.t += dt
+      if (st.t > 1.2) {
+        const moved = Math.hypot(p.pos.x - st.x, p.pos.z - st.z)
+        if (moved < 0.4) {
+          const nudge = 0.32
+          const q = { x: p.pos.x + Math.sin(p.yaw) * nudge, z: p.pos.z + Math.cos(p.yaw) * nudge }
+          LL.walk.resolve(q, 0.33)
+          // Only accept the nudge if it actually got us somewhere; otherwise try
+          // the four cardinal escapes and keep whichever travels furthest.
+          if (Math.hypot(q.x - p.pos.x, q.z - p.pos.z) > 0.08) { p.pos.x = q.x; p.pos.z = q.z }
+          else for (const [ex, ez] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const r = { x: p.pos.x + ex * nudge, z: p.pos.z + ez * nudge }; LL.walk.resolve(r, 0.33)
+            if (Math.hypot(r.x - p.pos.x, r.z - p.pos.z) > Math.hypot(q.x - p.pos.x, q.z - p.pos.z) + 0.02) { p.pos.x = r.x; p.pos.z = r.z }
+          }
+          if (GG3._bndT === undefined || performance.now() - GG3._bndT > 6000) { GG3._bndT = performance.now(); ui.toast('Raasta thoda tang hai — nikalne ke liye halka khiska · Squeezed through a tight spot', 2.4) }
+        }
+        st.x = p.pos.x; st.z = p.pos.z; st.t = 0
+      }
+    } else st.active = false
+  }
   // While standing at the bars, A/D steer the bike instead of strafing sideways.
   // Camera forward is (sin yaw, cos yaw) with camera.rotation.y = yaw + PI, so
   // INCREASING yaw turns the view LEFT on screen. Push-steer must therefore
@@ -1547,6 +1588,15 @@ function playerUpdate(dt) {
   if (!inHandoff && p.canMove && mag > 0.001 && L.walk.lastClamp && (!G._bndT || performance.now() - G._bndT > 3500)) { G._bndT = performance.now(); ui.reason('Aage ghana andhera jungle hai — is raaste se aage koi rasta nahi, wapas chalna padega') }
   if (G.scooter && p.push) { /* scooter is a collider while pushing */ }
   else if (G.scooter && !p.push) { const c = G.scooter.chassis.position; const dx = np.x - c.x, dz = np.z - c.z, d = Math.hypot(dx, dz); const R2 = 0.75; if (d < R2) { const k = R2 / (d || 1e-3); np.x = c.x + dx * k; np.z = c.z + dz * k } }
+  // Other PEOPLE are solid too. Walking straight through Mummy/chacha/camp crew
+  // was a "phasing through people" report; resolve each nearby body the same way
+  // as the scooter, with a soft radius so you cannot intersect them.
+  const GG2 = /** @type {any} */ (G)
+  if (!GG2.forcedGhost) for (const a of /** @type {any[]} */ (GG2.actors)) {
+    if (!a || a === GG2.comp || a.hidden || a._disposed || a.attach || a.mode === 'ride') continue
+    const dx = np.x - a.pos.x, dz = np.z - a.pos.z, d = Math.hypot(dx, dz), R2 = 0.42
+    if (d < R2) { const k = R2 / (d || 1e-3); np.x = a.pos.x + (d ? dx * k : R2); np.z = a.pos.z + (d ? dz * k : 0) }
+  }
   p.pos.x = np.x; p.pos.z = np.z
   if (L.groundY) p.pos.y = L.groundY(p.pos.x, p.pos.z)
   // head bob + footsteps

@@ -168,7 +168,20 @@ export function scatterForest(G, opts) {
       b.lf.push(mtx(x + Math.cos(a) * rad * (1 + low), cy + cr * r.range(-0.55, 0.45) - low * cr, z + dz + Math.sin(a) * rad * (1 + low), cr * r.range(0.7, 1.05), cr * r.range(0.7, 1.0), 1, a, r.range(-0.5, 0.2)))
     }
     if (opts.walk && (opts.allTrees || nearestOnPoly(opts.trails[0].pts, x, z).d < (opts.trails[0].hw + 14))) {
-      opts.walk.circle(x, z + dz, tw * 1.05 + 0.1)
+      // Never let a trunk collider reach inside a walking corridor. A tree may
+      // stand visually close to the path, but its solid radius is capped so the
+      // walkable tube (hw minus the player radius) always stays at least this
+      // wide. Without the cap, tree circles on both sides of a narrow trail
+      // pinched it shut after the corridor clamp pushed the player back into
+      // them — the "stuck in the forest path" bug where you oscillate forever.
+      let tr = tw * 1.05 + 0.1
+      if (opts.trails) for (const t of opts.trails) {
+        const n = nearestOnPoly(t.pts, x, z)
+        // Leave ~1.2 m of clear walking width beyond the mover radius (0.33 m).
+        const room = n.d - t.hw
+        if (room < tr + 0.33 + 1.2) tr = Math.max(0.12, room - 0.33 - 1.2)
+      }
+      opts.walk.circle(x, z + dz, tr)
       // Near a trail, big trunks also get a real Cannon body so a fast bike
       // cannot clip through them (walk circles are 2D walk blockers only).
       if (opts.level && tw > 0.3 && opts.trails && opts.trails[0] &&
@@ -347,12 +360,17 @@ export function scatterBamboo(G, opts = {}) {
   const gap = opts.gap || 5.5
   const centre = opts.centre || { x: (x0 + x1) / 2, z: (z0 + z1) / 2 }
   const inner = opts.inner || 9, outer = opts.outer || 34
+  // A clump's VISUAL radius reaches 4.2 m even though its walk collider is only
+  // ~0.65 of that. Keeping clumps `hw + gap*0.55` (=~3 m) off a 1.8 m trail left
+  // their outer stems hanging over the walkway: the player saw a wall of bamboo
+  // and got pinched on the path to the shelter. Clear the full visual radius.
+  const CLUMP_MAX_R = 4.2
   const pts = []
   for (let i = 0; i < count * 10 && pts.length < count; i++) {
     const a = r.range(0, 6.28), d = r.range(inner, outer)
     const x = centre.x + Math.cos(a) * d * 1.15, z = centre.z + Math.sin(a) * d
     if (x < x0 || x > x1 || z < z0 || z > z1) continue
-    if (opts.trails) { let ok = true; for (const t of opts.trails) if (nearestOnPoly(t.pts, x, z).d < t.hw + gap * 0.55) { ok = false; break } if (!ok) continue }
+    if (opts.trails) { let ok = true; for (const t of opts.trails) if (nearestOnPoly(t.pts, x, z).d < t.hw + CLUMP_MAX_R + 0.8) { ok = false; break } if (!ok) continue }
     if (pts.some(p => Math.hypot(p.x - x, p.z - z) < gap)) continue
     pts.push({ x, z })
   }

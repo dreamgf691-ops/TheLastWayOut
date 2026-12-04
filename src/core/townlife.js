@@ -70,16 +70,78 @@ export const townlife = {
     return ACTIVITIES[ACTIVITIES.length - 1]
   },
 
+  // ---- seating -----------------------------------------------------------
+  // Ambient sit activities must own a real chair. Without a claim the NPC
+  // crouched wherever it happened to stand — often in mid-air (the kitchen
+  // bug). These helpers find a free seat near the actor's home, walk to it,
+  // and anchor the pose to the seat surface.
+  _seatNear(a, maxDist = 7) {
+    const L = this.G && this.G.level
+    if (!L || !Array.isArray(L.seats) || !L.seats.length) return null
+    let best = null, bd = maxDist
+    for (const s of L.seats) {
+      if (s.taken && s.taken !== a) continue
+      const d = Math.hypot(s.x - a.pos.x, s.z - a.pos.z)
+      if (d >= bd) continue
+      // Never send someone through a wall to a pretty chair: the seat itself
+      // must be ON walkable ground. walk.query returns the distance OUTSIDE the
+      // walkable area (negative = inside), and free-roam levels return -1 for
+      // everywhere, so reject only a seat that sits outside the union (> 0).
+      // (Getting this backwards once rejected every chair in the game.)
+      if (L.walk && L.walk.query && !L.walk.free && L.walk.query(s.x, s.z, 0.22).d > 0) continue
+      if (a._home && Math.hypot(s.x - a._home.x, s.z - a._home.z) > 8) continue
+      bd = d; best = s
+    }
+    return best
+  },
+
+  _claimSeat(a, seat) {
+    if (!seat || (seat.taken && seat.taken !== a)) return false
+    seat.taken = a; a._seat = seat; a._seated = false
+    return true
+  },
+
+  _releaseSeat(a) {
+    if (a._seat && a._seat.taken === a) a._seat.taken = null
+    a._seat = null; a._seated = false
+  },
+
+  _seatPose(a) {
+    const s = a._seat
+    if (!s) return
+    a.pos.x = s.x; a.pos.z = s.z
+    a.yaw = s.yaw; a.faceYaw = null; a.root.rotation.y = s.yaw
+    a.path = []; a.speed = 0; a._walkTarget = null
+    if (a.P) { a.P.setPose('sit', { seatY: s.y }); a.P.crouch = 0 }
+    a._seated = true
+  },
+
   _begin(a, reason = 'routine') {
+    this._releaseSeat(a)
     let act = this._pick(a)
     if (a._lastActivity === act.id) act = this._pick(a) // avoid repeats
+    // Sitting without furniture is what made Mummy hover. If no free seat is
+    // within reach, pick a standing activity instead of pretending.
+    if (act.sit) {
+      // Mummy never crosses the room to find a chair; she only sits if one is
+      // already at her feet. Everyone else may walk a short way to a free seat.
+      const near = /^(mummy|mother)$/i.test(a.key || '') ? 1.6 : 7
+      const seat = this._seatNear(a, near)
+      if (seat) this._claimSeat(a, seat)
+      else {
+        for (let i = 0; i < 4 && act.sit; i++) act = this._pick(a)
+        if (act.sit) act = ACTIVITIES.find(x => x.id === 'watch')
+      }
+    }
     a._lastActivity = act.id
     a._activity = act
     a._activityT = R.range(act.min, act.max)
     a._lookT = R.range(1.5, 5)
     if (a.P) {
       const special = { phone: 'idle2', laugh: 'idle3', drink: 'idle4', argue: 'argue', watch: 'idle', stretch: 'idle5', greet: 'idle', smoke: 'drink' }
-      a.P.setPose(special[act.id] || act.pose)
+      // A sitter stays standing until they arrive; _seatPose swaps in 'sit'.
+      a.P.setPose(act.sit && a._seat ? 'idle' : (special[act.id] || act.pose))
+      if (!a._seat || !act.sit) a.P.crouch = 0
     }
     // Two people who are already close lean into each other for a smoke-talk or
     // an argument instead of doing it to the air.
@@ -108,11 +170,17 @@ export const townlife = {
       for (let tries = 0; tries < 8 && !t; tries++) {
         const ang = R.range(0, Math.PI * 2), rad = R.range(1.2, 3.6)
         const c = { x: home.x + Math.sin(ang) * rad, z: home.z + Math.cos(ang) * rad }
-        // Do not send them into a wall / tree / the fire: probe the target first.
-        if (!walk || !walk.query || walk.query(c.x, c.z, 0.35).d <= 0) t = c
+        // Do not send them into a wall / tree / the fire: the target must be ON
+        // walkable ground (query.d is distance OUTSIDE the area; > 0 = outside).
+        if (!walk || !walk.query || walk.free || walk.query(c.x, c.z, 0.35).d <= 0) t = c
       }
       if (t) { a._walkTarget = t; a.walkTo(t.x, t.z, R.range(0.9, 1.3)) }
       else { a._walkTarget = null; a.path = [] }
+    } else if (act.sit && a._seat) {
+      // Walk to the claimed chair, then drop into it on arrival.
+      const d = Math.hypot(a._seat.x - a.pos.x, a._seat.z - a.pos.z)
+      if (d < 0.24) this._seatPose(a)
+      else { a._walkTarget = { x: a._seat.x, z: a._seat.z }; a.walkTo(a._seat.x, a._seat.z, 0.9) }
     } else { a._walkTarget = null; a.path = [] }
     a._reactT = reason === 'talk' ? R.range(4, 8) : 0
   },
@@ -120,11 +188,12 @@ export const townlife = {
   // Called when the player talks to an NPC: a short talking beat, then a new task.
   react(a) {
     if (!a || a === this.G?.comp) return
+    this._releaseSeat(a)
     a._lastActivity = 'talk' // force a change next time
     a._activity = ACTIVITIES.find(x => x.id === 'watch')
     a._activityT = R.range(3, 6)
     a._reactT = R.range(4, 7)
-    if (a.P) a.P.setPose('idle2') // talking on the phone / talking beat
+    if (a.P) { a.P.setPose('idle2'); a.P.crouch = 0 } // talking on the phone / talking beat
     a.path = []
     a.look(this.G && this.G.player ? this.G.player.pos : null)
   },
@@ -134,6 +203,10 @@ export const townlife = {
     this.G = G
     for (const a of G.actors || []) {
       if (!a.root || a === G.comp || a.hidden || a.attach || a.mode !== 'idle') continue
+      // Story actors are driven by the script (walk to the kitchen, sit on the
+      // sofa, leave in a cutscene). Ambient routines must never hijack them or
+      // walk the mother out of her blocking mark while the camera is on her.
+      if (a._storyOwned) continue
       const key = String(a.key || '').toLowerCase()
       if (key === 'nishan' || key === 'nishant' || key === 'shadow' || key === 'tall') continue
       if ((G.interacts || []).some(i => !i.ambient && !i.aux && Math.hypot(i.pos.x - a.pos.x, i.pos.z - a.pos.z) < 2)) continue
@@ -144,12 +217,33 @@ export const townlife = {
         // Respect a starting pose the level placed (the camp crew spawn phone /
         // sit / drink). Run it as the first activity's time budget without
         // clobbering the pose the level set, so nobody snaps to 'idle' on frame 1.
-        if (a._activity && a._activity.id) { a._activityT = R.range(4, 9); a._lookT = R.range(1.5, 4) }
+        if (a._activity && a._activity.id) {
+          if (a._activity.sit) {
+            // A seeded sitter must already be on a registered seat. If there is
+            // no furniture under them, stand them up rather than leave them
+            // hovering at seat height.
+            const s = this._seatNear(a, 0.9)
+            if (s && this._claimSeat(a, s)) this._seatPose(a)
+            else {
+              a._activity = ACTIVITIES.find(x => x.id === 'watch')
+              a._seated = false
+              if (a.P) { a.P.setPose('idle'); a.P.crouch = 0 }
+            }
+          }
+          a._activityT = R.range(4, 9); a._lookT = R.range(1.5, 4)
+        }
         else this._begin(a)
       }
       a._activityT -= dt
       a._reactT = Math.max(0, (a._reactT || 0) - dt)
       a._lookT -= dt
+
+      // A claimed seat is a physical anchor: walk there, then sit exactly on
+      // the cushion/stool/log instead of crouching at a remembered spot.
+      if (a._seat && a._activity && a._activity.sit && !a._seated) {
+        const d = Math.hypot(a._seat.x - a.pos.x, a._seat.z - a.pos.z)
+        if (d < 0.25 || !a.path.length) this._seatPose(a)
+      }
 
       if (a._activity && a._activity.lookAround && a._lookT <= 0) {
         a._lookT = R.range(1.5, 5)
@@ -179,7 +273,7 @@ export const townlife = {
           }
         }
       }
-      if (a._activity && a._activity.sit) a.P.crouch = clamp(a.P.crouch + dt * 1.6, 0, .55)
+      if (a._seated) a.P.crouch = 0
       else if (a.P) a.P.crouch = clamp(a.P.crouch - dt * 2, 0, 1)
 
       // Now and then one of them says something to himself, the person beside

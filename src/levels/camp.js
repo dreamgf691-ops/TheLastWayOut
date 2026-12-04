@@ -85,6 +85,30 @@ export function build(G, opts = {}) {
   const wood = new THREE.Group(); for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.9, 7), new THREE.MeshStandardMaterial({ color: '#6a4a2a', roughness: 1 })); m.rotation.z = Math.PI / 2; m.position.set(0, 0.08 + Math.floor(i / 3) * 0.14, (i % 3) * 0.17); wood.add(m) } wood.position.set(3.4, 0, 62.5); L.add(wood)
   const bench = new THREE.Group(); bx(bench, 1.8, 0.07, 0.4, new THREE.MeshStandardMaterial({ color: '#6b4a2a', roughness: 1 }), 0, 0.42, 0); for (const x of [-0.8, 0.8]) bx(bench, 0.07, 0.42, 0.35, new THREE.MeshStandardMaterial({ color: '#4a331c' }), x, 0, 0); bench.position.set(-4.5, 0, 63.5); bench.rotation.y = 1.2; L.add(bench); L.walk.circle(-4.5, 63.5, 0.8); L.refs.bench = new THREE.Vector3(-4.5, 0.5, 63.5)
   for (const [x, z, a] of [[-2.4, 59, 0.4], [2.6, 64.6, 2.4], [-1, 65.5, 1.6]]) { const lg = makeLog(1.2, 0.18); lg.position.set(x, 0.18, z); lg.rotation.y = a; L.add(lg) }
+  // Seat map around the fire. Ambient sitters claim these surfaces; the story's
+  // named crew sit on the logs at the same spots, so nobody hovers in mid-air.
+  /** @param {number} x @param {number} z @param {number} y @param {number} yaw */
+  const fireSeat = (x, z, y, yaw) => L.seat(x, z, { y, yaw, kind: 'log' })
+  fireSeat(-2.4, 59, 0.36, Math.atan2(2.4, 1))
+  fireSeat(2.6, 64.6, 0.36, Math.atan2(-2.6, -4.6))
+  fireSeat(-1, 65.5, 0.36, Math.atan2(1, -5.5))
+  // The story crew walk to these spots around the fire and then sit. Put a log
+  // (and a matching seat) under each one, so the scripted sit is anchored to
+  // real furniture instead of dropping them to a remembered pose.
+  for (const [x, z] of [[-2.6, 58.4], [5.2, 62.0], [-2.2, 58.6], [2.5, 63.4], [3.6, 60.6], [-0.6, 63.8]]) {
+    const yaw = Math.atan2(-x, 60 - z)
+    const lg = makeLog(1.2, 0.18); lg.position.set(x, 0.18, z); lg.rotation.y = yaw; L.add(lg)
+    fireSeat(x, z, 0.36, yaw)
+  }
+  fireSeat(-4.5, 63.5, 0.49, 1.2) // bench beside the fire
+  // Ambient camp sitters get a real stool/log under them too.
+  for (const [x, z] of [[-8.2, 60.5], [4.2, 62.4], [6.2, 62.8], [10.6, 61.2]]) {
+    const yaw = Math.atan2(-x, 60 - z)
+    if (x < -6) { const lg = makeLog(1.2, 0.18); lg.position.set(x, 0.18, z); lg.rotation.y = yaw; L.add(lg) }
+    else { const st = stool(); st.position.set(x, 0, z); L.add(st) }
+    fireSeat(x, z, x < -6 ? 0.36 : 0.32, yaw)
+  }
+  L.seat(8.4, 66.4, { y: 0.32, yaw: -Math.PI / 2, kind: 'stool' }) // chai-stall stool
   // Tents: A-frame canvas with ridgepole, end panels, door flap, groundsheet
   // and guy ropes — they read as places to sleep, not coloured cones.
   const tent = (x, z, ry, col) => {

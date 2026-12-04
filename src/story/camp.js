@@ -26,7 +26,17 @@ export async function ch2(s) {
   const [ax, az] = crewAt(-2.6, -1.6), [kx, kz] = crewAt(2.8, 4.4)
   const [mx, mz] = crewAt(5.2, 2.0), [rx, rz] = crewAt(-1.2, 5.6)
   const arunab = spawn('arunab', ax, az, 1.4), karan = spawn('karan', kx, kz, 3.6), aman = spawn('aman', mx, mz, 4.4), rohan = spawn('rohan', rx, rz, 0.3)
-  arunab.pose('sit'); karan.pose('sit'); rohan.pose('sit'); aman.pose('sit') // all four crew sit, as in the script
+  // Each story crew member sits on a real fire log. Level.place() has already
+  // moved the seat records into world space, so find the log under the actor
+  // and anchor the sit pose to its top instead of hovering at the default.
+  /** @param {any} a */
+  const seatUnder = (a) => {
+    const s = (L.seats || []).find((/** @type {any} */ s) => !s.taken && Math.hypot(s.x - a.pos.x, s.z - a.pos.z) < 1.4)
+    if (s) { s.taken = a; a._seat = s; a._seated = true; a.P.setPose('sit', { seatY: s.y }) }
+    else a.P.setPose('sit', { seatY: 0.36 })
+    a.P.crouch = 0
+  }
+  for (const a of [arunab, karan, rohan, aman]) seatUnder(a) // all four crew sit, as in the script
   // Their defining props, from the script: flask, guitar, drone case, earphones.
   if (arunab.P) arunab.P.hold(makeFlask(), 1, [0, -0.3, 0.14])
   if (karan.P) {
@@ -201,8 +211,23 @@ export async function ch2(s) {
   G.matches = 3; audio.click(); ui.toast('Arunab ne matchbox diya [ic:matchbox] · Matchbox (3 teeli)', 3.6)
   await wait(0.6); G.matches = 2; mb.visible = false; fire.lightNow(pit, 400)
   caption('[one match. The fire catches on the first try]', 3)
-  for (const [a, x, z] of [[arunab, -2.2, 58.6], [karan, 2.4, 63.4], [aman, 3.6, 60.6], [rohan, -0.6, 63.8]]) { a.walkTo(x, z, 1.6) }
-  await wait(3); karan.pose('sit'); rohan.pose('sit'); arunab.pose('sit')
+  // Walk to the logs around the fire and SIT ON them. These are level-local
+  // coordinates, so they must go through lw(): after a streamed handoff the
+  // whole level is moved and the old numbers sent the crew walking off toward
+  // the original origin. Each log already has a registered seat, so claim it
+  // and drop the pose onto the seat surface (never a mid-air crouch).
+  for (const [a, x, z] of [[arunab, -2.2, 58.6], [karan, 2.5, 63.4], [aman, 3.6, 60.6], [rohan, -0.6, 63.8]]) {
+    const w = lw(x, z); a.walkTo(w.x, w.z, 1.6)
+  }
+  await wait(3)
+  for (const a of [karan, rohan, arunab, aman]) {
+    // Prefer the log the actor is actually standing at; fall back to a nearby one.
+    let s = (L.seats || []).find((/** @type {any} */ s) => !s.taken && Math.hypot(s.x - a.pos.x, s.z - a.pos.z) < 0.9)
+    if (!s) s = (L.seats || []).find((/** @type {any} */ s) => !s.taken && s.kind === 'log' && Math.hypot(s.x - a.pos.x, s.z - a.pos.z) < 2.5)
+    if (s) { if (a._seat && a._seat.taken === a) a._seat.taken = null; s.taken = a; a._seat = s; a._seated = true; a.pos.set(s.x, a.pos.y, s.z); a.yaw = s.yaw; a.root.rotation.y = s.yaw; a.P.setPose('sit', { seatY: s.y }) }
+    else a.P.setPose('sit', { seatY: 0.36 })
+    a.P.crouch = 0
+  }
   // cups of chai within reach of the fire — the warmth the night will take away
   for (const [x, z] of [[-2.4, 59.1], [2.5, 63.2], [-0.5, 63.3], [3.4, 60.9]]) {
     const cup = makeChai(); cup.position.set(x, 0.44, z); L.group.add(cup)

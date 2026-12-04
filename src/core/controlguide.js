@@ -89,5 +89,11 @@ export const controlGuide = {
         laptop.classList.toggle('hidden', mob)
       })
     })
+    // On a phone the laptop sheet is dead weight; open the touch sheet directly.
+    if (typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches) {
+      document.querySelectorAll('.ctl-tab').forEach((/** @type {any} */ t) => t.classList.toggle('active', t.dataset.layout === 'mobile'))
+      mobile.classList.remove('hidden')
+      laptop.classList.add('hidden')
+    }
   }
 }

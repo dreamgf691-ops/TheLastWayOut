@@ -7,7 +7,10 @@
 <meta name="theme-color" content="#0a0b0d" />
 <meta name="mobile-web-app-capable" content="yes" />
 <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-<link rel="apple-touch-icon" href="./favicon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
 <title>The Last Way Out — आख़िरी रास्ता</title>
 </head>
 <body>
@@ -32,7 +35,7 @@
     <div class="sp-title">THE LAST WAY OUT</div>
     <div class="sp-hindi">आख़िरी रास्ता</div>
     <div class="sp-rule sp-rule-b"></div>
-    <div class="sp-skip">click or press any key to skip</div>
+    <div class="sp-skip"><span class="desk-only">click or press any key to skip</span><span class="touch-only">tap to skip</span></div>
   </div>
 </div>
 
@@ -48,7 +51,7 @@
   <div id="stam"><i></i></div>
   <div id="objective"><small>OBJECTIVE · लक्ष्य</small><span id="objective-t" aria-live="polite" aria-atomic="true"></span><em id="objective-d"></em></div>
   <div id="compass"><canvas id="compass-c" width="720" height="48"></canvas><div id="compass-t"></div></div>
-  <div id="minimap-w"><canvas id="minimap" width="500" height="500"></canvas><div id="minimap-hint"><kbd>M</kbd> map · <kbd>H</kbd> madad · <kbd>Tab</kbd> keys</div></div>
+  <div id="minimap-w"><canvas id="minimap" width="500" height="500"></canvas><div id="minimap-hint"><span class="desk-only"><kbd>M</kbd> map · <kbd>H</kbd> madad · <kbd>Tab</kbd> keys</span><span class="touch-only">PAD · STICK — chalna</span></div></div>
   <div id="wp"><i></i><b id="wp-d"></b></div>
   <div id="phone"></div>
   <div id="speedo" class="hidden"><b id="speedo-v">0</b><small>km/h</small></div>
@@ -157,7 +160,7 @@
       <button id="m-models"><span>Models (dev)</span><kbd>M</kbd></button>
       <button id="m-quit" class="hidden"><span>Quit</span><kbd>Q</kbd></button>
     </div>
-    <div class="menu-foot">Best with headphones &amp; lights off · Press the highlighted letter or click · <kbd>I</kbd> inventory in game</div>
+    <div class="menu-foot"><span class="desk-only">Best with headphones &amp; lights off · Press the highlighted letter or click · <kbd>I</kbd> inventory in game</span><span class="touch-only">Best with headphones &amp; lights off · Tap any button to play</span></div>
     <div class="menu-tip rot-tip" id="menu-tip"></div>
   </div>
 </div>
@@ -198,8 +201,8 @@
   <label>Voices <input type="range" id="s-voice" min="0" max="1" step="0.05" value="1"></label>
   <label>Ambience <input type="range" id="s-amb" min="0" max="1" step="0.05" value="0.8"></label>
   <label>Effects <input type="range" id="s-sfx" min="0" max="1" step="0.05" value="1"></label>
-  <label>Mouse sensitivity <input type="range" id="s-sens" min="0.3" max="2.5" step="0.1" value="1"></label>
-  <label>Mouse look
+  <label class="desk-only">Mouse sensitivity <input type="range" id="s-sens" min="0.3" max="2.5" step="0.1" value="1"></label>
+  <label class="desk-only">Mouse look
     <select id="s-mouselook"><option value="auto">Free look — move mouse to look (clicks = actions)</option><option value="right">Right-click + hold (cursor visible)</option><option value="drag">Left-click + hold to look</option></select></label>
   <label>Voice pack
     <select id="s-vpack">
@@ -235,7 +238,7 @@
   <label>Subtitle size <input type="range" id="s-subsz" min="0.8" max="1.6" step="0.1" value="1"></label>
   <label>Navigation aid
     <select id="s-nav"><option value="full">Minimap + compass + waypoint</option><option value="compass">Compass + waypoint only</option><option value="off">Off (objective text only)</option></select></label>
-  <label>Action hints
+  <label class="desk-only">Action hints
     <select id="s-keyaid"><option value="context">Contextual (recommended)</option><option value="always">Always visible</option><option value="off">Off</option></select></label>
   <label>Reduce camera shake <input type="checkbox" id="s-shake"></label>
   <label>Reduce flashing <input type="checkbox" id="s-flash"></label>
@@ -266,7 +269,7 @@
     <button id="p-menu"><span>Main menu</span><kbd>M</kbd></button>
     <button id="p-quit" class="hidden"><span>Quit game</span><kbd>Q</kbd></button>
   </div>
-  <p class="dim">Esc — resume</p>
+  <p class="dim"><span class="desk-only">Esc — resume</span><span class="touch-only">Tap II to resume</span></p>
 </div></div>
 
 <div id="inventory" class="screen hidden" role="dialog" aria-modal="true" aria-label="Inventory"><div class="panel wide inv-panel">

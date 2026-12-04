@@ -1,52 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="80%">
-      <stop offset="0%" stop-color="#1d1813"/>
-      <stop offset="55%" stop-color="#0d0e12"/>
-      <stop offset="100%" stop-color="#040507"/>
+    <!-- Background: a deep blood-red sunrise behind the road, so the black
+         hooded figure reads as a silhouette instead of vanishing into a
+         near-black field. This was the "logo not showing" bug: cloak #0b0c10
+         on background #0d0e12 had almost zero contrast. -->
+    <radialGradient id="bg" cx="50%" cy="42%" r="78%">
+      <stop offset="0%" stop-color="#7a1f18"/>
+      <stop offset="38%" stop-color="#48100f"/>
+      <stop offset="72%" stop-color="#1e0a0a"/>
+      <stop offset="100%" stop-color="#0a0507"/>
     </radialGradient>
     <radialGradient id="moon" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#7a2530" stop-opacity="0.55"/>
-      <stop offset="60%" stop-color="#3a1018" stop-opacity="0.22"/>
+      <stop offset="0%" stop-color="#ff8a5a" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#c0392b" stop-opacity="0.30"/>
       <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ff7a44"/>
-      <stop offset="45%" stop-color="#ff2a12"/>
-      <stop offset="100%" stop-color="#6a0a04"/>
+      <stop offset="0%" stop-color="#fff4c8"/>
+      <stop offset="40%" stop-color="#ff8a3c"/>
+      <stop offset="100%" stop-color="#ff2a12" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="cloak" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1c1e24"/>
-      <stop offset="55%" stop-color="#0b0c10"/>
+      <stop offset="0%" stop-color="#22242c"/>
+      <stop offset="55%" stop-color="#0c0d12"/>
       <stop offset="100%" stop-color="#050608"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffb066"/>
+      <stop offset="60%" stop-color="#a8401c"/>
+      <stop offset="100%" stop-color="#3a120c" stop-opacity="0"/>
     </linearGradient>
   </defs>
 
-  <!-- background -->
   <rect width="512" height="512" rx="104" fill="url(#bg)"/>
-  <!-- blood-red moon haze behind the figure -->
-  <circle cx="256" cy="210" r="198" fill="url(#moon)"/>
-  <!-- faint halo rings -->
-  <circle cx="256" cy="234" r="162" fill="none" stroke="#6a4a24" stroke-width="3" opacity="0.32"/>
-  <circle cx="256" cy="234" r="182" fill="none" stroke="#33240f" stroke-width="2" opacity="0.28"/>
+  <circle cx="256" cy="206" r="196" fill="url(#moon)"/>
+  <circle cx="256" cy="234" r="164" fill="none" stroke="#ffab5e" stroke-width="3" opacity="0.30"/>
+  <circle cx="256" cy="234" r="186" fill="none" stroke="#7a3a18" stroke-width="2" opacity="0.30"/>
 
-  <!-- hooded silhouette, cloak flaring at the shoulders -->
-  <path d="M256 64c-76 0-128 60-128 146 0 46 16 88 44 120l-28 100 56-32 36 24 20-14 20 14 36-24 56 32-28-100c28-32 44-74 44-120 0-86-52-146-128-146z"
-        fill="url(#cloak)" stroke="#241f18" stroke-width="7"/>
+  <!-- Rim-lit hooded silhouette: the burning horizon traces the cloak's edge,
+       so the figure is legible even at 48 px. -->
+  <path d="M256 60c-80 0-134 62-134 150 0 48 17 92 46 126l-30 106 60-34 38 25 20-15 20 15 38-25 60 34-30-106c29-34 46-78 46-126 0-88-54-150-134-150z"
+        fill="url(#cloak)" stroke="url(#rim)" stroke-width="10" stroke-linejoin="round"/>
   <!-- inner hood shadow -->
-  <path d="M256 96c-54 0-92 42-92 106 0 34 10 62 28 82l64-38 64 38c18-20 28-48 28-82 0-64-38-106-92-106z"
-        fill="#040508"/>
+  <path d="M256 96c-56 0-94 44-94 110 0 36 11 65 30 86l64-40 64 40c19-21 30-50 30-86 0-66-38-110-94-110z"
+        fill="#050406"/>
+  <!-- crown rim highlight -->
+  <path d="M256 62c-32 0-60 10-82 28 20-11 51-17 82-17s62 6 82 17c-22-18-50-28-82-28z" fill="#ffb877" opacity="0.55"/>
 
-  <!-- burning eyes -->
-  <ellipse cx="214" cy="214" rx="23" ry="15" fill="url(#glow)"/>
-  <ellipse cx="298" cy="214" rx="23" ry="15" fill="url(#glow)"/>
-  <ellipse cx="214" cy="214" rx="8" ry="11" fill="#ffe6b0"/>
-  <ellipse cx="298" cy="214" rx="8" ry="11" fill="#ffe6b0"/>
+  <!-- burning eyes with a real halo -->
+  <circle cx="212" cy="214" r="40" fill="url(#glow)" opacity="0.55"/>
+  <circle cx="300" cy="214" r="40" fill="url(#glow)" opacity="0.55"/>
+  <ellipse cx="212" cy="214" rx="26" ry="17" fill="#ff3a18"/>
+  <ellipse cx="300" cy="214" rx="26" ry="17" fill="#ff3a18"/>
+  <ellipse cx="212" cy="214" rx="11" ry="13" fill="#fff2c4"/>
+  <ellipse cx="300" cy="214" rx="11" ry="13" fill="#fff2c4"/>
 
   <!-- jagged scream mouth -->
-  <path d="M226 286q30 26 60 0-12 34-30 34t-30-34z" fill="#120303" stroke="#7a1008" stroke-width="3"/>
-  <path d="M234 296l8 16 8-13 8 13 8-16" fill="none" stroke="#e8d8b0" stroke-width="3"/>
+  <path d="M226 288q30 26 60 0-12 36-30 36t-30-36z" fill="#0a0202" stroke="#a4160a" stroke-width="4"/>
+  <path d="M234 298l8 17 8-14 8 14 8-17" fill="none" stroke="#e8d8b0" stroke-width="3"/>
 
-  <!-- vignette border -->
-  <rect x="0" y="0" width="512" height="512" rx="104" fill="none" stroke="#000000" stroke-width="26" opacity="0.40"/>
+  <rect x="0" y="0" width="512" height="512" rx="104" fill="none" stroke="#000000" stroke-width="24" opacity="0.35"/>
 </svg>

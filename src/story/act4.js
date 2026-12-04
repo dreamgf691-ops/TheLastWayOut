@@ -313,8 +313,16 @@ export async function ch13a(s) {
   const H = L.house, c = G.comp, p = P()
   G.env.set('predawn'); G.hasSignal = true; G.torchOn = false; fear(0); tired(0.8)
   c.place(...H.local(1.8, 0, 1.0).toArray().filter((v, i) => i !== 1), 0); c.mode = 'hold'; c.holdPos = null
-  const mom = G.addActor('mother'); mom.sfx = false; { const m = H.local(-1.4, 0, -0.8); mom.place(m.x, m.z, 0.3) }
-  const dad = G.addActor('chacha'); dad.sfx = false; { const m = H.local(2.4, 0, -6.45); dad.place(m.x, m.z, Math.PI) } dad.pose('sit')
+  const mom = /** @type {any} */ (G).addActor('mother'); mom.sfx = false; { const m = H.local(-1.4, 0, -0.8); mom.place(m.x, m.z, 0.3) }; mom._storyOwned = true
+  const dad = /** @type {any} */ (G).addActor('chacha'); dad.sfx = false; { const m = H.local(2.4, 0, -6.45); dad.place(m.x, m.z, Math.PI) }; dad._storyOwned = true
+  // Dad is on the middle sofa cushion. Claim the real seat so the sit pose is
+  // anchored to the cushion and no ambient sitter can take his place.
+  {
+    const s = (L.seats || []).find((/** @type {any} */ s) => !s.taken && Math.hypot(s.x - dad.pos.x, s.z - dad.pos.z) < 1.2)
+    if (s) { s.taken = dad; dad._seat = s; dad._seated = true; dad.P.setPose('sit', { seatY: s.y }) }
+    else dad.P.setPose('sit', { seatY: 0.57 })
+    dad.P.crouch = 0
+  }
   G.clockRate = 0
   await startScene(2)
   ui.titleCard('ENDING A', 'Ghar', '6:24 AM', 3)

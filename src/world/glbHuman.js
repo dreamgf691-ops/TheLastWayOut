@@ -360,6 +360,13 @@ function makeGlbHuman(o = {}) {
       if (n.geometry) markShared(n.geometry)
       n.material = n.material.clone()
       n.castShadow = true; n.receiveShadow = true
+      // SkinnedMesh frustum culling uses the geometry's bind-pose bounding sphere,
+      // which is animated-invariant. As the skeleton moves (or the rig is posed,
+      // seated, scaled) that sphere no longer covers the visible body, and the
+      // whole person vanishes the moment the camera crosses its edge — the
+      // "Mummy disappears when you walk up to her" bug. The mesh is properly
+      // culled by the level chunks / LOD instead, so opt out here.
+      if (/** @type {any} */ (n).isSkinnedMesh) n.frustumCulled = false
     }
   })
   // Apply outfit differentiation + any saved custom skin edits from the Skin Editor.

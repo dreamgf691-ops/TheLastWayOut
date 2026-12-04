@@ -42,7 +42,10 @@ function serve(dir) {
 
 function probe(url, w, h) {
   return new Promise((ok) => {
-    const child = spawn(electronBin, [join(ROOT, 'tools', 'layout-probe.cjs'), JSON.stringify({ url, w, h, wait: 5000 })], { stdio: ['ignore', 'pipe', 'pipe'] })
+    // TLWO_PROBE_SOFTWARE=1 runs the probe on software GL (headless CI / no EGL).
+    const childArgs = [join(ROOT, 'tools', 'layout-probe.cjs'), JSON.stringify({ url, w, h, wait: 5000 })]
+    const spawnArgs = process.env.TLWO_PROBE_SOFTWARE === '1' ? ['--no-sandbox', ...childArgs] : childArgs
+    const child = spawn(electronBin, spawnArgs, { stdio: ['ignore', 'pipe', 'pipe'] })
     let out = ''
     const timer = setTimeout(() => { child.kill('SIGKILL'); ok(null) }, TIMEOUT)
     child.stdout.on('data', (d) => { out += d })

@@ -143,6 +143,22 @@ export class Walk {
         }
       }
     }
+    // Escalating recovery: the corridor clamp (above) can push a mover back
+    // INTO a tree circle, and the circle push then shoves it out of the
+    // corridor again. Two passes may not converge, leaving the mover pinned in
+    // the same place every frame — the "stuck on the forest path" trap. Detect
+    // that oscillation (we moved in the first pass but the second undid it) and
+    // snap to the nearest point actually inside the walkable tube, then escape
+    // straight out of any remaining circles (never into them).
+    const qc = this.query(p.x, p.z, rad)
+    if (qc.d > 0) {
+      p.x = qc.x; p.z = qc.z
+      for (const c of this._near(p.x, p.z, Math.max(4, this._gridMaxR || 0) + rad + 1)) {
+        const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + rad
+        if (d < m) { const k = m / (d || 1e-4); p.x = c.x + (dx ? dx * k : m); p.z = c.z + (dz ? dz * k : 0) }
+      }
+      this.lastClamp = true
+    }
     return p
   }
 }

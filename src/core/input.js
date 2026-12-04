@@ -17,6 +17,12 @@ const TOUCH_ICONS = {
 export const input = {
   keys: {}, pressed: new Set(), clicked: false, dx: 0, dy: 0, locked: false, enabled: false, touch: false,
   joy: { x: 0, y: 0 }, sens: 1, canvas: null, drag: false, noLock: false, mouseMode: 'auto', _lx: undefined, _ly: undefined, _lockPending: false, _lockFails: 0,
+  /** @type {'dpad'|'joy'} */
+  padMode: 'dpad',
+  /** @type {any} */
+  hooks: null,
+  /** @type {Map<string, {show:boolean|null,text:string|null,icon:string|null}>|null} */
+  _btnCache: null,
   down(code) { return !!this.keys[code] },
   hit(code) { return this.pressed.has(code) },
   axis() {
@@ -133,32 +139,55 @@ export const input = {
     const joy = document.getElementById('joy'), look = document.getElementById('look')
     const dpad = document.getElementById('dpad')
     if (!joy || !look) return
-    let jid = null, lid = null, lx = 0, ly = 0, ox = 0, oy = 0, pad = false
-    // Start on the analog stick every session; a stale toggle from a previous
-    // run must not leave the D-pad covering the stick.
-    this.padMode = 'joy'
-    joy.classList.remove('hidden')
-    if (dpad) dpad.classList.add('hidden')
+    /** @type {number|null} */ let jid = null
+    /** @type {number|null} */ let lid = null
+    let lx = 0, ly = 0, ox = 0, oy = 0, pad = true
+    // Touch players get the D-pad first: it is precise for walking, steering
+    // and reversing, and the stick stays one tap away. A stale toggle from a
+    // previous run must not leave the pad hidden.
+    this.padMode = 'dpad'
+    joy.classList.add('hidden')
+    if (dpad) dpad.classList.remove('hidden')
     const padBtn = document.getElementById('b-pad')
-    if (padBtn) padBtn.textContent = 'PAD'
-    addEventListener('touchstart', () => { this.touch = true; if (this.enabled) document.getElementById('touch').classList.remove('hidden') }, { passive: true })
+    // Never write textContent on the button: it owns an <img> icon and a
+    // <span> label. Replacing its children deleted the icon and left a bare
+    // square, which is what made the pad toggle look broken.
+    const padLabel = () => { const s = padBtn && padBtn.querySelector('span'); if (s) s.textContent = pad ? 'STICK' : 'PAD' }
+    padLabel()
+    addEventListener('touchstart', () => {
+      this.touch = true
+      document.documentElement.classList.add('touch')
+      if (this.enabled) { const tw = document.getElementById('touch'); if (tw) tw.classList.remove('hidden') }
+    }, { passive: true })
     // --- analog joystick ---
     joy.addEventListener('touchstart', e => { const t = e.changedTouches[0]; jid = t.identifier; const r = joy.getBoundingClientRect(); ox = r.left + r.width / 2; oy = r.top + r.height / 2; e.preventDefault() }, { passive: false })
     joy.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === jid) { const x = (t.clientX - ox) / 62, y = (t.clientY - oy) / 62; const l = Math.hypot(x, y) || 1, k = Math.min(1, l) / l; this.joy.x = x * k; this.joy.y = -y * k; joy.firstElementChild.style.transform = `translate(${x * k * 36}px,${y * k * 36}px)` } e.preventDefault() }, { passive: false })
     const jend = () => { jid = null; this.joy.x = this.joy.y = 0; joy.firstElementChild.style.transform = '' }
     joy.addEventListener('touchend', jend); joy.addEventListener('touchcancel', jend)
     // --- D-pad (toggle with PAD button) ---
+    // Track which directions are physically held, then compose them. An
+    // earlier version wrote joy.x/joy.y straight from the pressed button, so a
+    // second thumb (or a diagonal) overwrote the first and releasing either
+    // zeroed both — steering and reversing fought each other.
     const dirs = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] }
-    if (dpad) dpad.querySelectorAll('button[data-dir]').forEach(b => {
-      const d = dirs[b.dataset.dir] || [0, 0]
-      const on = e => { this.joy.x = d[0]; this.joy.y = d[1]; b.classList.add('down'); e.preventDefault() }
-      const off = () => { this.joy.x = this.joy.y = 0; b.classList.remove('down') }
+    /** @type {Set<string>} */
+    const padDown = new Set()
+    const padSync = () => {
+      let x = 0, y = 0
+      for (const k of padDown) { const d = dirs[/** @type {keyof typeof dirs} */ (k)]; if (d) { x += d[0]; y += d[1] } }
+      const l = Math.hypot(x, y); this.joy.x = l > 1 ? x / l : x; this.joy.y = l > 1 ? y / l : y
+    }
+    if (dpad) dpad.querySelectorAll('button[data-dir]').forEach((/** @type {any} */ b) => {
+      const k = b.dataset.dir
+      if (!dirs[/** @type {keyof typeof dirs} */ (k)]) return
+      const on = (/** @type {Event} */ e) => { padDown.add(k); padSync(); b.classList.add('down'); e.preventDefault() }
+      const off = () => { padDown.delete(k); padSync(); b.classList.remove('down') }
       b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off); b.addEventListener('touchcancel', off)
     })
     if (padBtn) padBtn.addEventListener('touchstart', e => {
       pad = !pad; this.padMode = pad ? 'dpad' : 'joy'
-      joy.classList.toggle('hidden', pad); dpad.classList.toggle('hidden', !pad)
-      padBtn.textContent = pad ? 'STICK' : 'PAD'
+      joy.classList.toggle('hidden', pad); if (dpad) dpad.classList.toggle('hidden', !pad)
+      padLabel()
       e.preventDefault()
     }, { passive: false })
     // --- camera look (right half of the screen) ---
@@ -172,21 +201,28 @@ export const input = {
     })
 
     // --- action buttons: one map for nearly every keyboard action ---
-    const bind = (id, code, onPress) => {
+    // `mods` lets a touch button fire a real key COMBO (PUT is Shift+E). It sets
+    // the modifier and the key in the same frame and holds Shift briefly so the
+    // game's `input.down('Shift') && input.hit('KeyE')` check sees both. The old
+    // PUT button only set Shift and never pressed E, so it did nothing.
+    /** @param {string} id @param {string} code @param {(() => void)|null} [onPress] @param {string[]} [mods] */
+    const bind = (id, code, onPress, mods) => {
       const b = document.getElementById(id); if (!b) return
       const on = e => {
-        // Custom-action buttons (phone, bag) handle their own effect; pushing a
-        // key code for them would double-fire the keyboard handler.
-        if (!onPress) { this.keys[code] = true; this.pressed.add(code) }
+        if (!onPress) {
+          if (mods) for (const m of mods) this.keys[m] = true
+          this.keys[code] = true; this.pressed.add(code)
+        }
         b.classList.add('down')
-        // A touch "Shift" must behave like the real key everywhere (sprint,
-        // helmet, put-back, FOV) — not only in the walking sprint fallback.
         if (code === 'ShiftLeft') { this.keys.Shift = true; this._mouseShiftUntil = performance.now() + 600 }
         if (onPress) onPress()
         e.preventDefault()
       }
       const off = () => {
-        if (!onPress) this.keys[code] = false
+        if (!onPress) {
+          this.keys[code] = false
+          if (mods) for (const m of mods) this.keys[m] = false
+        }
         b.classList.remove('down')
         if (code === 'ShiftLeft') { this.keys.Shift = false; this._mouseShiftUntil = 0 }
       }
@@ -211,42 +247,73 @@ export const input = {
       if (G && G.toggleVisor) G.toggleVisor()
     })
     bind('b-skip', 'Space')
-    bind('b-put', 'KeyE', () => {
-      // Shift+E puts a held item back; hold Shift briefly while pressing USE.
-      this.keys.Shift = true
-      this._mouseShiftUntil = performance.now() + 500
-    })
-    bind('b-pause', 'Escape')
+    // PUT = Shift+E: press E with Shift held so the game's return branch runs.
+    // Keep Shift latched briefly so the next frame's edge check still sees it.
+    bind('b-put', 'KeyE', null, ['Shift'])
+    { const b = document.getElementById('b-put'); if (b) b.addEventListener('touchstart', () => { this._mouseShiftUntil = performance.now() + 500 }, { passive: true }) }
+    // Escape is not delivered by an on-screen tap, so the pause button must
+    // call the host hook itself. Without this the button lit up and did nothing.
+    bind('b-pause', 'Escape', () => { if (this.hooks && this.hooks.onPause) this.hooks.onPause() })
   },
 
-  // Dynamic on-screen button labels/icons: a mobile player has no keyboard
-  // hints, so each button must say what it will DO in the current context.
+  // Dynamic on-screen buttons: a mobile player has no keyboard, so each button
+  // says what it will DO right now — and buttons that cannot do anything are
+  // hidden instead of sitting there greyed out. A rider sees OFF / ENGINE /
+  // LAMP; FIRE / RUN / CROUCH / PUSH only appear when they are actually usable.
   updateTouchContext(G) {
     if (!this.touch || !G || !G.player) return
     const p = G.player
-    const label = (id, text, icon) => {
+    // Cache each button's last (shown, text, icon) so the 10 Hz refresh only
+    // touches the DOM when something actually changed. Every write here is a
+    // class/text mutation that forces style recalc; on a phone at 60 fps that
+    // adds up. `show` is the only thing that flips every few seconds.
+    const cache = this._btnCache || (this._btnCache = new Map())
+    /** @param {string} id @param {string} text @param {string} icon @param {boolean} [show] */
+    const label = (id, text, icon, show = true) => {
       const b = document.getElementById(id); if (!b) return
-      const s = b.querySelector('span'); if (s && s.textContent !== text) s.textContent = text
-      const img = b.querySelector('img'); if (img && icon && b.dataset.icon !== icon) { img.src = icon; b.dataset.icon = icon }
-      // Grey out buttons that have no target in the current context.
-      b.classList.toggle('inactive', /^(—|OFF)$/.test(text))
+      const prev = cache.get(id) || { show: null, text: null, icon: null }
+      if (!show) {
+        if (prev.show !== false) { b.classList.add('hidden'); cache.set(id, { ...prev, show: false }) }
+        return
+      }
+      if (prev.show !== true) { b.classList.remove('hidden'); prev.show = true }
+      if (prev.text !== text) { const s = b.querySelector('span'); if (s) s.textContent = text; prev.text = text }
+      if (prev.icon !== icon && icon) { const img = b.querySelector('img'); if (img) { img.src = icon; b.dataset.icon = icon } prev.icon = icon }
+      if (b.classList.contains('inactive')) b.classList.remove('inactive')
+      cache.set(id, prev)
     }
     const riding = p.mode === 'ride'
-    const nearBike = !riding && G.scooter && Math.hypot(p.pos.x - G.scooter.chassis.position.x, p.pos.z - G.scooter.chassis.position.z) < 3.2
-    const talking = G.speaking || document.getElementById('subs')?.classList.contains('show')
-    const nearNPC = (G.actors || []).some(a => a !== G.comp && a.pos && !a._disposed &&
+    const onFoot = !riding && p.canMove
+    const nearBike = !!G.scooter && !riding && Math.hypot(p.pos.x - G.scooter.chassis.position.x, p.pos.z - G.scooter.chassis.position.z) < 3.6
+    const talking = !!(G.speaking || document.getElementById('subs')?.classList.contains('show'))
+    const nearNPC = (G.actors || []).some((/** @type {any} */ a) => a !== G.comp && a.pos && !a._disposed && !a.hidden &&
       Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z) < 2.6)
     const nearItem = items.near(G)
-    // BIKE: mount when close, dismount when riding, — when far.
-    label('b-bike', riding ? 'OFF' : (nearBike ? 'RIDE' : '—'), icons.bike)
-    // USE: engine while riding; pick up / use an item when one is near; else —.
-    label('b-use', riding ? 'ENGINE' : (nearItem ? 'PICK' : '—'), riding ? icons.bike : (nearItem ? icons.use : icons.use))
-    // TALK only when a person is actually nearby.
-    label('b-talk', nearNPC ? 'TALK' : '—', icons.talk)
-    label('b-torch', riding ? 'LAMP' : (G.torchOn ? 'OFF' : 'LIGHT'), icons.torch)
-    label('b-camera', G.tpp ? 'FPP' : 'TPP', icons.camera)
-    label('b-visor', G.hasHelmet ? (G.visorDown ? 'UP' : 'VISOR') : '—', icons.helmet)
-    label('b-put', G.itemTaken && Object.keys(G.itemTaken).length ? 'PUT' : '—', icons.bag)
-    label('b-skip', talking ? 'SKIP' : '—', icons.talk)
+    const held = G.itemTaken && Object.keys(G.itemTaken).length
+    const canFire = !riding && !p.push && p.canMove && !G.noBuild && G.fire && G.fire.count >= 3
+    // BIKE / OFF: shown while the bike is in reach or already being ridden.
+    // PUSH is the emergency escape from a bike you cannot mount (no key), so it
+    // is shown whenever the bike is nearby — you are never locked out of
+    // getting it moving again.
+    label('b-bike', riding ? 'OFF' : 'RIDE', icons.bike, !!G.scooter && (riding || nearBike))
+    // USE: engine while riding, otherwise only when E has a target.
+    label('b-use', riding ? 'ENGINE' : 'USE', riding ? icons.bike : icons.use, riding || !!nearItem || !!G.cur)
+    label('b-talk', 'TALK', icons.talk, nearNPC && !riding)
+    label('b-torch', riding ? 'LAMP' : (G.torchOn ? 'OFF' : 'LIGHT'), icons.torch, true)
+    label('b-phone', 'PHONE', icons.phone, true)
+    label('b-map', 'MAP', icons.map, true)
+    label('b-bag', 'BAG', icons.bag, true)
+    label('b-camera', G.tpp ? 'FPP' : 'TPP', icons.camera, true)
+    label('b-help', 'HELP', icons.help, true)
+    label('b-pad', 'PAD', icons.pad, true)
+    // On foot only. These made no sense on a moving bike and covered the view.
+    label('b-run', 'RUN', icons.run, onFoot && !p.push)
+    label('b-crouch', 'CROUCH', icons.crouch, onFoot && !p.push && !G.noCrouch)
+    label('b-push', 'PUSH', icons.push, !riding && !!G.scooter && (p.push || nearBike))
+    label('b-fire', 'FIRE', icons.fire, canFire)
+    // Only when the item / visor / dialogue actually exists.
+    label('b-visor', G.visorDown ? 'UP' : 'VISOR', icons.helmet, !!G.hasHelmet)
+    label('b-skip', 'SKIP', icons.talk, talking)
+    label('b-put', 'PUT', icons.bag, !!held)
   }
 }

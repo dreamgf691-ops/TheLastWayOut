@@ -153,6 +153,19 @@ export function populateHome(G, L, night, o = {}) {
   furnish(table(1.8, 1.0, 0.75), -1.0, 5.6, 0, 0, 0.9, 0.5)
   // Each chair faces the table: +X / -X / +Z / -Z for left / right / near / far.
   for (const [x, z, ry] of [[-2.1, 5.6, Math.PI / 2], [0.1, 5.6, -Math.PI / 2], [-1.0, 4.6, 0], [-1.0, 6.6, Math.PI]]) furnish(chair(), x, z, 0, ry, 0.24, 0.24)
+  // Register the seats that actually exist in the house. townlife only lets an
+  // NPC sit when it can claim one of these surfaces.
+  {
+    /** @param {number} lx @param {number} lz @param {number} y @param {number} [yaw] @param {string} [kind] */
+    const seatAt = (lx, lz, y, yaw = 0, kind = 'chair') => { const p = /** @type {any} */ (house).local(lx, 0, lz); L.seat(p.x, p.z, { y, yaw, kind }) }
+    seatAt(-2.3, -6.1, 0.604, 0, 'chair')            // bed-chair (scaled 1.15)
+    seatAt(-7.4, -5.05, 0.525, Math.PI, 'chair')     // boys' room chair
+    for (const [x, z, ry] of [[-2.1, 5.6, Math.PI / 2], [0.1, 5.6, -Math.PI / 2], [-1.0, 4.6, 0], [-1.0, 6.6, Math.PI]]) seatAt(x, z, 0.525, ry, 'chair')
+    for (const x of [-0.58, 0, 0.58]) seatAt(2.4 + x, -6.45, 0.57, 0, 'sofa')
+    seatAt(-3.7, 1.7, 0.32, 0.5, 'stool'); seatAt(-2.1, 1.6, 0.32, 0.2, 'stool')
+    seatAt(-5.6, -1.7, 0.32, 0, 'stool')
+    seatAt(8.6, 4.6, 0.32, 0, 'stool')
+  }
   house.place(laptop(), -1.0, 5.6, 0.77)
   furnish(matka(), -9.2, 5.8, 0, 0, 0.24, 0.24)            // water in Chacha's room
   bx(house.group, 0.35, 1.8, 1.2, woodM, 8.6, 0, 5.6); solidAt(8.6, 5.6, 0.19, 0.6) // wall cabinet
@@ -209,6 +222,10 @@ export function populateHome(G, L, night, o = {}) {
   for (const x of [13.5, 14.1, 14.7]) { cyl(L.group, 0.09, 0.07, 0.11, metalM, x, 0.96, -11.55, 12); sph(L.group, 0.085, metalM, x, 1.08, -11.55, 1, 0.5, 1) }
   bx(L.group, 0.32, 0.02, 0.24, tileM, 15.3, 0.96, -11.5) // a plate
   const kc = chulha(); kc.position.set(14, 0, -8.8); L.add(kc)
+  // A real chair at the stove. Mummy's scripted walk ends here; without this
+  // the ambient "sit" activity crouched her in mid-air beside the chulha.
+  const kitchenChair = chair(); kitchenChair.position.set(14, 0, -9.85); kitchenChair.rotation.y = 0; L.add(kitchenChair)
+  L.seat(14, -9.85, { y: 0.525, yaw: 0, kind: 'chair' })
   // bathroom: sink, tap, mirror and toilet
   bx(L.group, 0.8, 0.45, 0.6, metalM, -14, 0, -11.5)
   cyl(L.group, 0.03, 0.03, 0.35, metalM, -14, 0.45, -11.7, 8)

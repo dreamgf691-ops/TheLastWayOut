@@ -26,12 +26,36 @@ export class Level {
   constructor(G, name) {
     this.G = G; this.name = name; this.zone = name; this.group = new THREE.Group(); this.walk = new Walk(); this.updaters = []; this.bodies = []; this.flick = []; this.puddles = []
     this.ripples = []; this.spawn = { x: 0, z: 0, yaw: 0 }; this.lights = []; this.swayers = []; this.pods = []; this.t = 0; this.doors = []; this.cams = []; this.disposers = []; this.refs = {}; this.doorHouses = []
+    // Real seats. Every entry is a piece of furniture an NPC may claim:
+    // { x, z, y: seat-surface height, yaw: facing, taken: actor|null }.
+    // townlife walks an NPC to a free seat and anchors the sit pose to it, so
+    // nobody crouches in mid-air when there is no chair under them.
+    /** @type {{x:number,z:number,y:number,yaw:number,kind:string,taken:any}[]} */
+    this.seats = []
     // Resources this level created and owns (cloned textures/materials). Shared
     // cached resources are never registered here.
     this.owned = []
   }
   add(o) { this.group.add(o); return o }
   own(r) { this.owned.push(r); return r }
+  // Register a seat an NPC can physically sit on. `y` is the top of the seat
+  // surface in metres; `yaw` is the direction the sitter faces. Returns the
+  // record so a level can pre-claim it for a story actor.
+  /** @param {number} x @param {number} z @param {{y?:number,yaw?:number,kind?:string}} [opts] */
+  seat(x, z, opts = {}) {
+    const s = { x, z, y: opts.y ?? 0.52, yaw: opts.yaw ?? 0, kind: opts.kind || 'chair', taken: null }
+    this.seats.push(s)
+    return s
+  }
+  /** @param {number} x @param {number} z @param {number} [maxDist] */
+  seatAt(x, z, maxDist = 0.9) {
+    let best = null, bd = maxDist
+    for (const s of this.seats) {
+      const d = Math.hypot(s.x - x, s.z - z)
+      if (d < bd) { bd = d; best = s }
+    }
+    return best
+  }
   update(dt) { this.t += dt; for (const u of this.updaters) u(dt, this.t); for (const f of this.flick) { const k = f.base * (0.78 + 0.22 * Math.sin(this.t * f.sp + f.ph) + 0.1 * Math.sin(this.t * f.sp * 2.3 + f.ph * 2)); f.light.intensity = k * (f.mul ? f.mul() : 1); if (f.glow) f.glow.material.opacity = 0.5 * (k / f.base) * (f.mul ? f.mul() : 1) } }
   solid(x0, z0, x1, z1, h = 3) {
     this.walk.box(x0, z0, x1, z1)
@@ -190,6 +214,10 @@ export class Level {
     fixHouse(this.house)
     if (Array.isArray(this.doorHouses)) for (const h of this.doorHouses) fixHouse(h)
     for (const v of Object.values(this.refs || {})) { if (Array.isArray(v)) points(v); else apply(v) }
+    // Seats are furniture coordinates in the level's own frame. If the level is
+    // streamed (camp/home after the road handoff), their x/z and facing must move
+    // with the group, or an NPC claims a chair back at the old origin.
+    for (const s of this.seats) { if (!s) continue; apply(s); s.yaw = (s.yaw || 0) + ry }
     if (yaw !== undefined) this.spawn.yaw = yaw
     this.placed = { x, z, yaw: this.spawn.yaw, ry, dx, dz }
     return this

@@ -2,7 +2,15 @@
 // exact content size, runs the in-page probe, prints one JSON line, exits.
 //   electron tools/layout-probe.cjs '{"url":"…","w":844,"h":390,"wait":5000}'
 const { app, BrowserWindow } = require('electron')
-for (const [a, b] of [['ozone-platform', 'x11'], ['use-gl', 'angle'], ['use-angle', 'gl-egl'], ['disable-gpu-sandbox', ''], ['ignore-gpu-blocklist', '']]) app.commandLine.appendSwitch(a, b || undefined)
+// A headless / CI machine often has no usable EGL/GPU. Software GL (SwiftShader)
+// still rasterises the 2D page for these measurements, and --no-sandbox lets it
+// start where the SUID helper is not configured. Both are safe here: this is a
+// throwaway measurement window, not the shipped app.
+const NO_GPU = process.env.TLWO_PROBE_SOFTWARE === '1'
+for (const [a, b] of NO_GPU
+  ? [['ozone-platform', 'x11'], ['disable-gpu'], ['disable-software-rasterizer', ''], ['no-sandbox', ''], ['enable-unsafe-swiftshader', '']]
+  : [['ozone-platform', 'x11'], ['use-gl', 'angle'], ['use-angle', 'gl-egl'], ['disable-gpu-sandbox', ''], ['ignore-gpu-blocklist', '']]) app.commandLine.appendSwitch(a, b || undefined)
+if (NO_GPU) app.commandLine.appendSwitch('in-process-gpu')
 const job = JSON.parse(process.argv[process.argv.length - 1])
 
 // Runs inside the page. Shows the touch HUD, then measures every touch button

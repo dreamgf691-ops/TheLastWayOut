@@ -24,6 +24,30 @@ const WHO_F0 = {
 /** @param {string} who @returns {number} */
 const pitchOf = (who) => WHO_F0[who] || F0[who] || 112
 
+// Mobile players have no keyboard. Any toast that names a physical key or the
+// mouse is rewritten to the touch button that performs the same action, so the
+// guidance is never a dead end. Desktop text is passed through untouched.
+/** @type {[RegExp, string | ((m:string, k:string) => string)][]} */
+const TOUCH_WORDS = [
+  [/shift\s*\+\s*e/gi, 'PUT'], [/shift\s*\+\s*w/gi, 'RUN'], [/shift\s*\+\s*b/gi, 'RUN + RIDE'],
+  [/ctrl\s*\+\s*v/gi, 'screenshot'], [/left[\s-]*click|mouse wheel|scroll|mouse|click/gi, 'tap'],
+  [/WASD/gi, 'PAD'], [/\bEsc(ape)?\b/g, 'PAUSE'], [/\bTab\b/g, 'HELP'], [/\bSpace\b/g, 'SKIP'],
+  [/\((B|G|R|E|T|C|F|P|M|I|H|X|V|N|S|K)\)/g, (m, k) => ({
+    B: '(RIDE / OFF)', G: '(PUSH)', R: '(FIRE)', E: '(USE)', T: '(TALK)', C: '(CROUCH)',
+    F: '(LIGHT)', P: '(PHONE)', M: '(MAP)', I: '(BAG)', H: '(HELP)', X: '(TPP)',
+    V: '(TPP)', N: '(NEW)', S: '(SETTINGS)', K: '(TALK)'
+  }[k] || m)]
+]
+/** @param {string} t @returns {string} */
+const touchCopy = (t) => {
+  const mobile = typeof document !== 'undefined' && (document.documentElement.classList.contains('touch') ||
+    (typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches))
+  if (!mobile) return t
+  let s = String(t)
+  for (const [re, to] of TOUCH_WORDS) s = s.replace(/** @type {RegExp} */ (re), /** @type {any} */ (to))
+  return s
+}
+
 class UI {
   constructor() { this.subMode = 'both'; this.caps = true; this._capT = null; this._toastT = null; this.reduceFlash = false; this.voiceLang = 'hi'; this.lines = null; this.objText = null; this.playerChar = 'Nishan' }
   init() {
@@ -107,20 +131,25 @@ class UI {
   hideSubs() { $('subs').classList.remove('show') }
   caption(t, d = 2) { if (!this.caps) return; const e = $('caption'); e.textContent = t; e.classList.add('show'); clearTimeout(this._capT); this._capT = setTimeout(() => e.classList.remove('show'), d * 1000) }
   toast(t, d = 3.5) {
-    const e = $('toast'); e.innerHTML = inlineIcons(t); e.classList.remove('reason'); e.classList.add('show')
+    const e = $('toast'); e.innerHTML = inlineIcons(touchCopy(t)); e.classList.remove('reason'); e.classList.add('show')
     clearTimeout(this._toastT); this._toastT = setTimeout(() => e.classList.remove('show'), d * 1000)
   }
   // A blocked action explained in red: what happened AND why.
   reason(t, d = 2.8) {
-    const e = $('toast'); e.innerHTML = '✗  ' + inlineIcons(t); e.classList.add('show', 'reason')
+    const e = $('toast'); e.innerHTML = '✗  ' + inlineIcons(touchCopy(t)); e.classList.add('show', 'reason')
     clearTimeout(this._toastT); this._toastT = setTimeout(() => { e.classList.remove('show', 'reason') }, d * 1000)
   }
   prompt(text, key = 'E') {
     const p = $('prompt'); if (!text) { p.classList.remove('show'); return }
     // Observing is free but powerless — give it a calm, cool register so it
     // never reads like an ordinary "use" action.
+    const touch = typeof document !== 'undefined' && (document.documentElement.classList.contains('touch') || (typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches))
     p.classList.toggle('observe', /dekho|observe|suno|listen|pehle|notice/i.test(text))
-    if (p.dataset.t !== text + key) { $('prompt-t').textContent = text; p.querySelector('kbd').textContent = key; p.dataset.t = text + key }
+    // A phone has no E/B/T keys: the on-screen prompt names the button that
+    // performs the action instead of showing a dead keycap.
+    const btn = { E: 'USE', B: 'RIDE', T: 'TALK', F: 'LIGHT', G: 'PUSH', C: 'CROUCH', R: 'FIRE', X: 'VIEW', V: 'VISOR', P: 'PHONE', M: 'MAP', H: 'HELP' }[String(key).toUpperCase()] || ''
+    const label = touch ? (btn || 'TAP') : key
+    if (p.dataset.t !== text + label) { $('prompt-t').textContent = touch ? touchCopy(text) : text; p.querySelector('kbd').textContent = label; p.dataset.t = text + label }
     p.classList.add('show')
   }
   objective(t) { this.objText = t || null }
