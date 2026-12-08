@@ -99,6 +99,14 @@ app.whenReady().then(() => {
     const file = path.resolve(dist, '.' + p)
     const rel = path.relative(dist, file)
     if (rel.startsWith('..') || path.isAbsolute(rel)) return new Response('forbidden', { status: 403 })
+    // net.fetch rejects with ERR_FILE_NOT_FOUND for a missing asset, and a
+    // rejected protocol handler surfaces as an unhandled load failure. Probe
+    // first so optional files (e.g. packs.json) get a clean 404 instead.
+    try {
+      if (!fs.statSync(file).isFile()) return new Response('not found', { status: 404 })
+    } catch (e) {
+      return new Response('not found', { status: 404 })
+    }
     return net.fetch(pathToFileURL(file).toString())
   })
   ipcMain.on('quit', () => app.quit())
