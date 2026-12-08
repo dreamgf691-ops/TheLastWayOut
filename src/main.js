@@ -62,6 +62,19 @@ if (S.keyaid === 'context' && !S._keyaidMigrated) { S.keyaid = 'off'; S._keyaidM
 // choice is respected.
 if (!S._mouseMigrated) { S.mouselook = 'auto'; S._mouseMigrated = true }
 let inGame = false, screenStack = [], pausedNow = false
+const QS = new URLSearchParams(location.search)
+// Build-time gate: Vite sets import.meta.env.DEV for the dev server, and
+// VITE_TLWO_AGENT=1 opts a local `bun run live` build into dev tooling. A
+// normal production build has neither, so ?dev/?devtoken cannot re-enable
+// debug hooks or a shell-capable WebSocket in a shipped game.
+const DEV_BUILD = import.meta.env.DEV || import.meta.env.VITE_TLWO_AGENT === '1'
+// A single runtime opt-in for every debug/test hook within a dev build. Same
+// condition game.js uses for __G. ?devtoken= is the documented way to connect
+// the in-game agent chat to the local bridge, and the bridge's runtime/capture
+// commands rely on these hooks — so treat it as dev too. Hooks that ship
+// unconditionally are a cheat surface and a canvas grab; they must not exist
+// in a normal build.
+const DEV = DEV_BUILD && (QS.has('dev') || QS.has('devtoken'))
 
 // ---------- screens ----------
 const SCREENS = ['charscreen', 'menu', 'chapters', 'settings', 'controls', 'pause', 'report', 'endcard', 'map', 'inventory', 'models']
@@ -76,6 +89,13 @@ function showScreen(id) {
   // sit over the models gallery (and every other menu) in the bottom-right.
   if (phone && phone.open) phone.close()
   SCREENS.forEach(s => { const node = $(s); if (node) node.classList.toggle('hidden', s !== id) })
+  // Move keyboard focus into the newly shown dialog so screen readers and Tab
+  // start inside it (role="dialog" without focus handling strands the user).
+  const shown = $(id)
+  if (shown) {
+    if (!shown.hasAttribute('tabindex')) shown.setAttribute('tabindex', '-1')
+    try { shown.focus({ preventScroll: true }) } catch (e) {}
+  }
   if (id === 'menu') refreshContinue()
   ui.show('hud', false) // keep the compass/HUD from bleeding through translucent screens
   screenStack.push(id)
@@ -83,6 +103,20 @@ function showScreen(id) {
 }
 function hideScreens() { SCREENS.forEach(s => { const n = $(s); if (n) n.classList.add('hidden') }); ui.show('hud', true); screenStack = []; G._pausedDirty = true; if (charPreview && charPreview.sleep) charPreview.sleep() }
 let backTo = 'menu', charFromMenu = false
+// Keep Tab focus inside an open dialog (role="dialog" aria-modal). Cycles
+// forward/backward through the focusable descendants; if none, keeps focus on
+// the container. Only wired when a screen is open (see the keydown handler).
+/** @param {KeyboardEvent} e @param {HTMLElement} root */
+function trapTab(e, root) {
+  const sel = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+  /** @type {HTMLElement[]} */
+  const items = /** @type {HTMLElement[]} */ ([...root.querySelectorAll(sel)]).filter((el) => el.offsetParent !== null || el === document.activeElement)
+  if (!items.length) { e.preventDefault(); root.focus({ preventScroll: true }); return }
+  const first = items[0], last = items[items.length - 1]
+  const active = document.activeElement
+  if (e.shiftKey && (active === first || active === root || !root.contains(active))) { e.preventDefault(); last.focus() }
+  else if (!e.shiftKey && (active === last || !root.contains(active))) { e.preventDefault(); first.focus() }
+}
 
 // ---------- settings ----------
 function updateGfxStatus() {
@@ -219,7 +253,8 @@ addEventListener('keydown', e => {
   else if (mapOpen && (e.code === 'Equal' || e.code === 'NumpadAdd')) { nav.fullK = Math.min(8, nav.fullK * 1.35); drawMap() }
   else if (mapOpen && (e.code === 'Minus' || e.code === 'NumpadSubtract')) { nav.fullK = Math.max(1, nav.fullK / 1.35); drawMap() }
 }, true)
-window.__openMap = openMap
+// Debug/test handle only — see the DEV gate above. Not a shipped API.
+if (DEV) window.__openMap = openMap
 
 
 // ---------- inventory (I) ----------
@@ -372,6 +407,13 @@ addEventListener('keydown', e => {
     return
   }
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+  // Focus trap: while any modal screen is open, Tab cycles within it instead of
+  // escaping to the page behind the dialog. aria-modal alone does not trap focus.
+  if (e.code === 'Tab') {
+    const open = SCREENS.map(s => $(s)).find(n => n && !n.classList.contains('hidden'))
+    if (open) trapTab(e, open)
+    return
+  }
   const vis = (id) => { const el = $(id); return !!el && !el.classList.contains('hidden') }
   const k = e.code.startsWith('Key') ? e.code.slice(3) : e.code
   const hit = (id) => { const el = $(id); if (el && !el.classList.contains('hidden')) { e.preventDefault(); e.stopImmediatePropagation(); el.click(); return true } return false }
@@ -426,7 +468,6 @@ addEventListener('keyup', (/** @type {KeyboardEvent} */ e) => {
     e.preventDefault(); e.stopImmediatePropagation(); handleBack()
   }
 }, true)
-window.__openInventory = openInventory
 
 // ---------- game start ----------
 // Continue button: shown only when a valid chapter-boundary save exists.
@@ -502,7 +543,7 @@ function wire() {
     backTo = 'menu'; showScreen('models')
     const cv = $('models-canvas'); if (!cv) return // gallery stripped from this build
     modelViewer.init(cv, $('model-list'), $('model-info'), $('model-quality'), $('model-tier-label'), $('model-tris'))
-    window.__mv = modelViewer
+    if (DEV) window.__mv = modelViewer
     modelViewer.show()
   }
   // The model gallery is a developer tool; hide its entry in production builds.
@@ -544,13 +585,12 @@ try {
   // when explicitly enabled (?dev=1, a valid ?devtoken=, or a stored opt-in), so
   // a normal build never connects to the local WebSocket. The token is required
   // by the bridge itself; passing it here also enables the chat UI.
-  const qs = new URLSearchParams(location.search)
-  const agentEnabled = qs.has('dev') || qs.has('devtoken') ||
-    (() => { try { return localStorage.getItem('tlwo_agent_enabled') === '1' } catch (e) { return false } })()
+  const agentEnabled = DEV_BUILD && (QS.has('dev') || QS.has('devtoken') ||
+    (() => { try { return localStorage.getItem('tlwo_agent_enabled') === '1' } catch (e) { return false } })())
   if (agentEnabled) agentChat.init()
   else { const a = $('agent-toggle'); if (a) a.classList.add('hidden') }
   charPreview.init($('char-preview'))
-  window.__charPreview = charPreview
+  if (DEV) window.__charPreview = charPreview
   // Downloadable-pack bootstrap. Inert unless public/packs.json exists (it does
   // not ship today), so this is a no-op in the current build. When packs are
   // introduced, missing ones are fetched + SHA-256 verified into app-private
@@ -562,37 +602,41 @@ try {
     download: async (url) => { const r = await fetch('./' + url); if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer() },
     store: async (name, buf) => { const w = /** @type {any} */ (window); w.__packStore = w.__packStore || new Map(); w.__packStore.set(name, buf) }
   }).catch(() => {})
-  // Live-test hook: lets the in-game chat verify that typing never feeds input.
-  window.__inputState = () => ({ keys: { ...input.keys }, pressed: [...input.pressed], typing: isTyping() })
-  // Inspect every live actor's hand/head height — proves whether retargeting
-  // kept limbs at the body instead of tearing them apart.
-  window.__actorPose = () => (G.actors || []).map(a => {
-    const get = (bone) => {
-      if (!a.P) return null
-      const h = bone === 'head' ? a.P.head : (bone === 'lh' ? a.P.arms?.[0] : a.P.arms?.[1])
-      if (!h) return null
-      const v = new THREE.Vector3(); h.getWorldPosition(v)
-      return v.toArray().map(n => +n.toFixed(2))
+  // Live-test hooks: only with ?dev=1. They expose internal state and a canvas
+  // grab, which should not be a shipped API surface.
+  if (DEV) {
+    // Lets the in-game chat verify that typing never feeds input.
+    window.__inputState = () => ({ keys: { ...input.keys }, pressed: [...input.pressed], typing: isTyping() })
+    // Inspect every live actor's hand/head height — proves whether retargeting
+    // kept limbs at the body instead of tearing them apart.
+    window.__actorPose = () => (G.actors || []).map(a => {
+      const get = (bone) => {
+        if (!a.P) return null
+        const h = bone === 'head' ? a.P.head : (bone === 'lh' ? a.P.arms?.[0] : a.P.arms?.[1])
+        if (!h) return null
+        const v = new THREE.Vector3(); h.getWorldPosition(v)
+        return v.toArray().map(n => +n.toFixed(2))
+      }
+      return { key: a.key, head: get('head'), lh: get('lh'), rh: get('rh'), pose: a.P?.pose }
+    })
+    // Screenshot hook: render a fresh frame first so toDataURL is not blank.
+    window.__captureScreen = () => {
+      try { if (G.scene && G.camera && G.renderer) G.renderer.render(G.scene, G.camera) } catch {}
+      try { return G.canvas.toDataURL('image/jpeg', 0.75) } catch { return null }
     }
-    return { key: a.key, head: get('head'), lh: get('lh'), rh: get('rh'), pose: a.P?.pose }
-  })
-  // Screenshot hook: render a fresh frame first so toDataURL is not blank.
-  window.__captureScreen = () => {
-    try { if (G.scene && G.camera && G.renderer) G.renderer.render(G.scene, G.camera) } catch {}
-    try { return G.canvas.toDataURL('image/jpeg', 0.75) } catch { return null }
+    // Live runtime introspection for the agent bridge — real state, not guesses.
+    window.__runtimeState = () => ({
+      modelsOff: assets.state.off,
+      modelErrors: assets.state.errors.slice(-30),
+      loaded: [...assets.state.loaded.keys()],
+      animated: [...assets.state.animated.keys()],
+      clipCache: [...assets.state.clipCache.keys()],
+      tier: assets.state.tier,
+      level: G.level?.name, chapter: G.chapter, mode: G.player?.mode,
+      actors: G.actors?.length, mixers: assets.state.mixers.length,
+      ready: !!G.level && !!G.renderer
+    })
   }
-  // Live runtime introspection for the agent bridge — real state, not guesses.
-  window.__runtimeState = () => ({
-    modelsOff: assets.state.off,
-    modelErrors: assets.state.errors.slice(-30),
-    loaded: [...assets.state.loaded.keys()],
-    animated: [...assets.state.animated.keys()],
-    clipCache: [...assets.state.clipCache.keys()],
-    tier: assets.state.tier,
-    level: G.level?.name, chapter: G.chapter, mode: G.player?.mode,
-    actors: G.actors?.length, mixers: assets.state.mixers.length,
-    ready: !!G.level && !!G.renderer
-  })
 } catch (err) {
   // Graceful degradation when WebGL2 is unavailable: explain instead of a black page.
   console.error(err)
@@ -604,10 +648,13 @@ try {
   throw err
 }
 G.start()
-const q = new URLSearchParams(location.search)
+const q = QS
 // Opt-in AI-agent dev harness: dynamically imported only with ?dev=1, so it is
 // absent from normal play and from the default bundle's startup path.
-if (q.has('dev')) import('./dev/harness.js').catch(e => console.error('dev harness failed to load', e))
+// Dev harness: only bundled in development, and only loaded with ?dev=1. In a
+// production build Vite drops the branch entirely, so the harness chunk is not
+// emitted and cannot be fetched from a shipped bundle.
+if (import.meta.env.DEV && q.has('dev')) import('./dev/harness.js').catch(e => console.error('dev harness failed to load', e))
 renderReport(null)
 if (q.has('ch')) { startGame(+q.get('ch') || 0) }
 else {
@@ -638,4 +685,4 @@ phone.init(G, {
   settings: () => { pauseGame(); backTo = 'pause'; showScreen('settings') },
   menu: () => pauseGame()
 })
-window.__startGame = startGame
+if (DEV) window.__startGame = startGame

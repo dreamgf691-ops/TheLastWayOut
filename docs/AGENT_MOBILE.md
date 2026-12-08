@@ -1,13 +1,19 @@
 # Agent chat from the game on an Android phone
 
-The in-game AGENT bubble talks to a local bridge on your dev machine. On a phone,
-`127.0.0.1` points at the phone, so use **ADB reverse** to forward the port.
+The in-game AGENT bubble talks to a local bridge on your dev machine. It is a
+**development tool**: release builds (`bun run build`, `dist`, `dist:apk`) strip
+the bubble and the loopback WebSocket from the CSP, and debug hooks (`?dev=1`,
+`window.__G`) require a build-time dev flag. A shipped APK therefore never opens
+a shell-capable socket.
 
-## One-time setup (dev machine)
+## Supported path: phone browser + Vite dev server
 
-1. Start the bridge:
+1. Start the dev server on the PC (it binds `0.0.0.0:3000`):
    ```sh
-   cd /home/nishu/Techstack/codes/TheLastWayOut
+   bun run dev
+   ```
+2. Start the bridge:
+   ```sh
    bun tools/agent-bridge.js
    ```
    It listens on `ws://127.0.0.1:49375/ws` and checks `http://127.0.0.1:49375/health`.
@@ -15,34 +21,49 @@ The in-game AGENT bubble talks to a local bridge on your dev machine. On a phone
    The bridge exposes shell/readFile, so it rejects any connection without this token.
    Lazily set one yourself with `TLWO_AGENT_TOKEN=… bun tools/agent-bridge.js`.
 
-2. With the phone connected by USB, reverse the port so the phone's own
+3. With the phone connected by USB, reverse both ports so the phone's own
    localhost reaches your PC:
    ```sh
+   adb reverse tcp:3000 tcp:3000
    adb reverse tcp:49375 tcp:49375
    ```
-   Verify: `adb shell curl http://127.0.0.1:49375/health` (or just open the game).
+   Verify the bridge from the phone: open `http://127.0.0.1:49375/health`.
 
-3. Launch the installed APK **with the token** in the URL:
+4. On the phone, open the dev server with the token:
    ```
-   <apk-launch-url>?devtoken=<token-from-bridge>
+   http://localhost:3000/?devtoken=<token-from-bridge>
    ```
    Use the exact token the bridge printed. The AGENT bubble (draggable) then
    connects to `ws://127.0.0.1:49375/ws?token=<token>` and reaches your PC.
-   Opening the game without `?devtoken=` keeps the agent chat disabled.
 
-## Alternative (no USB / LAN)
+Opening the game without `?devtoken=` keeps the agent chat disabled. In a dev
+build the token is remembered in `localStorage` (`tlwo_agent_token`); clear it
+with `localStorage.removeItem('tlwo_agent_token')` when you no longer need it.
 
-If the phone is on the same Wi‑Fi, find your PC's LAN IP (`ip addr | grep inet`)
-and open the AGENT panel, then type the bridge URL into the **server** field at
-the top, e.g.:
+## Desktop app: `bun run live`
 
-```
-ws://192.168.1.10:49375/ws
-```
+`bun run live` builds with `VITE_TLWO_AGENT=1`, which keeps the agent UI and the
+loopback `ws` CSP entry for this local build only (and stamps the HTML with
+`<meta name="tlwo-agent-build" content="1">`). It also starts the bridge restart
+loop and launches Electron. Pass `?devtoken=` in the window URL exactly as above.
+Do not redistribute a `VITE_TLWO_AGENT=1` build: it intentionally contains the
+debug hooks. A plain `bun run build` / `bun run start` stays stripped.
 
-Tap the ↻ button (or press Enter) to reconnect. The URL is remembered in
-localStorage, so it survives restarts. Make sure the bridge binds to `0.0.0.0`
-if connecting over LAN (set `TLWO_AGENT_HOST=0.0.0.0` when starting it).
+## LAN (opt-in, trusted networks only)
+
+The default dev CSP only allows loopback `ws`. To use a PC's LAN IP instead:
+
+1. Add that exact origin to `connect-src` in `index.html` (dev only).
+2. Start the bridge with `TLWO_AGENT_HOST=0.0.0.0 TLWO_AGENT_ALLOW_REMOTE=1`.
+3. Type the URL (`ws://192.168.1.10:49375/ws`) into the chat's **server** field
+   and tap ↻ (or press Enter).
+
+## Not supported
+
+An installed release APK with `?devtoken=`. The production build removes the
+bridge markup and `ws` CSP source, and Capacitor's WebView blocks cleartext
+`ws://` from the `https` app origin (`allowMixedContent: false`). Use the
+dev-server path above when testing on a phone.
 
 ## What you can do from the phone
 
@@ -53,4 +74,4 @@ if connecting over LAN (set `TLWO_AGENT_HOST=0.0.0.0` when starting it).
 
 Notes: `adb reverse` is undone by `adb reverse --remove-all` or unplugging the
 phone. Re-run it after reconnecting. If the bubble says "connecting…" forever,
-check `/health` and that the URL in the field is correct.
+check `/health` and that the token in the URL matches the bridge.

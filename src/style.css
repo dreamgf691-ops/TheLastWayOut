@@ -226,28 +226,40 @@ body:has(#agent-chat:not(.hidden)) #agent-toggle{display:none}
 .ac-row.you .ac-bubble{background:rgba(60,48,24,.85);border-color:#7a6030;border-radius:12px 12px 3px 12px}
 .ac-m{display:block;white-space:pre-wrap;word-break:break-word;font-size:12px;color:#e8e2d2}
 .ac-row.you .ac-m{color:#ffe0a0}
-.ac-bubble.tool{font-size:10px;color:#9ec5ff;background:rgba(20,30,50,.8)}
+.ac-bubble.tool{font-size:11px;color:#9ec5ff;background:rgba(20,30,50,.8)}
 .ac-bubble.ok{color:#7fe0a8}.ac-bubble.err{color:#ff8a7a}
-.ac-t{display:block;margin-top:3px;font-size:8.5px;color:#7a7466;text-align:right}
+.ac-t{display:block;margin-top:3px;font-size:11px;color:#7a7466;text-align:right}
 .ac-bubble.ac-img{padding:6px}
 .ac-bubble.ac-img img{display:block;max-width:230px;max-height:140px;width:auto;height:auto;border-radius:7px;border:1px solid rgba(0,0,0,.5)}
 .ac-input{display:flex;gap:8px;padding:9px 11px;border-top:1px solid #3a3327;background:rgba(0,0,0,.2)}
 .ac-input textarea{flex:1;resize:none;background:#101110;color:#efe7d5;border:1px solid #4a4436;border-radius:8px;padding:8px 10px;font:12px Inter,sans-serif;outline:none}
 .ac-input textarea:focus{border-color:#d9a441}
 .ac-input button{width:38px;background:linear-gradient(180deg,#d9a441,#a3701f);color:#141414;border:0;border-radius:8px;font:700 15px Inter,sans-serif;cursor:pointer}
-.ac-foot{padding:5px 11px;font-size:9.5px;color:#7a7466;border-top:1px solid #2a2620}
+.ac-foot{padding:5px 11px;font-size:11px;color:#7a7466;border-top:1px solid #2a2620}
 @media(max-width:700px){#agent-chat{right:8px;bottom:8px;width:96vw;max-height:65vh}}
 .dim{color:var(--dim);font-size:13px}
 #chapter-list{display:grid;gap:7px;margin-bottom:6px}
 #chapter-list button{margin:0;text-align:left;min-width:0;width:100%}
 #chapter-list small{color:var(--dim);margin-left:8px}
+/* Twelve chapters overflow 720p. Scroll the list, not the dialog, so Back stays
+   reachable without scrolling past every chapter first. */
+#chapters .panel{max-height:calc(100vh - 40px);display:flex;flex-direction:column}
+#chapters h3{flex:none}
+#chapters #chapter-list{min-height:0;overflow-y:auto;padding-right:6px}
+#chapters .back{flex:none;margin-top:8px}
 
 #report-head h2{color:#efe8d6;margin:0 0 4px;letter-spacing:.14em;font-weight:300}
 #report-head p{color:#a8a293;margin:0 0 18px;font-size:14px;line-height:1.55}
-#report-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-bottom:16px}
+/* Keep the report frame on screen and scroll only the cards, so the Continue
+   button (and Escape route) is always visible — 21 cards otherwise pushed it
+   below the fold and the player had to scroll the whole dialog to leave. */
+#report .panel{max-height:calc(100vh - 40px);display:flex;flex-direction:column}
+#report-head{flex:none}
+#report .center{flex:none;padding-top:2px}
+#report-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-bottom:10px;min-height:0;overflow-y:auto;padding-right:6px}
 .card{border:1px solid #2d302e;background:#0e100f;padding:14px 16px;border-radius:3px;border-left:3px solid var(--accent)}
 .card.myth{border-left-color:#c0392b}.card.unk{border-left-color:#8e7cc3}.card.tip{border-left-color:#3f9d6a}
-.card .tag{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+.card .tag{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
 .card h4{margin:0 0 6px;font-size:16px;font-weight:600;color:#f1ead8}
 .card .saw{font-size:13px;font-style:italic;color:#9f998a;margin-bottom:7px}
 .card p{margin:0 0 6px;font-size:13.5px;line-height:1.5;color:#cbc5b5}

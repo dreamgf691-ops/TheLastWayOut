@@ -172,6 +172,25 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   check('CSP connect-src allows data:', /\bdata:/.test(connect))
   check('CSP script-src has no unsafe-inline', !/script-src[^;]*'unsafe-inline'/.test(csp))
   check('CSP style-src has no unsafe-inline', !/style-src[^;]*'unsafe-inline'/.test(csp))
+  // The production build must drop the loopback agent-bridge ws sources, and
+  // must do it no matter how the source list is ordered or spaced. The old
+  // exact-string replace silently missed a reordered list; test the real
+  // transform against several spellings.
+  const { stripLoopbackCsp, stripDevOnly } = await import('./csp-strip.js')
+  /** @param {string} s */
+  const wsLeft = (s) => /ws:\/\/[^\s;"]+/.test((s.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '')
+  check('prod CSP strips both loopback ws sources', !wsLeft(stripLoopbackCsp(html)))
+  check('prod CSP strip is order-independent', !wsLeft(stripLoopbackCsp(html.replace('ws://127.0.0.1:49375 ws://localhost:49375', 'ws://localhost:49375 ws://127.0.0.1:49375'))))
+  check('prod CSP strip tolerates extra whitespace', !wsLeft(stripLoopbackCsp(html.replace('ws://127.0.0.1:49375 ws://localhost:49375', 'ws://127.0.0.1:49375   ws://localhost:49375'))))
+  check('prod CSP strip keeps self/data/blob', /\bself\b/.test(stripDevOnly(html)) && /\bdata:/.test(stripDevOnly(html)) && /\bblob:/.test(stripDevOnly(html)))
+  check('prod strip removes DEVONLY blocks', !/<!--DEVONLY-->/i.test(stripDevOnly(html)))
+  // The explicit local-agent build (bun run live) keeps the dev UI/ws so the
+  // in-game chat works, and stamps itself so the dist gate below can tell an
+  // intentional dev build from a leaky release.
+  const agentHtml = stripDevOnly(html, { keepDev: true })
+  check('agent build keeps DEVONLY markup', /<!--DEVONLY-->/i.test(agentHtml))
+  check('agent build keeps loopback ws', /ws:\/\/127\.0\.0\.1:49375/.test(agentHtml))
+  check('agent build is stamped', /name="tlwo-agent-build"/.test(agentHtml))
   // Every screen the JS shows via showScreen() must exist in the document.
   const ids = ['charscreen', 'menu', 'models', 'chapters', 'settings', 'controls', 'pause', 'inventory', 'map', 'report', 'endcard', 'choice']
   const missing = ids.filter(id => !new RegExp(`id="${id}"`).test(html))
@@ -213,10 +232,29 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   check('map back-close uses closeMap()', /if \(mapOpen\) \{ closeMap\(\); return true \}/.test(mainJs))
   check('Escape keydown marks its keyup consumed', /if \(k === 'Escape'\) _escConsumed = true/.test(mainJs))
   check('Escape keyup honours _escConsumed guard', /if \(_escConsumed\) \{ _escConsumed = false; return \}/.test(mainJs))
+  // Modal dialogs must move focus inside and trap Tab (aria-modal alone does not).
+  check('dialogs focus + trap Tab', /function trapTab\(/.test(mainJs) && /setAttribute\('tabindex', '-1'\)/.test(mainJs) && /trapTab\(e, open\)/.test(mainJs))
+  // The dev harness must be development-only (never emitted into a release build).
+  check('dev harness is DEV-gated', /import\.meta\.env\.DEV && q\.has\('dev'\)/.test(mainJs))
+  // Debug hooks and the agent bridge must also require the build-time flag, not
+  // just a URL parameter: a release build must ignore ?dev=1/?devtoken=.
+  check('debug hooks require a dev build', /const DEV_BUILD = import\.meta\.env\.DEV \|\| import\.meta\.env\.VITE_TLWO_AGENT === '1'/.test(mainJs) && /const DEV = DEV_BUILD &&/.test(mainJs))
+  check('agent chat requires a dev build', /const agentEnabled = DEV_BUILD &&/.test(mainJs))
   // Physics must keep real-time speed when frames drop on weak presets.
   const game = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8')
+  check('window.__G requires a dev build', /const devHooks = \(import\.meta\.env\.DEV \|\| import\.meta\.env\.VITE_TLWO_AGENT === '1'\)/.test(game) && /if \(devHooks\)/.test(game))
   check('physics stepHz set per preset', /PHYSICS\.stepHz = key === 'low' \? 40 : key === 'med' \? 50 : 60/.test(game))
   check('world.step uses preset stepHz', /world\.step\(1 \/ PHYSICS\.stepHz/.test(game))
+  // After a production build, the shipped HTML itself must carry no loopback ws
+  // source and no DEVONLY markup. Skipped (not failed) when dist/index.html is
+  // absent, so this runs on a clean checkout without a build.
+  const distHtml = (() => { try { return fs.readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8') } catch (e) { return null } })()
+  if (distHtml === null) console.log('skip dist CSP check (no dist/index.html — run a build first)')
+  else if (/name="tlwo-agent-build"/.test(distHtml)) console.log('skip dist CSP check (explicit VITE_TLWO_AGENT=1 dev build)')
+  else {
+    check('built dist CSP has no loopback ws', !wsLeft(distHtml))
+    check('built dist has no DEVONLY markup', !/<!--DEVONLY-->/i.test(distHtml))
+  }
 }
 
 

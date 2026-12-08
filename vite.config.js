@@ -1,21 +1,21 @@
 import { defineConfig } from 'vite'
+import { stripDevOnly } from './tools/csp-strip.js'
 
 // The Content-Security-Policy lives in index.html, which is the single source of
 // truth (and what the unit tests validate). There is exactly one CSP, in every
 // build mode.
-
-// Strip <!--DEVONLY-->…<!--/DEVONLY--> blocks from the production HTML. These
-// are developer-only elements (agent chat bubble, model gallery screen) that
-// must not ship in an APK/installer build. Dev keeps them so the tools work.
-// Also drops the loopback agent-bridge websocket from the production CSP, since
-// the bridge is a dev-only tool and the game never connects to it in a release.
+//
+// stripDevOnly() removes developer-only markup (agent chat bubble, model
+// gallery) and the loopback agent-bridge WebSocket from the production CSP. It
+// is a pure function in tools/csp-strip.js so unit-check.js can test it without
+// a bundler. Dev keeps both so the tools work.
 const devOnlyStrip = () => ({
   name: 'tlwo-devonly-strip', apply: 'build',
-  transformIndexHtml: (html) =>
-    html
-      .replace(/<!--DEVONLY-->[\s\S]*?<!--\/DEVONLY-->/g, '')
-      .replace(/\s*ws:\/\/127\.0\.0\.1:49375\s*ws:\/\/localhost:49375/g, '')
+  // Keep the agent UI + loopback ws only in an explicit local-agent build.
+  // `bun run live` sets VITE_TLWO_AGENT=1; release builds stay stripped.
+  transformIndexHtml: (html) => stripDevOnly(html, { keepDev: process.env.VITE_TLWO_AGENT === '1' })
 })
+
 
 export default defineConfig({
   plugins: [devOnlyStrip()],

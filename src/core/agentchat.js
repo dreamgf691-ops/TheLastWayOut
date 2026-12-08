@@ -7,10 +7,12 @@
 // Agent bridge URL. On a phone, `adb reverse tcp:49375 tcp:49375` makes the
 // phone's own 127.0.0.1:49375 reach the dev machine, so the default works.
 // Override via ?agentws=... or localStorage 'tlwo_agent_ws' if needed.
-// Bridge auth token: the bridge prints this at startup; pass it as ?devtoken=
-// so only the game can reach the shell/readFile tools. Never persist it from a
-// URL param alone — that would let any page seed a token into localStorage.
+// Dev tooling only. A normal production build never reads or stores the bridge
+// token, even if a crafted ?devtoken= URL is opened; only the Vite dev server
+// (or an explicit VITE_TLWO_AGENT=1 build) enables the chat.
+const AGENT_BUILD = import.meta.env.DEV || import.meta.env.VITE_TLWO_AGENT === '1'
 const DEV_TOKEN = (() => {
+  if (!AGENT_BUILD) return ''
   try {
     const q = new URLSearchParams(location.search).get('devtoken')
     if (q) { try { localStorage.setItem('tlwo_agent_token', q) } catch (e) {} return q }
@@ -36,7 +38,7 @@ export const agentChat = {
   pending: [], shot: null, busy: false, unread: 0,
 
   init() {
-    if (this.el) return
+    if (!AGENT_BUILD || this.el) return
     const el = document.createElement('div')
     el.id = 'agent-chat'
     el.className = 'hidden'

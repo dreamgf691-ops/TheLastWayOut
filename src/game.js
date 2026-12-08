@@ -1796,8 +1796,12 @@ function updateAudioState(dt) {
   // clock label visible only when allowed
 }
 
-// Debug handle for tests / the opt-in dev harness. Not exposed in normal play.
-if (new URLSearchParams(location.search).has('dev')) {
+// Debug handle for tests / the opt-in dev harness. Not exposed in normal play,
+// and never in a production build: the build-time flag must be on as well, so
+// appending ?dev=1 to a shipped game does not grant a canvas/state handle.
+const devHooks = (import.meta.env.DEV || import.meta.env.VITE_TLWO_AGENT === '1') &&
+  new URLSearchParams(location.search).has('dev')
+if (devHooks) {
   window.__G = G
   // Play any level's "spot" cinematic without walking up to the prop. Also the
   // way the headless screenshot harness frames a stop for visual review.
