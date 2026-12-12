@@ -25,7 +25,7 @@ export const sph = (p, r, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = n
 export class Level {
   constructor(G, name) {
     this.G = G; this.name = name; this.zone = name; this.group = new THREE.Group(); this.walk = new Walk(); this.updaters = []; this.bodies = []; this.flick = []; this.puddles = []
-    this.ripples = []; this.spawn = { x: 0, z: 0, yaw: 0 }; this.lights = []; this.swayers = []; this.pods = []; this.t = 0; this.doors = []; this.cams = []; this.disposers = []; this.refs = {}; this.doorHouses = []
+    this.ripples = []; this.spawn = { x: 0, z: 0, yaw: 0 }; this.lights = []; this.swayers = []; this.pods = []; this.t = 0; this.doors = []; this.cams = []; this.disposers = []; /** @type {Record<string, any>} */ this.refs = {}; this.doorHouses = []
     // Real seats. Every entry is a piece of furniture an NPC may claim:
     // { x, z, y: seat-surface height, yaw: facing, taken: actor|null }.
     // townlife walks an NPC to a free seat and anchors the sit pose to it, so
@@ -254,7 +254,7 @@ export class Level {
     for (const r of this.owned) disposeResource(r); this.owned = []
     this.updaters.length = 0; this.flick.length = 0; this.lights.length = 0
     this.swayers.length = 0; this.pods.length = 0; this.doors.length = 0; this.cams.length = 0
-    this.refs = {}
+    /** @type {Record<string, any>} */ this.refs = {}
     this.group.traverse(o => { if (o.isLight) untrack(o) })
     this.G.scene.remove(this.group)
     this.group.clear()

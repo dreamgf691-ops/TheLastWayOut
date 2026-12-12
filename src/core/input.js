@@ -15,8 +15,9 @@ const TOUCH_ICONS = {
 }
 
 export const input = {
-  keys: {}, pressed: new Set(), clicked: false, dx: 0, dy: 0, locked: false, enabled: false, touch: false,
+  /** @type {Record<string, boolean>} */ keys: {}, pressed: new Set(), clicked: false, dx: 0, dy: 0, locked: false, enabled: false, touch: false,
   joy: { x: 0, y: 0 }, sens: 1, canvas: null, drag: false, noLock: false, mouseMode: 'auto', _lx: undefined, _ly: undefined, _lockPending: false, _lockFails: 0,
+  _mouseShiftUntil: 0,
   /** @type {'dpad'|'joy'} */
   padMode: 'dpad',
   /** @type {any} */
@@ -25,6 +26,40 @@ export const input = {
   _btnCache: null,
   down(code) { return !!this.keys[code] },
   hit(code) { return this.pressed.has(code) },
+  // Standard-mapping gamepad: left stick -> move, right stick -> look, A -> use,
+  // B -> back/crouch, X -> torch, Y -> talk, LB/RB -> bike/phone, triggers -> ride.
+  // Polled once per frame from the game loop; merged into the same keys/look
+  // state the keyboard and touch paths feed, so every downstream check works.
+  /** @type {Record<string, any>} */ _gp: { move: 0, look: 0, connected: false },
+  /** @param {number} [dt] */
+  pollGamepad(dt = 1 / 60) {
+    const navAny = /** @type {any} */ (navigator)
+    if (!navAny.getGamepads) return
+    let pad = null
+    try { for (const g of navAny.getGamepads()) if (g && g.connected) { pad = g; break } } catch (e) { return }
+    if (!pad) { if (this._gp.connected) { this._gp.connected = false; this.joy.x = 0; this.joy.y = 0 } return }
+    this._gp.connected = true
+    /** @param {number} v @returns {number} */
+    const dz = (v) => Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82
+    const ax = pad.axes || [], btn = pad.buttons || []
+    const pressing = (/** @type {number} */ i) => !!(btn[i] && btn[i].pressed)
+    // left stick -> movement
+    this.joy.x = dz(ax[0] || 0); this.joy.y = -dz(ax[1] || 0)
+    // right stick -> look (scaled like mouse pixels; consumed by consumeLook)
+    this.dx += dz(ax[2] || 0) * 900 * dt
+    this.dy += dz(ax[3] || 0) * 700 * dt
+    // face/shoulder buttons -> the same edge-triggered keys the game reads
+    const map = /** @type {Record<string, string>} */ ({ 0: 'KeyE', 1: 'Escape', 2: 'KeyF', 3: 'KeyT', 4: 'KeyB', 5: 'KeyP', 6: 'Space', 7: 'ShiftLeft', 9: 'KeyM', 10: 'KeyI' })
+    for (const [i, code] of Object.entries(map)) {
+      const on = pressing(+i)
+      const was = this._gp['b' + i]
+      if (on && !was) this.pressed.add(code)
+      if (!on && was) this.keys[/** @type {string} */ (code)] = false
+      if (on) this.keys[/** @type {string} */ (code)] = true
+      this._gp['b' + i] = on
+    }
+    if (pressing(7)) this._mouseShiftUntil = performance.now() + 200
+  },
   axis() {
     let x = 0, y = 0
     if (this.keys.KeyW || this.keys.ArrowUp) y += 1
@@ -237,8 +272,10 @@ export const input = {
     bind('b-torch', 'KeyF'); bind('b-bike', 'KeyB')
     bind('b-push', 'KeyG'); bind('b-fire', 'KeyR'); bind('b-map', 'KeyM')
     // BAG: I was bound but never handled outside the pause screen — open the
-    // inventory straight from the HUD on touch.
-    bind('b-bag', 'KeyI', () => { if (typeof window !== 'undefined' && window.__openInventory) window.__openInventory(false) })
+    // inventory straight from the HUD on touch. Routed through the host hook so
+    // it does not depend on a debug global (window.__openInventory) that only
+    // exists in dev builds.
+    bind('b-bag', 'KeyI', () => { if (this.hooks && this.hooks.onBag) this.hooks.onBag() })
     bind('b-crouch', 'KeyC'); bind('b-help', 'KeyH')
     // Extra mobile-only actions: camera, visor, dialogue skip and put-back.
     bind('b-camera', 'KeyX')

@@ -13,7 +13,7 @@
 //                   {type:'text', text, done}                — streamed agent reply
 //                   {type:'tool', name, status}              — tool progress
 //                   {type:'result', ok, data|error, id}      — tool / chat result
-//   HTTP /health — {ok, session, clients}
+//   HTTP /health — {ok, clients, authed} (unauthenticated; no session id leaked)
 //
 // The agent side uses the local `opencode api` CLI, which carries the server's
 // own auth — no token handling here. It talks to a persistent session in this
@@ -231,7 +231,7 @@ const server = Bun.serve({
   fetch(req, srv) {
     const u = new URL(req.url)
     const authed = u.searchParams.get('token') === TOKEN
-    if (u.pathname === '/health') return Response.json({ ok: true, session: sessionID, clients: clients.size, authed })
+    if (u.pathname === '/health') return Response.json({ ok: true, clients: clients.size, authed })
     if (u.pathname === '/ws') {
       if (!authed) return new Response('unauthorized', { status: 401 })
       if (!originAllowed(req.headers.get('origin'))) return new Response('forbidden origin', { status: 403 })

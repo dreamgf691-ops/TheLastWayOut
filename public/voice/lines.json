@@ -4,7 +4,7 @@
   "hi": "(neend se aankhein kholkar) Hmm... kya time hua hai?",
   "en": "(waking up, eyes half open) Hmm... what time is it?",
   "src": "act1.js",
-  "d_hi": 1.33,
+  "d_hi": 1.34,
   "d_en": 1.18
  },
  "g8nqkjmy6e": {
@@ -12,16 +12,16 @@
   "hi": "(aankhein malte hue) Haan, aa raha hoon.",
   "en": "(rubbing my eyes) Yes, coming.",
   "src": "act1.js",
-  "d_hi": 0.94,
-  "d_en": 1.02
+  "d_hi": 0.97,
+  "d_en": 1.03
  },
  "1lxzu3p06dl": {
   "who": "Nishan",
   "hi": "Mummy, hum Nishant ke saath thoda ghoomne ja rahe hain.",
   "en": "Mom, Nishant and I are going out for a ride.",
   "src": "act1.js",
-  "d_hi": 2.22,
-  "d_en": 3.11
+  "d_hi": 2.23,
+  "d_en": 3.12
  },
  "2bci55r043y": {
   "who": "Nishan",
@@ -29,7 +29,7 @@
   "en": "Back by evening. Won't be late.",
   "src": "act1.js",
   "d_hi": 1.91,
-  "d_en": 2.22
+  "d_en": 2.23
  },
  "d2u2jgzkq4": {
   "who": "Nishan",
@@ -44,8 +44,8 @@
   "hi": "Chal, chal. Sab set? Petrol bhi full karwaya tha kal.",
   "en": "Come on. All set? Filled up the tank yesterday.",
   "src": "act1.js",
-  "d_hi": 3.29,
-  "d_en": 1.93
+  "d_hi": 3.3,
+  "d_en": 1.94
  },
  "1gcplyhdg0d": {
   "who": "Nishan",
@@ -53,15 +53,15 @@
   "en": "Yeah, just a little roam.",
   "src": "act1.js",
   "d_hi": 1.44,
-  "d_en": 2.22
+  "d_en": 2.23
  },
  "zprrd6etmi": {
   "who": "Nishan",
   "hi": "Bas ghoomne, chacha. Ek jungle ki taraf, ek achhi jagah hai.",
   "en": "Just out for a ride, uncle. A nice spot near the forest.",
   "src": "act1.js",
-  "d_hi": 3.81,
-  "d_en": 3.89
+  "d_hi": 3.82,
+  "d_en": 3.9
  },
  "fdo9u0tqy2": {
   "who": "Nishan",
@@ -69,7 +69,7 @@
   "en": "Yes uncle, we'll be back by evening.",
   "src": "act1.js",
   "d_hi": 1.91,
-  "d_en": 2.61
+  "d_en": 2.62
  },
  "1xoah49abwd": {
   "who": "Nishan",
@@ -77,7 +77,7 @@
   "en": "Chacha, give it to us. We will keep it.",
   "src": "act1.js",
   "d_hi": 2.8,
-  "d_en": 2.3
+  "d_en": 2.31
  },
  "rxra27wjtl": {
   "who": "Nishant",
@@ -85,15 +85,15 @@
   "en": "Come on, let us go.",
   "src": "act1.js",
   "d_hi": 1.31,
-  "d_en": 1.07
+  "d_en": 1.08
  },
  "144j1pzxhhv": {
   "who": "Nishant",
   "hi": "Ruk, ek second. (selfie leta hai, dono ke helmet ek frame mein)",
   "en": "Wait a second. (takes a selfie, both helmets crammed into frame)",
   "src": "act1.js",
-  "d_hi": 1.46,
-  "d_en": 1.07
+  "d_hi": 1.47,
+  "d_en": 1.08
  },
  "1vumlumaho1": {
   "who": "Nishant",
@@ -101,7 +101,7 @@
   "en": "\"Last ride before the adventure.\"",
   "src": "act1.js",
   "d_hi": 4.08,
-  "d_en": 1.96
+  "d_en": 1.97
  },
  "1jwwxi1za2v": {
   "who": "Nishan",
@@ -109,7 +109,7 @@
   "en": "Adventure? We are just going to a forest.",
   "src": "act1.js",
   "d_hi": 1.99,
-  "d_en": 2.14
+  "d_en": 2.15
  },
  "1huhh2ao7qs": {
   "who": "Nishant",
@@ -117,30 +117,30 @@
   "en": "Say \"adventure\". Everything sounds better.",
   "src": "act1.js",
   "d_hi": 2.04,
-  "d_en": 2.43
+  "d_en": 2.44
  },
  "1gstlocrxf7": {
   "who": "Nishant",
   "hi": "Bhai, yahin tank full karwa le.",
   "en": "Fill the tank right here.",
   "src": "act1.js",
-  "d_hi": 2.19,
-  "d_en": 1.33
+  "d_hi": 2.2,
+  "d_en": 1.34
  },
  "tzveuz6p8f": {
   "who": "Nishan",
   "hi": "Chal theek hai. Poora bhar do.",
   "en": "Fine. Fill it up.",
   "src": "act1.js",
-  "d_hi": 1.75,
-  "d_en": 1.02
+  "d_hi": 1.76,
+  "d_en": 1.03
  },
  "1fri2a4g4sj": {
   "who": "Nishan",
   "hi": "Half bahut hai.",
   "en": "Half is plenty.",
   "src": "act1.js",
-  "d_hi": 0.78,
+  "d_hi": 0.79,
   "d_en": 1.52
  },
  "13q75junn95": {
@@ -148,8 +148,8 @@
   "hi": "Tu hamesha yahi bolta hai.",
   "en": "You always say that.",
   "src": "act1.js",
-  "d_hi": 1.49,
-  "d_en": 1.46
+  "d_hi": 1.5,
+  "d_en": 1.47
  },
  "1u6i9e9ginm": {
   "who": "Nishan",
@@ -157,7 +157,7 @@
   "en": "Okay uncle, have a look.",
   "src": "act1.js",
   "d_hi": 1.99,
-  "d_en": 1.75
+  "d_en": 1.76
  },
  "lqttwu4lc7": {
   "who": "Nishan",
@@ -165,7 +165,7 @@
   "en": "(folding his hands) Keep us safe.",
   "src": "act1.js",
   "d_hi": 1.91,
-  "d_en": 0.94
+  "d_en": 0.95
  },
  "cy24bvbfow": {
   "who": "Nishant",
@@ -180,8 +180,8 @@
   "hi": "Do paratha, do lassi, extra achaar.",
   "en": "Two parathas, two lassis, extra pickle.",
   "src": "act1.js",
-  "d_hi": 3.03,
-  "d_en": 2.61
+  "d_hi": 3.04,
+  "d_en": 2.62
  },
  "tat4g6n5mv": {
   "who": "Nishan",
@@ -189,14 +189,14 @@
   "en": "(biting into a paratha) It's hot.",
   "src": "act1.js",
   "d_hi": 0.63,
-  "d_en": 0.71
+  "d_en": 0.74
  },
  "244tma24l2i": {
   "who": "Nishant",
   "hi": "Mere cousin ne ek spot bataya tha. Camp site, jungle ke andar. Chhota jharna bhi hai, aur ek bamboo ka jhund.",
   "en": "My cousin told me about a spot. A campsite deep in the forest. A small stream, and a bamboo grove.",
   "src": "act1.js",
-  "d_hi": 6.32,
+  "d_hi": 6.33,
   "d_en": 7.84
  },
  "151sjtpi447": {
@@ -204,16 +204,16 @@
   "hi": "Wo jo drone chalata hai?",
   "en": "The one who flies the drone?",
   "src": "act1.js",
-  "d_hi": 1.25,
-  "d_en": 1.75
+  "d_hi": 1.26,
+  "d_en": 1.76
  },
  "29bu5gwfel": {
   "who": "Nishant",
   "hi": "Haan wahi. Bol raha tha ghane jungle mein jaane ki zarurat nahi, bas camp site tak jao, wahin se sab dikh jata hai.",
   "en": "Yes. He said no need to go deep, just get to the campsite; you see everything from there.",
   "src": "act1.js",
-  "d_hi": 6.71,
-  "d_en": 3.89
+  "d_hi": 6.72,
+  "d_en": 3.9
  },
  "15oqpuj751c": {
   "who": "Nishan",
@@ -228,7 +228,7 @@
   "hi": "Aur wapas aate waqt, yahin paratha round two. Promise?",
   "en": "And on the way back, paratha round two right here. Promise?",
   "src": "act1.js",
-  "d_hi": 3.6,
+  "d_hi": 3.61,
   "d_en": 5.88
  },
  "20mq052y7l6": {
@@ -244,8 +244,8 @@
   "hi": "(gaata hai, besura)",
   "en": "(sings, off-key)",
   "src": "act1.js",
-  "d_hi": 0.12,
-  "d_en": 0.12
+  "d_hi": 0.13,
+  "d_en": 0.13
  },
  "17avwc2rqrk": {
   "who": "Nishan",
@@ -253,15 +253,15 @@
   "en": "Your voice will make the jungle animals run.",
   "src": "act1.js",
   "d_hi": 2.72,
-  "d_en": 2.3
+  "d_en": 2.31
  },
  "1ejmgiigqdi": {
   "who": "Nishant",
   "hi": "Isiliye toh jungle chun raha hoon. Wahan koi complaint nahi karega.",
   "en": "That is why I picked the jungle. No complaints there.",
   "src": "act1.js",
-  "d_hi": 3.84,
-  "d_en": 2.32
+  "d_hi": 3.85,
+  "d_en": 2.33
  },
  "1v39er32ut9": {
   "who": "Nishan",
@@ -276,7 +276,7 @@
   "hi": "Haan, half tank hai.",
   "en": "Yes, half a tank.",
   "src": "act1.js",
-  "d_hi": 1.88,
+  "d_hi": 1.89,
   "d_en": 1.7
  },
  "3ua8b4zpjl": {
@@ -285,15 +285,15 @@
   "en": "Half? And if it runs out on the way back?",
   "src": "act1.js",
   "d_hi": 2.8,
-  "d_en": 3.03
+  "d_en": 3.04
  },
  "2cewpt2viro": {
   "who": "Nishant",
   "hi": "Toh tu dhakka lagayega.",
   "en": "Then you will push.",
   "src": "act1.js",
-  "d_hi": 1.49,
-  "d_en": 1.96
+  "d_hi": 1.5,
+  "d_en": 1.97
  },
  "1ac3yz86stc": {
   "who": "Nishant",
@@ -301,14 +301,14 @@
   "en": "My cousin told me about a campsite, with a stream and a bamboo grove. Let us go there.",
   "src": "act1.js",
   "d_hi": 4.94,
-  "d_en": 6.5
+  "d_en": 6.51
  },
  "1gaivb1wxuj": {
   "who": "Nishant",
   "hi": "Board likha hai — paanch baje tak entry. Uske baad andar nahi jaate.",
   "en": "The board says entry till five. After that they do not let anyone in.",
   "src": "act1.js",
-  "d_hi": 4.15,
+  "d_hi": 4.16,
   "d_en": 4.6
  },
  "9ul31yl1sy": {
@@ -316,8 +316,8 @@
   "hi": "Hum chaar tak wapas nikal jayenge. Aaram se. Yahi rasta camp site tak jata hai.",
   "en": "We will be out by four. Easily. This road leads to the campsite.",
   "src": "act1.js",
-  "d_hi": 4.7,
-  "d_en": 6.71
+  "d_hi": 4.71,
+  "d_en": 6.72
  },
  "98cc7isafx": {
   "who": "Nishant",
@@ -325,14 +325,14 @@
   "en": "Yes yes, before four. Come on.",
   "src": "act1.js",
   "d_hi": 1.78,
-  "d_en": 1.85
+  "d_en": 1.86
  },
  "hj2zu0os4h": {
   "who": "Nishant",
   "hi": "Ruko, gatekeeper kuch keh raha hai.",
   "en": "Stop — the gatekeeper is saying something.",
   "src": "act1.js",
-  "d_hi": 2.27,
+  "d_hi": 2.28,
   "d_en": 1.91
  },
  "14vyd6pkawt": {
@@ -341,15 +341,15 @@
   "en": "Nishan? Wake up. Your tea will get cold.",
   "src": "act1.js",
   "d_hi": 3.74,
-  "d_en": 3.24
+  "d_en": 3.25
  },
  "lxmdrj1wx0": {
   "who": "Mummy",
   "hi": "Jao, lekin shaam hone se pehle aa jaana. Zyada der mat karna.",
   "en": "Go, but be back before evening. Don't be late.",
   "src": "act1.js",
-  "d_hi": 3.89,
-  "d_en": 4.39
+  "d_hi": 3.9,
+  "d_en": 4.4
  },
  "2368up942ic": {
   "who": "Mummy",
@@ -364,16 +364,16 @@
   "hi": "Nishan! Kuch bhool gaya hai — andar aake le ja!",
   "en": "Nishan! You forgot something — come inside and get it!",
   "src": "act1.js",
-  "d_hi": 3.81,
-  "d_en": 3.47
+  "d_hi": 3.82,
+  "d_en": 3.48
  },
  "admant5hkg": {
   "who": "Mummy",
   "hi": "Ab theek hai. Dhyaan se jaana.",
   "en": "There. Now go safely.",
   "src": "act1.js",
-  "d_hi": 1.67,
-  "d_en": 2.4
+  "d_hi": 1.68,
+  "d_en": 2.41
  },
  "1m10e0cbb4m": {
   "who": "Chacha",
@@ -396,24 +396,24 @@
   "hi": "Sambhal ke jaana. Aur time se aa jaana.",
   "en": "Ride safe. And come back on time.",
   "src": "act1.js",
-  "d_hi": 3.03,
-  "d_en": 2.95
+  "d_hi": 3.04,
+  "d_en": 2.96
  },
  "1ot39hki2qc": {
   "who": "Chacha",
   "hi": "Ye? Spare plug hai, bike ka. Kabhi kabhi plug hi dhokha de deta hai beech raaste mein.",
   "en": "This? A spare spark plug for the bike. Sometimes the plug itself lets you down halfway.",
   "src": "act1.js",
-  "d_hi": 7.13,
-  "d_en": 7.13
+  "d_hi": 7.14,
+  "d_en": 7.14
  },
  "29x3ui8rsu3": {
   "who": "Chacha",
   "hi": "Ye lo. Dhyaan se. Sab kuch maangta hai tu.",
   "en": "Here. Careful. You ask for everything.",
   "src": "act1.js",
-  "d_hi": 3.21,
-  "d_en": 3.37
+  "d_hi": 3.22,
+  "d_en": 3.38
  },
  "vznn7oq0ut": {
   "who": "Dukaandar",
@@ -421,14 +421,14 @@
   "en": "Air is free. The forest road ahead is rough, get the tyres checked.",
   "src": "act1.js",
   "d_hi": 4.47,
-  "d_en": 5.09
+  "d_en": 5.1
  },
  "15ymnxyxrqc": {
   "who": "Dhabewala",
   "hi": "Aao aao, baitho! Garam paratha, thandi lassi!",
   "en": "Come in, sit! Hot parathas, cold lassi!",
   "src": "act1.js",
-  "d_hi": 3.5,
+  "d_hi": 3.51,
   "d_en": 3.19
  },
  "jw3zhsitwh": {
@@ -436,15 +436,15 @@
   "hi": "Koi nahi khol raha...",
   "en": "Nobody is opening...",
   "src": "act3.js",
-  "d_hi": 0.99,
-  "d_en": 1.15
+  "d_hi": 1.02,
+  "d_en": 1.16
  },
  "l3in9rxesj": {
   "who": "Nishan",
   "hi": "Andar roshni hai. Fir bhi koi aawaz nahi.",
   "en": "There is light inside. Still no sound.",
   "src": "act3.js",
-  "d_hi": 2.61,
+  "d_hi": 2.62,
   "d_en": 2.46
  },
  "16cwwt3yepz": {
@@ -452,8 +452,8 @@
   "hi": "Koi toh hoga. Doosra ghar try karte hain.",
   "en": "Somebody must be home. Try another house.",
   "src": "act3.js",
-  "d_hi": 2.43,
-  "d_en": 2.35
+  "d_hi": 2.44,
+  "d_en": 2.36
  },
  "10nxe1z05ap": {
   "who": "Nishan",
@@ -461,15 +461,15 @@
   "en": "It is a village. Houses, lanes, lanterns.",
   "src": "act3.js",
   "d_hi": 3.27,
-  "d_en": 3.11
+  "d_en": 3.12
  },
  "21i7m5hgedj": {
   "who": "Nishant",
   "hi": "Na khambe, na taar. Bijli nahi lagti yahan.",
   "en": "No poles, no wires. They don't seem to have electricity.",
   "src": "act3.js",
-  "d_hi": 2.74,
-  "d_en": 3.81
+  "d_hi": 2.75,
+  "d_en": 3.82
  },
  "ea5rh5pxby": {
   "who": "Nishan",
@@ -485,23 +485,23 @@
   "en": "Don't look. Find help first.",
   "src": "act3.js",
   "d_hi": 1.78,
-  "d_en": 2.27
+  "d_en": 2.28
  },
  "2fkkibbbw12": {
   "who": "Uncle",
   "hi": "Kaun hai? Itni raat ko?",
   "en": "Who is it? At this hour?",
   "src": "act3.js",
-  "d_hi": 2.48,
-  "d_en": 2.22
+  "d_hi": 2.49,
+  "d_en": 2.23
  },
  "1b5q08dtnm6": {
   "who": "Nishan",
   "hi": "Namaste uncle. Hum log raasta bhatak gaye hain.",
   "en": "Namaste, uncle. We've lost our way.",
   "src": "act3.js",
-  "d_hi": 2.22,
-  "d_en": 1.67
+  "d_hi": 2.23,
+  "d_en": 1.68
  },
  "kfw5b04kan": {
   "who": "Nishant",
@@ -509,15 +509,15 @@
   "en": "We came into the forest. Now we can't find the way out.",
   "src": "act3.js",
   "d_hi": 3.53,
-  "d_en": 3.42
+  "d_en": 3.43
  },
  "23ivcnhpu1d": {
   "who": "Nishan",
   "hi": "Phone mein network bhi nahi hai. Ghar pe bata nahi paaye.",
   "en": "There's no phone network either. We couldn't tell home.",
   "src": "act3.js",
-  "d_hi": 2.3,
-  "d_en": 3.34
+  "d_hi": 2.31,
+  "d_en": 3.35
  },
  "yane9zkp2g": {
   "who": "Uncle",
@@ -525,7 +525,7 @@
   "en": "Come in. Sit first. It is raining hard outside.",
   "src": "act3.js",
   "d_hi": 3.45,
-  "d_en": 4.05
+  "d_en": 4.06
  },
  "2dyh68o2hf6": {
   "who": "Uncle",
@@ -533,7 +533,7 @@
   "en": "This isn't my house, I was just sitting here. Mine is at the end of the lane. Come, we'll sit there.",
   "src": "act3.js",
   "d_hi": 9.8,
-  "d_en": 7.52
+  "d_en": 7.53
  },
  "271iraqa8qg": {
   "who": "Uncle",
@@ -541,14 +541,14 @@
   "en": "This is my daughter. Her mother passed away... after an illness.",
   "src": "act3.js",
   "d_hi": 8.91,
-  "d_en": 4.49
+  "d_en": 4.5
  },
  "bl2l1agmnq": {
   "who": "Nishan",
   "hi": "Maaf kijiye uncle.",
   "en": "I'm sorry, uncle.",
   "src": "act3.js",
-  "d_hi": 1.02,
+  "d_hi": 1.03,
   "d_en": 1.44
  },
  "1ujr6i9nq4": {
@@ -557,14 +557,14 @@
   "en": "Is there a doctor or hospital nearby?",
   "src": "act3.js",
   "d_hi": 2.51,
-  "d_en": 2.35
+  "d_en": 2.36
  },
  "136r19lhhyp": {
   "who": "Uncle",
   "hi": "Nahi beta. Sabse paas ka shehar bahut door hai.",
   "en": "No, son. The nearest town is very far.",
   "src": "act3.js",
-  "d_hi": 4.83,
+  "d_hi": 4.84,
   "d_en": 3.19
  },
  "sfg6mc6f7l": {
@@ -572,15 +572,15 @@
   "hi": "Aur bijli? Phone?",
   "en": "And electricity? Phones?",
   "src": "act3.js",
-  "d_hi": 1.33,
-  "d_en": 2.22
+  "d_hi": 1.34,
+  "d_en": 2.23
  },
  "17x0vlpm93": {
   "who": "Uncle",
   "hi": "Gaon mein gine-chune phone hain. Bijli ke taar jungle se laane mein bahut dikkat thi - board waale maane nahi.",
   "en": "Very few phones in the village. Bringing power lines through the forest was a problem - the board never agreed.",
   "src": "act3.js",
-  "d_hi": 11.44,
+  "d_hi": 11.45,
   "d_en": 8.31
  },
  "8ntqg61w4j": {
@@ -588,8 +588,8 @@
   "hi": "Humne kam mein jeena seekh liya. Bahar waale technology ke naam par jungle ko nuksaan hi dete dekhe hain.",
   "en": "We learned to live with less. We have seen outsiders only harm the forest in the name of technology.",
   "src": "act3.js",
-  "d_hi": 8.49,
-  "d_en": 7.6
+  "d_hi": 8.5,
+  "d_en": 7.61
  },
  "hewfuspocr": {
   "who": "Uncle",
@@ -597,14 +597,14 @@
   "en": "You are both drenched. Drink something first, the chill will go.",
   "src": "act3.js",
   "d_hi": 5.88,
-  "d_en": 4.31
+  "d_en": 4.32
  },
  "1fuga1w3daj": {
   "who": "Nishant",
   "hi": "Accha laga. Garm sa.",
   "en": "That was good. Warming.",
   "src": "act3.js",
-  "d_hi": 1.85,
+  "d_hi": 1.86,
   "d_en": 1.78
  },
  "26oxlajiyxr": {
@@ -612,15 +612,15 @@
   "hi": "Shukriya uncle.",
   "en": "Thank you, uncle.",
   "src": "act3.js",
-  "d_hi": 0.86,
-  "d_en": 0.86
+  "d_hi": 0.89,
+  "d_en": 0.87
  },
  "26z5zogswg8": {
   "who": "Uncle",
   "hi": "(Nishan ki jeb ki taraf dekhkar) Aag jalayi thi?",
   "en": "(looking at Nishan's pocket) You lit a fire?",
   "src": "act3.js",
-  "d_hi": 1.96,
+  "d_hi": 1.97,
   "d_en": 1.18
  },
  "1disqg2wje9": {
@@ -628,7 +628,7 @@
   "hi": "Haan uncle. Bike ke plug se.",
   "en": "Yes, uncle. With the bike's spark plug.",
   "src": "act3.js",
-  "d_hi": 1.67,
+  "d_hi": 1.68,
   "d_en": 2.46
  },
  "1f594jjxlsm": {
@@ -637,15 +637,15 @@
   "en": "Fire is a good thing. But do not bring fire here.",
   "src": "act3.js",
   "d_hi": 5.02,
-  "d_en": 4.57
+  "d_en": 4.58
  },
  "2ac61hz0250": {
   "who": "Nishan",
   "hi": "Kyun?",
   "en": "Why?",
   "src": "act3.js",
-  "d_hi": 0.39,
-  "d_en": 0.55
+  "d_hi": 0.4,
+  "d_en": 0.56
  },
  "185h6m5p0yu": {
   "who": "Uncle",
@@ -653,14 +653,14 @@
   "en": "No reason. Will you have tea?",
   "src": "act3.js",
   "d_hi": 2.85,
-  "d_en": 2.14
+  "d_en": 2.15
  },
  "17mcwlsram4": {
   "who": "Nishan",
   "hi": "Uncle, aapke paas phone hai? Hum ghar par bata dein.",
   "en": "Uncle, do you have a phone? We need to tell home.",
   "src": "act3.js",
-  "d_hi": 2.61,
+  "d_hi": 2.62,
   "d_en": 2.46
  },
  "1exyy2h1u22": {
@@ -668,8 +668,8 @@
   "hi": "Phone toh kisi ke paas nahi hai abhi.",
   "en": "Nobody has a phone available right now.",
   "src": "act3.js",
-  "d_hi": 3.37,
-  "d_en": 3.0
+  "d_hi": 3.38,
+  "d_en": 3.01
  },
  "6l9hb245cz": {
   "who": "Nishan",
@@ -677,23 +677,23 @@
   "en": "Uncle, please take us to the road now. Everyone at home will be worried.",
   "src": "act3.js",
   "d_hi": 3.74,
-  "d_en": 4.23
+  "d_en": 4.24
  },
  "1fxy7on4a4x": {
   "who": "Uncle",
   "hi": "Itni raat ko jungle ka raasta theek nahi hai. Subah chale jaana.",
   "en": "The forest path at this hour is not good. Go in the morning.",
   "src": "act3.js",
-  "d_hi": 4.41,
-  "d_en": 4.83
+  "d_hi": 4.42,
+  "d_en": 4.84
  },
  "1qg8audbtvt": {
   "who": "Nishant",
   "hi": "Lekin ghar pe kisi ko pata nahi hum kahan hain.",
   "en": "But nobody at home knows where we are.",
   "src": "act3.js",
-  "d_hi": 2.09,
-  "d_en": 2.66
+  "d_hi": 2.1,
+  "d_en": 2.67
  },
  "bltkhqseoo": {
   "who": "Uncle",
@@ -701,22 +701,22 @@
   "en": "Stay here tonight. I'll take you myself in the morning.",
   "src": "act3.js",
   "d_hi": 5.2,
-  "d_en": 4.23
+  "d_en": 4.24
  },
  "1u1gxttdkao": {
   "who": "Nishan",
   "hi": "Nahi uncle, please. Abhi jaana zaroori hai.",
   "en": "No uncle, please. We have to go now.",
   "src": "act3.js",
-  "d_hi": 2.3,
-  "d_en": 2.14
+  "d_hi": 2.31,
+  "d_en": 2.15
  },
  "209wv5d26fs": {
   "who": "Nishant",
   "hi": "Yaar... kitni thakaan ho rahi hai. Pair bhaari ho gaye.",
   "en": "Man... so tired. My legs feel heavy.",
   "src": "act3.js",
-  "d_hi": 3.76,
+  "d_hi": 3.77,
   "d_en": 2.72
  },
  "iw6m8frshy": {
@@ -725,31 +725,31 @@
   "en": "We came soaked, it's the cold. We have to move.",
   "src": "act3.js",
   "d_hi": 2.72,
-  "d_en": 3.34
+  "d_en": 3.35
  },
  "1erqatn014": {
   "who": "Uncle",
   "hi": "Theek hai. Main khud chalta hoon tumhare saath. Do dost ko bhi bula leta hoon.",
   "en": "All right. I'll come with you myself. I'll call two friends too.",
   "src": "act3.js",
-  "d_hi": 6.58,
-  "d_en": 5.25
+  "d_hi": 6.59,
+  "d_en": 5.26
  },
  "22eb0s47ikd": {
   "who": "Uncle",
   "hi": "Beta, tum aaj ek galti kar rahe ho.",
   "en": "Child, you are making a mistake tonight.",
   "src": "act3.js",
-  "d_hi": 3.0,
-  "d_en": 3.08
+  "d_hi": 3.01,
+  "d_en": 3.09
  },
  "1i1sbst1y2o": {
   "who": "Nishant",
   "hi": "Kaisi galti?",
   "en": "What mistake?",
   "src": "act3.js",
-  "d_hi": 0.84,
-  "d_en": 0.91
+  "d_hi": 0.87,
+  "d_en": 0.92
  },
  "126l38w526w": {
   "who": "Uncle",
@@ -757,14 +757,14 @@
   "en": "(smiling) Nothing. Come.",
   "src": "act3.js",
   "d_hi": 1.18,
-  "d_en": 1.54
+  "d_en": 1.55
  },
  "23g0i57lvet": {
   "who": "Nishan",
   "hi": "Kya?",
   "en": "What?",
   "src": "act3.js",
-  "d_hi": 0.55,
+  "d_hi": 0.56,
   "d_en": 0.63
  },
  "eyokj58xvz": {
@@ -773,15 +773,15 @@
   "en": "Come back soon.",
   "src": "act3.js",
   "d_hi": 0.71,
-  "d_en": 0.94
+  "d_en": 0.95
  },
  "jo104jge62": {
   "who": "Beti",
   "hi": "Kuch nahi.",
   "en": "Nothing.",
   "src": "act3.js",
-  "d_hi": 0.55,
-  "d_en": 0.55
+  "d_hi": 0.56,
+  "d_en": 0.58
  },
  "1dj28is3d90": {
   "who": "Nishant",
@@ -789,30 +789,30 @@
   "en": "The uncle and his friends... coming out at this hour for us. Thank you.",
   "src": "act4.js",
   "d_hi": 4.21,
-  "d_en": 4.36
+  "d_en": 4.37
  },
  "i14dj0hxwi": {
   "who": "Nishan",
   "hi": "(dheere) Bhai, wahi dhun...",
   "en": "(whisper) That same tune...",
   "src": "act4.js",
-  "d_hi": 1.04,
-  "d_en": 1.49
+  "d_hi": 1.05,
+  "d_en": 1.5
  },
  "ovqo9o8q0q": {
   "who": "Nishant",
   "hi": "(dheere) Mat bol. Chal.",
   "en": "(whisper) Do not say it. Keep walking.",
   "src": "act4.js",
-  "d_hi": 1.8,
-  "d_en": 2.22
+  "d_hi": 1.81,
+  "d_en": 2.23
  },
  "ev6vfwe843": {
   "who": "Nishan",
   "hi": "Raasta... patla hota ja raha hai.",
   "en": "The path... it keeps getting narrower.",
   "src": "act4.js",
-  "d_hi": 1.67,
+  "d_hi": 1.68,
   "d_en": 1.91
  },
  "57omx6rlyi": {
@@ -820,8 +820,8 @@
   "hi": "Mujhe nahi lagta road is taraf hogi. Par aur kya karein.",
   "en": "I don't think the road is this way. But what else can we do.",
   "src": "act4.js",
-  "d_hi": 3.76,
-  "d_en": 3.97
+  "d_hi": 3.77,
+  "d_en": 3.98
  },
  "kk3sgw0067": {
   "who": "Nishant",
@@ -829,14 +829,14 @@
   "en": "Uncle, where did those two go?",
   "src": "act4.js",
   "d_hi": 2.12,
-  "d_en": 2.35
+  "d_en": 2.36
  },
  "ttlb1o25zx": {
   "who": "Uncle",
   "hi": "Aage honge.",
   "en": "They will be ahead.",
   "src": "act4.js",
-  "d_hi": 0.99,
+  "d_hi": 1.0,
   "d_en": 1.18
  },
  "204a2n97khh": {
@@ -845,7 +845,7 @@
   "en": "But they were walking with us just now.",
   "src": "act4.js",
   "d_hi": 1.44,
-  "d_en": 2.14
+  "d_en": 2.15
  },
  "1gv2vx8hwlp": {
   "who": "Uncle",
@@ -853,7 +853,7 @@
   "en": "Keep walking.",
   "src": "act4.js",
   "d_hi": 3.53,
-  "d_en": 1.54
+  "d_en": 1.55
  },
  "1blomfd5hc4": {
   "who": "Nishant",
@@ -861,14 +861,14 @@
   "en": "From behind the bush... a whisper.",
   "src": "act4.js",
   "d_hi": 2.04,
-  "d_en": 1.85
+  "d_en": 1.86
  },
  "9e3m2mkcz1": {
   "who": "Uncle",
   "hi": "Aage dekho.",
   "en": "Look ahead.",
   "src": "act4.js",
-  "d_hi": 3.71,
+  "d_hi": 3.72,
   "d_en": 0.84
  },
  "1e36ufahg98": {
@@ -877,7 +877,7 @@
   "en": "A dog... very far.",
   "src": "act4.js",
   "d_hi": 1.1,
-  "d_en": 1.25
+  "d_en": 1.26
  },
  "w9fbrozqw1": {
   "who": "Nishan",
@@ -893,7 +893,7 @@
   "en": "Gone. Just a dark streak.",
   "src": "act4.js",
   "d_hi": 2.12,
-  "d_en": 3.42
+  "d_en": 3.43
  },
  "izhyxofgzd": {
   "who": "Nishant",
@@ -909,14 +909,14 @@
   "en": "Don't switch off the torch.",
   "src": "act4.js",
   "d_hi": 1.1,
-  "d_en": 1.67
+  "d_en": 1.68
  },
  "2g2jvb9eagu": {
   "who": "Uncle",
   "hi": "Ruko! Chhup jao. Us ped ke peeche - jaldi!",
   "en": "Stop! Hide. Behind that tree - quick!",
   "src": "act4.js",
-  "d_hi": 5.09,
+  "d_hi": 5.1,
   "d_en": 3.45
  },
  "h5qp6weci6": {
@@ -932,7 +932,7 @@
   "hi": "Wo kya tha? Aadmi? Janwar?",
   "en": "What was that? A man? An animal?",
   "src": "act4.js",
-  "d_hi": 2.95,
+  "d_hi": 2.96,
   "d_en": 3.19
  },
  "ckvbxt7vah": {
@@ -940,15 +940,15 @@
   "hi": "Uncle?",
   "en": "Uncle?",
   "src": "act4.js",
-  "d_hi": 0.55,
-  "d_en": 0.47
+  "d_hi": 0.56,
+  "d_en": 0.5
  },
  "xecxmj4n9q": {
   "who": "Uncle",
   "hi": "Chalo.",
   "en": "Let's go.",
   "src": "act4.js",
-  "d_hi": 0.57,
+  "d_hi": 0.58,
   "d_en": 0.76
  },
  "2ctvzo2q7z9": {
@@ -956,7 +956,7 @@
   "hi": "Ye toh... shamshan hai. Mukti Dham.",
   "en": "This is... a cremation ground. Mukti Dham.",
   "src": "act4.js",
-  "d_hi": 2.87,
+  "d_hi": 2.88,
   "d_en": 3.06
  },
  "rz7yj25hfn": {
@@ -964,7 +964,7 @@
   "hi": "Kam se kam jaani-pehchaani jagah. Road paas hi hogi.",
   "en": "At least a known kind of place. The road must be near.",
   "src": "act4.js",
-  "d_hi": 2.53,
+  "d_hi": 2.54,
   "d_en": 3.66
  },
  "191hx0osq0k": {
@@ -972,7 +972,7 @@
   "hi": "Uncle, ek baat poochhein?",
   "en": "Uncle, may we ask something?",
   "src": "act4.js",
-  "d_hi": 1.54,
+  "d_hi": 1.55,
   "d_en": 2.59
  },
  "wmijr4sfhf": {
@@ -980,8 +980,8 @@
   "hi": "Poochho.",
   "en": "Ask.",
   "src": "act4.js",
-  "d_hi": 0.57,
-  "d_en": 0.65
+  "d_hi": 0.58,
+  "d_en": 0.66
  },
  "jn3lkzcia4": {
   "who": "Nishan",
@@ -989,7 +989,7 @@
   "en": "Please don't mind... but your village is very strange.",
   "src": "act4.js",
   "d_hi": 3.74,
-  "d_en": 2.53
+  "d_en": 2.54
  },
  "15u4ipejgzz": {
   "who": "Nishant",
@@ -1005,22 +1005,22 @@
   "en": "And we saw something like white eyes in the windows.",
   "src": "act4.js",
   "d_hi": 4.0,
-  "d_en": 3.58
+  "d_en": 3.59
  },
  "14r7aruh89j": {
   "who": "Nishant",
   "hi": "Sach sach bataiye uncle... aap bhoot toh nahi hain?",
   "en": "Tell us the truth, uncle... you are not a ghost, are you?",
   "src": "act4.js",
-  "d_hi": 2.66,
-  "d_en": 2.48
+  "d_hi": 2.67,
+  "d_en": 2.49
  },
  "1746igkr82p": {
   "who": "Uncle",
   "hi": "Tum logon ko shak ho gaya?",
   "en": "You two became suspicious?",
   "src": "act4.js",
-  "d_hi": 2.32,
+  "d_hi": 2.33,
   "d_en": 1.7
  },
  "y5w1yk8tzl": {
@@ -1028,7 +1028,7 @@
   "hi": "Un logon ko bhi pata chal gaya hai ki tum dono ne unhe dekh liya.",
   "en": "They too have found out that you two have seen them.",
   "src": "act4.js",
-  "d_hi": 6.5,
+  "d_hi": 6.51,
   "d_en": 4.13
  },
  "vi17nz9yii": {
@@ -1036,23 +1036,23 @@
   "hi": "Woh tum dono ke liye aa rahe hain. Chalo. Ab yahan rukne ka time nahi.",
   "en": "They are coming for you two. Go. There is no time to stay here now.",
   "src": "act4.js",
-  "d_hi": 5.09,
-  "d_en": 5.09
+  "d_hi": 5.1,
+  "d_en": 5.1
  },
  "1im1x121g2w": {
   "who": "Nishan",
   "hi": "Kaun? Kaun aa raha hai? Unko kaise pata chala?",
   "en": "Who? Who is coming? How would they know?",
   "src": "act4.js",
-  "d_hi": 2.95,
-  "d_en": 2.3
+  "d_hi": 2.96,
+  "d_en": 2.31
  },
  "1m72k5dc9po": {
   "who": "Uncle",
   "hi": "Seedha ussi taraf jaao. Seedha.",
   "en": "Go straight that way. Straight on.",
   "src": "act4.js",
-  "d_hi": 3.37,
+  "d_hi": 3.38,
   "d_en": 3.19
  },
  "bhw9s4dug9": {
@@ -1060,8 +1060,8 @@
   "hi": "Kitni door, uncle?",
   "en": "How far, uncle?",
   "src": "act4.js",
-  "d_hi": 1.07,
-  "d_en": 1.07
+  "d_hi": 1.08,
+  "d_en": 1.08
  },
  "21b81d4qpii": {
   "who": "Nishan",
@@ -1069,14 +1069,14 @@
   "en": "...Uncle?",
   "src": "act4.js",
   "d_hi": 0.63,
-  "d_en": 0.55
+  "d_en": 0.58
  },
  "14p2it4tvxp": {
   "who": "Nishant",
   "hi": "Gayab. Koi aawaz nahi. Koi parchhai nahi.",
   "en": "Gone. No sound. No figure.",
   "src": "act4.js",
-  "d_hi": 3.11,
+  "d_hi": 3.12,
   "d_en": 2.8
  },
  "1uddxdxups9": {
@@ -1084,7 +1084,7 @@
   "hi": "Ye shamshan hai. Shayad yahi sabse safe jagah hai. Mujhe bhoot-vhoot pe yakeen nahi.",
   "en": "This is a cremation ground. Maybe it's the safest place. I don't believe in ghosts.",
   "src": "act4.js",
-  "d_hi": 5.43,
+  "d_hi": 5.44,
   "d_en": 5.28
  },
  "1adygogzqwi": {
@@ -1092,16 +1092,16 @@
   "hi": "Par ghar? Sab hamari raah dekh rahe honge. Aur network abhi bhi nahi hai.",
   "en": "But home? Everyone is waiting. And there is still no network.",
   "src": "act4.js",
-  "d_hi": 4.39,
-  "d_en": 6.4
+  "d_hi": 4.4,
+  "d_en": 6.41
  },
  "1g0dkli1equ": {
   "who": "Nishant",
   "hi": "Uncle ne wahi raasta dikhaya tha. Chalo.",
   "en": "The uncle showed us that way. Let us go.",
   "src": "act4.js",
-  "d_hi": 2.82,
-  "d_en": 2.32
+  "d_hi": 2.83,
+  "d_en": 2.33
  },
  "qcdbjia0hf": {
   "who": "Nishan",
@@ -1109,7 +1109,7 @@
   "en": "Let us stay here and wait for morning.",
   "src": "act4.js",
   "d_hi": 2.72,
-  "d_en": 1.83
+  "d_en": 1.84
  },
  "yg2kb7jvqj": {
   "who": "Nishant",
@@ -1124,7 +1124,7 @@
   "hi": "Chal. Jo bhi ho, rukna theek nahi.",
   "en": "Let's go. Whatever happens, waiting isn't right.",
   "src": "act4.js",
-  "d_hi": 2.3,
+  "d_hi": 2.31,
   "d_en": 2.8
  },
  "3uccxtvzt7": {
@@ -1132,23 +1132,23 @@
   "hi": "Scooter uthaate hain.",
   "en": "Let's take the scooter.",
   "src": "act4.js",
-  "d_hi": 1.15,
-  "d_en": 1.46
+  "d_hi": 1.16,
+  "d_en": 1.47
  },
  "2awlfcumtpg": {
   "who": "Nishan",
   "hi": "Hum yahin rukte hain. Pehchaani jagah hai, subah ka intezaar karte hain.",
   "en": "We stay here. It's a known place. We wait for morning.",
   "src": "act4.js",
-  "d_hi": 3.5,
-  "d_en": 3.5
+  "d_hi": 3.51,
+  "d_en": 3.51
  },
  "17649pjt57m": {
   "who": "Nishant",
   "hi": "Theek hai. Par sote nahi.",
   "en": "Okay. But we don't sleep.",
   "src": "act4.js",
-  "d_hi": 1.49,
+  "d_hi": 1.5,
   "d_en": 2.17
  },
  "213rapwr91u": {
@@ -1156,23 +1156,23 @@
   "hi": "Uncle ne jis taraf kaha tha, usi taraf.",
   "en": "The direction the uncle pointed. Only that.",
   "src": "act4.js",
-  "d_hi": 2.53,
-  "d_en": 2.87
+  "d_hi": 2.54,
+  "d_en": 2.88
  },
  "20q1lublqlh": {
   "who": "Nishant",
   "hi": "Pata nahi sahi hai ya nahi.",
   "en": "No idea if it's right.",
   "src": "act4.js",
-  "d_hi": 1.38,
-  "d_en": 1.62
+  "d_hi": 1.39,
+  "d_en": 1.63
  },
  "1fnanhq4o68": {
   "who": "Nishant",
   "hi": "Suna?",
   "en": "Heard that?",
   "src": "act4.js",
-  "d_hi": 0.6,
+  "d_hi": 0.61,
   "d_en": 0.71
  },
  "18e7iopnu5o": {
@@ -1189,7 +1189,7 @@
   "en": "Someone is standing there...",
   "src": "act4.js",
   "d_hi": 1.18,
-  "d_en": 1.41
+  "d_en": 1.42
  },
  "1wxhy2k73vh": {
   "who": "Nishan",
@@ -1197,15 +1197,15 @@
   "en": "A tree. Only a tree.",
   "src": "act4.js",
   "d_hi": 1.52,
-  "d_en": 1.75
+  "d_en": 1.76
  },
  "1lztw1tsj60": {
   "who": "Nishant",
   "hi": "Mera naam bhi... kisi ne liya?",
   "en": "Did it say my name too?",
   "src": "act4.js",
-  "d_hi": 1.49,
-  "d_en": 1.15
+  "d_hi": 1.5,
+  "d_en": 1.16
  },
  "1ixp1p32a4j": {
   "who": "Nishan",
@@ -1213,14 +1213,14 @@
   "en": "Ah! My foot slipped... thorns!",
   "src": "act4.js",
   "d_hi": 1.91,
-  "d_en": 5.67
+  "d_en": 5.68
  },
  "bym452pw9e": {
   "who": "Nishant",
   "hi": "Scooter ka tyre... puncture ho gaya.",
   "en": "The scooter's tyre... it's punctured.",
   "src": "act4.js",
-  "d_hi": 1.49,
+  "d_hi": 1.5,
   "d_en": 1.65
  },
  "1klbzgarujx": {
@@ -1228,7 +1228,7 @@
   "hi": "Kapde phat gaye, haath chheel gaye. Chalte raho. Road paas hi hai.",
   "en": "Clothes torn, hands scraped. Keep going. The road must be close.",
   "src": "act4.js",
-  "d_hi": 4.31,
+  "d_hi": 4.32,
   "d_en": 5.28
  },
  "pf9zzm1qn7": {
@@ -1236,8 +1236,8 @@
   "hi": "Network aa gaya! Ghar pe call laga.",
   "en": "Network is back! Call home.",
   "src": "act4.js",
-  "d_hi": 2.06,
-  "d_en": 1.75
+  "d_hi": 2.07,
+  "d_en": 1.76
  },
  "1hdxu0ec839": {
   "who": "Nishant",
@@ -1245,7 +1245,7 @@
   "en": "Tell Mom we're safe. We're just coming.",
   "src": "act4.js",
   "d_hi": 3.45,
-  "d_en": 1.93
+  "d_en": 1.94
  },
  "1g2appwwg23": {
   "who": "Nishan",
@@ -1260,7 +1260,7 @@
   "hi": "Scooter ko yahin kinare laga dete hain. Kal aake le jaayenge.",
   "en": "Let's leave the scooter by the roadside. We'll fetch it tomorrow.",
   "src": "act4.js",
-  "d_hi": 3.03,
+  "d_hi": 3.04,
   "d_en": 3.74
  },
  "11j1m27g1iy": {
@@ -1268,15 +1268,15 @@
   "hi": "Mummy... ghar aa gaye.",
   "en": "Mom... we're home.",
   "src": "act4.js",
-  "d_hi": 0.94,
-  "d_en": 1.59
+  "d_hi": 0.95,
+  "d_en": 1.6
  },
  "fxfq4rpqxs": {
   "who": "Nishan",
   "hi": "Hum jungle mein chale gaye the. Raasta bhool gaye. Raaste baar-baar wahin aa rahe the.",
   "en": "We went into the forest. Got lost. The paths kept repeating.",
   "src": "act4.js",
-  "d_hi": 3.81,
+  "d_hi": 3.82,
   "d_en": 4.0
  },
  "2etk62qqius": {
@@ -1284,32 +1284,32 @@
   "hi": "Phir ek gaon mila. Ek uncle ne darwaza khola. Unki beti thi, patni guzar chuki thi.",
   "en": "Then we found a village. An uncle opened his door. He had a daughter; his wife had died.",
   "src": "act4.js",
-  "d_hi": 6.58,
-  "d_en": 5.25
+  "d_hi": 6.59,
+  "d_en": 5.26
  },
  "9zfc6q4pcn": {
   "who": "Nishan",
   "hi": "Unhone laal sharbat jaisa kuch pilaya. Rukne ko bole. Hum nahi ruke.",
   "en": "He gave us something red like sharbat. He told us to stay. We didn't.",
   "src": "act4.js",
-  "d_hi": 4.23,
-  "d_en": 4.7
+  "d_hi": 4.24,
+  "d_en": 4.71
  },
  "l9abmss61x": {
   "who": "Nishant",
   "hi": "Unke do dost saath chale, phir gayab ho gaye. Shamshan mein uncle bhi gayab. Bole, \"Woh log aa rahe hain.\"",
   "en": "His two friends came along, then vanished. At the cremation ground he vanished too. He said \"They are coming.\"",
   "src": "act4.js",
-  "d_hi": 7.21,
-  "d_en": 6.16
+  "d_hi": 7.22,
+  "d_en": 6.17
  },
  "17tgve8wthi": {
   "who": "Nishan",
   "hi": "Kya? Hum toh...",
   "en": "What? We...",
   "src": "act4.js",
-  "d_hi": 1.67,
-  "d_en": 1.25
+  "d_hi": 1.68,
+  "d_en": 1.26
  },
  "zjnls5zr4d": {
   "who": "Nishant",
@@ -1324,7 +1324,7 @@
   "hi": "Ek baat... us uncle ne humein jo pilaya tha, woh kya tha?",
   "en": "One thing... what was it that uncle gave us to drink?",
   "src": "act4.js",
-  "d_hi": 2.95,
+  "d_hi": 2.96,
   "d_en": 3.19
  },
  "1cim8fslv0q": {
@@ -1332,8 +1332,8 @@
   "hi": "Sharbat jaisa kuch tha.",
   "en": "Something like sharbat.",
   "src": "act4.js",
-  "d_hi": 1.25,
-  "d_en": 1.33
+  "d_hi": 1.26,
+  "d_en": 1.34
  },
  "iyz6lcqjpe": {
   "who": "Nishan",
@@ -1341,30 +1341,30 @@
   "en": "Do you remember the taste?",
   "src": "act4.js",
   "d_hi": 0.71,
-  "d_en": 1.25
+  "d_en": 1.26
  },
  "hzz5fbg9y1": {
   "who": "Nishant",
   "hi": "Nahi. Kuch bhi clear yaad nahi.",
   "en": "No. I can't clearly remember anything.",
   "src": "act4.js",
-  "d_hi": 1.8,
-  "d_en": 2.87
+  "d_hi": 1.81,
+  "d_en": 2.88
  },
  "2fd9t8mz9hj": {
   "who": "Nishant",
   "hi": "Sote nahi, theek hai? Mujhe is jagah mein neend nahi chahiye.",
   "en": "We don't sleep, okay? I don't want to sleep in this place.",
   "src": "act4.js",
-  "d_hi": 3.68,
-  "d_en": 3.58
+  "d_hi": 3.69,
+  "d_en": 3.59
  },
  "18qae2cogfz": {
   "who": "Nishan",
   "hi": "Haan. Baat karte rehte hain.",
   "en": "Yes. Keep talking.",
   "src": "act4.js",
-  "d_hi": 1.02,
+  "d_hi": 1.03,
   "d_en": 1.18
  },
  "io30icer6b": {
@@ -1372,7 +1372,7 @@
   "hi": "Mera sar bhaari ho raha hai...",
   "en": "My head is getting heavy...",
   "src": "act4.js",
-  "d_hi": 1.41,
+  "d_hi": 1.42,
   "d_en": 1.7
  },
  "2cu3zk8r1tm": {
@@ -1380,8 +1380,8 @@
   "hi": "Aankhein khuli rakh...",
   "en": "Keep your eyes open...",
   "src": "act4.js",
-  "d_hi": 0.94,
-  "d_en": 1.33
+  "d_hi": 0.95,
+  "d_en": 1.34
  },
  "11s3vnt6tcg": {
   "who": "Nishan",
@@ -1389,7 +1389,7 @@
   "en": "Nishant? ...Nishant?",
   "src": "act4.js",
   "d_hi": 1.52,
-  "d_en": 1.25
+  "d_en": 1.26
  },
  "1qdgdo4dmnf": {
   "who": "Nishan",
@@ -1397,23 +1397,23 @@
   "en": "The scooter is here. So he went on foot. But where?",
   "src": "act4.js",
   "d_hi": 2.8,
-  "d_en": 4.86
+  "d_en": 4.87
  },
  "qnh7xstjqu": {
   "who": "Nishan",
   "hi": "Koi... samadhi tod raha hai. Mitti nikaal raha hai.",
   "en": "Someone... is breaking a samadhi. Digging out the soil.",
   "src": "act4.js",
-  "d_hi": 2.3,
-  "d_en": 3.03
+  "d_hi": 2.31,
+  "d_en": 3.04
  },
  "1hisg627ikq": {
   "who": "Nishan",
   "hi": "Itni der se ek hi jagah... Nahi, paas jaana theek nahi.",
   "en": "All this time on one spot... No, going closer isn't right.",
   "src": "act4.js",
-  "d_hi": 2.95,
-  "d_en": 4.86
+  "d_hi": 2.96,
+  "d_en": 4.87
  },
  "12o191lqf7z": {
   "who": "Nishan",
@@ -1437,14 +1437,14 @@
   "en": "Where did you go?",
   "src": "act4.js",
   "d_hi": 1.18,
-  "d_en": 0.94
+  "d_en": 0.95
  },
  "12xevepo3wl": {
   "who": "Nishant",
   "hi": "(fusfusakar) Bilkal chup. Kuch mat bolo.",
   "en": "(whispering) Not a single word.",
   "src": "act4.js",
-  "d_hi": 2.14,
+  "d_hi": 2.15,
   "d_en": 1.36
  },
  "85fbstcx8n": {
@@ -1452,7 +1452,7 @@
   "hi": "Woh kaun hai?",
   "en": "Who is that?",
   "src": "act4.js",
-  "d_hi": 0.86,
+  "d_hi": 0.87,
   "d_en": 0.63
  },
  "14nhn2iraxf": {
@@ -1460,8 +1460,8 @@
   "hi": "Pata nahi. Bahut der se ek hi jagah maar raha hai.",
   "en": "No idea. He's been hitting one spot for ages.",
   "src": "act4.js",
-  "d_hi": 2.9,
-  "d_en": 3.11
+  "d_hi": 2.91,
+  "d_en": 3.12
  },
  "224p9xwcysy": {
   "who": "Nishan",
@@ -1469,7 +1469,7 @@
   "en": "Why isn't the samadhi breaking?",
   "src": "act4.js",
   "d_hi": 1.18,
-  "d_en": 1.67
+  "d_en": 1.68
  },
  "27xjw6z0g2p": {
   "who": "Nishant",
@@ -1477,15 +1477,15 @@
   "en": "And he isn't getting tired.",
   "src": "act4.js",
   "d_hi": 1.57,
-  "d_en": 2.61
+  "d_en": 2.62
  },
  "2dg68qz48zk": {
   "who": "Nishan",
   "hi": "Kya hum phir kisi loop mein phans gaye?",
   "en": "Have we got stuck in another loop?",
   "src": "act4.js",
-  "d_hi": 1.83,
-  "d_en": 2.14
+  "d_hi": 1.84,
+  "d_en": 2.15
  },
  "1g49eggiqh1": {
   "who": "Nishant",
@@ -1493,7 +1493,7 @@
   "en": "But this is a cremation ground. This shouldn't happen here...",
   "src": "act4.js",
   "d_hi": 2.8,
-  "d_en": 4.15
+  "d_en": 4.16
  },
  "1aqtjdip92i": {
   "who": "Nishan",
@@ -1501,14 +1501,14 @@
   "en": "Come on, let's ask him. Maybe he knows the way.",
   "src": "act4.js",
   "d_hi": 3.19,
-  "d_en": 2.53
+  "d_en": 2.54
  },
  "ck3bbnyhpu": {
   "who": "Nishant",
   "hi": "Yaar mat ja... mujhe theek nahi lag raha.",
   "en": "Don't, man... this doesn't feel right.",
   "src": "act4.js",
-  "d_hi": 1.8,
+  "d_hi": 1.81,
   "d_en": 3.06
  },
  "2bu0kmqkzg": {
@@ -1517,15 +1517,15 @@
   "en": "Brother...? Excuse me...",
   "src": "act4.js",
   "d_hi": 1.52,
-  "d_en": 1.67
+  "d_en": 1.68
  },
  "2doyfcfm6au": {
   "who": "Nishant",
   "hi": "Bhaag!!",
   "en": "RUN!!",
   "src": "act4.js",
-  "d_hi": 0.68,
-  "d_en": 0.68
+  "d_hi": 0.69,
+  "d_en": 0.69
  },
  "1tt4qi9c1xq": {
   "who": "Nishant",
@@ -1540,7 +1540,7 @@
   "hi": "(fusfusakar) Agar mudein toh wo nazar se hat jaayega.",
   "en": "(whispering) If we turn, we might lose sight of him.",
   "src": "act4.js",
-  "d_hi": 3.34,
+  "d_hi": 3.35,
   "d_en": 2.64
  },
  "cck0p4urol": {
@@ -1549,31 +1549,31 @@
   "en": "It said our names...",
   "src": "act4.js",
   "d_hi": 1.31,
-  "d_en": 1.33
+  "d_en": 1.34
  },
  "1iwozz06tc6": {
   "who": "Nishan",
   "hi": "Yahan kisi ko hamare naam nahi pata.",
   "en": "Nobody here knows our names.",
   "src": "act4.js",
-  "d_hi": 1.83,
-  "d_en": 1.83
+  "d_hi": 1.84,
+  "d_en": 1.84
  },
  "26gwo9nrg4i": {
   "who": "Nishan",
   "hi": "Gayab...",
   "en": "Gone...",
   "src": "act4.js",
-  "d_hi": 0.55,
-  "d_en": 0.55
+  "d_hi": 0.56,
+  "d_en": 0.56
  },
  "n1qipmrrdg": {
   "who": "Nishant",
   "hi": "(fusfusakar) Mat mudna.",
   "en": "(whispering) Don't turn.",
   "src": "act4.js",
-  "d_hi": 1.02,
-  "d_en": 1.02
+  "d_hi": 1.03,
+  "d_en": 1.03
  },
  "22w03qsnh4w": {
   "who": "Nishan",
@@ -1581,15 +1581,15 @@
   "en": "He sounds like a person... but...",
   "src": "act4.js",
   "d_hi": 1.44,
-  "d_en": 2.06
+  "d_en": 2.07
  },
  "c95ozdz5gw": {
   "who": "Nishant",
   "hi": "Haath... asli lag rahe hain.",
   "en": "Hands... they feel real.",
   "src": "act4.js",
-  "d_hi": 1.49,
-  "d_en": 1.38
+  "d_hi": 1.5,
+  "d_en": 1.39
  },
  "1qa4y2vyry5": {
   "who": "Nishan",
@@ -1604,31 +1604,31 @@
   "hi": "...kaun?",
   "en": "...who?",
   "src": "act4.js",
-  "d_hi": 0.55,
-  "d_en": 0.47
+  "d_hi": 0.56,
+  "d_en": 0.48
  },
  "1sqxz87a9hl": {
   "who": "Nishant",
   "hi": "Hum jungle mein bhatak gaye the... raat bhar.",
   "en": "We got lost in the forest... all night.",
   "src": "act4.js",
-  "d_hi": 2.74,
-  "d_en": 2.09
+  "d_hi": 2.75,
+  "d_en": 2.1
  },
  "hq8k05rnqj": {
   "who": "Nishan",
   "hi": "Nahi. Haan, uth sakte hain. Bas chheel gaya hai. Mere dost ko bukhaar lag raha hai.",
   "en": "No. Yes, we can stand. Just scrapes. My friend feels feverish.",
   "src": "act4.js",
-  "d_hi": 3.5,
-  "d_en": 4.7
+  "d_hi": 3.51,
+  "d_en": 4.71
  },
  "17l43wzoved": {
   "who": "Nishan",
   "hi": "Shukriya bhaiya.",
   "en": "Thank you, brother.",
   "src": "act4.js",
-  "d_hi": 0.78,
+  "d_hi": 0.81,
   "d_en": 1.18
  },
  "1ewyel419kl": {
@@ -1636,7 +1636,7 @@
   "hi": "Network aa gaya! Ghar pe phone kar.",
   "en": "Network is back! Call home.",
   "src": "act4.js",
-  "d_hi": 2.66,
+  "d_hi": 2.67,
   "d_en": 2.17
  },
  "25hzrj7ihsj": {
@@ -1644,8 +1644,8 @@
   "hi": "Mummy, hum theek hain. Bas aa rahe hain. Aake sab batayenge.",
   "en": "Mom, we're fine. We're on our way. We'll explain everything when we arrive.",
   "src": "act4.js",
-  "d_hi": 3.03,
-  "d_en": 4.23
+  "d_hi": 3.04,
+  "d_en": 4.24
  },
  "eem4e3hppi": {
   "who": "Nishan",
@@ -1653,15 +1653,15 @@
   "en": "Yes, two teas — one for Nishant too.",
   "src": "act4.js",
   "d_hi": 2.72,
-  "d_en": 2.95
+  "d_en": 2.96
  },
  "1fi6utpng63": {
   "who": "Nishan",
   "hi": "Ek baat bata...",
   "en": "Tell me something...",
   "src": "act4.js",
-  "d_hi": 0.78,
-  "d_en": 0.94
+  "d_hi": 0.79,
+  "d_en": 0.95
  },
  "7wcvhgxyul": {
   "who": "Nishant",
@@ -1669,39 +1669,39 @@
   "en": "What?",
   "src": "act4.js",
   "d_hi": 0.37,
-  "d_en": 0.52
+  "d_en": 0.53
  },
  "1kvn06t70ub": {
   "who": "Nishan",
   "hi": "Us uncle ne humein kuch pilaya tha na?",
   "en": "That uncle gave us something to drink, didn't he?",
   "src": "act4.js",
-  "d_hi": 1.67,
-  "d_en": 2.3
+  "d_hi": 1.68,
+  "d_en": 2.31
  },
  "1dori04xu3h": {
   "who": "Nishant",
   "hi": "Haan... laal sa tha. Sharbat jaisa.",
   "en": "Yes... it was reddish. Like sharbat.",
   "src": "act4.js",
-  "d_hi": 2.27,
-  "d_en": 2.32
+  "d_hi": 2.28,
+  "d_en": 2.33
  },
  "13obrdhcdtj": {
   "who": "Nishan",
   "hi": "Humne us aadmi ko ye bataya tha?",
   "en": "Did we tell that man (the stranger) this?",
   "src": "act4.js",
-  "d_hi": 1.67,
-  "d_en": 1.67
+  "d_hi": 1.68,
+  "d_en": 1.68
  },
  "2822ss7bfq5": {
   "who": "Nishant",
   "hi": "Nahi.",
   "en": "No.",
   "src": "act4.js",
-  "d_hi": 0.47,
-  "d_en": 0.52
+  "d_hi": 0.48,
+  "d_en": 0.55
  },
  "1enfecgqlqp": {
   "who": "Nishan",
@@ -1732,23 +1732,23 @@
   "hi": "Nishant? Nishant kahan hai?",
   "en": "Nishant? Where is Nishant?",
   "src": "act4.js",
-  "d_hi": 1.67,
-  "d_en": 1.75
+  "d_hi": 1.68,
+  "d_en": 1.76
  },
  "3k2nso7gws": {
   "who": "Nishant",
   "hi": "Bhai... tu theek hai?",
   "en": "Man... are you okay?",
   "src": "act4.js",
-  "d_hi": 0.91,
-  "d_en": 1.15
+  "d_hi": 0.92,
+  "d_en": 1.16
  },
  "1l9xmd11jme": {
   "who": "Nishan",
   "hi": "Haan. Hum... kahan the?",
   "en": "Yes. Where... were we?",
   "src": "act4.js",
-  "d_hi": 1.67,
+  "d_hi": 1.68,
   "d_en": 1.52
  },
  "1ysvw6fmc8f": {
@@ -1765,14 +1765,14 @@
   "en": "I only remember running. No face.",
   "src": "act4.js",
   "d_hi": 2.8,
-  "d_en": 2.43
+  "d_en": 2.44
  },
  "r7cjf1dwjk": {
   "who": "Nishan",
   "hi": "Mummy... hum shaam tak aana chahte the.",
   "en": "Mom... we meant to be back by evening.",
   "src": "act4.js",
-  "d_hi": 1.75,
+  "d_hi": 1.76,
   "d_en": 1.99
  },
  "1rbivzwrq3s": {
@@ -1780,23 +1780,23 @@
   "hi": "Tune suna?",
   "en": "Did you hear that?",
   "src": "act4.js",
-  "d_hi": 0.94,
-  "d_en": 0.91
+  "d_hi": 0.95,
+  "d_en": 0.95
  },
  "rb4dz6wlsa": {
   "who": "Uncle",
   "hi": "Ye mere dost hain. Bhola aur Mangu.",
   "en": "These are my friends. Bhola and Mangu.",
   "src": "act4.js",
-  "d_hi": 3.63,
-  "d_en": 3.97
+  "d_hi": 3.64,
+  "d_en": 3.98
  },
  "22xqdsttytj": {
   "who": "Bhola",
   "hi": "Namaste.",
   "en": "Namaste.",
   "src": "act4.js",
-  "d_hi": 0.55,
+  "d_hi": 0.56,
   "d_en": 0.71
  },
  "1mg0zow4s10": {
@@ -1804,23 +1804,23 @@
   "hi": "Arre bacche, namaste! Chalo chalo, raat ho gayi.",
   "en": "Hey kids, namaste! Come on, it is late.",
   "src": "act4.js",
-  "d_hi": 3.81,
-  "d_en": 4.39
+  "d_hi": 3.82,
+  "d_en": 4.4
  },
  "3k86gld2db": {
   "who": "Awaaz",
   "hi": "Nishaan...",
   "en": "Nishan...",
   "src": "act4.js",
-  "d_hi": 0.78,
-  "d_en": 0.78
+  "d_hi": 0.79,
+  "d_en": 0.79
  },
  "t14wnaotri": {
   "who": "Ghar waala",
   "hi": "Tum dono kahan the? Pata hai kitni chinta ho rahi thi?",
   "en": "Where were you two? Do you know how worried we were?",
   "src": "act4.js",
-  "d_hi": 2.53,
+  "d_hi": 2.54,
   "d_en": 2.38
  },
  "1ku32yzcjau": {
@@ -1828,15 +1828,15 @@
   "hi": "Beta! Dono ko dekho... ye kya haal bana rakha hai!",
   "en": "Look at you both! What state are you in!",
   "src": "act4.js",
-  "d_hi": 3.08,
-  "d_en": 2.66
+  "d_hi": 3.09,
+  "d_en": 2.67
  },
  "1amyq3jriay": {
   "who": "Mummy",
   "hi": "Ab bolo, hua kya tha?",
   "en": "Now tell me, what happened?",
   "src": "act4.js",
-  "d_hi": 2.27,
+  "d_hi": 2.28,
   "d_en": 1.78
  },
  "1n31p3d014r": {
@@ -1844,15 +1844,15 @@
   "hi": "Tumhara tiffin toh ghar pe hi pada tha.",
   "en": "Your tiffin was left right here at home.",
   "src": "act4.js",
-  "d_hi": 2.82,
-  "d_en": 2.43
+  "d_hi": 2.83,
+  "d_en": 2.44
  },
  "gcxyyegtoq": {
   "who": "Chacha",
   "hi": "Us taraf koi gaon nahi hai. Jis jagah ka tum log bata rahe ho, wahan toh shamshan ghat hai.",
   "en": "There is no village that way. The place you describe is just a cremation ground.",
   "src": "act4.js",
-  "d_hi": 4.88,
+  "d_hi": 4.89,
   "d_en": 5.07
  },
  "garn6s0qv4": {
@@ -1860,8 +1860,8 @@
   "hi": "Wahan koi ghar nahi hai.",
   "en": "There is no house there.",
   "src": "act4.js",
-  "d_hi": 1.33,
-  "d_en": 1.75
+  "d_hi": 1.34,
+  "d_en": 1.76
  },
  "b2ld5ww97g": {
   "who": "Awaaz",
@@ -1876,7 +1876,7 @@
   "hi": "Nishaan... Nishaant...",
   "en": "Nishan... Nishant...",
   "src": "act4.js",
-  "d_hi": 1.41,
+  "d_hi": 1.42,
   "d_en": 1.52
  },
  "1kapo9qafso": {
@@ -1884,7 +1884,7 @@
   "hi": "Bhai... rasta kho gaya hoon. Tum dono ko rasta pata hai kya?",
   "en": "Brother... I've lost my way. Do you two know the way?",
   "src": "act4.js",
-  "d_hi": 3.68,
+  "d_hi": 3.69,
   "d_en": 3.87
  },
  "25ggk7ikp7u": {
@@ -1893,23 +1893,23 @@
   "en": "Brother, are you listening? I've lost my way. Help me. If you want to ask, turn around.",
   "src": "act4.js",
   "d_hi": 6.43,
-  "d_en": 8.59
+  "d_en": 8.6
  },
  "93y92az0ly": {
   "who": "Ajnabi",
   "hi": "Utho bhai, utho! Paani chhidak raha hoon — aankhein kholo, dekho main kaun hoon.",
   "en": "Come on, brother, wake up! Water on your face — open your eyes, take a look at me.",
   "src": "act4.js",
-  "d_hi": 6.74,
-  "d_en": 6.06
+  "d_hi": 6.75,
+  "d_en": 6.07
  },
  "aq6ma4nk6b": {
   "who": "Ajnabi",
   "hi": "Pehle ye batao - kahan se aaye ho? Shamshan mein raat ko kya kar rahe the?",
   "en": "First tell me - where have you come from? What were you doing in the cremation ground at night?",
   "src": "act4.js",
-  "d_hi": 5.17,
-  "d_en": 5.8
+  "d_hi": 5.18,
+  "d_en": 5.81
  },
  "27pd08tlgg9": {
   "who": "Ajnabi",
@@ -1917,14 +1917,14 @@
   "en": "You didn't touch any samadhi? Are you hurt? Can you stand?",
   "src": "act4.js",
   "d_hi": 6.22,
-  "d_en": 3.89
+  "d_en": 3.9
  },
  "12r9ihxrkux": {
   "who": "Ajnabi",
   "hi": "Haan, tap hai thoda. Cheelein bhi hain. Ab batao, poori raat ki baat, ek-ek karke.",
   "en": "Yes, a little fever. Scratches too. Now tell me the whole night, one thing at a time.",
   "src": "act4.js",
-  "d_hi": 7.0,
+  "d_hi": 7.01,
   "d_en": 7.63
  },
  "1cpr3e09qvo": {
@@ -1932,7 +1932,7 @@
   "hi": "Raat, baarish, thakaan aur andhera milkar cheezon ko waise dikhate hain jaise woh hoti nahi hain. Tum dono bahut der se bhatak rahe the.",
   "en": "Night, rain, tiredness and darkness together show you things as they are not. You two were wandering a long time.",
   "src": "act4.js",
-  "d_hi": 11.36,
+  "d_hi": 11.37,
   "d_en": 10.14
  },
  "26yjme70qtg": {
@@ -1941,7 +1941,7 @@
   "en": "Can you walk? That dirt track leads straight to the road. It's getting light. Call your families.",
   "src": "act4.js",
   "d_hi": 9.46,
-  "d_en": 6.92
+  "d_en": 6.93
  },
  "zwrn7xayn": {
   "who": "Mummy",
@@ -1957,7 +1957,7 @@
   "en": "Come, sit, brothers. Two teas?",
   "src": "act4.js",
   "d_hi": 1.91,
-  "d_en": 4.31
+  "d_en": 4.32
  },
  "coefcqr9g8": {
   "who": "Chaiwala",
@@ -1980,7 +1980,7 @@
   "hi": "Bagal wale bistar par. Zinda hai, ghabrao mat.",
   "en": "In the next bed. He's alive, don't panic.",
   "src": "act4.js",
-  "d_hi": 3.11,
+  "d_hi": 3.12,
   "d_en": 2.72
  },
  "15qr92e3xx0": {
@@ -1988,7 +1988,7 @@
   "hi": "Subah gaon waalon ne tum dono ko khudai ke gadde mein paaya. Scooter bagal mein padi thi. Chot aur sadma, bas.",
   "en": "Villagers found you both this morning in the excavation pit. The scooter was beside you. Injuries and shock, that's all.",
   "src": "act4.js",
-  "d_hi": 5.98,
+  "d_hi": 5.99,
   "d_en": 7.92
  },
  "raoe7zxcdg": {
@@ -2005,14 +2005,14 @@
   "en": "My boys! Thank God, thank God.",
   "src": "act4.js",
   "d_hi": 3.32,
-  "d_en": 2.66
+  "d_en": 2.67
  },
  "ow373n9trb": {
   "who": "Ajnabi",
   "hi": "Peepal ke neeche ruko, jo aaye uske paas jao (Ending 2)",
   "en": "Ruko, chhup ke dekho (Ending 3)",
   "src": "act4.js (topics)",
-  "d_hi": 4.05,
+  "d_hi": 4.06,
   "d_en": 1.7
  },
  "1t86dqbzix2": {
@@ -2020,23 +2020,23 @@
   "hi": "Baans mein hawa aawaz jaisi lagti hai. Patte-daaliyan ragadne se qadam jaisi aawaz. Baarish se disha aur doori ka andaaza bigad jaata hai. Door se suni jaani-pehchaani aawaz hum galat pehchaan lete hain. Payal jaisi aawaz chhoti cheezon, daaliyon ya girte patton se bhi aa sakti hai.",
   "en": "Wind in bamboo can sound like a voice. Leaves and branches rubbing sound like footsteps. Rain distorts direction and distance. A familiar voice from far away is easily misjudged. A payal-like jingle can come from small objects, branches or falling bits.",
   "src": "act4.js (topics)",
-  "d_hi": 23.01,
-  "d_en": 18.91
+  "d_hi": 23.02,
+  "d_en": 18.92
  },
  "1qlwbbxc4nv": {
   "who": "Ajnabi",
   "hi": "Tedha ped, daaliyon ke beech koi insaan, haath mein aujaar jaisi shape, aur torch ki position - sab mil kar aisi tasveer bana sakte hain. Kam roshni mein khidki ki darar ya chamakte patte bhi safed aankhon jaise lagte hain. Main saabit nahi kar sakta.",
   "en": "A bent tree, a person seen through branches, a tool-like shape and the torch angle can add up to that image. In low light, pale gaps or shiny leaves look like white eyes. I can't prove it.",
   "src": "act4.js (topics)",
-  "d_hi": 22.15,
-  "d_en": 16.4
+  "d_hi": 22.16,
+  "d_en": 16.41
  },
  "1dof5nkea1z": {
   "who": "Ajnabi",
   "hi": "Jahan tum bata rahe ho, wahan koi gaon nahi hai. Thake, bheege, dare hue aur panaah dhoondhte logon ko aisa sapne jaisa anubhav ho sakta hai. Main us uncle ko nahi jaanta. Aur tumne kya piya tha, ye bhi main nahi jaanta.",
   "en": "There is no village where you describe one. Exhausted, cold, frightened people who badly need shelter can have a dream-like experience. I don't know that uncle. And I don't know what you drank.",
   "src": "act4.js (topics)",
-  "d_hi": 17.71,
+  "d_hi": 17.72,
   "d_en": 15.18
  },
  "13xy5wxtx1h": {
@@ -2044,8 +2044,8 @@
   "hi": "Ho sakta hai koi tooti daali, dhila saaman, door koi kaam karta insaan, ya thaki aankhon ka dhokha. Main wahan nahi tha, isliye pakka nahi keh sakta.",
   "en": "Perhaps a broken branch, a loose object, someone working at a distance, or tired eyes. I wasn't there, so I can't say.",
   "src": "act4.js (topics)",
-  "d_hi": 12.93,
-  "d_en": 11.26
+  "d_hi": 12.94,
+  "d_en": 11.27
  },
  "22sebn68x5f": {
   "who": "Ajnabi",
@@ -2053,31 +2053,31 @@
   "en": "If you had gone that way you might have moved deeper in, away from the road. I can't be sure. But you were lucky not to keep wandering blindly.",
   "src": "act4.js (topics)",
   "d_hi": 14.32,
-  "d_en": 11.78
+  "d_en": 11.79
  },
  "1z1ezavyfq2": {
   "who": "Ajnabi",
   "hi": "Raat, baarish, thakaan, bhookh aur dar milkar cheezon ko waisa dikhate hain jaisa wo hoti nahi. Dimaag alag-alag baaton ko jod kar ek daravni kahani bana leta hai. Aur ek jaise dikhte raaste mein log ghoom-ghoom kar wahin aa jaate hain.",
   "en": "Night, rain, exhaustion, hunger and fear make things look unlike what they are. The mind joins separate events into one frightening story. And people walking among similar paths do come back to the same place.",
   "src": "act4.js (topics)",
-  "d_hi": 17.89,
-  "d_en": 20.32
+  "d_hi": 17.9,
+  "d_en": 20.33
  },
  "rn2atjy1s5": {
   "who": "Nishan",
   "hi": "Sun raha hai? Koi hai.",
   "en": "Can you hear that? Someone is here.",
   "src": "camp.js",
-  "d_hi": 0.78,
-  "d_en": 2.06
+  "d_hi": 0.79,
+  "d_en": 2.07
  },
  "1lquqxhkh1d": {
   "who": "Nishant",
   "hi": "Wahi camp hai. Log bhi hain, bikes bhi.",
   "en": "That is the camp. People and bikes, both.",
   "src": "camp.js",
-  "d_hi": 2.82,
-  "d_en": 3.42
+  "d_hi": 2.83,
+  "d_en": 3.43
  },
  "t3436z0i3t": {
   "who": "Nishan",
@@ -2092,7 +2092,7 @@
   "hi": "Bhai, tu kab se Bear Grylls ban gaya?",
   "en": "Since when are you Bear Grylls?",
   "src": "camp.js",
-  "d_hi": 2.27,
+  "d_hi": 2.28,
   "d_en": 1.7
  },
  "1na92n4rnjp": {
@@ -2100,15 +2100,15 @@
   "hi": "Bas aise hi, dekh raha hoon.",
   "en": "Just looking around.",
   "src": "camp.js",
-  "d_hi": 1.59,
-  "d_en": 0.94
+  "d_hi": 1.6,
+  "d_en": 0.95
  },
  "u7jie2ybvi": {
   "who": "Karan",
   "hi": "Oye! Naye log! Antakshari mein ek banda kam pad raha hai. Tum dono mein se koi gaata hai?",
   "en": "Hey, newcomers! We are one short for antakshari. Does either of you sing?",
   "src": "camp.js",
-  "d_hi": 5.9,
+  "d_hi": 5.91,
   "d_en": 4.94
  },
  "25n284g940w": {
@@ -2116,7 +2116,7 @@
   "hi": "Bhai, ye gaata hai.",
   "en": "He sings.",
   "src": "camp.js",
-  "d_hi": 2.56,
+  "d_hi": 2.57,
   "d_en": 0.84
  },
  "2f3dg6fqbr1": {
@@ -2124,8 +2124,8 @@
   "hi": "Main? Tu gaata hai. Ghar ke shower mein jo concert hota hai, uska kya?",
   "en": "Me? You sing. What about your shower concerts?",
   "src": "camp.js",
-  "d_hi": 3.89,
-  "d_en": 3.34
+  "d_hi": 3.9,
+  "d_en": 3.35
  },
  "1dchp9moora": {
   "who": "Karan",
@@ -2133,7 +2133,7 @@
   "en": "Both of you sit. Have some tea.",
   "src": "camp.js",
   "d_hi": 1.91,
-  "d_en": 2.3
+  "d_en": 2.31
  },
  "1fte5ipswn8": {
   "who": "Arunab",
@@ -2141,7 +2141,7 @@
   "en": "It is a cold place, hot tea is what works. First time here?",
   "src": "camp.js",
   "d_hi": 3.19,
-  "d_en": 4.78
+  "d_en": 4.79
  },
  "2gkroickmwx": {
   "who": "Nishan",
@@ -2149,7 +2149,7 @@
   "en": "Yes. A friend told us.",
   "src": "camp.js",
   "d_hi": 1.52,
-  "d_en": 1.25
+  "d_en": 1.26
  },
  "g5jeiztklw": {
   "who": "Arunab",
@@ -2157,15 +2157,15 @@
   "en": "Good place. One thing: come in daylight, leave in daylight. In the evening the forest gets a bit... different.",
   "src": "camp.js",
   "d_hi": 7.5,
-  "d_en": 6.79
+  "d_en": 6.8
  },
  "pdilub0au3": {
   "who": "Nishan",
   "hi": "Alag matlab?",
   "en": "Different how?",
   "src": "camp.js",
-  "d_hi": 0.78,
-  "d_en": 1.02
+  "d_hi": 0.79,
+  "d_en": 1.03
  },
  "i7w6dt1bgz": {
   "who": "Arunab",
@@ -2173,15 +2173,15 @@
   "en": "It becomes easy to lose the way, that is all. Ten years and nothing ever happened. Just remember.",
   "src": "camp.js",
   "d_hi": 6.22,
-  "d_en": 7.34
+  "d_en": 7.35
  },
  "27x7wrv54av": {
   "who": "Nishan",
   "hi": "Uncle, agar andhera ho jaye toh kaise bachein?",
   "en": "Uncle, how do we stay safe if it gets dark?",
   "src": "camp.js",
-  "d_hi": 2.14,
-  "d_en": 2.53
+  "d_hi": 2.15,
+  "d_en": 2.54
  },
  "16n6qzw4ssq": {
   "who": "Arunab",
@@ -2197,30 +2197,30 @@
   "en": "Okay, uncle.",
   "src": "camp.js",
   "d_hi": 0.71,
-  "d_en": 0.91
+  "d_en": 0.95
  },
  "izkyxyvm1n": {
   "who": "Arunab",
   "hi": "(haath hilakar) Ye sab kaam nahi aayega. Bas mazaak mein bata raha hoon.",
   "en": "(waving it off) None of this will be needed. Just joking.",
   "src": "camp.js",
-  "d_hi": 2.53,
-  "d_en": 3.34
+  "d_hi": 2.54,
+  "d_en": 3.35
  },
  "23kjlzxzc2j": {
   "who": "Nishant",
   "hi": "Ye konsa gaana hai?",
   "en": "Which song is this?",
   "src": "camp.js",
-  "d_hi": 1.15,
-  "d_en": 1.07
+  "d_hi": 1.16,
+  "d_en": 1.08
  },
  "hw3xmnp6wi": {
   "who": "Karan",
   "hi": "Pata nahi yaar. Kal raat se dimaag mein atki hai. Naam yaad nahi aa raha.",
   "en": "No idea. It got stuck in my head last night. Cannot remember the name.",
   "src": "camp.js",
-  "d_hi": 3.81,
+  "d_hi": 3.82,
   "d_en": 4.47
  },
  "1qp2hwtg0at": {
@@ -2228,7 +2228,7 @@
   "hi": "Ek group photo kheenchte hain, sab line mein! Dekho, upar se kaisa lag raha hai!",
   "en": "Group photo, everyone in line! Look how it looks from above!",
   "src": "camp.js",
-  "d_hi": 4.86,
+  "d_hi": 4.87,
   "d_en": 3.74
  },
  "170ysnxogfi": {
@@ -2236,23 +2236,23 @@
   "hi": "Bhaiya, wahan se kisi ne aawaz di thi na? Aapne suna?",
   "en": "Brother, someone called from there, didn't they? Did you hear?",
   "src": "camp.js",
-  "d_hi": 3.11,
-  "d_en": 3.34
+  "d_hi": 3.12,
+  "d_en": 3.35
  },
  "c4cwh1ldk3": {
   "who": "Nishan",
   "hi": "Kisne?",
   "en": "Who?",
   "src": "camp.js",
-  "d_hi": 0.55,
-  "d_en": 0.55
+  "d_hi": 0.58,
+  "d_en": 0.56
  },
  "1j4j477w7wb": {
   "who": "Rohan",
   "hi": "Pata nahi. Shayad mere dost ne. (kaan mein phir earphone laga leta hai)",
   "en": "Not sure. Maybe my friend. (puts the earphone back in)",
   "src": "camp.js",
-  "d_hi": 1.33,
+  "d_hi": 1.34,
   "d_en": 1.52
  },
  "1ujp5kjz5ao": {
@@ -2260,7 +2260,7 @@
   "hi": "Ye kisne banaya? Ek gaon... ek kuan... bargad ka ped.",
   "en": "Who drew this? A village... a well... a banyan tree.",
   "src": "camp.js",
-  "d_hi": 3.34,
+  "d_hi": 3.35,
   "d_en": 4.0
  },
  "mkjnbdwbgb": {
@@ -2276,8 +2276,8 @@
   "hi": "(gaata hai, galat gaana)",
   "en": "(sings, wrong song)",
   "src": "camp.js",
-  "d_hi": 0.12,
-  "d_en": 0.12
+  "d_hi": 0.13,
+  "d_en": 0.13
  },
  "28d9wwai9j2": {
   "who": "Arunab",
@@ -2293,15 +2293,15 @@
   "en": "Nishant, your own team betrayed you!",
   "src": "camp.js",
   "d_hi": 2.38,
-  "d_en": 3.03
+  "d_en": 3.04
  },
  "14igj486w0q": {
   "who": "Aman",
   "hi": "Shayari! Mohabbat ki... (doosri line bhool jaata hai)",
   "en": "A shayari! About love... (forgets the second line)",
   "src": "camp.js",
-  "d_hi": 2.06,
-  "d_en": 2.06
+  "d_hi": 2.07,
+  "d_en": 2.07
  },
  "1tuwtlq13i2": {
   "who": "Arunab",
@@ -2316,8 +2316,8 @@
   "hi": "Ek hi biscuit bacha hai. Rock-paper-scissors!",
   "en": "One biscuit left. Rock-paper-scissors!",
   "src": "camp.js",
-  "d_hi": 3.29,
-  "d_en": 2.35
+  "d_hi": 3.3,
+  "d_en": 2.36
  },
  "emtvwusxng": {
   "who": "Nishant",
@@ -2325,15 +2325,15 @@
   "en": "Paper covers rock. You win.",
   "src": "camp.js",
   "d_hi": 2.12,
-  "d_en": 2.01
+  "d_en": 2.02
  },
  "1mysetnsbv0": {
   "who": "Nishan",
   "hi": "Main jeeta!",
   "en": "I win!",
   "src": "camp.js",
-  "d_hi": 0.78,
-  "d_en": 0.86
+  "d_hi": 0.79,
+  "d_en": 0.87
  },
  "2g52pcr69vj": {
   "who": "Nishant",
@@ -2349,31 +2349,31 @@
   "en": "You change the rules!",
   "src": "camp.js",
   "d_hi": 2.64,
-  "d_en": 1.46
+  "d_en": 1.47
  },
  "2eu4vltutzm": {
   "who": "Arunab",
   "hi": "Aag jalana ho toh. Teen teeli hain.",
   "en": "If you want a fire. Three matches.",
   "src": "camp.js",
-  "d_hi": 1.67,
-  "d_en": 2.53
+  "d_hi": 1.68,
+  "d_en": 2.54
  },
  "6ml69j5q86": {
   "who": "Karan",
   "hi": "(guitar bajata hai) Sab saath mein! Wahi purana gaana!",
   "en": "(plays) Everyone together! The old song!",
   "src": "camp.js",
-  "d_hi": 2.22,
-  "d_en": 2.53
+  "d_hi": 2.23,
+  "d_en": 2.54
  },
  "cz0xj45ftm": {
   "who": "Nishant",
   "hi": "Bhai, ye toh perfect hai. Aise hi ruk jaate hain yahin.",
   "en": "This is perfect. Let's just stay here.",
   "src": "camp.js",
-  "d_hi": 2.82,
-  "d_en": 2.32
+  "d_hi": 2.83,
+  "d_en": 2.33
  },
  "2ggm9q2p9j3": {
   "who": "Nishan",
@@ -2381,30 +2381,30 @@
   "en": "What will we tell Mummy?",
   "src": "camp.js",
   "d_hi": 1.1,
-  "d_en": 1.75
+  "d_en": 1.76
  },
  "26gpe248v8u": {
   "who": "Nishant",
   "hi": "Ki Bear Grylls ne roka tha.",
   "en": "That Bear Grylls stopped us.",
   "src": "camp.js",
-  "d_hi": 2.32,
-  "d_en": 1.85
+  "d_hi": 2.33,
+  "d_en": 1.86
  },
  "1vwsqhyk3mp": {
   "who": "Karan",
   "hi": "Chalo bhai log, hum nikalte hain. Raasta lamba hai.",
   "en": "Right, we are off. It is a long way.",
   "src": "camp.js",
-  "d_hi": 2.87,
-  "d_en": 2.87
+  "d_hi": 2.88,
+  "d_en": 2.88
  },
  "zghx034dvx": {
   "who": "Aman",
   "hi": "Tum log bhi jaldi niklo, yaar.",
   "en": "You two leave soon as well.",
   "src": "camp.js",
-  "d_hi": 1.59,
+  "d_hi": 1.6,
   "d_en": 1.52
  },
  "2cwpun51asx": {
@@ -2412,32 +2412,32 @@
   "hi": "Yaad hai na? Shaam se pehle.",
   "en": "You remember? Before evening.",
   "src": "camp.js",
-  "d_hi": 1.75,
-  "d_en": 2.06
+  "d_hi": 1.76,
+  "d_en": 2.07
  },
  "1snigc5rm5j": {
   "who": "Nishant",
   "hi": "Haan uncle. Bas aag bujha ke nikalte hain.",
   "en": "Yes, uncle. We will put the fire out and leave.",
   "src": "camp.js",
-  "d_hi": 2.19,
-  "d_en": 2.48
+  "d_hi": 2.2,
+  "d_en": 2.49
  },
  "1ato2khwqwd": {
   "who": "Nishant",
   "hi": "Bhai, 5:40 ho gaye. Nikalna chahiye.",
   "en": "It is 5:40. We should go.",
   "src": "camp.js",
-  "d_hi": 3.21,
-  "d_en": 2.35
+  "d_hi": 3.22,
+  "d_en": 2.36
  },
  "1sc2zqt51co": {
   "who": "Nishan",
   "hi": "Haan. Aag bujha de. Chal.",
   "en": "Yes. Put the fire out. Come on.",
   "src": "camp.js",
-  "d_hi": 1.75,
-  "d_en": 2.53
+  "d_hi": 1.76,
+  "d_en": 2.54
  },
  "jb4cmifhkv": {
   "who": "Nishan",
@@ -2445,15 +2445,15 @@
   "en": "Safe now. Let's go.",
   "src": "camp.js",
   "d_hi": 1.52,
-  "d_en": 1.83
+  "d_en": 1.84
  },
  "1804mbx18q9": {
   "who": "Nishant",
   "hi": "Ye achanak kya hua? Baadal kahan se aa gaye?",
   "en": "What was that? Where did these clouds come from?",
   "src": "camp.js",
-  "d_hi": 2.9,
-  "d_en": 2.87
+  "d_hi": 2.91,
+  "d_en": 2.88
  },
  "2eerqksel7r": {
   "who": "Nishan",
@@ -2461,14 +2461,14 @@
   "en": "Quick. To the bike.",
   "src": "camp.js",
   "d_hi": 1.1,
-  "d_en": 1.75
+  "d_en": 1.76
  },
  "15bb7y85wla": {
   "who": "Nishant",
   "hi": "(ghabrayi hansi) Bhai, hum ghoom gaye.",
   "en": "(nervous laugh) We went round in a circle.",
   "src": "camp.js",
-  "d_hi": 1.49,
+  "d_hi": 1.5,
   "d_en": 1.23
  },
  "hd8us6r5so": {
@@ -2484,15 +2484,15 @@
   "hi": "Bhai, tu wahan se kyun aaya? Main toh tujhe udhar dekh raha tha!",
   "en": "Why did you come from there? I was watching you the other way!",
   "src": "camp.js",
-  "d_hi": 4.05,
-  "d_en": 3.76
+  "d_hi": 4.06,
+  "d_en": 3.77
  },
  "200cksox145": {
   "who": "Nishan",
   "hi": "Maine tujhe wahan jaate dekha tha...",
   "en": "I saw you walk off that way...",
   "src": "camp.js",
-  "d_hi": 1.67,
+  "d_hi": 1.68,
   "d_en": 1.44
  },
  "vlvdouu7te": {
@@ -2500,31 +2500,31 @@
   "hi": "Tu Bear Grylls ban gaya tha na? Ab bata.",
   "en": "You were Bear Grylls, weren't you? Now tell me.",
   "src": "camp.js",
-  "d_hi": 2.56,
-  "d_en": 3.13
+  "d_hi": 2.57,
+  "d_en": 3.14
  },
  "13db5d3kb12": {
   "who": "Nishant",
   "hi": "Ye pehle itna bada tha?",
   "en": "Was this this big before?",
   "src": "camp.js",
-  "d_hi": 1.15,
-  "d_en": 1.75
+  "d_hi": 1.16,
+  "d_en": 1.76
  },
  "xrc1kpgy9k": {
   "who": "Nishan",
   "hi": "Nahi.",
   "en": "No.",
   "src": "camp.js",
-  "d_hi": 0.55,
-  "d_en": 0.47
+  "d_hi": 0.56,
+  "d_en": 0.48
  },
  "9wdufaqh5t": {
   "who": "Nishan",
   "hi": "Nishant. Sun. Ye awaaz aage ja rahi hai. Peeche nahi.",
   "en": "Nishant. Listen. This sound is going ahead. Not behind.",
   "src": "camp.js",
-  "d_hi": 4.7,
+  "d_hi": 4.71,
   "d_en": 3.66
  },
  "sqx0954p0q": {
@@ -2532,56 +2532,56 @@
   "hi": "Matlab?",
   "en": "Meaning?",
   "src": "camp.js",
-  "d_hi": 0.52,
-  "d_en": 0.52
+  "d_hi": 0.53,
+  "d_en": 0.53
  },
  "1z4iho55tu6": {
   "who": "Nishan",
   "hi": "Matlab... ya toh ye humein bike tak le jayega, ya bike ki jagah le jayega.",
   "en": "Either it leads us to the bike... or to wherever the bike is meant to be.",
   "src": "camp.js",
-  "d_hi": 3.34,
-  "d_en": 5.43
+  "d_hi": 3.35,
+  "d_en": 5.44
  },
  "1zpl1e57g7": {
   "who": "Nishant",
   "hi": "Bhai, ye options kaun deta hai?",
   "en": "Who gives these options?",
   "src": "camp.js",
-  "d_hi": 1.54,
-  "d_en": 1.38
+  "d_hi": 1.55,
+  "d_en": 1.39
  },
  "ioe0ugvqov": {
   "who": "Nishan",
   "hi": "Koi nahi. Aur koi doosra option bhi nahi hai.",
   "en": "Nobody. And there is no other option.",
   "src": "camp.js",
-  "d_hi": 2.06,
-  "d_en": 1.59
+  "d_hi": 2.07,
+  "d_en": 1.6
  },
  "1alhufy97vz": {
   "who": "Nishant",
   "hi": "Kisi bachche ka hoga.",
   "en": "Must be some kid's.",
   "src": "camp.js",
-  "d_hi": 1.15,
-  "d_en": 1.15
+  "d_hi": 1.16,
+  "d_en": 1.16
  },
  "dmwpvgzwz6": {
   "who": "Nishan",
   "hi": "Is jungle mein?",
   "en": "In this forest?",
   "src": "camp.js",
-  "d_hi": 0.94,
-  "d_en": 0.94
+  "d_hi": 0.95,
+  "d_en": 0.95
  },
  "21xrkcbypug": {
   "who": "Nishant",
   "hi": "Bhai, bas chal. Bike chala.",
   "en": "Come on. Start the bike.",
   "src": "camp.js",
-  "d_hi": 1.88,
-  "d_en": 1.41
+  "d_hi": 1.89,
+  "d_en": 1.42
  },
  "106qc146pvz": {
   "who": "Biker",
@@ -2596,7 +2596,7 @@
   "hi": "Pehli kick pe? Aaj pakka kuch hone wala hai.",
   "en": "First kick? Something is definitely going to happen today.",
   "src": "lost.js",
-  "d_hi": 2.69,
+  "d_hi": 2.7,
   "d_en": 3.27
  },
  "bb1d3jhl2z": {
@@ -2620,7 +2620,7 @@
   "hi": "Ye toh wahi fork hai... ye daali pehle nahi thi.",
   "en": "This is the same fork... that branch was not here before.",
   "src": "lost.js",
-  "d_hi": 3.13,
+  "d_hi": 3.14,
   "d_en": 2.64
  },
  "1fhwyyygk4f": {
@@ -2628,7 +2628,7 @@
   "hi": "Bhai, wapas chalte hain. Ye theek nahi lag raha.",
   "en": "Let us go back. This does not feel right.",
   "src": "lost.js",
-  "d_hi": 2.06,
+  "d_hi": 2.07,
   "d_en": 2.46
  },
  "2aj5r4njis2": {
@@ -2636,7 +2636,7 @@
   "hi": "Wo raasta... abhi yahin tha.",
   "en": "That track... was right here.",
   "src": "lost.js",
-  "d_hi": 2.43,
+  "d_hi": 2.44,
   "d_en": 2.04
  },
  "23oru458j49": {
@@ -2644,15 +2644,15 @@
   "hi": "Haan... raasta yahin tha, ab kahan gaya?",
   "en": "Yeah... the track was right here. Where did it go?",
   "src": "lost.js",
-  "d_hi": 2.3,
-  "d_en": 2.53
+  "d_hi": 2.31,
+  "d_en": 2.54
  },
  "968i1azhtn": {
   "who": "Nishant",
   "hi": "Matlab wapas jaane ka option hi nahi hai?",
   "en": "So there is no going back?",
   "src": "lost.js",
-  "d_hi": 1.8,
+  "d_hi": 1.81,
   "d_en": 2.17
  },
  "kei4qggasb": {
@@ -2660,15 +2660,15 @@
   "hi": "Aage hi jaana hai.",
   "en": "Only forward.",
   "src": "lost.js",
-  "d_hi": 1.02,
-  "d_en": 1.02
+  "d_hi": 1.03,
+  "d_en": 1.04
  },
  "1l0h8fw3fsq": {
   "who": "Nishan",
   "hi": "Speedometer bees kilometre dikha raha hai. Aur awaaz utni hi tez hai.",
   "en": "Twenty kilometres an hour. And the footsteps keep exactly the same pace.",
   "src": "lost.js",
-  "d_hi": 4.23,
+  "d_hi": 4.24,
   "d_en": 5.28
  },
  "rt3vbbus9x": {
@@ -2676,7 +2676,7 @@
   "hi": "Bhai, aage kya hoga?",
   "en": "What will happen ahead?",
   "src": "lost.js",
-  "d_hi": 1.96,
+  "d_hi": 1.97,
   "d_en": 1.23
  },
  "k8ardq2d9t": {
@@ -2684,7 +2684,7 @@
   "hi": "Kuch nahi. Hum bahar nikal jayenge.",
   "en": "Nothing. We will get out.",
   "src": "lost.js",
-  "d_hi": 1.67,
+  "d_hi": 1.68,
   "d_en": 1.18
  },
  "nflpjkehf1": {
@@ -2692,47 +2692,47 @@
   "hi": "Tu hamesha ye bolta hai.",
   "en": "You always say that.",
   "src": "lost.js",
-  "d_hi": 1.38,
-  "d_en": 1.15
+  "d_hi": 1.39,
+  "d_en": 1.16
  },
  "d7599u7dp2": {
   "who": "Nishan",
   "hi": "Aur hamesha sahi hota hoon.",
   "en": "And I am always right.",
   "src": "lost.js",
-  "d_hi": 1.59,
-  "d_en": 1.33
+  "d_hi": 1.6,
+  "d_en": 1.34
  },
  "1bwdiyk8i1x": {
   "who": "Nishant",
   "hi": "Ek baar bhi nahi.",
   "en": "Not even once.",
   "src": "lost.js",
-  "d_hi": 1.33,
-  "d_en": 1.41
+  "d_hi": 1.34,
+  "d_en": 1.42
  },
  "1mdskvo0eow": {
   "who": "Nishant",
   "hi": "Bhai, petrol khatam?",
   "en": "Is the petrol gone?",
   "src": "lost.js",
-  "d_hi": 1.12,
-  "d_en": 1.07
+  "d_hi": 1.13,
+  "d_en": 1.08
  },
  "1e05jekbap6": {
   "who": "Nishan",
   "hi": "Nahi, tank mein hai. Plug geela ho gaya hoga.",
   "en": "No, there is petrol. The plug must be wet.",
   "src": "lost.js",
-  "d_hi": 2.3,
-  "d_en": 3.81
+  "d_hi": 2.31,
+  "d_en": 3.82
  },
  "22jera106dt": {
   "who": "Nishan",
   "hi": "Is mud mein bike nahi chalegi. Aur hum geele hain.",
   "en": "The bike is not going anywhere in this mud. And we are soaked.",
   "src": "lost.js",
-  "d_hi": 2.3,
+  "d_hi": 2.31,
   "d_en": 3.27
  },
  "1zvdcnu5bjj": {
@@ -2740,8 +2740,8 @@
   "hi": "Haan. Mere haath sunn ho rahe hain.",
   "en": "Yes. My hands are going numb.",
   "src": "lost.js",
-  "d_hi": 1.96,
-  "d_en": 1.93
+  "d_hi": 1.97,
+  "d_en": 1.94
  },
  "aeg1oo513g": {
   "who": "Nishan",
@@ -2749,7 +2749,7 @@
   "en": "That bamboo grove is on high ground. Water will not stand there.",
   "src": "lost.js",
   "d_hi": 4.08,
-  "d_en": 4.7
+  "d_en": 4.71
  },
  "11lg6n0za8b": {
   "who": "Nishant",
@@ -2757,7 +2757,7 @@
   "en": "It is the only place in sight. Come on.",
   "src": "lost.js",
   "d_hi": 2.72,
-  "d_en": 2.56
+  "d_en": 2.57
  },
  "bjc90uwumw": {
   "who": "Nishant",
@@ -2765,7 +2765,7 @@
   "en": "This is heavy. Let us push together.",
   "src": "lost.js",
   "d_hi": 2.8,
-  "d_en": 2.09
+  "d_en": 2.1
  },
  "18tdumm5ag4": {
   "who": "Nishant",
@@ -2773,31 +2773,31 @@
   "en": "I am so cold.",
   "src": "lost.js",
   "d_hi": 2.72,
-  "d_en": 2.56
+  "d_en": 2.57
  },
  "21v9794xd9m": {
   "who": "Nishan",
   "hi": "Aag chahiye.",
   "en": "We need a fire.",
   "src": "lost.js",
-  "d_hi": 0.78,
-  "d_en": 1.02
+  "d_hi": 0.79,
+  "d_en": 1.03
  },
  "1gi13w8n5xb": {
   "who": "Nishant",
   "hi": "Arunab bhaiya ka matchbox!",
   "en": "Arunab's matchbox!",
   "src": "lost.js",
-  "d_hi": 2.35,
-  "d_en": 1.54
+  "d_hi": 2.36,
+  "d_en": 1.55
  },
  "1jtv20vocyz": {
   "who": "Nishan",
   "hi": "Bike ka plug. Arunab ne kaha tha chingari deta hai. Aur tank mein petrol hai.",
   "en": "The bike plug. Arunab said it gives a spark. And there is petrol in the tank.",
   "src": "lost.js",
-  "d_hi": 4.23,
-  "d_en": 4.78
+  "d_hi": 4.24,
+  "d_en": 4.79
  },
  "2akfeo8j00p": {
   "who": "Nishant",
@@ -2805,7 +2805,7 @@
   "en": "Keep petrol far. He said that too.",
   "src": "lost.js",
   "d_hi": 2.98,
-  "d_en": 3.34
+  "d_en": 3.35
  },
  "o5cfunq3o8": {
   "who": "Nishan",
@@ -2813,7 +2813,7 @@
   "en": "First, a plan.",
   "src": "lost.js",
   "d_hi": 1.1,
-  "d_en": 1.33
+  "d_en": 1.34
  },
  "9ndp3nlo4f": {
   "who": "Nishant",
@@ -2821,23 +2821,23 @@
   "en": "(whisper) Did you hear that?",
   "src": "lost.js",
   "d_hi": 1.1,
-  "d_en": 0.99
+  "d_en": 1.0
  },
  "16iv9wdrib5": {
   "who": "Nishan",
   "hi": "(fusfusakar) Haan. Kaam karte raho. Mat ruk. Agar ruk gaye toh darr jaayenge.",
   "en": "(whisper) Yes. Keep working. Do not stop, or we will freeze up with fear.",
   "src": "lost.js",
-  "d_hi": 3.94,
-  "d_en": 4.86
+  "d_hi": 3.95,
+  "d_en": 4.87
  },
  "19ku8reoaiw": {
   "who": "Nishant",
   "hi": "Bhai, ye itni dry kaise hai? Kisi ne yahan rakhi hain kya?",
   "en": "How is this so dry? Did someone put it here?",
   "src": "lost.js",
-  "d_hi": 4.78,
-  "d_en": 2.87
+  "d_hi": 4.79,
+  "d_en": 2.88
  },
  "1g0cnl5l32w": {
   "who": "Nishan",
@@ -2845,14 +2845,14 @@
   "en": "It is a forest. Pick it up, come on.",
   "src": "lost.js",
   "d_hi": 1.99,
-  "d_en": 2.87
+  "d_en": 2.88
  },
  "svbuiiuv1p": {
   "who": "Nishant",
   "hi": "Bhai, bamboo jalne mein tez hota hai. Agar jhund mein aag lag gayi toh?",
   "en": "Bamboo burns fast. What if the grove catches?",
   "src": "lost.js",
-  "d_hi": 3.81,
+  "d_hi": 3.82,
   "d_en": 2.8
  },
  "1par7yi8m2v": {
@@ -2868,24 +2868,24 @@
   "hi": "Isiliye pathar ka ghera banate hain.",
   "en": "That is why we build a ring of stones.",
   "src": "lost.js",
-  "d_hi": 1.75,
-  "d_en": 2.14
+  "d_hi": 1.76,
+  "d_en": 2.15
  },
  "1urmhzbv03m": {
   "who": "Nishan",
   "hi": "(apne aap se) Maine kuch nahi dekha.",
   "en": "(to himself) I saw nothing.",
   "src": "lost.js",
-  "d_hi": 0.94,
-  "d_en": 0.86
+  "d_hi": 0.95,
+  "d_en": 0.87
  },
  "1qpofunj3rd": {
   "who": "Nishan",
   "hi": "Bas ek dhakkan jitna. Tiffin ka dhakkan. Aur ek kapda chahiye.",
   "en": "Just a capful. The tiffin lid. And a cloth.",
   "src": "lost.js",
-  "d_hi": 3.89,
-  "d_en": 2.87
+  "d_hi": 3.9,
+  "d_en": 2.88
  },
  "1afn39019if": {
   "who": "Nishant",
@@ -2893,7 +2893,7 @@
   "en": "My handkerchief? It is my favourite.",
   "src": "lost.js",
   "d_hi": 2.72,
-  "d_en": 2.01
+  "d_en": 2.02
  },
  "1h0wme1ynw": {
   "who": "Nishan",
@@ -2901,15 +2901,15 @@
   "en": "Do you want to save your life or the hankie?",
   "src": "lost.js",
   "d_hi": 1.44,
-  "d_en": 2.22
+  "d_en": 2.23
  },
  "1q51ipbhi7d": {
   "who": "Nishant",
   "hi": "...Le le.",
   "en": "...Take it.",
   "src": "lost.js",
-  "d_hi": 0.68,
-  "d_en": 0.52
+  "d_hi": 0.69,
+  "d_en": 0.53
  },
  "1mr003rcquc": {
   "who": "Nishan",
@@ -2917,7 +2917,7 @@
   "en": "Keep the torch away from the tank. The phone too. No sparks.",
   "src": "lost.js",
   "d_hi": 3.19,
-  "d_en": 4.78
+  "d_en": 4.79
  },
  "e6m2an9nn8": {
   "who": "Nishant",
@@ -2932,8 +2932,8 @@
   "hi": "Aur zyada mat daalna. Zyada hoga toh aag bhadkegi. Hamara kaam chhoti aag se hai.",
   "en": "Do not pour too much. A big flare is not what we want.",
   "src": "lost.js",
-  "d_hi": 4.62,
-  "d_en": 3.89
+  "d_hi": 4.63,
+  "d_en": 3.9
  },
  "4uhnlpiuoc": {
   "who": "Nishant",
@@ -2941,22 +2941,22 @@
   "en": "Chacha's plug? Brilliant thinking.",
   "src": "lost.js",
   "d_hi": 4.0,
-  "d_en": 3.29
+  "d_en": 3.3
  },
  "xvqz6dwk6g": {
   "who": "Nishan",
   "hi": "Aaj pehli baar tune tareef ki.",
   "en": "First time you ever praised me.",
   "src": "lost.js",
-  "d_hi": 1.75,
-  "d_en": 1.83
+  "d_hi": 1.76,
+  "d_en": 1.84
  },
  "19mj0o3yfyx": {
   "who": "Nishan",
   "hi": "Bike ka apna plug geela hai. Kapde aur garm haath se sukhana padega.",
   "en": "The bike's own plug is wet. I have to dry it against cloth and warm skin.",
   "src": "lost.js",
-  "d_hi": 3.58,
+  "d_hi": 3.59,
   "d_en": 6.3
  },
  "1k0iu8dlg26": {
@@ -2965,7 +2965,7 @@
   "en": "The rain stopped, didn't it?",
   "src": "lost.js",
   "d_hi": 1.31,
-  "d_en": 1.54
+  "d_en": 1.55
  },
  "txuii47chl": {
   "who": "Nishan",
@@ -2973,14 +2973,14 @@
   "en": "For a second.",
   "src": "lost.js",
   "d_hi": 1.1,
-  "d_en": 1.02
+  "d_en": 1.03
  },
  "r0p56bhx9i": {
   "who": "Nishant",
   "hi": "Ek second ke liye. Haan.",
   "en": "For a second. Yes.",
   "src": "lost.js",
-  "d_hi": 1.38,
+  "d_hi": 1.39,
   "d_en": 2.17
  },
  "1l9eba5gxrv": {
@@ -2989,7 +2989,7 @@
   "en": "We lit a fire! We actually lit a fire!",
   "src": "lost.js",
   "d_hi": 3.53,
-  "d_en": 4.23
+  "d_en": 4.24
  },
  "1f91fq3s8bd": {
   "who": "Nishan",
@@ -2997,7 +2997,7 @@
   "en": "Yes! The plug did it. I will tell Chacha.",
   "src": "lost.js",
   "d_hi": 2.38,
-  "d_en": 3.5
+  "d_en": 3.51
  },
  "ou4sobyut3": {
   "who": "Nishant",
@@ -3005,15 +3005,15 @@
   "en": "As a kid I was terrified of the dark. Do not tell anyone.",
   "src": "lost.js",
   "d_hi": 5.02,
-  "d_en": 4.83
+  "d_en": 4.84
  },
  "t5qafw975n": {
   "who": "Nishan",
   "hi": "Nahi bataunga. Mujhe paani se darr lagta tha. Talab ke paas jaane se.",
   "en": "I will not. I was scared of water. Of going near the pond.",
   "src": "lost.js",
-  "d_hi": 4.15,
-  "d_en": 3.89
+  "d_hi": 4.16,
+  "d_en": 3.9
  },
  "4prp869ptc": {
   "who": "Nishant",
@@ -3028,15 +3028,15 @@
   "hi": "Ab bhi nahi.",
   "en": "Still not.",
   "src": "lost.js",
-  "d_hi": 0.78,
-  "d_en": 0.78
+  "d_hi": 0.79,
+  "d_en": 0.79
  },
  "42zu4441a": {
   "who": "Nishant",
   "hi": "Mujhe ghar ki yaad aa rahi hai.",
   "en": "I miss home.",
   "src": "lost.js",
-  "d_hi": 1.72,
+  "d_hi": 1.73,
   "d_en": 1.23
  },
  "5agxb2gp7m": {
@@ -3044,39 +3044,39 @@
   "hi": "Mujhe bhi. Mummy chai banati hongi, baar baar phone dekh rahi hongi.",
   "en": "Me too. Mummy is making tea and checking her phone again and again.",
   "src": "lost.js",
-  "d_hi": 3.34,
-  "d_en": 4.78
+  "d_hi": 3.35,
+  "d_en": 4.79
  },
  "g55uupowj4": {
   "who": "Nishant",
   "hi": "Karan ka wo gaana yaad hai? Jo uske dimaag mein atka tha?",
   "en": "Remember Karan's song, the one stuck in his head?",
   "src": "lost.js",
-  "d_hi": 3.11,
-  "d_en": 2.32
+  "d_hi": 3.12,
+  "d_en": 2.33
  },
  "jq2hw6qsg6": {
   "who": "Nishan",
   "hi": "Haan... ab mujhe bhi wahi dhun yaad aa rahi hai.",
   "en": "Yes... now I can remember that tune too.",
   "src": "lost.js",
-  "d_hi": 2.22,
-  "d_en": 2.3
+  "d_hi": 2.23,
+  "d_en": 2.31
  },
  "c2kw4wgpfg": {
   "who": "Nishant",
   "hi": "Bhai, aag ke paas koi nahi aa raha.",
   "en": "Nobody is coming near the fire.",
   "src": "lost.js",
-  "d_hi": 1.93,
-  "d_en": 1.85
+  "d_hi": 1.94,
+  "d_en": 1.86
  },
  "29gpf48lo27": {
   "who": "Nishan",
   "hi": "Haan... bilkal koi nahi aa raha.",
   "en": "Yeah... nobody is coming at all.",
   "src": "lost.js",
-  "d_hi": 1.25,
+  "d_hi": 1.26,
   "d_en": 1.18
  },
  "1axhurmt96h": {
@@ -3084,7 +3084,7 @@
   "hi": "Matlab... aag se darta hai?",
   "en": "Meaning... it is afraid of the fire?",
   "src": "lost.js",
-  "d_hi": 1.8,
+  "d_hi": 1.81,
   "d_en": 2.04
  },
  "2ergkusil7k": {
@@ -3092,8 +3092,8 @@
   "hi": "Ya shayad intezaar kar raha hai.",
   "en": "Or maybe it is waiting.",
   "src": "lost.js",
-  "d_hi": 1.33,
-  "d_en": 1.25
+  "d_hi": 1.34,
+  "d_en": 1.26
  },
  "1bra7ze2gna": {
   "who": "Nishant",
@@ -3101,31 +3101,31 @@
   "en": "Do not say that.",
   "src": "lost.js",
   "d_hi": 2.04,
-  "d_en": 0.99
+  "d_en": 1.0
  },
  "26js33r5o5x": {
   "who": "Nishant",
   "hi": "Hawa kahan hai bhai?",
   "en": "Where is the wind, brother?",
   "src": "lost.js",
-  "d_hi": 1.33,
-  "d_en": 1.72
+  "d_hi": 1.34,
+  "d_en": 1.73
  },
  "13zhn8il0oj": {
   "who": "Nishan",
   "hi": "...Haan.",
   "en": "...Yes.",
   "src": "lost.js",
-  "d_hi": 0.47,
-  "d_en": 1.02
+  "d_hi": 0.48,
+  "d_en": 1.03
  },
  "234x51jlbid": {
   "who": "Nishan",
   "hi": "Mummy?",
   "en": "Mummy?",
   "src": "lost.js",
-  "d_hi": 0.55,
-  "d_en": 0.55
+  "d_hi": 0.56,
+  "d_en": 0.56
  },
  "1rkkpvc4nt6": {
   "who": "Nishant",
@@ -3140,15 +3140,15 @@
   "hi": "Hum bhi yahin the.",
   "en": "We were here too.",
   "src": "lost.js",
-  "d_hi": 1.25,
-  "d_en": 0.99
+  "d_hi": 1.26,
+  "d_en": 1.0
  },
  "1fpuzmtkyhs": {
   "who": "Nishan",
   "hi": "...Nishant? Tune kuch bola?",
   "en": "...Nishant? Did you say something?",
   "src": "lost.js",
-  "d_hi": 1.67,
+  "d_hi": 1.68,
   "d_en": 1.91
  },
  "rvddv86zo0": {
@@ -3156,23 +3156,23 @@
   "hi": "Maine kuch bola?",
   "en": "Did I say something?",
   "src": "lost.js",
-  "d_hi": 1.41,
-  "d_en": 1.15
+  "d_hi": 1.42,
+  "d_en": 1.16
  },
  "1mlbetczqki": {
   "who": "Nishan",
   "hi": "...Nahi.",
   "en": "...No.",
   "src": "lost.js",
-  "d_hi": 0.47,
-  "d_en": 0.39
+  "d_hi": 0.48,
+  "d_en": 0.4
  },
  "q709nue8nu": {
   "who": "Nishan",
   "hi": "Nikalna padega. Abhi.",
   "en": "We have to go. Now.",
   "src": "lost.js",
-  "d_hi": 1.75,
+  "d_hi": 1.76,
   "d_en": 1.1
  },
  "fr5ix8r9r1": {
@@ -3180,32 +3180,32 @@
   "hi": "Aag peeche kyun ja rahi hai?",
   "en": "Why is the flame pointing backward?",
   "src": "lost.js",
-  "d_hi": 1.46,
-  "d_en": 2.14
+  "d_hi": 1.47,
+  "d_en": 2.15
  },
  "125znlgix8p": {
   "who": "Nishan",
   "hi": "Hawa hai shayad.",
   "en": "The wind, maybe.",
   "src": "lost.js",
-  "d_hi": 1.02,
-  "d_en": 1.67
+  "d_hi": 1.03,
+  "d_en": 1.68
  },
  "1nn944ofnoc": {
   "who": "Nishant",
   "hi": "Hawa aage se aa rahi hai.",
   "en": "The wind is coming from the front.",
   "src": "lost.js",
-  "d_hi": 1.62,
-  "d_en": 2.35
+  "d_hi": 1.63,
+  "d_en": 2.36
  },
  "25gfzevhrwg": {
   "who": "Nishan",
   "hi": "Aag hilti hai. Ye diya hai, ya lantern.",
   "en": "A fire flickers. This is a lamp or a lantern.",
   "src": "lost.js",
-  "d_hi": 3.03,
-  "d_en": 3.81
+  "d_hi": 3.04,
+  "d_en": 3.82
  },
  "qlu0wtvns3": {
   "who": "Nishant",
@@ -3220,7 +3220,7 @@
   "hi": "Ruk. Door se dekh pehle.",
   "en": "Wait. Look from far first.",
   "src": "lost.js",
-  "d_hi": 1.59,
+  "d_hi": 1.6,
   "d_en": 2.72
  },
  "105t4um6s6u": {
@@ -3228,16 +3228,16 @@
   "hi": "Pole bhi nahi hai. Ek tar bhi nahi.",
   "en": "No poles. Not a single wire.",
   "src": "lost.js",
-  "d_hi": 2.06,
-  "d_en": 2.53
+  "d_hi": 2.07,
+  "d_en": 2.54
  },
  "2dujl2qacei": {
   "who": "Nishant",
   "hi": "Mujhe achha nahi lag raha.",
   "en": "I do not like it.",
   "src": "lost.js",
-  "d_hi": 2.43,
-  "d_en": 1.15
+  "d_hi": 2.44,
+  "d_en": 1.16
  },
  "1400r6se25m": {
   "who": "Nishant",
@@ -3245,30 +3245,30 @@
   "en": "Eight minutes later, the village is ahead again.",
   "src": "lost.js",
   "d_hi": 1.7,
-  "d_en": 3.03
+  "d_en": 3.04
  },
  "npox0edah3": {
   "who": "Nishan",
   "hi": "Baayen mude, phir bhi aage. Alag disha se.",
   "en": "We turned left. Still ahead of us. From a new direction.",
   "src": "lost.js",
-  "d_hi": 3.58,
-  "d_en": 3.11
+  "d_hi": 3.59,
+  "d_en": 3.12
  },
  "qs08bl87d2": {
   "who": "Nishan",
   "hi": "Do hi raaste hain. Jungle mein ghoomte rahein, ya gaon mein jaayein.",
   "en": "There are only two ways. Keep wandering the forest, or go in.",
   "src": "lost.js",
-  "d_hi": 3.03,
-  "d_en": 4.15
+  "d_hi": 3.04,
+  "d_en": 4.16
  },
  "2dk85m3akmp": {
   "who": "Nishant",
   "hi": "Kam se kam chhat toh milegi.",
   "en": "At least there will be a roof.",
   "src": "lost.js",
-  "d_hi": 1.85,
+  "d_hi": 1.86,
   "d_en": 1.65
  },
  "17nofvh8bed": {
@@ -3276,32 +3276,32 @@
   "hi": "Bhai, aasman aur kaala ho gaya hai. Hum andar hi chalte hain.",
   "en": "The sky is even darker. We are going in.",
   "src": "lost.js",
-  "d_hi": 3.5,
-  "d_en": 2.32
+  "d_hi": 3.51,
+  "d_en": 2.33
  },
  "1njvjclm54t": {
   "who": "Mummy",
   "hi": "Nishaan... aag se door aaja beta... thand lag jayegi...",
   "en": "Nishan... come away from the fire, beta... you will catch a chill...",
   "src": "lost.js",
-  "d_hi": 5.04,
-  "d_en": 3.81
+  "d_hi": 5.05,
+  "d_en": 3.82
  },
  "95sepwyntv": {
   "who": "Ajnabi",
   "hi": "Khule mein, patthar ke paas (geela, jalana mushkil, par bamboo se door)",
   "en": "Shelter ke munh par, pathar ka ghera banake (sabse accha, par 6 pathar nadi se laane honge)",
   "src": "lost.js (topics)",
-  "d_hi": 2.06,
-  "d_en": 4.05
+  "d_hi": 2.07,
+  "d_en": 4.06
  },
  "1588c7jlzc0": {
   "who": "Ajnabi",
   "hi": "Jalti hui lakdi ko mashaal banake abhi aage badhein",
   "en": "Ek ghanta ruk ke dekhein aur sunein",
   "src": "lost.js (topics)",
-  "d_hi": 3.97,
-  "d_en": 3.0
+  "d_hi": 3.98,
+  "d_en": 3.01
  },
  "awaaz_1": {
   "who": "Awaaz",
@@ -3317,14 +3317,14 @@
   "en": "Nishan... Nishant...",
   "src": "extra",
   "d_hi": 2.51,
-  "d_en": 1.41
+  "d_en": 1.42
  },
  "awaaz_3": {
   "who": "Awaaz",
   "hi": "Bhai... rasta kho gaya hoon.",
   "en": "Brother... I have lost my way.",
   "src": "extra",
-  "d_hi": 1.96,
+  "d_hi": 1.97,
   "d_en": 1.7
  },
  "j5k7l9u8el": {
@@ -3332,95 +3332,95 @@
   "hi": "Kaccha raasta seedha camp tak hai. Chalo.",
   "en": "The dirt track goes straight to the camp. Come on.",
   "src": "camp.js",
-  "d_en": 3.15,
-  "d_hi": 4.22
+  "d_en": 3.16,
+  "d_hi": 4.23
  },
  "2geu3h99fvz": {
   "who": "Nishan",
   "hi": "Bike yahin, raaste se hata kar. Ab wapas trail par.",
   "en": "Bike is here, well off the track. Back to the trail now.",
   "src": "camp.js",
-  "d_en": 4.52,
-  "d_hi": 4.82
+  "d_en": 4.53,
+  "d_hi": 4.83
  },
  "a86wc3g5w8": {
   "who": "Nishan",
   "hi": "Thoda aur. Camp yahin aage hoga.",
   "en": "A little further. The camp should be just ahead.",
   "src": "act1.js",
-  "d_en": 3.83,
-  "d_hi": 3.34
+  "d_en": 3.84,
+  "d_hi": 3.35
  },
  "1aykf6pocx": {
   "who": "Gatekeeper",
   "hi": "Bike le kar jao. Kaccha raasta seedha camp tak hai, bas dhyaan se chalana.",
   "en": "Take the bike in. The dirt track goes straight to the camp — ride carefully.",
   "src": "act1.js",
-  "d_hi": 6.62,
-  "d_en": 6.22
+  "d_hi": 6.63,
+  "d_en": 6.23
  },
  "1574047621076680": {
   "who": "Chacha",
   "hi": "Arre beta, bike theek chal rahi hai?",
   "en": "Hey son, is the bike running all right?",
   "src": "cast",
-  "d_en": 3.09,
-  "d_hi": 2.89
+  "d_en": 3.1,
+  "d_hi": 2.9
  },
  "2165501324251203": {
   "who": "Chacha",
   "hi": "Zindagi mein sab kuch time se hota hai, bas thoda dhyaan rakha karo.",
   "en": "Everything has its time — just be a little careful.",
   "src": "cast",
-  "d_en": 4.02,
-  "d_hi": 4.92
+  "d_en": 4.03,
+  "d_hi": 4.93
  },
  "4585645514479844": {
   "who": "Chacha",
   "hi": "Jungle mein kahin mat bhatakna, rasta peeche chhod ke aana.",
   "en": "Do not wander into the forest — remember the way back.",
   "src": "cast",
-  "d_hi": 4.42,
-  "d_en": 4.22
+  "d_hi": 4.43,
+  "d_en": 4.23
  },
  "6450327729351957": {
   "who": "Chacha",
   "hi": "Padhai ka kya plan hai? Bas mazaak mein nahi, thoda padh bhi liya karo.",
   "en": "What is the study plan? Do not just joke around — study a little too.",
   "src": "cast",
-  "d_en": 6.52,
-  "d_hi": 6.92
+  "d_en": 6.53,
+  "d_hi": 6.93
  },
  "18605306282586": {
   "who": "Chacha",
   "hi": "Lagta hai aaj hawa badli hai. Chaijaan se pehle ghar aa jaana.",
   "en": "The wind feels different today. Come home before evening.",
   "src": "cast",
-  "d_hi": 6.32,
-  "d_en": 4.42
+  "d_hi": 6.33,
+  "d_en": 4.43
  },
  "5079227163048459": {
   "who": "Chacha",
   "hi": "Tum dono bhaiyon ka pyaar alag-alag hai — ek sunkar, ek dekhkar.",
   "en": "You two brothers love differently — one by hearing, one by seeing.",
   "src": "cast",
-  "d_hi": 5.02,
-  "d_en": 5.22
+  "d_hi": 5.03,
+  "d_en": 5.23
  },
  "2919826356912784": {
   "who": "Mummy",
   "hi": "Beta, din bhar ghoomoge toh thak jaoge. Thoda aaram karo.",
   "en": "Son, roaming all day will tire you out. Rest a little.",
   "src": "cast",
-  "d_hi": 4.82,
-  "d_en": 4.32
+  "d_hi": 4.83,
+  "d_en": 4.33
  },
  "365870616722797": {
   "who": "Mummy",
   "hi": "Ghar sab theek hai, bas tum jaan se theek ho.",
   "en": "Everything is fine at home — just stay safe.",
   "src": "cast",
-  "d_hi": 3.57,
+  "d_hi": 3.58,
   "d_en": 3.26
  },
  "2716740638402101": {
@@ -3428,7 +3428,7 @@
   "hi": "Yeh mausam thoda hai, shaam se pehle andar aa jaana.",
   "en": "This weather is odd — come inside before evening.",
   "src": "cast",
-  "d_hi": 3.95,
+  "d_hi": 3.96,
   "d_en": 3.43
  },
  "1389691520941261": {
@@ -3444,8 +3444,8 @@
   "hi": "Raat ko kahin mat niklna, dar lagta hai mujhe.",
   "en": "Do not go out at night — I get worried.",
   "src": "cast",
-  "d_hi": 3.6,
-  "d_en": 2.89
+  "d_hi": 3.61,
+  "d_en": 2.9
  },
  "8341781221986132": {
   "who": "Mummy",
@@ -3453,7 +3453,7 @@
   "en": "There is so much I want to tell you, but I cannot find the words.",
   "src": "cast",
   "d_hi": 3.65,
-  "d_en": 4.12
+  "d_en": 4.13
  },
  "5983384855949679": {
   "who": "Papa",
@@ -3461,39 +3461,39 @@
   "en": "Son, ride slowly — the road is not fully paved yet.",
   "src": "cast",
   "d_en": 2.99,
-  "d_hi": 4.72
+  "d_hi": 4.73
  },
  "1085370143233383": {
   "who": "Papa",
   "hi": "Kam se kam din mein ek baar phone kar diya karo.",
   "en": "At least call home once a day.",
   "src": "cast",
-  "d_hi": 3.03,
-  "d_en": 1.57
+  "d_hi": 3.04,
+  "d_en": 1.58
  },
  "4966445997888519": {
   "who": "Papa",
   "hi": "Ghar mein sab theek hain, bas tumhari raah dekh rahe hain.",
   "en": "Everyone at home is fine, just waiting for you.",
   "src": "cast",
-  "d_hi": 3.7,
-  "d_en": 2.26
+  "d_hi": 3.71,
+  "d_en": 2.27
  },
  "4779084235452374": {
   "who": "Papa",
   "hi": "Naukri ka kya socha? Sab kuch baad mein nahi hota.",
   "en": "Have you thought about a job? Not everything can wait.",
   "src": "cast",
-  "d_en": 2.66,
-  "d_hi": 4.62
+  "d_en": 2.67,
+  "d_hi": 4.63
  },
  "8110248329943447": {
   "who": "Nishan",
   "hi": "Maine kuch suna — tumne nahi?",
   "en": "I heard something — did you not?",
   "src": "cast",
-  "d_hi": 2.13,
-  "d_en": 2.33
+  "d_hi": 2.14,
+  "d_en": 2.34
  },
  "4829045098503266": {
   "who": "Nishan",
@@ -3501,23 +3501,23 @@
   "en": "Come, let us both look together.",
   "src": "cast",
   "d_hi": 2.26,
-  "d_en": 2.29
+  "d_en": 2.3
  },
  "4177402809772638": {
   "who": "Nishan",
   "hi": "Mujhe lagta hai koi hume dekh raha hai.",
   "en": "I feel someone is watching us.",
   "src": "cast",
-  "d_en": 2.44,
-  "d_hi": 2.71
+  "d_en": 2.45,
+  "d_hi": 2.72
  },
  "6916142683638441": {
   "who": "Nishan",
   "hi": "Tum aage badho, main pichhe se aata hoon.",
   "en": "You go ahead, I will follow behind.",
   "src": "cast",
-  "d_en": 2.7,
-  "d_hi": 2.84
+  "d_en": 2.71,
+  "d_hi": 2.85
  },
  "7661669591676521": {
   "who": "Nishant",
@@ -3525,7 +3525,7 @@
   "en": "I see it first — do you not?",
   "src": "cast",
   "d_en": 1.47,
-  "d_hi": 2.69
+  "d_hi": 2.7
  },
  "7566070240445227": {
   "who": "Nishant",
@@ -3548,7 +3548,7 @@
   "hi": "Tumhari baat sach thi, ab mujhe bhi lag raha hai.",
   "en": "You were right — now I feel it too.",
   "src": "cast",
-  "d_en": 1.74,
+  "d_en": 1.75,
   "d_hi": 3.36
  },
  "2161310620743308": {
@@ -3556,8 +3556,8 @@
   "hi": "Suraj aur Abhishek bike le kar aa rahe hain, bas thodi der.",
   "en": "Suraj and Abhishek are coming on their bikes, just a bit.",
   "src": "cast",
-  "d_en": 2.77,
-  "d_hi": 4.22
+  "d_en": 2.78,
+  "d_hi": 4.23
  },
  "6465571610040514": {
   "who": "Manish",
@@ -3565,14 +3565,14 @@
   "en": "The riders meet here every evening.",
   "src": "cast",
   "d_en": 1.87,
-  "d_hi": 3.34
+  "d_hi": 3.35
  },
  "6536828885559712": {
   "who": "Manish",
   "hi": "Tum bhi baith lo, chai-sutta chal raha hai.",
   "en": "Sit with us — we are having tea and a smoke.",
   "src": "cast",
-  "d_hi": 2.46,
+  "d_hi": 2.47,
   "d_en": 2.12
  },
  "2004146728821195": {
@@ -3580,8 +3580,8 @@
   "hi": "Bike ka horn suna? Wo mera hai.",
   "en": "Heard that horn? That is my bike.",
   "src": "cast",
-  "d_en": 2.1,
-  "d_hi": 3.34
+  "d_en": 2.11,
+  "d_hi": 3.35
  },
  "118203760118961": {
   "who": "Manish",
@@ -3589,22 +3589,22 @@
   "en": "Same place tomorrow, straight.",
   "src": "cast",
   "d_hi": 2.34,
-  "d_en": 1.48
+  "d_en": 1.49
  },
  "4702520211397299": {
   "who": "Manish",
   "hi": "Dost log ikatthe ho gaye toh kahaniyan apne aap ban jaati hain.",
   "en": "When friends gather, the stories make themselves.",
   "src": "cast",
-  "d_en": 2.44,
-  "d_hi": 4.52
+  "d_en": 2.45,
+  "d_hi": 4.53
  },
  "2971172373204635": {
   "who": "Nikhil",
   "hi": "Bhai, kaccha raasta thoda tough hai, tyre check kar lena.",
   "en": "Brother, the dirt track is rough — check your tyres.",
   "src": "cast",
-  "d_en": 2.7,
+  "d_en": 2.71,
   "d_hi": 3.9
  },
  "7457556088969197": {
@@ -3612,15 +3612,15 @@
   "hi": "Manish kahan hai? Sab yahin the na?",
   "en": "Where is Manish? We were all here, were we not?",
   "src": "cast",
-  "d_hi": 3.75,
-  "d_en": 2.82
+  "d_hi": 3.76,
+  "d_en": 2.83
  },
  "5922510186264354": {
   "who": "Nikhil",
   "hi": "Ride ke baad chai ka swag alag hota hai.",
   "en": "Tea tastes different after a ride.",
   "src": "cast",
-  "d_hi": 3.01,
+  "d_hi": 3.02,
   "d_en": 1.88
  },
  "6517593504692996": {
@@ -3628,7 +3628,7 @@
   "hi": "Thoda paani pee lo, garmi lag rahi hai.",
   "en": "Drink some water, it is getting hot.",
   "src": "cast",
-  "d_hi": 2.64,
+  "d_hi": 2.65,
   "d_en": 1.78
  },
  "1580619340555606": {
@@ -3636,7 +3636,7 @@
   "hi": "Abhishek abhi aayega, bas phone kar raha tha.",
   "en": "Abhishek will come soon, he was just on the phone.",
   "src": "cast",
-  "d_en": 2.42,
+  "d_en": 2.43,
   "d_hi": 3.15
  },
  "4749068239185917": {
@@ -3644,8 +3644,8 @@
   "hi": "Bike dhakel ke yahan laaya tha, ab chai ka time.",
   "en": "I pushed the bike here — now it is time for tea.",
   "src": "cast",
-  "d_en": 2.33,
-  "d_hi": 3.53
+  "d_en": 2.34,
+  "d_hi": 3.54
  },
  "3414621553499428": {
   "who": "Abhishek",
@@ -3660,15 +3660,15 @@
   "hi": "Main thoda door ghoom ke aata hoon.",
   "en": "I will go look around a bit and come back.",
   "src": "cast",
-  "d_hi": 2.17,
-  "d_en": 1.9
+  "d_hi": 2.18,
+  "d_en": 1.91
  },
  "8646966300447069": {
   "who": "Abhishek",
   "hi": "Yahan signal nahi, message bhi nahi jaata.",
   "en": "No signal here — even messages do not go through.",
   "src": "cast",
-  "d_hi": 3.02,
+  "d_hi": 3.03,
   "d_en": 2.9
  },
  "918508146787243": {
@@ -3677,14 +3677,14 @@
   "en": "The office workload leaves time only for tea and a smoke.",
   "src": "cast",
   "d_en": 3.17,
-  "d_hi": 4.12
+  "d_hi": 4.13
  },
  "4356610254354358": {
   "who": "Adarsh",
   "hi": "Thodi der yahin baith kar mind fresh kar raha hoon.",
   "en": "Sitting here a while to refresh my mind.",
   "src": "cast",
-  "d_en": 2.2,
+  "d_en": 2.21,
   "d_hi": 3.11
  },
  "4741293298032846": {
@@ -3692,8 +3692,8 @@
   "hi": "Picnic jaisa lag raha hai yahan — kuch kaam ka phal nahi.",
   "en": "It feels like a picnic here — nothing productive.",
   "src": "cast",
-  "d_en": 2.29,
-  "d_hi": 3.63
+  "d_en": 2.3,
+  "d_hi": 3.64
  },
  "1706819445014392": {
   "who": "Adarsh",
@@ -3701,7 +3701,7 @@
   "en": "The calendar scares me, but tea makes me forget it all.",
   "src": "cast",
   "d_en": 2.69,
-  "d_hi": 4.22
+  "d_hi": 4.23
  },
  "8331820164936515": {
   "who": "Adarsh",
@@ -3725,14 +3725,14 @@
   "en": "What you see is not always the truth — thinking matters too.",
   "src": "cast",
   "d_hi": 3.98,
-  "d_en": 2.86
+  "d_en": 2.87
  },
  "4452355353731958": {
   "who": "Aditya",
   "hi": "Tumne kya notice kiya? Batao to main bhi jan sakoon.",
   "en": "What did you notice? Tell me so I can know too.",
   "src": "cast",
-  "d_hi": 4.52,
+  "d_hi": 4.53,
   "d_en": 2.66
  },
  "2172956726050512": {
@@ -3741,7 +3741,7 @@
   "en": "Learning is not only in books — it is on the road too.",
   "src": "cast",
   "d_en": 3.08,
-  "d_hi": 3.69
+  "d_hi": 3.7
  },
  "995068820527462": {
   "who": "Aditya",
@@ -3749,22 +3749,22 @@
   "en": "Do not compare, observe — you will understand the difference.",
   "src": "cast",
   "d_hi": 3.67,
-  "d_en": 2.78
+  "d_en": 2.79
  },
  "2276812877173968": {
   "who": "Aditya",
   "hi": "Sawaal poochna mat bhoolna, jawab khud mil jaate hain kabhi.",
   "en": "Do not forget to ask questions — answers sometimes come by themselves.",
   "src": "cast",
-  "d_en": 3.36,
-  "d_hi": 4.12
+  "d_en": 3.37,
+  "d_hi": 4.13
  },
  "1844024657679805": {
   "who": "Karan",
   "hi": "Ek guitar chahiye tha — ab bas chai-sutta se kaam chal raha hai.",
   "en": "I wanted a guitar — now tea and a smoke will do.",
   "src": "cast",
-  "d_en": 2.51,
+  "d_en": 2.52,
   "d_hi": 3.99
  },
  "8826673145722547": {
@@ -3772,7 +3772,7 @@
   "hi": "Kal stage par gaana tha, string toot gayi.",
   "en": "I had a gig tomorrow — a string snapped.",
   "src": "cast",
-  "d_en": 2.04,
+  "d_en": 2.05,
   "d_hi": 2.92
  },
  "1614278649119838": {
@@ -3780,8 +3780,8 @@
   "hi": "Chai ke saath ek sur achha lagta hai, try karo.",
   "en": "A tune goes well with tea — try it.",
   "src": "cast",
-  "d_en": 1.83,
-  "d_hi": 3.55
+  "d_en": 1.84,
+  "d_hi": 3.56
  },
  "1091719744043337": {
   "who": "Karan",
@@ -3789,7 +3789,7 @@
   "en": "The heart understands a melody, not words.",
   "src": "cast",
   "d_hi": 2.61,
-  "d_en": 2.25
+  "d_en": 2.26
  },
  "7766594067964608": {
   "who": "Karan",
@@ -3797,14 +3797,14 @@
   "en": "Someone said my singing puts them to sleep — I accepted it.",
   "src": "cast",
   "d_en": 2.79,
-  "d_hi": 4.22
+  "d_hi": 4.23
  },
  "5156339541438855": {
   "who": "Daksh",
   "hi": "Chhoti buhat hoti hai, par maza bada leta hoon!",
   "en": "I am short, but I have a big time!",
   "src": "cast",
-  "d_en": 1.79,
+  "d_en": 1.8,
   "d_hi": 3.07
  },
  "2866427682765363": {
@@ -3813,14 +3813,14 @@
   "en": "Tea is hot, a smoke too — what else is missing?",
   "src": "cast",
   "d_en": 2.51,
-  "d_hi": 3.47
+  "d_hi": 3.48
  },
  "7965887773099656": {
   "who": "Daksh",
   "hi": "Jeevan chhota hai, hassna mat bhoolna.",
   "en": "Life is short — do not forget to laugh.",
   "src": "cast",
-  "d_en": 2.0,
+  "d_en": 2.01,
   "d_hi": 2.81
  },
  "8574427203337261": {
@@ -3828,8 +3828,8 @@
   "hi": "Mujhe dekh kar mat hassna, saath mein hass lo.",
   "en": "Do not laugh at me — laugh with me.",
   "src": "cast",
-  "d_en": 1.63,
-  "d_hi": 3.31
+  "d_en": 1.64,
+  "d_hi": 3.32
  },
  "2832401247512163": {
   "who": "Daksh",
@@ -3837,22 +3837,22 @@
   "en": "Enjoy this moment — tomorrow we will see tomorrow.",
   "src": "cast",
   "d_hi": 3.28,
-  "d_en": 2.5
+  "d_en": 2.51
  },
  "4999515553648206": {
   "who": "Harsh",
   "hi": "Main bhi hassa leta hoon — farq itna hai ki main khud par bhi hass leta hoon.",
   "en": "I laugh too — difference is I can laugh at myself as well.",
   "src": "cast",
-  "d_en": 3.02,
-  "d_hi": 4.92
+  "d_en": 3.03,
+  "d_hi": 4.93
  },
  "5876804112987718": {
   "who": "Harsh",
   "hi": "Tum sab milke ek ho gaye ho, main akela nahi ghabrata.",
   "en": "You have all ganged up — I am not scared, just outnumbered.",
   "src": "cast",
-  "d_hi": 3.92,
+  "d_hi": 3.93,
   "d_en": 2.6
  },
  "6163182181919919": {
@@ -3861,14 +3861,14 @@
   "en": "Tea is on my turn next, remember that.",
   "src": "cast",
   "d_hi": 2.92,
-  "d_en": 2.04
+  "d_en": 2.05
  },
  "6863680446053990": {
   "who": "Harsh",
   "hi": "Mazaak karne wale sab kahin chale jaate hain, main yahin reh jata hoon.",
   "en": "The jokers all wander off, and I stay right here.",
   "src": "cast",
-  "d_hi": 4.42,
+  "d_hi": 4.43,
   "d_en": 2.63
  },
  "4638269586993730": {
@@ -3876,16 +3876,16 @@
   "hi": "Chai garam! Kya chahiye bhaiya?",
   "en": "Hot tea! What do you need, brother?",
   "src": "cast",
-  "d_hi": 2.93,
-  "d_en": 3.24
+  "d_hi": 2.94,
+  "d_en": 3.25
  },
  "2359209426273530": {
   "who": "Chaiwala",
   "hi": "Paise baad mein de dena, pehle pee lo.",
   "en": "Pay later — drink first.",
   "src": "cast",
-  "d_en": 2.02,
-  "d_hi": 2.65
+  "d_en": 2.03,
+  "d_hi": 2.66
  },
  "7166841809647149": {
   "who": "Chaiwala",
@@ -3893,7 +3893,7 @@
   "en": "Do not forget a smoke — tea is complete with it.",
   "src": "cast",
   "d_en": 3.45,
-  "d_hi": 3.49
+  "d_hi": 3.5
  },
  "4815112439366383": {
   "who": "Dukandar",
@@ -3909,7 +3909,7 @@
   "en": "I have run this shop for years, everybody knows me.",
   "src": "cast",
   "d_en": 2.49,
-  "d_hi": 4.12
+  "d_hi": 4.13
  },
  "2307970402856923": {
   "who": "Dukandar",
@@ -3924,15 +3924,15 @@
   "hi": "Rasta pata hai na? Aage mod par mil jaayega.",
   "en": "You know the way, right? You will find it at the turn ahead.",
   "src": "cast",
-  "d_hi": 4.22,
-  "d_en": 3.05
+  "d_hi": 4.23,
+  "d_en": 3.06
  },
  "459426278301446": {
   "who": "Havaldar",
   "hi": "Yahan dhire chalao, bachche hain idhar.",
   "en": "Go slow here — there are children around.",
   "src": "cast",
-  "d_hi": 2.65,
+  "d_hi": 2.66,
   "d_en": 2.06
  },
  "8122498595717672": {
@@ -3948,31 +3948,31 @@
   "hi": "Kahin ja rahe ho? Raat se pehle wapas aa jaana.",
   "en": "Going somewhere? Be back before night.",
   "src": "cast",
-  "d_en": 2.22,
-  "d_hi": 4.22
+  "d_en": 2.23,
+  "d_hi": 4.23
  },
  "2016054248251837": {
   "who": "Havaldar",
   "hi": "Zyada mat ghoomo is paar, yahan kuch nahi hai.",
   "en": "Do not roam too far on this side — there is nothing here.",
   "src": "cast",
-  "d_en": 2.66,
-  "d_hi": 3.27
+  "d_en": 2.67,
+  "d_hi": 3.28
  },
  "7848801388691691": {
   "who": "Aunty",
   "hi": "Beta, khaana khaya? Patla lag raha hai.",
   "en": "Son, have you eaten? You look thin.",
   "src": "cast",
-  "d_hi": 4.52,
-  "d_en": 3.9
+  "d_hi": 4.53,
+  "d_en": 3.91
  },
  "4934282580332051": {
   "who": "Aunty",
   "hi": "Ghar wale yaad aa rahe hain?",
   "en": "Missing home?",
   "src": "cast",
-  "d_en": 1.03,
+  "d_en": 1.04,
   "d_hi": 1.85
  },
  "5517580776008545": {
@@ -3988,7 +3988,7 @@
   "hi": "Kisi se mat ghabrana, sab apne hi hain.",
   "en": "Do not be afraid of anyone — they are all our own.",
   "src": "cast",
-  "d_en": 3.84,
+  "d_en": 3.85,
   "d_hi": 3.14
  },
  "8966075728252725": {
@@ -3996,15 +3996,15 @@
   "hi": "Aaj din kaise hai?",
   "en": "How is your day going?",
   "src": "cast",
-  "d_hi": 1.62,
-  "d_en": 1.9
+  "d_hi": 1.63,
+  "d_en": 1.91
  },
  "4793951060040501": {
   "who": "Uncle",
   "hi": "Yahan kuch din se yahi chal raha hai.",
   "en": "It has been the same around here for a few days.",
   "src": "cast",
-  "d_en": 3.88,
+  "d_en": 3.89,
   "d_hi": 2.65
  },
  "1824299295284714": {
@@ -4012,7 +4012,7 @@
   "hi": "Bade log bade sawal poochhte hain — tum bhi poochho.",
   "en": "Elders ask big questions — you ask too.",
   "src": "cast",
-  "d_hi": 3.93,
+  "d_hi": 3.94,
   "d_en": 3.55
  },
  "1661760428708979": {
@@ -4020,7 +4020,7 @@
   "hi": "Rasta seedha hai, bas dhyaan se chalna.",
   "en": "The road is straight — just ride carefully.",
   "src": "cast",
-  "d_hi": 3.18,
+  "d_hi": 3.19,
   "d_en": 3.65
  },
  "227081407481173": {
@@ -4028,15 +4028,15 @@
   "hi": "Bhaiya, bike chalana sikhana na!",
   "en": "Brother, teach me to ride the bike!",
   "src": "cast",
-  "d_hi": 2.31,
-  "d_en": 1.73
+  "d_hi": 2.32,
+  "d_en": 1.74
  },
  "2897696289695976": {
   "who": "Bachcha",
   "hi": "Main bhi bada hokar yahi chalaaunga!",
   "en": "When I grow up I will ride one too!",
   "src": "cast",
-  "d_hi": 2.2,
+  "d_hi": 2.21,
   "d_en": 1.86
  },
  "215964546088066": {
@@ -4045,23 +4045,23 @@
   "en": "No school today, so I am just playing here.",
   "src": "cast",
   "d_en": 2.25,
-  "d_hi": 2.92
+  "d_hi": 2.93
  },
  "3798852516095840": {
   "who": "Bachcha",
   "hi": "Tumhare paas mobile hai? Chal dikhao na.",
   "en": "Do you have a phone? Come on, show me.",
   "src": "cast",
-  "d_en": 2.23,
-  "d_hi": 4.22
+  "d_en": 2.24,
+  "d_hi": 4.23
  },
  "2462015367659888": {
   "who": "Aadmi",
   "hi": "Aaj din kaise hai?",
   "en": "How is your day going?",
   "src": "cast",
-  "d_hi": 1.47,
-  "d_en": 1.09
+  "d_hi": 1.48,
+  "d_en": 1.1
  },
  "7819564779720504": {
   "who": "Aadmi",
@@ -4077,31 +4077,31 @@
   "en": "It has been the same around here for a few days.",
   "src": "cast",
   "d_en": 2.32,
-  "d_hi": 2.38
+  "d_hi": 2.39
  },
  "3810046986224522": {
   "who": "Aadmi",
   "hi": "Ghar wale yaad aa rahe hain?",
   "en": "Missing home?",
   "src": "cast",
-  "d_hi": 1.78,
-  "d_en": 0.89
+  "d_hi": 1.79,
+  "d_en": 0.9
  },
  "1796723121815257": {
   "who": "Aadmi",
   "hi": "Padhai-chakari sab baad mein, pehle raasta nikalna hai.",
   "en": "Studies and work can wait — first we need to find the way.",
   "src": "cast",
-  "d_en": 2.74,
-  "d_hi": 3.54
+  "d_en": 2.75,
+  "d_hi": 3.55
  },
  "7655321941423497": {
   "who": "Aadmi",
   "hi": "Mausam thoda ajeeb lag raha hai aaj.",
   "en": "The weather feels a little strange today.",
   "src": "cast",
-  "d_hi": 2.85,
-  "d_en": 1.89
+  "d_hi": 2.86,
+  "d_en": 1.9
  },
  "8342570418597700": {
   "who": "Aadmi",
@@ -4109,7 +4109,7 @@
   "en": "A sip of chai and everything feels fine.",
   "src": "cast",
   "d_en": 2.15,
-  "d_hi": 3.44
+  "d_hi": 3.45
  },
  "1120678347391291": {
   "who": "Aadmi",
@@ -4124,8 +4124,8 @@
   "hi": "Aaj bahut traffic hai, kahin jam na ho jaaye.",
   "en": "There is a lot of traffic today, hope it does not jam.",
   "src": "cast",
-  "d_en": 2.63,
-  "d_hi": 3.18
+  "d_en": 2.64,
+  "d_hi": 3.19
  },
  "863108843437194": {
   "who": "Aadmi",
@@ -4133,14 +4133,14 @@
   "en": "Are you two going somewhere for a ride?",
   "src": "cast",
   "d_hi": 2.23,
-  "d_en": 1.87
+  "d_en": 1.88
  },
  "7856830282204565": {
   "who": "Aadmi",
   "hi": "Bike ka tyre theek hai na? Kaccha raasta aage hai.",
   "en": "Is the bike tyre all right? The road ahead is unpaved.",
   "src": "cast",
-  "d_hi": 4.52,
+  "d_hi": 4.53,
   "d_en": 3.36
  },
  "4549233973563047": {
@@ -4149,7 +4149,7 @@
   "en": "There is a tea stall ahead, stop for a bit.",
   "src": "cast",
   "d_en": 2.16,
-  "d_hi": 3.07
+  "d_hi": 3.08
  },
  "4100892028265139": {
   "who": "Aadmi",
@@ -4164,47 +4164,47 @@
   "hi": "Subah se hi chai ka cup haath mein hai, din nikal gaya pata hi nahi chala.",
   "en": "A cup of tea in hand since morning — the day slipped by without me noticing.",
   "src": "cast",
-  "d_en": 3.75,
-  "d_hi": 4.82
+  "d_en": 3.76,
+  "d_hi": 4.83
  },
  "3015153848288970": {
   "who": "Aadmi",
   "hi": "Gaon mein ab sab jaldi sote hain, kuch hawa sa lag raha hai.",
   "en": "Everyone in the village sleeps early now — something feels off in the air.",
   "src": "cast",
-  "d_hi": 4.22,
-  "d_en": 3.35
+  "d_hi": 4.23,
+  "d_en": 3.36
  },
  "6883513750983322": {
   "who": "Aadmi",
   "hi": "Tum log bike le kar kahan jaoge? Raat se pehle wapas aa jaana.",
   "en": "Where will you two go on the bike? Come back before nightfall.",
   "src": "cast",
-  "d_hi": 5.52,
-  "d_en": 3.15
+  "d_hi": 5.53,
+  "d_en": 3.16
  },
  "8606569276279574": {
   "who": "Aadmi",
   "hi": "Mera beta bhi isi umr mein tha — sab kuch seekhna tha usko.",
   "en": "My son was this age too — he had so much still to learn.",
   "src": "cast",
-  "d_en": 2.89,
-  "d_hi": 4.42
+  "d_en": 2.9,
+  "d_hi": 4.43
  },
  "1700829740122672": {
   "who": "Aadmi",
   "hi": "Phone charge ho gaya hai na? Signal aata hai yahan kabhi kabhi.",
   "en": "Is the phone charged? The signal comes and goes around here.",
   "src": "cast",
-  "d_en": 3.48,
-  "d_hi": 5.32
+  "d_en": 3.49,
+  "d_hi": 5.33
  },
  "4370562013930965": {
   "who": "Aadmi",
   "hi": "Chalte chalte thodi der baith lo, paon thak gaye honge.",
   "en": "Sit a while as you pass — your feet must be tired.",
   "src": "cast",
-  "d_hi": 3.73,
+  "d_hi": 3.74,
   "d_en": 2.47
  },
  "1793886786278411": {
@@ -4212,7 +4212,7 @@
   "hi": "Yeh kaccha raasta baarish mein kachcha ho jaata hai, dhyaan se.",
   "en": "This dirt track turns to mud in the rain — careful.",
   "src": "cast",
-  "d_hi": 3.82,
+  "d_hi": 3.83,
   "d_en": 2.6
  },
  "5725303741778499": {
@@ -4220,7 +4220,7 @@
   "hi": "Kisi se mat daro yahan — bas rasta mat bhoolna.",
   "en": "Do not be afraid of anyone here — just do not lose the way.",
   "src": "cast",
-  "d_en": 2.74,
+  "d_en": 2.75,
   "d_hi": 3.29
  },
  "1358334940868951": {
@@ -4228,16 +4228,16 @@
   "hi": "Aaj bazaar mein kuch nahi mila, sab dukanen jaldi band ho gayi.",
   "en": "Nothing at the market today — all the shops shut early.",
   "src": "cast",
-  "d_en": 2.66,
-  "d_hi": 4.32
+  "d_en": 2.67,
+  "d_hi": 4.33
  },
  "8287732650251142": {
   "who": "Aadmi",
   "hi": "Tumhari bike ka shor door tak sunayi deta hai — pata chal jaata hai tum aa rahe ho.",
   "en": "Your bike is loud enough to hear from far away — we know when you are coming.",
   "src": "cast",
-  "d_en": 3.32,
-  "d_hi": 5.52
+  "d_en": 3.33,
+  "d_hi": 5.53
  },
  "6400594631800562": {
   "who": "Aadmi",
@@ -4245,7 +4245,7 @@
   "en": "The forest is close by — do not go in alone.",
   "src": "cast",
   "d_en": 2.68,
-  "d_hi": 3.49
+  "d_hi": 3.5
  },
  "711029563140941": {
   "who": "Aadmi",
@@ -4253,7 +4253,7 @@
   "en": "Same question every day — where are you going, when will you return?",
   "src": "cast",
   "d_hi": 3.65,
-  "d_en": 3.13
+  "d_en": 3.14
  },
  "668682393005364": {
   "who": "Aadmi",
@@ -4261,7 +4261,7 @@
   "en": "The tea has gone cold — let me get you a hot one.",
   "src": "cast",
   "d_hi": 3.18,
-  "d_en": 2.36
+  "d_en": 2.37
  },
  "3053129019966435": {
   "who": "Aadmi",
@@ -4276,7 +4276,7 @@
   "hi": "Din chhota ho raha hai — shaam hone se pehle ghar pahunch jaana.",
   "en": "The days are getting short — reach home before evening.",
   "src": "cast",
-  "d_hi": 4.22,
+  "d_hi": 4.23,
   "d_en": 2.52
  },
  "6764654140091614": {
@@ -4284,23 +4284,23 @@
   "hi": "Arre Nishan! Din kaisa gaya? Bike theek chal rahi hai?",
   "en": "Hey Nishan! How was your day? Is the bike running well?",
   "src": "cast",
-  "d_hi": 5.92,
-  "d_en": 5.52
+  "d_hi": 5.93,
+  "d_en": 5.53
  },
  "1140346992504201": {
   "who": "Chacha",
   "hi": "Zindagi mein sab kuch time se hota hai — bas thoda dhyaan rakha karo.",
   "en": "Everything in life has its time — just be a little careful.",
   "src": "cast",
-  "d_hi": 4.92,
-  "d_en": 4.72
+  "d_hi": 4.93,
+  "d_en": 4.73
  },
  "4762337876412153": {
   "who": "Chacha",
   "hi": "Tumhare mummy-papa toh ghar mein hi hain, chinta mat karo.",
   "en": "Your parents are right at home, do not worry.",
   "src": "cast",
-  "d_hi": 3.58,
+  "d_hi": 3.59,
   "d_en": 3.84
  },
  "2988211750774231": {
@@ -4308,39 +4308,39 @@
   "hi": "Padhai ka kya plan hai? Bas mazaak mein nahi, thoda sa padh bhi liya karo.",
   "en": "What about your studies? Do not just joke around — study a little too.",
   "src": "cast",
-  "d_en": 6.62,
-  "d_hi": 7.12
+  "d_en": 6.63,
+  "d_hi": 7.13
  },
  "7199605114275738": {
   "who": "Chacha",
   "hi": "Jungle mein kahin mat bhatakna. Rasta peeche chhod ke aana.",
   "en": "Do not wander too deep in the forest. Remember the way back.",
   "src": "cast",
-  "d_hi": 4.42,
-  "d_en": 5.42
+  "d_hi": 4.43,
+  "d_en": 5.43
  },
  "2909576975129610": {
   "who": "Chacha",
   "hi": "Yahi gaon hai, yahi raasta — roz ka same nazara.",
   "en": "This is the same village, the same road — the everyday view.",
   "src": "cast",
-  "d_hi": 4.32,
-  "d_en": 4.52
+  "d_hi": 4.33,
+  "d_en": 4.53
  },
  "571704293920444": {
   "who": "Chacha",
   "hi": "Lagta hai aaj kuch hawa badli hai. Chaijaan se pehle ghar aa jaana.",
   "en": "The wind feels different today. Come home before evening.",
   "src": "cast",
-  "d_en": 4.42,
-  "d_hi": 6.52
+  "d_en": 4.43,
+  "d_hi": 6.53
  },
  "2409731363742765": {
   "who": "Mummy",
   "hi": "Ghar sab theek hai. Bas tum jaan se theek ho.",
   "en": "Everything is fine at home. Just stay safe.",
   "src": "cast",
-  "d_hi": 3.57,
+  "d_hi": 3.58,
   "d_en": 3.26
  },
  "1665150810275378": {
@@ -4348,7 +4348,7 @@
   "hi": "Padhai ki baat mat bhoolna. Waqt beetal jaata hai.",
   "en": "Do not forget your studies. Time slips away.",
   "src": "cast",
-  "d_hi": 3.81,
+  "d_hi": 3.82,
   "d_en": 3.25
  },
  "1519772964921618": {
@@ -4357,7 +4357,7 @@
   "en": "Your father must be back from work by now.",
   "src": "cast",
   "d_hi": 2.77,
-  "d_en": 2.84
+  "d_en": 2.85
  },
  "1008638522543071": {
   "who": "Mummy",
@@ -4365,7 +4365,7 @@
   "en": "This weather is odd — come inside before evening.",
   "src": "cast",
   "d_en": 3.43,
-  "d_hi": 3.95
+  "d_hi": 3.96
  },
  "2398318631924682": {
   "who": "Havaldar",
@@ -4380,23 +4380,23 @@
   "hi": "Yahi reserve hai. Andar camp hai, thoda sa andar.",
   "en": "This is the reserve. The camp is inside, a little further.",
   "src": "cast",
-  "d_en": 3.14,
-  "d_hi": 3.65
+  "d_en": 3.15,
+  "d_hi": 3.66
  },
  "2526194829486442": {
   "who": "Havaldar",
   "hi": "Camp tak bas seedha kaccha raasta hai, kahin mudna nahi.",
   "en": "The camp is straight down the dirt track — do not take any turns.",
   "src": "cast",
-  "d_en": 3.21,
-  "d_hi": 3.77
+  "d_en": 3.22,
+  "d_hi": 3.78
  },
  "2880518663066073": {
   "who": "Havaldar",
   "hi": "Din bhar yahin baithna hai, kuch kaam bhi nahi.",
   "en": "I sit here all day with hardly any work.",
   "src": "cast",
-  "d_en": 2.36,
+  "d_en": 2.37,
   "d_hi": 3.14
  },
  "7252095990417485": {
@@ -4405,55 +4405,55 @@
   "en": "Entry is until five. Watch the time.",
   "src": "cast",
   "d_hi": 3.33,
-  "d_en": 2.33
+  "d_en": 2.34
  },
  "4121443153316025": {
   "who": "Havaldar",
   "hi": "Bike yahin chhod kar andar ja sakte ho, koi utha ke nahi le jayega.",
   "en": "You can leave the bike here and go in; nobody will take it.",
   "src": "cast",
-  "d_en": 2.78,
-  "d_hi": 4.82
+  "d_en": 2.79,
+  "d_hi": 4.83
  },
  "6849446094444612": {
   "who": "Dukandar",
   "hi": "Kya chahiye bhaiya? Chai ya kuch khane ka?",
   "en": "What do you need, brother — tea or something to eat?",
   "src": "cast",
-  "d_hi": 3.7,
-  "d_en": 2.4
+  "d_hi": 3.71,
+  "d_en": 2.41
  },
  "2527826998033598": {
   "who": "Dukandar",
   "hi": "Rasta pata hai na? Aage mod par milyaaga.",
   "en": "You know the way, right? You will find it at the turn ahead.",
   "src": "cast",
-  "d_en": 3.05,
-  "d_hi": 4.12
+  "d_en": 3.06,
+  "d_hi": 4.13
  },
  "4853475901955823": {
   "who": "Aadmi",
   "hi": "Khet abhi para hai, kuch kaam nahi — bas yahin baitha hoon.",
   "en": "The field is fallow right now, no work — just sitting here.",
   "src": "cast",
-  "d_en": 2.92,
-  "d_hi": 3.87
+  "d_en": 2.93,
+  "d_hi": 3.88
  },
  "5714763796246917": {
   "who": "Aadmi",
   "hi": "Mausam ne dhoka diya is baar, kya bataein.",
   "en": "The weather let us down this season, what can I say.",
   "src": "cast",
-  "d_en": 2.35,
-  "d_hi": 3.04
+  "d_en": 2.36,
+  "d_hi": 3.05
  },
  "425729757430700": {
   "who": "Aadmi",
   "hi": "Gaon mein sab ke kam aate hain, koi chup nahi rehta.",
   "en": "Everyone here knows everyone — nobody stays quiet for long.",
   "src": "cast",
-  "d_en": 3.14,
-  "d_hi": 3.72
+  "d_en": 3.15,
+  "d_hi": 3.73
  },
  "6350307011118418": {
   "who": "Bachcha",
@@ -4461,30 +4461,30 @@
   "en": "When I grow up I will ride a bike just like that.",
   "src": "cast",
   "d_en": 2.28,
-  "d_hi": 2.67
+  "d_hi": 2.68
  },
  "283918959388218": {
   "who": "Bachcha",
   "hi": "Aaj school nahi tha, isliye yahin khel raha hoon.",
   "en": "No school today, so I am just playing around here.",
   "src": "cast",
-  "d_en": 2.53,
-  "d_hi": 3.43
+  "d_en": 2.54,
+  "d_hi": 3.44
  },
  "2218195287267282": {
   "who": "Padosi",
   "hi": "Arre padosi, kuch din se tum log kam dikhe ho.",
   "en": "Neighbour, we have hardly seen you these last few days.",
   "src": "cast",
-  "d_hi": 3.64,
-  "d_en": 3.39
+  "d_hi": 3.65,
+  "d_en": 3.4
  },
  "4319305294941555": {
   "who": "Padosi",
   "hi": "Ghar ka kuch nahi — bas yahi chai pe raha hoon.",
   "en": "Nothing at home — just sitting with this tea.",
   "src": "cast",
-  "d_hi": 3.32,
+  "d_hi": 3.33,
   "d_en": 2.52
  },
  "4544943616878625": {
@@ -4492,24 +4492,24 @@
   "hi": "Kal shaam mein kuch hawa chal thi, neend nahi aayi.",
   "en": "There was a strange wind last evening, I could not sleep.",
   "src": "cast",
-  "d_en": 3.21,
-  "d_hi": 3.55
+  "d_en": 3.22,
+  "d_hi": 3.56
  },
  "5786361536815280": {
   "who": "Beti",
   "hi": "Bhaiya, kahin ja rahe ho toh mujhe bhi le chaloge?",
   "en": "Brother, if you are going somewhere, will you take me too?",
   "src": "cast",
-  "d_hi": 3.21,
-  "d_en": 3.56
+  "d_hi": 3.22,
+  "d_en": 3.57
  },
  "5503378380614630": {
   "who": "Beti",
   "hi": "Mummy ne kaha tha shaam se pehle ghar aa jaana.",
   "en": "Mummy said to come home before evening.",
   "src": "cast",
-  "d_hi": 3.32,
-  "d_en": 2.69
+  "d_hi": 3.33,
+  "d_en": 2.7
  },
  "3805820264280960": {
   "who": "Mummy",
@@ -4517,14 +4517,62 @@
   "en": "Son, have some tea — you look tired.",
   "src": "cast",
   "d_hi": 3.26,
-  "d_en": 2.99
+  "d_en": 3.0
  },
  "8767082624185069": {
   "who": "Mummy",
   "hi": "Tumhare kapne uddar ho gaye hain, abhi seedhe kar deti hoon.",
   "en": "Your clothes are all rumpled — let me straighten them.",
   "src": "cast",
-  "d_en": 3.47,
-  "d_hi": 4.32
+  "d_en": 3.48,
+  "d_hi": 4.33
+ },
+ "2aidivcwgqf": {
+  "who": "Nishan",
+  "hi": "Andar se yahan aaye honge.",
+  "en": "They must have come here from inside.",
+  "src": "camp.js",
+  "d_en": 2.68,
+  "d_hi": 1.82
+ },
+ "6vpkqd2to3": {
+  "who": "Nishant",
+  "hi": "Toh bahar kyun nahi gaye?",
+  "en": "Then why did they not go out?",
+  "src": "camp.js",
+  "d_hi": 1.55,
+  "d_en": 1.28
+ },
+ "1jw2kyt897g": {
+  "who": "Nishan",
+  "hi": "(logbook kholkar) Bhai... ye dekha?",
+  "en": "(opening the logbook) Brother... did you see this?",
+  "src": "camp.js",
+  "d_en": 1.83,
+  "d_hi": 2.61
+ },
+ "1tfj96s7opw": {
+  "who": "Nishant",
+  "hi": "Bhai, ye mazaak toh nahi...",
+  "en": "This is not a joke, is it...",
+  "src": "camp.js",
+  "d_en": 1.49,
+  "d_hi": 1.88
+ },
+ "g52o1qsfxt": {
+  "who": "Nishan",
+  "hi": "(band karke) Nahi.",
+  "en": "(closing it) No.",
+  "src": "camp.js",
+  "d_hi": 0.62,
+  "d_en": 0.56
+ },
+ "26pai7sqlt9": {
+  "who": "Nishan",
+  "hi": "Ye raasta... hum isse nahi aaye.",
+  "en": "This road... we did not come in by it.",
+  "src": "camp.js",
+  "d_hi": 3.46,
+  "d_en": 2.99
  }
 }

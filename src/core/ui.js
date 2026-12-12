@@ -112,7 +112,7 @@ class UI {
     if (opts.voice !== false) {
       clip = await this.clipFor(who, hi, opts.id)
       if (clip) {
-        audio.stopVoice(); this._cur = audio.playClip(clip, opts.pos || null, opts.vol ?? 1); dur = Math.max(clip.duration + 0.25, 0.9); line.h = this._cur; this.G.speaking = line
+        audio.stopVoice(); audio.duck(true); this._cur = audio.playClip(clip, opts.pos || null, opts.vol ?? 1); dur = Math.max(clip.duration + 0.25, 0.9); line.h = this._cur; this.G.speaking = line
       } else if (/** @type {any} */ (opts).mutter && this.voiceLang !== 'off' && audio.ctx) {
         // No recorded clip for this ambient/cast line (opts.mutter is set by
         // chat.js / townlife.js). Rather than stand mute, murmur a short
@@ -124,6 +124,7 @@ class UI {
     try { await this.G.waitSkippable(dur) } finally {
       if (!opts.keep) $('subs').classList.remove('show')
       if (this._cur) { this._cur.stop(); this._cur = null }
+      audio.duck(false)
       if (this.G.speaking === line) this.G.speaking = null
     }
     if (opts.gap !== 0) await this.G.wait(opts.gap === undefined ? 0.12 : opts.gap)

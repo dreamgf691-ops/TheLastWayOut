@@ -24,6 +24,7 @@ class AudioEngine {
   constructor() {
     this.ctx = null
     this.vol = { master: 0.8, voice: 1, amb: 0.8, sfx: 1 }
+    this._duck = 1
     this.st = { rain: 0, wind: 0.1, gust: 0, insects: 0, birds: 0, frogs: 0, room: 0, fan: 0, traffic: 0, tin: 0, bamboo: 0, hush: 0, fear: 0, engine: 0, rpm: 0, breathRate: 0.25, breathDepth: 0.2, indoors: 0, owl: 0 }
     this.cur = { ...this.st }
     this._hb = 0; this._hbOn = 0; this._breathT = 0; this._birdT = 0; this._dripT = 0
@@ -67,9 +68,20 @@ class AudioEngine {
     if (!this.ctx) return
     const t = this.ctx.currentTime
     this.master.gain.setTargetAtTime(this.vol.master, t, 0.05)
-    this.busAmb.gain.setTargetAtTime(this.vol.amb, t, 0.05)
-    this.busSfx.gain.setTargetAtTime(this.vol.sfx, t, 0.05)
+    this.busAmb.gain.setTargetAtTime(this.vol.amb * this._duck, t, 0.05)
+    this.busSfx.gain.setTargetAtTime(this.vol.sfx * this._duck, t, 0.05)
     this.busVoice.gain.setTargetAtTime(this.vol.voice, t, 0.05)
+  }
+
+  // Duck music/ambience/SFX while a spoken line plays so dialogue is always
+  // intelligible over the score and rain. `on` lowers to DUCK_LEVEL; off
+  // restores. Idempotent, and safe to call before the context exists.
+  /** @param {boolean} on */
+  duck(on) {
+    const level = on ? 0.45 : 1
+    if (this._duck === level) return
+    this._duck = level
+    this.applyVolumes()
   }
 
   // ---------- helpers ----------
@@ -357,7 +369,7 @@ class AudioEngine {
     const g = this._g(vol), o = this._out(pos, this.busVoice, pos ? 0.15 : 0.04)
     const an = c.createAnalyser(); an.fftSize = 512; src.connect(g); g.connect(an); an.connect(o)
     src.start(c.currentTime + 0.02)
-    const h = { src, an, buf, t0: c.currentTime + 0.02, data: new Uint8Array(an.fftSize), stop() { try { src.stop() } catch (e) {} } }
+    const h = { src, an, buf, t0: c.currentTime + 0.02, data: new Uint8Array(an.fftSize), stop() { try { src.stop() } catch (e) { /* already stopped: harmless */ } } }
     h.level = () => { an.getByteTimeDomainData(h.data); let m = 0; for (let i = 0; i < h.data.length; i++) m = Math.max(m, Math.abs(h.data[i] - 128)); return m / 128 }
     this.voiceNow = h; src.onended = () => { if (this.voiceNow === h) this.voiceNow = null }
     return h

@@ -68,3 +68,6 @@ android/captures/
 # Only the regenerable intermediates / OS junk inside them are skipped:
 models/**/.DS_Store
 public/models/**/.DS_Store
+
+# Voice re-encode backup (tools/reencode-voice.sh)
+.voice-vorbis-backup/

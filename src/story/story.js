@@ -6,6 +6,7 @@ import { ch2 as campCh, } from './camp.js'
 import { ch5 as lostCh, ch6 as fireCh } from './lost.js'
 import { ch7 } from './act3.js'
 import { ch9, ch10, ch11, ch12a, ch13a, ch12b, ch13b, ch14b, ch13c } from './act4.js'
+import { LEVEL_OF, nextChapterIndex } from './chapters.js'
 
 export const CHAPTERS = [
   // Chapter 1 is mandatory: it owns the Chacha conversation, the money and the
@@ -28,9 +29,6 @@ export const CHAPTERS = [
 ]
 let token = 0
 export function stopStory() { token++; G.abort() }
-// The level each chapter first loads. Streaming arms the next one so its
-// entrance can be placed exactly where the player stands at the handoff.
-const LEVEL_OF = ['road', 'camp', 'night', 'bamboo', 'village', 'escort', 'escort', 'shamshan', 'exit', 'home', 'shamshan', 'shamshan', 'tea', 'hospital']
 
 export async function play(idx, { onEnd, resume = null }) {
   const my = ++token
@@ -61,8 +59,7 @@ export async function play(idx, { onEnd, resume = null }) {
       // The next chapter that will actually run: branch chapters of other endings are skipped,
       // and s.branch may have just been decided by this chapter. Arming LEVEL_OF[i + 1] pointed at
       // the wrong level for Branch B/C, which forced a hard reload (teleport).
-      let j = i + 1
-      while (j < CHAPTERS.length && CHAPTERS[j].branch && CHAPTERS[j].branch !== s.branch) j++
+      let j = nextChapterIndex(i, s.branch)
       G._streamArmed = LEVEL_OF[j] || null
       // Chapter boundary save: records the NEXT chapter to run (never mid-scene).
       if (j < CHAPTERS.length) { try { saves.write(localStorage, saves.snapshot(G, s, j)) } catch (e) {} }

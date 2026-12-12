@@ -262,11 +262,24 @@ export async function ch6(s) {
   { const fp = new THREE.Mesh(new THREE.CircleGeometry(0.1, 8), new THREE.MeshBasicMaterial({ color: '#141210', transparent: true, opacity: 0.8 })); fp.rotation.x = -Math.PI / 2; fp.scale.set(0.7, 1.2, 1); fp.position.set(pos[0] + 0.5, 0.045, pos[1] - 0.3); L.add(fp); L.refs.ashPrint = fp }
   await wait(3.4)
   caption('[a whisper rides inside the crackle of the fire itself: "Mat jao."]', 4); await wait(3.4)
+  // A11 — a log rolls out of the fire, by itself, and the flame leans after it.
+  { const lx = pos[0] + 0.55, lz = pos[1] - 0.4
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.42, 6), new THREE.MeshStandardMaterial({ color: '#3a2a1c', roughness: 1 }))
+    log.rotation.z = Math.PI / 2; log.position.set(lx, 0.09, lz); L.add(log)
+    audio.rustle(V(lx, 0.1, lz), 0.5)
+    pit.lean = -0.7; pit.leanZ = 0.4
+    caption('[a log rolls out of the fire, by itself. The flame leans after it like a dog on a leash, then recovers]', 5)
+    await wait(3.6); pit.lean = 0; pit.leanZ = 0 }
+  await wait(2.4)
   pit.fuel = Math.min(pit.fuel, 55); caption('[the fire dims on its own. The wood you pick up to feed it feels faintly damp now, though it was dry a minute ago]', 5); await wait(4)
-  await T('Hum bhi yahin the.', 'We were here too.', { dur: 2.4 })
+  // A12 — Nishant, half asleep, answers a question no one asked.
+  caption('[Nishant, half asleep, says something in a voice that is not quite his own]', 3)
+  await T('Haan, teen kapde hain.', 'Yes, there are three clothes.', { voice: false, dur: 2.2 })
   await N('...Nishant? Tune kuch bola?', '...Nishant? Did you say something?', { dur: 2 })
   await T('Maine kuch bola?', 'Did I say something?', { dur: 1.6 })
   await N('...Nahi.', '...No.', { dur: 1.4 })
+  await T('Hum bhi yahin the.', 'We were here too.', { dur: 2.4 })
+  await N('...Nishant? Tune kuch bola?', '...Nishant? Did you say something?', { dur: 2 })
   reveal('steps', 'payal')
   // ---- HOW IT ENDS ----
   fear(0.55)

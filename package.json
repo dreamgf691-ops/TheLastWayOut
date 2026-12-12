@@ -5,6 +5,10 @@
   "description": "The Last Way Out - a grounded psychological horror game (Ubuntu / desktop)",
   "type": "module",
   "main": "electron/main.js",
+  "packageManager": "bun@1.4.3",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "author": {
     "name": "Nishan & Nishant",
     "email": "nishan@example.com"
@@ -47,12 +51,14 @@
     "@types/node": "^26.6.6",
     "@types/three": "0.170.0",
     "electron": "^45.4.1",
-    "electron-builder": "26.18.0",
+    "electron-builder": "26.18.1",
     "typescript": "^7.0.2",
     "vite": "8.3.8"
   },
   "overrides": {
-    "minimatch": "11.0.9"
+    "minimatch": "11.0.10",
+    "cross-spawn": "7.1.2",
+    "tar": "8.1.3"
   },
   "build": {
     "appId": "com.nishan.thelastwayout",

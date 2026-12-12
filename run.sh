@@ -3,10 +3,14 @@
 set -e
 cd "$(dirname "$(readlink -f "$0")")"
 if ! command -v node >/dev/null 2>&1; then
-  echo "Node.js (>=18) is required:  sudo apt install nodejs npm   (or use https://github.com/nodesource/distributions)"; exit 1
+  echo "Node.js (>=22.12) is required:  sudo apt install nodejs npm   (or use https://github.com/nodesource/distributions)"; exit 1
 fi
-[ -d node_modules ] || npm install
-[ -d dist ] || npm run build
+# bun is the project's package manager (only bun.lock is tracked). Using npm
+# here would create a second package-lock.json and re-introduce the drift this
+# repo deliberately removed. Fall back to npm only if bun is missing.
+if [ -d node_modules ]; then :; elif command -v bun >/dev/null 2>&1; then bun install
+else echo "[TLWO] bun not found; falling back to npm (this creates package-lock.json). Install bun: https://bun.sh"; npm install; fi
+[ -d dist ] || { if command -v bun >/dev/null 2>&1; then bun run build; else npm run build; fi; }
 # Sandbox stays on when Electron's SUID helper is configured correctly.
 # TLWO_NO_SANDBOX=1 forces it off; otherwise auto-detect the common case where
 # chrome-sandbox exists but is not owned by root + setuid.

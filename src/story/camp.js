@@ -165,10 +165,33 @@ export async function ch2(s) {
     caption('[cold, glass-clear water. Your reflection... and for half a second, a second one standing behind it]', 5)
     await wait(1.4); G.camShake(0.15)
     await N('...', '(you turn. Nishant is far off, photographing a rock)', { voice: false, dur: 2.4 })
+    // ADV: behind the thin falls that feed the stream, a shallow dry alcove.
+    // Child-sized handprints on the stone — a dozen of them — all pointing OUT
+    // toward the light, none pointing in. The floor is bone-dry.
+    caption('[upstream, a thin fall feeds the water. Behind it, a shallow dry alcove — bone-dry, behind falling water. Child-sized handprints press the stone, a dozen of them, all pointing out toward the light. None point in]', 9)
+    await wait(3)
+    await N('Andar se yahan aaye honge.', 'They must have come here from inside.', { dur: 2.6 })
+    await T('Toh bahar kyun nahi gaye?', 'Then why did they not go out?', { dur: 2.4 })
+    await N('...', '(neither of us answers. We leave)', { voice: false, dur: 2 })
   }, 3.6)
   act('drawing', L.refs.drawing, 'Patthar par nishan dekho · photo lo', async () => {
     await N('Ye kisne banaya? Ek gaon... ek kuan... bargad ka ped.', 'Who drew this? A village... a well... a banyan tree.', { dur: 4 })
     audio.click(); G.photos++; G.drawingPhoto = true; ui.toast('Photo li gayi [ic:camera]', 2.4)
+  })
+  // ADV: the ruined forest-department office behind the bench. A logbook whose
+  // only written page is dated today, in a hand exactly like Nishan's.
+  act('office', L.refs.office || L.refs.drawing, 'Toote forest office mein jhaanko', async () => {
+    caption('[behind the bench, a caved-in forest-department hut. A wet desk, a swollen door, a smell of mildew]', 5)
+    await wait(1)
+    await N('(logbook kholkar) Bhai... ye dekha?', '(opening the logbook) Brother... did you see this?', { dur: 3 })
+    caption('[every page is blank except the last. It is dated today. The handwriting is exactly Nishan’s: "Yahan se nikalne ka raasta nahi tha. Wapas mat aana."]', 8)
+    await wait(2.4)
+    await T('Bhai, ye mazaak toh nahi...', 'This is not a joke, is it...', { dur: 2.6 })
+    await N('(band karke) Nahi.', '(closing it) No.', { dur: 1.6 })
+    // A faded survey map pinned behind the door — the same map drawn on the fireplace stone.
+    caption('[a faded survey map is pinned behind the door. It shows the campsite, the stream, and a route that is NOT the one you came in on]', 6)
+    await N('Ye raasta... hum isse nahi aaye.', 'This road... we did not come in by it.', { dur: 2.6 })
+    audio.click(); G.photos++; ui.toast('Survey map photo li [ic:camera] · map shown, no route out', 3.4)
   })
   act('antakshari', lv(0, 1, 62.4), 'Antakshari khelo', async () => {
     await K('Chalo antakshari! Karan aur Nishant ek team. Aman aur Nishan doosri. Arunab bhaiya judge.', 'Antakshari! Karan and Nishant one team, Aman and Nishan the other. Arunab is the judge.', { dur: 5 })

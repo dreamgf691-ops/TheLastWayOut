@@ -84,6 +84,34 @@ export function build(G, opts = {}) {
   // wood pile, bench, log seats
   const wood = new THREE.Group(); for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.9, 7), new THREE.MeshStandardMaterial({ color: '#6a4a2a', roughness: 1 })); m.rotation.z = Math.PI / 2; m.position.set(0, 0.08 + Math.floor(i / 3) * 0.14, (i % 3) * 0.17); wood.add(m) } wood.position.set(3.4, 0, 62.5); L.add(wood)
   const bench = new THREE.Group(); bx(bench, 1.8, 0.07, 0.4, new THREE.MeshStandardMaterial({ color: '#6b4a2a', roughness: 1 }), 0, 0.42, 0); for (const x of [-0.8, 0.8]) bx(bench, 0.07, 0.42, 0.35, new THREE.MeshStandardMaterial({ color: '#4a331c' }), x, 0, 0); bench.position.set(-4.5, 0, 63.5); bench.rotation.y = 1.2; L.add(bench); L.walk.circle(-4.5, 63.5, 0.8); L.refs.bench = new THREE.Vector3(-4.5, 0.5, 63.5)
+  // ADV: the ruined forest-department hut behind the bench. Three leaning walls,
+  // a caved-in roof, a swollen door ajar; inside, a wet desk with a logbook.
+  // A place to discover in daylight — the horror is only in what the logbook says.
+  {
+    const hut = new THREE.Group()
+    const wallMat = new THREE.MeshStandardMaterial({ color: '#5a5346', roughness: 1 })
+    bx(hut, 3.2, 2.0, 0.14, wallMat, 0, 1.0, -1.6)
+    bx(hut, 0.14, 2.0, 3.2, wallMat, -1.6, 1.0, 0)
+    bx(hut, 2.6, 1.6, 0.12, wallMat, 0.4, 0.8, 1.4) // front wall, partly collapsed
+    // a sagging roof beam and a few fallen planks
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.12, 0.16), new THREE.MeshStandardMaterial({ color: '#3f352a', roughness: 1 }))
+    beam.position.set(0, 2.0, 0); beam.rotation.z = 0.12; hut.add(beam)
+    for (const [px, pz, ry] of [[-0.6, 0.5, 0.3], [0.8, -0.3, -0.5], [-1.0, -0.9, 1.1]]) {
+      const plank = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.22), new THREE.MeshStandardMaterial({ color: '#4a3d2c', roughness: 1 }))
+      plank.position.set(px, 1.9, pz); plank.rotation.set(0.4, ry, 0.2); hut.add(plank)
+    }
+    // the wet desk + an open logbook (a pale marker so the prompt has a target)
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.6), new THREE.MeshStandardMaterial({ color: '#3b3128', roughness: 1 }))
+    desk.position.set(-0.9, 0.82, -1.0); desk.rotation.y = 0.2; hut.add(desk)
+    const book = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.24), new THREE.MeshStandardMaterial({ color: '#cfc7b2', roughness: 0.9 }))
+    book.position.set(-0.9, 0.87, -1.0); book.rotation.y = 0.2; hut.add(book)
+    hut.position.set(-7.6, 0, 67.5); hut.rotation.y = 0.6
+    L.add(hut)
+    // Keep the player from walking through the walls; leave the front open.
+    L.walk.circle(-7.6, 67.5, 1.9)
+    L.refs.office = new THREE.Vector3(-7.6, 0.9, 67.5)
+    L.refs.officeBook = book
+  }
   for (const [x, z, a] of [[-2.4, 59, 0.4], [2.6, 64.6, 2.4], [-1, 65.5, 1.6]]) { const lg = makeLog(1.2, 0.18); lg.position.set(x, 0.18, z); lg.rotation.y = a; L.add(lg) }
   // Seat map around the fire. Ambient sitters claim these surfaces; the story's
   // named crew sit on the logs at the same spots, so nobody hovers in mid-air.

@@ -212,6 +212,10 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   // not centred underneath phone/help/pad.
   check('narrow-screen compass parked clear of system row', /body\.ww #compass\{left:calc\(140px/.test(css))
   check('compass breakpoint covers 915px phones', /@media \(max-width:1000px\)\{[\s\S]*?#compass\{left:calc\(140px/.test(css))
+  // No body/caption text below the 11 px floor (decorative glyph markers in
+  // ww.css are exempt; this checks the main stylesheet).
+  const smallSizes = [...fs.readFileSync(new URL('../src/style.css', import.meta.url), 'utf8').matchAll(/font-size:([0-9.]+)px/g)].map(m => +m[1]).filter(n => n < 11)
+  check('no text below 11px in style.css', smallSizes.length === 0, smallSizes.length ? smallSizes.join(',') : 'ok')
   // Slope tilt must be projected onto the bike heading, with the uphill sign
   // corrected (positive pitch drops the nose in three.js).
   const scooter = fs.readFileSync(new URL('../src/world/scooter.js', import.meta.url), 'utf8')
@@ -257,6 +261,36 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.
   }
 }
 
+
+// ---- story structure (pure module) ------------------------------------------
+{
+  const { CHAPTERS, LEVEL_OF, runSequence, nextChapterIndex } = await import('../src/story/chapters.js')
+  check('story: 14 chapters', CHAPTERS.length === 14)
+  check('story: one level per chapter', LEVEL_OF.length === CHAPTERS.length && CHAPTERS.every((c, i) => typeof LEVEL_OF[i] === 'string'))
+  check('story: chapter ids unique', new Set(CHAPTERS.map(c => c.id)).size === CHAPTERS.length)
+  check('story: branch C is reachable (c13c)', runSequence('C').includes('c13c'))
+  check('story: ending A sequence', JSON.stringify(runSequence('A').slice(-2)) === JSON.stringify(['c12a', 'c13a']))
+  check('story: ending B sequence', JSON.stringify(runSequence('B').slice(-3)) === JSON.stringify(['c12b', 'c13b', 'c14b']))
+  check('story: endings do not leak across branches', !runSequence('A').some(id => id.endsWith('b')) && !runSequence('B').some(id => id.endsWith('a')))
+  check('story: every run starts at c1 and covers the 8 common chapters', runSequence('A').slice(0, 8).join() === 'c1,c2,c5,c6,c7,c9,c10,c11')
+  // nextChapterIndex must point at the chapter that actually runs next for each
+  // branch, which is what pre-arms the streamed level.
+  check('story: nextChapterIndex(A) after c12a is c13a', CHAPTERS[nextChapterIndex(8, 'A')].id === 'c13a')
+  check('story: nextChapterIndex(B) after c11 skips to c12b', CHAPTERS[nextChapterIndex(7, 'B')].id === 'c12b')
+  check('story: nextChapterIndex(C) after c11 goes to c13c', CHAPTERS[nextChapterIndex(7, 'C')].id === 'c13c')
+  check('story: nextChapterIndex past the end is the list length', nextChapterIndex(CHAPTERS.length - 1, 'A') === CHAPTERS.length)
+}
+
+// ---- audio ducking ----------------------------------------------------------
+{
+  const { audio } = await import('../src/core/audio.js')
+  // Ducking must never throw before the AudioContext exists, and must settle on
+  // the right level. Dialogue calls duck(true) on start and duck(false) after.
+  let threw = false
+  try { audio.duck(false); audio.duck(true) } catch (e) { threw = true }
+  check('audio: duck() is safe before init', !threw && audio._duck === 0.45)
+  audio.duck(false); check('audio: duck(false) restores full level', audio._duck === 1)
+}
 
 // ---- chapter-boundary save ---------------------------------------------------
 {

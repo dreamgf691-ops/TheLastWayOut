@@ -78,6 +78,7 @@ export const G = {
   timers: [], untils: [], interacts: [], lastDt: 0.016, time: 19.7, clockFrozen: false, clockShow: false, shake: 0,
   level: null, levels: {}, actors: [], flags: {}, camOverride: null, forceLook: null,
   helmetOnBike: false, visorDown: false, friendHelmetOn: false, engineOn: true, _hornT: 0,
+  photos: 0, matches: 0,
   // Stream handoff lock (see G.streamLevel): one area builds at a time, and a
   // duplicate request for the same area awaits the in-flight build.
   _streamP: /** @type {Promise<any> | null} */ (null), _streamName: /** @type {string | null} */ (null)
@@ -1213,6 +1214,7 @@ function loop(now) {
   G.lastRaw = perf.pushFrame(G._frameTimes || (G._frameTimes = []), raw)
   // Sustained adaptive quality replaces the old one-shot FPS watchdog.
   adaptiveFrame(raw)
+  if (G.running && input.pollGamepad) input.pollGamepad(dt)
   if (!G.running) return
   // Splash, loading, character select and the main menu sit over an opaque
   // background and no level exists yet — rendering an empty scene every frame

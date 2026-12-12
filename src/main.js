@@ -580,7 +580,7 @@ function wire() {
 
 // ---------- boot ----------
 try {
-  G.init($('c')); ui.init(); input.init($('c'), { onPause: pauseGame, onPhone: () => phone.toggle(), G }); keyaid.init(); controlGuide.init(); mouseCtl.init(); bindSettings(); applySettings(); wire(); tips.init()
+  G.init($('c')); ui.init(); input.init($('c'), { onPause: pauseGame, onPhone: () => phone.toggle(), onBag: () => openInventory(false), G }); keyaid.init(); controlGuide.init(); mouseCtl.init(); bindSettings(); applySettings(); wire(); tips.init()
   // The agent bridge exposes shell/file tools. Only initialise the in-game chat
   // when explicitly enabled (?dev=1, a valid ?devtoken=, or a stored opt-in), so
   // a normal build never connects to the local WebSocket. The token is required

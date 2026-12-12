@@ -1,5 +1,16 @@
 # Voices, music and sound
 
+## Format and size
+
+Every clip is **Opus-monophonic @ 32 kbps inside an `.ogg` container**. The original
+Vorbis ~96 kbps set was ~56 MB; the Opus set is ~23 MB for the same lines (about 60%
+smaller) with no audible loss for spoken dialogue. `tools/reencode-voice.sh` re-encodes
+in place (it keeps a `.voice-vorbis-backup/` and supports `--dry-run` / `--restore`).
+`tools/extract_lines.js --prune` removes clip files that no manifest entry references.
+
+The two speech packs are `public/voice/{hi,en}` (the full set) and the default
+`public/voice/heygen/{hi,en}` (418 lines per language).
+
 ## Voice packs
 
 `vpack` in Settings → Audio selects a pack:
@@ -20,6 +31,13 @@ lip-sync, so no line goes silent.
 parenthesis in the subtitle (it is an acting beat) but every TTS generator strips `\([^)]*\)` before
 sending text to the voice service. Lines that are *only* an activity, e.g.
 `T('(gaata hai, besura)', ..., { voice: false })`, are explicitly unvoiced.
+
+## Dialogue ducking
+
+When a spoken line plays, `ui.say()` calls `audio.duck(true)`, which lowers the
+music, ambience and SFX buses to 45% so the voice is always intelligible over the
+score and rain; it restores them in a `finally` when the line ends (or is skipped).
+`audio.duck()` is safe to call before the AudioContext exists, and is unit-tested.
 
 ## Adaptive score
 

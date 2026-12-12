@@ -74,11 +74,11 @@ export function restore(G, save) {
 
 /** @param {Pick<Storage, 'setItem'>} storage @param {any} snap @returns {boolean} */
 export function write(storage, snap) {
-  try { storage.setItem(SAVE_KEY, JSON.stringify(snap)); return true } catch (e) { return false }
+  try { storage.setItem(SAVE_KEY, JSON.stringify(snap)); return true } catch (e) { console.warn('save: write failed (quota?)', e); return false }
 }
 /** @param {Pick<Storage, 'getItem'>} storage @param {number} chapterCount */
 export function read(storage, chapterCount) {
   try { return validate(JSON.parse(storage.getItem(SAVE_KEY) || 'null'), chapterCount) } catch (e) { return null }
 }
 /** @param {Pick<Storage, 'removeItem'>} storage */
-export function clear(storage) { try { storage.removeItem(SAVE_KEY) } catch (e) {} }
+export function clear(storage) { try { storage.removeItem(SAVE_KEY) } catch (e) { console.warn('save: clear failed', e) } }

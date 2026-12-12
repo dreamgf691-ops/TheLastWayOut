@@ -106,8 +106,12 @@ renumbering would also mean re-recording voiced lines, so it is left as-is.
 
 ## Size, physics, save and type tooling (latest pass)
 - Download size: public/models 343 -> 90 MB (helmet 19.9 -> 1.5 MB, cigarette 7.0 -> 0.2 MB, cast animation
-  clips thinned at 0.25 deg), public/tex 26.9 -> 14.0 MB (q95 normals, q88 others). Voice (61 MB) is unchanged:
-  re-encoding needs a listening test first. Built dist is about 168 MB.
+  clips thinned at 0.25 deg), public/tex 26.9 -> 14.0 MB (q95 normals, q88 others). Voice: re-encoded from
+  Vorbis ~96 kbps to Opus 32 kbps mono (56.3 -> 23.0 MB, 59% smaller) with `tools/reencode-voice.sh`, and the
+  unreachable orphan clips removed; `public/voice` is now 28 MB. Cast bodies were then simplified with
+  `gltf-transform simplify` (0.55 ratio) and their embedded textures capped at 512 px
+  (`gltf-transform resize`), 67 -> 45 MB with the rig, clips and joint count unchanged; PBR source JPGs
+  recompressed to q82 at 1024 px, 14 -> 9 MB. Built `dist` is now about 108 MB (was 168).
 - Bike vs thin walls: `Walk.sweep` tests the path each frame. In-game at 26 m/s into a 0.3 m wall, the old
   resolve-only code crossed 3/10 at 20 fps and 2/10 at 30 fps; sweep crossed 0/10.
 - Save: `src/core/savegame.js` writes at chapter boundaries only (key `tlwo_save_v1`); no per-frame cost.
